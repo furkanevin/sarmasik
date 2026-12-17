@@ -81,7 +81,19 @@ function side(len,center=0){
  for(let i=0;i<count;i++)panel(oak,center-len/2+(i+.5)*dx,.6,.028,dx-.012,.79)
 }
 place(-3.8,0,pi/2,()=>side(10))
-place(3.8,0,-pi/2,()=>side(10))
+// East wall with the doorway to D (Revir); along this wall local x is world z.
+// The single side(10) it replaces drew 73 random offsets: replay them so the texture
+// offsets of every later wall stay exactly as they were.
+const wallSeed=seed
+place(3.8,0,-pi/2,()=>{
+ side(5.9,-2.05);side(2.9,3.55)
+ box(wall,1.5,3.3,-.08,1.2,2.2,.16)
+ for(let [y,h,d] of [[1.04,.1,.11],[1.13,.05,.14]])box(trim,1.5,y,d/2,0,h,d)
+ for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,1.5,y,d/2,1.2,h,d)
+ for(const k of [-1,1]){box(trim,1.5+k*.64,1.12,.03,.1,2.24,.07);box(oak,1.5+k*.6,1.1,-.08,.005,2.2,.17)}
+ box(trim,1.5,2.27,.03,1.38,.1,.07);box(oak,1.5,2.2,-.08,1.2,.005,.17)
+})
+seed=wallSeed;for(let i=0;i<73;i++)rand()
 place(0,5,pi,()=>side(7.6))
 place(0,-5,0,()=>{
  box(trim,0,3.475,0,2.28,.099,.29);for(let k of [-1,1]) side(2.7,k*2.45)
@@ -254,7 +266,8 @@ scene.add(bounce)
 point(0x90ffde,19,-.16,1.84,-3.87,7)
 point(0x87b7ed,17,-.76,3.28,2.74,7)
 const light=new T.SpotLight(0xa6ffdf,181,16,.89,.29,1.55)
-light.position.set(-.48,2.8,-8.8);light.target.position.set(.36,.05,-.23)
+// The beam is the nearest fluorescent panel of the yellow salon, just under its 2.65 m ceiling.
+light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)

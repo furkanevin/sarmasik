@@ -70,11 +70,11 @@ void main(){
  float mist=0.;
  for(int i=0;i<16;i++){
   vec3 s=world[3].xyz+ray*z*((float(i)+n)/16.);
-  vec3 l=s-vec3(-.48,2.8,-8.8);
-  vec2 window=vec2(-.48,2.8)+l.xy*3.8/max(l.z,.01);
+  vec3 l=s-vec3(-.48,2.55,-8.8);
+  vec2 window=vec2(-.48,2.55)+l.xy*3.8/max(l.z,.01);
   vec2 bars=abs(fract(window/vec2(.54,.622)+vec2(.5,0.))-.5);
   float lit=smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y);
-  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9,1.,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit);
+  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9,1.,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
  }
  color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
