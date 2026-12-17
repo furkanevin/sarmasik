@@ -58,6 +58,27 @@ export function sfx(name){
   src.connect(filt).connect(g);g.connect(master);g.connect(reverb)
   src.start(t,Math.random());src.stop(t+len)
  }
+ function tone(f,amp,len,delay=0,to=f,type='triangle'){
+  const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay
+  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len)
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+  o.connect(g);g.connect(master);g.connect(reverb);o.start(t);o.stop(t+len)
+ }
+ if(name==='button'){burst(3000,5,.3,.03);tone(820,.12,.06)}
+ if(name==='step'){burst(2600,6,.35,.04);tone(1240,.1,.12,.03,1300)}
+ if(name==='reject'){burst(160,1.5,.5,.18);tone(110,.18,.25,0,80,'sawtooth')}
+ if(name==='open'){for(let i=0;i<3;i++)burst(2200+i*300,6,.3,.05,i*.08);burst(400,2,.4,.3,.3)}
+ if(name==='rustle'){for(let i=0;i<6;i++)burst(2800+Math.random()*1500,1.5,.12,.12,i*.1)}
+ if(name==='snip'){burst(5200,4,.5,.04);burst(1900,3,.3,.08,.02)}
+ if(name==='tear'){for(let i=0;i<10;i++)burst(1800+Math.random()*2400,1.2,.25,.16,i*.05);burst(110,1,.9,.6,.45)}
+ if(name==='valve'){for(let i=0;i<4;i++)burst(900+i*80,14,.16,.22,i*.18,1.2)}
+ if(name==='spray'){burst(3000,.6,.7,1.4,0,.7,'highpass');burst(600,1,.4,1.2,.1)}
+ if(name==='drain'){burst(400,.8,.5,3.5,0,.5,'lowpass');burst(1500,1,.15,3,.2,.6)}
+ if(name==='hiss'){burst(6000,.7,.18,.9,0,.8,'highpass')}
+ if(name==='wire'){tone(420,.3,1.4,0,90,'sawtooth');burst(3500,8,.3,.06)}
+ if(name==='fall'){burst(140,1,1,.7);for(let i=0;i<6;i++)burst(2000+Math.random()*2000,1.2,.2,.14,.05+i*.07)}
+ if(name==='pin'){burst(4200,10,.3,.05);tone(1500,.08,.1,.01,1700)}
+ if(name==='pick'){burst(1400,2,.3,.1);burst(300,2,.25,.12,.05)}
  if(name==='latch'){burst(2400,6,.5,.05);burst(900,4,.4,.09,.06)}
  if(name==='creak'){for(let i=0;i<5;i++)burst(380+i*35,18,.16,.32,.1+i*.24,1.35);burst(140,2,.25,.5,1.2)}
  if(name==='shut'){burst(120,1.5,.9,.35);burst(1800,5,.35,.05,.02)}

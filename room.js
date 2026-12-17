@@ -152,12 +152,16 @@ place(0,-5,0,()=>{
 })
 const drawers=[new Map(),new Map()],drawerWood=solid(0x4a3524,0,.8)
 // Front door on the opposite wall
+const frontLeaf=new Map()
 place(0,4.84,pi,()=>{
- casing(1.65,3);box(oak,0,1.5,0,1.66,3,.16)
+ casing(1.65,3)
+ into(frontLeaf,()=>{
+ box(oak,0,1.5,0,1.66,3,.16)
  for(let k of [-1,1])for(let [y,h] of [[.54,.75],[1.86,1.62],[2.83,.19]])panel(oak,k*.375,y,.1,.64,h,.065)
  box(oak,.724,1.504,.119,.17,2.974,.097)
  knob(.72,1.16,.1675)
  box(brass,0,1.6,.18,.35,.076,.05);box(black,0,1.6,.21,.316,.038,.02)
+ })
 })
 // Stairs and landing in a sealed recess
 for(let i=0;i<16;i++){
@@ -313,6 +317,8 @@ function part(map,pivot,rot=0){
 }
 const door=[part(leaves[0],new V(-1.11,0,-4.83)),part(leaves[1],new V(1.11,0,-4.83))]
 const drawer=drawers.map(d=>part(d,new V(0,0,0)))
+// The front door swings on its hinge, on the side away from the knob.
+const frontDoor=part(frontLeaf,new V(.83,0,4.84))
 const journalPart=part(book,new V(3.25,.97,-1.055),-pi/2+.13)
 // The complete family photo, face up in the right-hand drawer.
 const photo=new T.Group(),front=new T.Mesh(new T.PlaneGeometry(.13,.092).rotateX(-pi/2),new T.MeshStandardMaterial({map:familyPhoto(-1),roughness:.55}))
@@ -336,7 +342,7 @@ light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)
-return {door,drawer,journal:journalPart,photo}
+return {door,drawer,journal:journalPart,photo,front:frontDoor}
 }
 
 

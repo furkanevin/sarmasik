@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {familyPhoto} from './photo.js'
+import {relief} from './symbols.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
 // çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
@@ -53,6 +54,8 @@ const GLASS=[
  {axis:'z',at:row(2)-HALF-.05,from:-HALF,to:HALF,beyond:-1},
 ]
 const SKIP={B3:['w','e'],B5:['n','s'],E:['w','n']}
+// B4'teki üç panel: [dal süpürgeliği aşıyor mu, alttan üste kabartmalar]. Cevap üçüncüde.
+const PANELS=[[false,['yaprak','damla','goz']],[false,['goz','yaprak','damla']],[true,['damla','goz','yaprak']]]
 
 export function house(scene){
  const groups=new Map()
@@ -168,6 +171,25 @@ export function house(scene){
  // Her kopyada aynı aile fotoğrafı; altı kişiden başka biri kesilip çıkarılmış.
  const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:familyPhoto(cut)}))
 
+ function branchPanel(over,order){
+  const map=canvasMap(256,512,(c,w,h)=>{
+   c.fillStyle='#7d6a45';c.fillRect(0,0,w,h);speckle(c,w,h,2200,'#5f4f3220','#a08a5c20')
+   c.strokeStyle='#5a4a2e';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10)
+   const base=h-58
+   // Dal: kökten tepeye kıvrılan sap, iki yana yapraklar
+   const stem=t=>[w*.5+Math.sin(t*5.2)*34*(1-t*.4),(over?h:base)-t*((over?h:base)-40)]
+   c.strokeStyle='#3a2c1a';c.lineWidth=11;c.beginPath()
+   for(let t=0;t<=1.001;t+=.02)c.lineTo(...stem(t));c.stroke()
+   for(let t=.12;t<.95;t+=.09){const [x,y]=stem(t),d=(Math.round(t*11)%2?1:-1)
+    c.fillStyle='#44522a';c.beginPath();c.ellipse(x+d*22,y-6,18,8,d*.6,0,7);c.fill()}
+   // Süpürgelik: dal ya arkasına girer ya da üzerinden geçer
+   c.fillStyle='#3e2c1b';c.fillRect(0,base,w,h-base);c.fillStyle='#5a412a';c.fillRect(0,base,w,7)
+   if(over){c.strokeStyle='#3a2c1a';c.lineWidth=11;c.beginPath();for(let y=base-6;y<=h;y+=4)c.lineTo(w*.5+Math.sin((1-(y-40)/(h-40))*5.2)*34,y);c.stroke()}
+   order.forEach((n,k)=>{const [x,y]=stem(.22+k*.27);relief(c,n,x,y,46)})
+  },false)
+  return solid(0xffffff,.85,{map})
+ }
+
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
  // döndürüldüğünde kapılarına göre aynı görünür.
  function local(r){
@@ -220,8 +242,9 @@ export function house(scene){
   }
   if(r.era===1950){
    L.box(prop,-3.6,-3.1,0,1.0,-1.0,.0);L.box(cloth,-2.9,-2.2,0,.9,.6,1.3)
-   // 1. bulmaca: kuzey duvarında birbirine benzeyen üç panel
-   for(const u of [-2.6,-1.4,-.2])L.onNorth(mark,u,1.0,.8,1.6)
+   // 1. bulmaca: kuzey duvarında birbirine benzeyen üç panel. İkisinde dal süpürgeliğin
+   // arkasına girer, üçüncüde üzerinden geçip döşemeye iner. Kabartmalar alttan üste okunur.
+   PANELS.forEach(([over,order],i)=>L.onNorth(branchPanel(over,order),[-2.6,-1.4,-.2][i],.82,.8,1.64))
   }
  }
  // B1: durmuş saat, antrenin kapısından bakınca görünür.
@@ -263,10 +286,9 @@ export function house(scene){
  roof.position.set(0,E.h,(E.z[0]+E.z[1])/2);roof.renderOrder=2;scene.add(roof)
  for(let x=E.x[0];x<=E.x[1]+.01;x+=1.2)box(frame,x-.03,x+.03,E.h,E.h+.06,E.z[0],E.z[1])
 
- // C: doğu duvarı boyunca tezgâh, makas kutusu, üç düğme, besleme çarkı
- block(prop,10.05,11.0,0,.9,-10.4,-7.4);box(mark,10.2,10.7,.9,1.12,-9.2,-8.6)
- for(const z of [-9.9,-9.6,-9.3])box(mark,10.96,11.0,1.2,1.32,z-.06,z+.06)
- add(new T.TorusGeometry(.22,.035,8,24).rotateY(Math.PI/2),metal,10.9,1.4,-11.5)
+ // C: doğu duvarı boyunca tezgâh. Makas kutusu, düğmeler ve besleme çarkı puzzles.js'te.
+ block(prop,10.05,11.0,0,.9,-10.4,-7.4)
+ box(metal,10.94,11.0,0,2.6,-11.56,-11.44)
  // D: saklanma dolabı (açılan kapaklı gövde) ve iğnenin durduğu masa
  for(const b of [[9.95,10,0,2.1,-1,0],[8.8,10,0,.05,-1,0],[8.8,10,2.05,2.1,-1,0],[8.8,10,0,2.1,-1,-.97],[8.8,10,0,2.1,-.03,0]])box(prop,...b)
  box(dark,9.3,9.95,1.82,1.84,-.97,-.03)
@@ -277,13 +299,13 @@ export function house(scene){
  block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
  // E: etrafı dolaşılabilen tezgâh, zehirli ana kök, kuzey camının önünde üç saksı
  block(prop,-.4,2.4,0,.9,-16.8,-15.8)
- add(new T.CylinderGeometry(.35,.6,4.2,10),root,-2.0,2.1,-18.6);obstacles.push([-2.6,-1.4,-19.2,-18.0])
- for(const [i,x] of [1.2,2.0,2.8].entries())add(new T.CylinderGeometry(.18,.13,.32+i*.02,12),prop,x,.17,-19.45)
+ // Ana kök ve saksılar puzzles.js'te: kök kesilir, saksılar elde çevrilir.
+ obstacles.push([-2.6,-1.4,-19.2,-18.0])
  // F: pompa, depo, cam boru, tahliye vanası, katilin servis kapısı (doğu dış duvarı)
  add(new T.CylinderGeometry(.5,.5,1.2,16),metal,5.8,.6,-17.4);obstacles.push([5.3,6.3,-17.9,-16.9])
  add(new T.CylinderGeometry(.9,.9,2.4,20),metal,9.6,1.2,-14.2);obstacles.push([8.7,10.5,-15.1,-13.3])
  add(new T.CylinderGeometry(.06,.06,4.6,10).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
- add(new T.TorusGeometry(.16,.03,8,24),metal,9.2,1.5,-19.82)
+ box(metal,9.17,9.23,0,1.5,-19.86,-19.8)
  box(solid(0x241a12,.7),10.98,11.02,0,2.1,-17.6,-16.6)
 
  // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
@@ -335,7 +357,7 @@ export function house(scene){
 
  return {labels,pillars,obstacles,curtain,cabinet:leaf,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
-  spots:{scissors:[10.15,10.75,.88,1.16,-9.25,-8.55],service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
+  spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }
 
 // Yürünebilir alan: oda dikdörtgenleri (oyuncu yarıçapı kadar içeride), açık geçitler

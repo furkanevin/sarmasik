@@ -4,16 +4,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080c0c;color:#fafaf3;font:600 clamp(11px,1vw,16px) 'Courier New',monospace;letter-spacing:.06em;overflow:hidden;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-#panel{position:absolute;bottom:9%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
+#panel{position:absolute;z-index:2;bottom:9%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
 button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #ffffff70;letter-spacing:.04em;padding:14px 24px;cursor:pointer;border-radius:3px}
 button:hover{background:#e3e7dd;color:#14211b}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
 #act.held{top:auto;bottom:4%;opacity:.8}
+#act i{display:inline-block;width:84px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638}
+#act s{display:block;height:100%;width:0;background:#f2f0e6;text-decoration:none}
+#notes{position:absolute;left:6%;top:12%;max-width:40%;padding:16px 22px;background:#0b0d0ce0;border:1px solid #f2f0e640;font:14px/1.5 Georgia;color:#e9e4d2}
+#notes h3{margin:0 0 8px;font:600 13px Arial;letter-spacing:.12em}#notes ol{margin:0;padding-left:20px}#notes li{margin:4px 0}
+#logged{position:absolute;right:5%;top:8%;font:600 12px Arial;letter-spacing:.08em;color:#f2f0e6c0;text-shadow:0 1px 3px #000}
+#fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 3s;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 16px Arial;letter-spacing:.3em;color:#d8d4c6}
+#fade.on{opacity:1}#fade p{letter-spacing:.1em;font-weight:400;opacity:.7}
 #act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
 </style>
 <div id="osd"></div>
-<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: G · Sarmaşık perdesini kaldır　 L · Oda etiketleri</p></div>
-<div id="hint"></div><div id="act"></div>
+<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim (kesmek için basılı tut)　 J · Kamera günlüğü　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: L · Oda etiketleri</p></div>
+<div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3>KAMERA GÜNLÜĞÜ</h3><ol></ol></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
 <script type="module" src="/main.js"></script></html>

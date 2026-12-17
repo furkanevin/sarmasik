@@ -2,14 +2,17 @@ import * as T from 'three'
 
 // Etkileşim çekirdeği: kameranın baktığı nesneyi bulur, ekranda "E · Aç" gibi bir ipucu
 // gösterir ve E'ye basılınca o nesnenin eylemini çalıştırır. Her nesne kendini bir
-// tanımla kaydeder: {targets, label(), use(), enabled?(), range?}.
+// tanımla kaydeder: {targets, label(), use(), enabled?(), range?, hold?()}.
+// hold() saniye döndürürse eylem E basılı tutulunca, çubuk dolunca olur (kesmek gibi).
+// Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
 export function interactions(cam,prompt){
  const items=[],ray=new T.Raycaster(),center=new T.Vector2()
- let current=null
+ let current=null,holding=null,progress=0,need=0
+ function stop(){if(holding){const h=holding;holding=null;h.release?.(progress);progress=0}}
  return {
   add(spec){items.push(spec);return spec},
   get current(){return current},
-  update(blocked){
+  update(blocked,dt=0){
    current=null
    if(!blocked){
     ray.setFromCamera(center,cam);ray.far=2.2
@@ -20,10 +23,27 @@ export function interactions(cam,prompt){
      if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
     }
    }
-   const text=current?current.label():''
-   if(prompt.dataset.text!==text){prompt.dataset.text=text;prompt.innerHTML=text?`<b>E</b>${text}`:''}
+   if(holding&&holding!==current)stop()
+   if(holding){
+    progress+=dt
+    if(progress>=need){const h=holding;holding=null;progress=0;h.use()}
+   }
+   const timed=current?.hold?.()>0
+   const text=current?current.label()+(timed?'|':''):''
+   if(prompt.dataset.text!==text){
+    prompt.dataset.text=text
+    prompt.innerHTML=text?`<b>E</b>${current.label()}${timed?'<i><s></s></i>':''}`:''
+   }
+   const bar=prompt.querySelector('s');if(bar)bar.style.width=(holding?progress/need*100:0)+'%'
   },
-  use(){current?.use()}
+  // E'ye basıldı
+  use(){
+   if(!current)return
+   const t=current.hold?.()
+   if(t>0){holding=current;need=t;progress=0;current.start?.()}else current.use()
+  },
+  // E bırakıldı
+  release:stop
  }
 }
 

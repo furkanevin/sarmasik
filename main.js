@@ -6,6 +6,7 @@ import {room} from './room.js'
 import {lens} from './lens.js'
 import {house,walkable} from './layout.js'
 import {interactions,proxy,motion,inspector} from './interact.js'
+import {puzzles} from './puzzles.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -33,7 +34,7 @@ document.onpointerlockchange=()=>{
  active=!!document.pointerLockElement
  inspecting=false;audio(active)
  panel.hidden=active;keys.clear();vx=vz=bob=0
- if(!active)btn.textContent='Devam et'
+ if(!active)btn.textContent=ended?'Yeniden oyna':'Devam et'
 }
 btn.onclick=async()=>{
  try {await renderer.domElement.requestPointerLock()}
@@ -50,19 +51,14 @@ function say(text,ms=3200){hint.textContent=text;clearTimeout(hide);hide=setTime
 onkeydown=e=>{
  if(e.repeat)return
  keys.add(e.code)
- if(e.code==='KeyE'&&active){if(held.holding){if(held.settled)held.drop()}else act.use()}
+ if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else act.use()}
+ if(e.code==='KeyJ')notes.hidden=!notes.hidden
  if(e.code==='KeyC'){comfort=!comfort;hint.textContent='Konfor modu '+(comfort?'açık':'kapalı');clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',1600)}
  if(e.code==='KeyH')osd.hidden=!osd.hidden
- // Kaba yerleşim: G sarmaşık perdesini kaldırır (kesme mekaniği bulmaca adımında gelecek),
- // L oda etiketlerini gizler.
- if(e.code==='KeyG'){
-  const on=!walk.open.has('curtain');on?walk.open.add('curtain'):walk.open.delete('curtain')
-  layout.curtain.visible=!on;renderer.shadowMap.needsUpdate=true
-  say(on?'Geçici: sarmaşık perdesi kaldırıldı':'Sarmaşık perdesi yerinde',2200)
- }
+ // Kaba yerleşim: L oda etiketlerini gizler.
  if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible
 }
-onkeyup=e=>keys.delete(e.code)
+onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')act.release()}
 // Antre keeps its hand-measured rules (stairs, cases, console, lamp table); every other
 // room, and the doorways between them, come from the layout in layout.js.
 let walk
@@ -84,7 +80,7 @@ function loop(){
  let impact=false
  if(active){
  time+=dt
- const free=!held.holding
+ const free=!held.holding&&!ended
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
  if(energy>=1)exhausted=false
@@ -111,7 +107,8 @@ function loop(){
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
- act.update(held.holding||!active)
+ act.update(held.holding||!active||ended,dt)
+ puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
  if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
  if(shadowsDirty){renderer.shadowMap.needsUpdate=true;shadowsDirty=false}
@@ -150,9 +147,6 @@ act.add({targets:[proxy(scene,[-1.15,1.15,0,3.45,-5.25,-4.8])],label:()=>glassDo
   if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
   glassDoor.toggle()
  }})
-// Dış kapı: kilitli. Asıl kilit bulmacası (üç pim) bulmaca adımında gelecek.
-act.add({targets:[proxy(scene,[-.85,.85,0,3,4.7,5])],label:()=>'Aç',
- use(){sfx('locked');say('Kilitli. Alt sürgüyü kalın bir kök tutuyor, kilitten üç boş pim sesi geliyor.')}})
 // Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
 act.add({targets:[parts.journal],label:()=>'İncele',
  use(){held.pick(parts.journal,{base:reading,distance:.5,
@@ -176,13 +170,30 @@ act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,
 const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
 moving.push(cabinet)
 act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
-// Henüz çözülemeyen engeller: ne gerektiğini söyler.
-act.add({targets:[proxy(scene,layout.spots.scissors)],label:()=>'Aç',
- use(){sfx('locked');say('Kilitli. Kapakta üç düğme ve bir yazı: “Döşemeyi aşan dalı kökten oku.”',4200)}})
-act.add({targets:[proxy(scene,layout.spots.curtain)],enabled:()=>layout.curtain.visible,label:()=>'Kes',
- use(){say('Çapraz lifli, iki boğumlu bir örgü. Kesmek için makas gerekiyor.')}})
+// Katilin servis kapısı: katil adımında kullanılacak.
 act.add({targets:[proxy(scene,layout.spots.service)],label:()=>'Aç',
  use(){sfx('locked');say('Dışarıdan sürgülü.')}})
+// Kamera günlüğü (J): oyuncunun gördüğü işaretler, ezberlemek zorunda kalmasın diye.
+const notes=document.querySelector('#notes'),seen=new Set()
+function note(text){
+ if(seen.has(text))return
+ seen.add(text);const li=document.createElement('li');li.textContent=text;notes.querySelector('ol').append(li)
+ osdNote()
+}
+let noteTimer
+function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
+// Çıkış: kapı açılır, görüntü kararır, kayıt süresi yazılır.
+let ended=false
+function finish(){
+ ended=true;keys.clear()
+ const m=Math.floor(time/60),sec=String(Math.floor(time%60)).padStart(2,'0')
+ const fade=document.querySelector('#fade');fade.querySelector('p').textContent=`Kayıt süresi ${m}:${sec}`
+ setTimeout(()=>fade.classList.add('on'),1600)
+ setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},5200)
+}
+const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,finish,dirty:()=>{shadowsDirty=true}})
+if(import.meta.env.DEV)window.puzzle=puzzle
+
 Promise.all([loaded,stackBooks(scene)]).then(()=>{
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})
