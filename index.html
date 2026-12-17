@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Sarmaşık — Antre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080c0c;color:#fafaf3;font:600 clamp(11px,1vw,16px) 'Courier New',monospace;letter-spacing:.06em;overflow:hidden;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#panel{position:absolute;bottom:9%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
+button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #ffffff70;letter-spacing:.04em;padding:14px 24px;cursor:pointer;border-radius:3px}
+button:hover{background:#e3e7dd;color:#14211b}
+p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
+#hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
+</style>
+<div id="osd"></div>
+<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 Sağ tık · İncele　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat</p></div>
+<div id="hint"></div>
+<script type="module" src="/main.js"></script></html>

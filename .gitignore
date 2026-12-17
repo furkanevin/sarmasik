@@ -1,0 +1,8 @@
+node_modules/
+dist/
+tmp/
+# Generated single-file build
+output/Sarmasik-Antre.html
+# Design document: contains watermarked stock reference images, kept private
+output/pdf/
+/Sarmasik.pdf

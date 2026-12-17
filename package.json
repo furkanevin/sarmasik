@@ -1,0 +1,23 @@
+{
+  "name": "korku",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node regression.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5386",
+    "build": "vite build",
+    "portable": "vite build && node portable.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright-core": "^1.66.0",
+    "three": "^0.187.0",
+    "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "jpeg-js": "^0.4.4"
+  }
+}
