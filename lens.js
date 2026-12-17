@@ -21,12 +21,13 @@ const meter=new T.WebGLRenderTarget(16,16,{depthBuffer:false})
 const hudCanvas=document.createElement('canvas'),hudCtx=hudCanvas.getContext('2d')
 const hudTex=new T.CanvasTexture(hudCanvas);hudTex.minFilter=hudTex.magFilter=T.NearestFilter;hudTex.generateMipmaps=false
 const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
-const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6}}
+const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6},door:{value:0}}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
 varying vec2 v;
 uniform sampler2D frame,depthTex,hud;
 uniform mat4 inv,world;
+uniform float door;
 uniform vec2 motion;
 uniform vec3 wb;
 uniform float clock,strength,expScale,hudOn,aspect;
@@ -73,8 +74,9 @@ void main(){
   vec3 l=s-vec3(-.48,2.55,-8.8);
   vec2 window=vec2(-.48,2.55)+l.xy*3.8/max(l.z,.01);
   vec2 bars=abs(fract(window/vec2(.54,.622)+vec2(.5,0.))-.5);
-  float lit=smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y);
-  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9,1.,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
+  // An open door lets the whole beam through: no glazing bars, no solid lower panels.
+  float lit=mix(smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y),1.,door);
+  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
  }
  color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
@@ -234,6 +236,7 @@ render(scene,t,comfort,exposure,shutter){
  plane.material=encoder
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 },
+door(open){u.door.value=open},
 // Exposed for calibration in the console.
 get metering(){return {reading,exposure:2**ev,wb:wb.toArray()}}
 }

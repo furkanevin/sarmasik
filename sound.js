@@ -45,3 +45,23 @@ export function foot(speed,stairs,side){
  hit(165,.91,.26,0);hit(102,.162,.19,0,true);hit(960,.145,.14,.013);hit(435,.29,.19,.076);hit(4200,.022,.19,.062)
  if(stairs||Math.random()<.19)hit(318,.023,.47,.073,true)
 }
+
+// Interaction sounds, synthesised like the footsteps: filtered noise bursts and short tones.
+export function sfx(name){
+ if(!ctx)return
+ const now=ctx.currentTime
+ function burst(f,q,amp,len,delay=0,sweep=1,type='bandpass'){
+  const src=ctx.createBufferSource(),filt=ctx.createBiquadFilter(),g=ctx.createGain(),t=now+delay
+  src.buffer=noise;filt.type=type;filt.Q.value=q
+  filt.frequency.setValueAtTime(f,t);filt.frequency.exponentialRampToValueAtTime(f*sweep,t+len)
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len)
+  src.connect(filt).connect(g);g.connect(master);g.connect(reverb)
+  src.start(t,Math.random());src.stop(t+len)
+ }
+ if(name==='latch'){burst(2400,6,.5,.05);burst(900,4,.4,.09,.06)}
+ if(name==='creak'){for(let i=0;i<5;i++)burst(380+i*35,18,.16,.32,.1+i*.24,1.35);burst(140,2,.25,.5,1.2)}
+ if(name==='shut'){burst(120,1.5,.9,.35);burst(1800,5,.35,.05,.02)}
+ if(name==='locked'){burst(700,3,.5,.12);burst(500,3,.45,.12,.16);for(let i=0;i<3;i++)burst(3200,9,.28,.04,.45+i*.22)}
+ if(name==='drawer'){burst(260,1.2,.35,.42,0,1.4,'lowpass');burst(1300,4,.12,.38,.02,.8)}
+ if(name==='page'){burst(5200,.8,.14,.22,0,.6,'highpass');burst(3000,1,.08,.18,.12)}
+}

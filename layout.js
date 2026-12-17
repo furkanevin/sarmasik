@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {familyPhoto} from './photo.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
 // çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
@@ -165,15 +166,7 @@ export function house(scene){
  const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
   mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
  // Her kopyada aynı aile fotoğrafı; altı kişiden başka biri kesilip çıkarılmış.
- const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:canvasMap(256,180,(c,w,h)=>{
-  c.fillStyle='#b8a27a';c.fillRect(0,0,w,h);c.fillStyle='#8a7550';c.fillRect(0,h*.62,w,h)
-  for(let k=0;k<6;k++){
-   const x=28+k*40,y=k<2?60:k<4?72:92,s=k<2?1:k<4?.9:.7
-   c.fillStyle='#4c3d2a';c.beginPath();c.arc(x,y,13*s,0,7);c.fill();c.fillRect(x-17*s,y+12*s,34*s,70*s)
-   if(k===cut){c.fillStyle='#e9e2d0';c.beginPath();c.moveTo(x-22,y-18);c.lineTo(x+20,y-22);c.lineTo(x+22,h);c.lineTo(x-20,h);c.fill()}
-  }
-  c.strokeStyle='#e8dfc8';c.lineWidth=10;c.strokeRect(0,0,w,h)
- },false)}))
+ const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:familyPhoto(cut)}))
 
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
  // döndürüldüğünde kapılarına göre aynı görünür.
@@ -274,8 +267,14 @@ export function house(scene){
  block(prop,10.05,11.0,0,.9,-10.4,-7.4);box(mark,10.2,10.7,.9,1.12,-9.2,-8.6)
  for(const z of [-9.9,-9.6,-9.3])box(mark,10.96,11.0,1.2,1.32,z-.06,z+.06)
  add(new T.TorusGeometry(.22,.035,8,24).rotateY(Math.PI/2),metal,10.9,1.4,-11.5)
- // D: saklanma dolabı ve iğnenin durduğu masa
- block(prop,8.8,10.0,0,2.1,-1.0,.0);block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
+ // D: saklanma dolabı (açılan kapaklı gövde) ve iğnenin durduğu masa
+ for(const b of [[9.95,10,0,2.1,-1,0],[8.8,10,0,.05,-1,0],[8.8,10,2.05,2.1,-1,0],[8.8,10,0,2.1,-1,-.97],[8.8,10,0,2.1,-.03,0]])box(prop,...b)
+ box(dark,9.3,9.95,1.82,1.84,-.97,-.03)
+ obstacles.push([8.8,10,-1,0])
+ const leaf=new T.Group();leaf.position.set(8.785,0,0)
+ const leafMesh=new T.Mesh(new T.BoxGeometry(.03,2.06,1).translate(0,1.05,-.5),prop);leafMesh.castShadow=leafMesh.receiveShadow=true
+ const pull=new T.Mesh(new T.BoxGeometry(.03,.14,.03).translate(-.03,1.05,-.88),metal);leaf.add(leafMesh,pull);scene.add(leaf)
+ block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
  // E: etrafı dolaşılabilen tezgâh, zehirli ana kök, kuzey camının önünde üç saksı
  block(prop,-.4,2.4,0,.9,-16.8,-15.8)
  add(new T.CylinderGeometry(.35,.6,4.2,10),root,-2.0,2.1,-18.6);obstacles.push([-2.6,-1.4,-19.2,-18.0])
@@ -334,7 +333,9 @@ export function house(scene){
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles,curtain}
+ return {labels,pillars,obstacles,curtain,cabinet:leaf,
+  // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
+  spots:{scissors:[10.15,10.75,.88,1.16,-9.25,-8.55],service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }
 
 // Yürünebilir alan: oda dikdörtgenleri (oyuncu yarıçapı kadar içeride), açık geçitler

@@ -9,8 +9,11 @@ button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #fff
 button:hover{background:#e3e7dd;color:#14211b}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
+#act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
+#act.held{top:auto;bottom:4%;opacity:.8}
+#act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
 </style>
 <div id="osd"></div>
-<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 Sağ tık · İncele　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: G · Geçitleri aç　 L · Oda etiketleri</p></div>
-<div id="hint"></div>
+<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: G · Sarmaşık perdesini kaldır　 L · Oda etiketleri</p></div>
+<div id="hint"></div><div id="act"></div>
 <script type="module" src="/main.js"></script></html>

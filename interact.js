@@ -1,0 +1,90 @@
+import * as T from 'three'
+
+// Etkileşim çekirdeği: kameranın baktığı nesneyi bulur, ekranda "E · Aç" gibi bir ipucu
+// gösterir ve E'ye basılınca o nesnenin eylemini çalıştırır. Her nesne kendini bir
+// tanımla kaydeder: {targets, label(), use(), enabled?(), range?}.
+export function interactions(cam,prompt){
+ const items=[],ray=new T.Raycaster(),center=new T.Vector2()
+ let current=null
+ return {
+  add(spec){items.push(spec);return spec},
+  get current(){return current},
+  update(blocked){
+   current=null
+   if(!blocked){
+    ray.setFromCamera(center,cam);ray.far=2.2
+    let best=Infinity
+    for(const it of items){
+     if(it.enabled&&!it.enabled())continue
+     const hit=ray.intersectObjects(it.targets,true)[0]
+     if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
+    }
+   }
+   const text=current?current.label():''
+   if(prompt.dataset.text!==text){prompt.dataset.text=text;prompt.innerHTML=text?`<b>E</b>${text}`:''}
+  },
+  use(){current?.use()}
+ }
+}
+
+// Raycast için görünmez kutu: birleşik oda geometrisinin içindeki nesneleri işaretler.
+export function proxy(scene,[x0,x1,y0,y1,z0,z1]){
+ const m=new T.Mesh(new T.BoxGeometry(x1-x0,y1-y0,z1-z0),new T.MeshBasicMaterial())
+ m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.visible=false;scene.add(m);m.updateMatrixWorld()
+ return m
+}
+
+// Açılıp kapanan parça: menteşe (dönme) ya da ray (kayma). Değer yumuşak bir eğriyle
+// 0 ile 1 arasında ilerler; move(e) her karede parçayı yerine koyar.
+export function motion({speed=1.4,move,onChange}){
+ const m={open:false,t:0,
+  toggle(){m.open=!m.open;onChange?.(m,'start')},
+  tick(dt){
+   const goal=m.open?1:0
+   if(m.t===goal)return false
+   m.t=goal>m.t?Math.min(goal,m.t+dt*speed):Math.max(goal,m.t-dt*speed)
+   move(m.t*m.t*(3-2*m.t))
+   if(m.t===goal)onChange?.(m,'end')
+   return true
+  }}
+ return m
+}
+
+// Elde inceleme: nesne yerinden kalkıp kameranın önüne gelir, fareyle her yöne döner,
+// bırakılınca yerine döner. base: nesnenin okunur durduğu yön (kameraya göre).
+export function inspector(cam){
+ let item=null,t=0,dir=0
+ const user=new T.Quaternion(),q=new T.Quaternion(),hold=new T.Vector3(),holdQ=new T.Quaternion()
+ const axisY=new T.Vector3(0,1,0),axisX=new T.Vector3(1,0,0)
+ return {
+  get holding(){return !!item},
+  get settled(){return !!item&&t===1},
+  pick(obj,{base=new T.Quaternion(),distance=.45,home,onStart,onEnd}={}){
+   if(item)return
+   item={obj,base,distance,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
+   obj.userData.homePos??=obj.position.clone();obj.userData.homeQuat??=obj.quaternion.clone()
+   user.identity();dir=1;onStart?.()
+  },
+  drop(){if(item)dir=-1},
+  rotate(dx,dy){
+   if(!item||t<1)return
+   user.premultiply(q.setFromAxisAngle(axisY,dx*.006)).premultiply(q.setFromAxisAngle(axisX,dy*.006))
+  },
+  // Kameranın bu karedeki pozundan sonra çağrılır. Hareket sürüyorsa true döner.
+  update(dt){
+   if(!item)return false
+   t=T.MathUtils.clamp(t+dir*dt*2.6,0,1)
+   const e=t*t*(3-2*t),h=item.home()
+   cam.updateMatrixWorld()
+   hold.set(0,-.02,-item.distance).applyMatrix4(cam.matrixWorld)
+   holdQ.copy(cam.quaternion).multiply(user).multiply(item.base)
+   item.obj.position.lerpVectors(h.pos,hold,e)
+   item.obj.quaternion.slerpQuaternions(h.quat,holdQ,e)
+   if(dir<0&&t===0){
+    item.obj.position.copy(h.pos);item.obj.quaternion.copy(h.quat)
+    const done=item.onEnd;item=null;dir=0;done?.()
+   }
+   return true
+  }
+ }
+}

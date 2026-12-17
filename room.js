@@ -4,6 +4,7 @@ import {growIvy} from './ivy.js'
 import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {familyPhoto,photoBack} from './photo.js'
 export function room(scene){
 let seed=453
 const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
@@ -25,11 +26,16 @@ let basis=new T.Matrix4()
 function place(x,z,rot,fn){
  const prev=basis;basis=new T.Matrix4().makeRotationY(rot).setPosition(x,0,z);fn();basis=prev
 }
+// Parts that move (door leaves, drawers, the journal) are collected into their own map
+// while sink is set; everything else is merged into the room per material.
+let sink=null
 function add(g,m,x,y,z,rx=0,ry=0,rz=0){
  g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);g.applyMatrix4(basis)
- if(!groups.has(m))groups.set(m,[])
- groups.get(m).push(g.index?g.toNonIndexed():g)
+ const to=sink??groups
+ if(!to.has(m))to.set(m,[])
+ to.get(m).push(g.index?g.toNonIndexed():g)
 }
+function into(map,fn){const prev=sink;sink=map;fn();sink=prev;return map}
 function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){
  const g=new T.BoxGeometry(w,h,d),a=g.attributes.uv
  let scale=m===floor?4:m===wall?2.9:m===ceil?4:m===oak?1.9:1.6
@@ -100,8 +106,8 @@ place(0,-5,0,()=>{
  box(wall,0,3.94,-.08,2.2,.92,.16)
  for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,0,y,d/2,2.2,h,d)
 })
-const glass=new T.ShaderMaterial({uniforms:{tex:{value:wall.map}},vertexShader:`
-varying vec2 v; void main(){v=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+const glass=new T.ShaderMaterial({uniforms:{tex:{value:wall.map},rest:{value:new T.Matrix4()}},vertexShader:`
+uniform mat4 rest;varying vec2 v; void main(){v=(rest*vec4(position,1.)).xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
 fragmentShader:`varying vec2 v;uniform sampler2D tex;
 void main(){float dirt=texture2D(tex,v*.54).r;
  dirt*=.78+1.85*texture2D(tex,v*vec2(2.7,.52)).r;
@@ -116,16 +122,24 @@ function casing(w,h){
  }
  for(let [dy,b,d] of [[.07,.15,.24],[.17,.05,.34],[.225,.07,.4]])box(trim,0,h+dy,d/2,w+.55+dy,b,d)
 }
+// Each leaf of the glass door is collected separately so it can swing on its hinge.
+// Pieces that used to span both leaves are split; the second half replays the same
+// random offset so every later texture offset stays as it was.
+const leaves=[new Map(),new Map()]
 place(0,-5,0,()=>{
  casing(2.2,3.45)
  // Recessed stops prevent the bright backlight leaking around the joinery.
  for(const k of [-1,1])box(black,k*1.17,1.76,-.138,.408,3.72,.09)
  box(black,0,3.57,-.138,2.37,.466,.09)
- box(black,0,.45,-.138,2.37,1.08,.09)
- box(glass,0,1.74,-.022,2.035,3.42,.02)
+ let s0=seed
+ into(leaves[0],()=>box(black,-.5925,.45,-.138,1.185,1.08,.09));seed=s0
+ into(leaves[1],()=>box(black,.5925,.45,-.138,1.185,1.08,.09))
+ s0=seed
+ into(leaves[0],()=>box(glass,-.50875,1.74,-.022,1.0175,3.42,.02));seed=s0
+ into(leaves[1],()=>box(glass,.50875,1.74,-.022,1.0175,3.42,.02))
  box(oak,0,3.432,.052,2.28,.119,.19)
- for(const x of [-1.051,0,1.051])box(oak,x,1.73,.022,.128,3.46,.143)
- for(let k of [-1,1]){
+ for(const x of [-1.051,0,1.051])into(leaves[x>0?1:0],()=>box(oak,x,1.73,.022,.128,3.46,.143))
+ for(let k of [-1,1])into(leaves[k>0?1:0],()=>{
  panel(oak,.55*k,.455,.065,1.08,.91,.112)
  for(let a of [.05,1.045,.55])box(oak,k*a,1.75,.064,a===.55?.045:.095,3.5,.14)
  for(let y of [.92,1.55,2.15,2.79,3.42])box(oak,.55*k,y,.06,1.1,y===2.79?.13:.06,.15)
@@ -133,9 +147,10 @@ place(0,-5,0,()=>{
  box(oak,k*.091,1.744,.109,.18,3.46,.102)
  box(trim,k*.178,1.749,.152,.018,3.46,.029)
  knob(k*.092,1.17,.16)
- }
+ })
  box(trim,0,.023,.07,2.2,.046,.34)
 })
+const drawers=[new Map(),new Map()],drawerWood=solid(0x4a3524,0,.8)
 // Front door on the opposite wall
 place(0,4.84,pi,()=>{
  casing(1.65,3);box(oak,0,1.5,0,1.66,3,.16)
@@ -186,8 +201,14 @@ place(3.8,0,-pi/2,()=>{
  for(let k of [-1,1]){
  let x=-1+k*.85
  for(let z of [.18,.64])lathe(oak,x,0,z,[[.065,0],[.055,.07],[.031,.18],[.041,.38],[.074,.49],[.043,.54],[.072,.6],[.072,.82]])
+ into(drawers[k>0?1:0],()=>{
  panel(oak,-1+k*.49,.735,.718,.95,.254,.028)
- ball(brass,-1+k*.49,.74,.811,.038)}
+ ball(brass,-1+k*.49,.74,.811,.038)
+ // The tray behind the front: plain boxes, no random offsets.
+ const cx=-1+k*.49
+ for(const [w,h,d,y,z,xo] of [[.86,.012,.3,.63,.55,0],[.012,.09,.3,.68,.55,-.43],[.012,.09,.3,.68,.55,.43],[.86,.09,.012,.68,.405,0]])
+  add(new T.BoxGeometry(w,h,d),drawerWood,cx+xo,y,z)
+ })}
  box(oak,-1,.746,.412,2,.28,.636);box(trim,-1,.911,.407,2.1,.082,.76)
  vase(-1.72,.42)
  tableLamp(2.78,.64)
@@ -196,7 +217,20 @@ place(3.8,0,-pi/2,()=>{
 seed=1002293325
 // Creeping tendrils
 const {vine,ivyMap}=growIvy({rand,add,surface})
-place(3.25,-1.055,-pi/2+.13,()=>journal({add,rand,leather,box,ivyMap}))
+// The journal is built in its own frame so it can be lifted and turned in the hand.
+const book=into(new Map(),()=>{
+ journal({add,rand,leather,box,ivyMap})
+ // Underside of the board: a maintenance stamp and a pencilled line, seen only when turned over.
+ const back=document.createElement('canvas');back.width=512;back.height=352
+ const b=back.getContext('2d');b.fillStyle='#3b2a1d';b.fillRect(0,0,512,352)
+ for(let i=0;i<3000;i++){b.fillStyle=i%2?'#2a1c1230':'#5a432f30';b.fillRect(Math.random()*512,Math.random()*352,2,2)}
+ b.strokeStyle='#9c8255';b.lineWidth=3;b.strokeRect(150,40,212,84);b.fillStyle='#9c8255';b.textAlign='center'
+ b.font='bold 22px Georgia';b.fillText('BAHÇE BAKIM',256,76);b.font='16px Georgia';b.fillText('SERVİS DEFTERİ · 4',256,104)
+ b.fillStyle='#d8c9a6';b.font='italic 26px Georgia'
+ b.fillText('Duvarlar gençleşiyorsa',256,232);b.fillText('doğru yoldasın.',256,268)
+ const bt=new T.CanvasTexture(back);bt.colorSpace=T.SRGBColorSpace;bt.anisotropy=8
+ add(new T.PlaneGeometry(.532,.363).rotateX(Math.PI/2).rotateY(Math.PI),new T.MeshStandardMaterial({map:bt,roughness:.7}),0,.9515,0)
+})
 point(0xffdaab,.75,2.94,1.768,-.62,1.75)
 place(0,-5,0,()=>{
  for(let i=0;i<24;i++)vine(1.33+rand()*2.35,4.4,.22,-rand()*.88,-rand()*3.61,0,.006+rand()*.023)
@@ -256,6 +290,37 @@ for(const [m,gs] of groups){
  const mesh=new T.Mesh(mergeGeometries(gs),m)
  mesh.castShadow=m!==glass&&m!==silk&&!noShadow.has(m);mesh.receiveShadow=true;scene.add(mesh)
 }
+// Moving parts. Geometry is shifted to the pivot; rest is the part's resting transform, so
+// the world-space stains on wood (and the glass dirt) stay glued to the part as it moves.
+function pin(m,rest){
+ if(m===glass){const g=glass.clone();g.uniforms.rest.value=rest.clone();return g}
+ if(!m.onBeforeCompile||![wall,floor,oak,trim].includes(m))return m
+ const n=m.clone(),base=m.onBeforeCompile
+ n.onBeforeCompile=sh=>{base(sh);sh.uniforms.rest={value:rest};sh.vertexShader='uniform mat4 rest;\n'+sh.vertexShader.replace('vRoom=position;','vRoom=(rest*vec4(position,1.)).xyz;')}
+ n.customProgramCacheKey=()=>'pinned'
+ return n
+}
+function part(map,pivot,rot=0){
+ const g=new T.Group();g.position.copy(pivot);g.rotation.y=rot;g.updateMatrixWorld()
+ const inv=new T.Matrix4().makeTranslation(-pivot.x,-pivot.y,-pivot.z)
+ for(const [m,gs] of map){
+  const geo=mergeGeometries(gs)
+  if(!rot)geo.applyMatrix4(inv);else geo.translate(0,-pivot.y,0)
+  const mesh=new T.Mesh(geo,pin(m,g.matrixWorld.clone()))
+  mesh.castShadow=m!==glass&&!noShadow.has(m);mesh.receiveShadow=true;g.add(mesh)
+ }
+ scene.add(g);return g
+}
+const door=[part(leaves[0],new V(-1.11,0,-4.83)),part(leaves[1],new V(1.11,0,-4.83))]
+const drawer=drawers.map(d=>part(d,new V(0,0,0)))
+const journalPart=part(book,new V(3.25,.97,-1.055),-pi/2+.13)
+// The complete family photo, face up in the right-hand drawer.
+const photo=new T.Group(),front=new T.Mesh(new T.PlaneGeometry(.13,.092).rotateX(-pi/2),new T.MeshStandardMaterial({map:familyPhoto(-1),roughness:.55}))
+const rear=new T.Mesh(new T.PlaneGeometry(.13,.092).rotateX(pi/2).rotateY(pi),new T.MeshStandardMaterial({map:photoBack(),roughness:.8}))
+rear.position.y=-.0006;photo.add(front,rear)
+// A slightly larger invisible target: a 13 cm photo is hard to centre in the frame.
+const grab=new T.Mesh(new T.BoxGeometry(.22,.05,.17),new T.MeshBasicMaterial());grab.visible=false;photo.add(grab);photo.position.copy(new V(-.51,.643,.6).applyMatrix4(new T.Matrix4().makeRotationY(-pi/2).setPosition(3.8,0,0)));photo.rotation.y=-pi/2+.2
+scene.add(photo)
 scene.add(new T.HemisphereLight(0xbfddeb,0x907862,.7))
 // Bounce from the moonlit floor patch: an upward-facing area light, so the stair soffit,
 // rails and ceiling pick up the window light without a hot spot on the boards.
@@ -271,6 +336,7 @@ light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)
+return {door,drawer,journal:journalPart,photo}
 }
 
 

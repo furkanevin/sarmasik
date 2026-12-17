@@ -1,10 +1,11 @@
 import * as T from 'three'
 import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
-import {audio,foot} from './sound.js'
+import {audio,foot,sfx} from './sound.js'
 import {room} from './room.js'
 import {lens} from './lens.js'
 import {house,walkable} from './layout.js'
+import {interactions,proxy,motion,inspector} from './interact.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -40,21 +41,24 @@ btn.onclick=async()=>{
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
 onmousemove=e=>{if(active){
+ if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
 }}
 let hide
+function say(text,ms=3200){hint.textContent=text;clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',ms)}
 onkeydown=e=>{
  if(e.repeat)return
  keys.add(e.code)
+ if(e.code==='KeyE'&&active){if(held.holding){if(held.settled)held.drop()}else act.use()}
  if(e.code==='KeyC'){comfort=!comfort;hint.textContent='Konfor modu '+(comfort?'açık':'kapalı');clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',1600)}
  if(e.code==='KeyH')osd.hidden=!osd.hidden
- // Kaba yerleşim: G cam kapıyı ve B–E sarmaşık perdesini geçilebilir yapar (kapı ve
- // kesme mekaniği kendi dallarında gelecek), L oda etiketlerini gizler.
+ // Kaba yerleşim: G sarmaşık perdesini kaldırır (kesme mekaniği bulmaca adımında gelecek),
+ // L oda etiketlerini gizler.
  if(e.code==='KeyG'){
-  const on=!walk.open.has('glass');for(const g of ['glass','curtain'])on?walk.open.add(g):walk.open.delete(g)
+  const on=!walk.open.has('curtain');on?walk.open.add('curtain'):walk.open.delete('curtain')
   layout.curtain.visible=!on;renderer.shadowMap.needsUpdate=true
-  hint.textContent=on?'Geçici: cam kapı ve sarmaşık perdesi geçilebilir':'Geçitler kapalı';clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',2200)
+  say(on?'Geçici: sarmaşık perdesi kaldırıldı':'Sarmaşık perdesi yerinde',2200)
  }
  if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible
 }
@@ -62,8 +66,13 @@ onkeyup=e=>keys.delete(e.code)
 // Antre keeps its hand-measured rules (stairs, cases, console, lamp table); every other
 // room, and the doorways between them, come from the layout in layout.js.
 let walk
+// Moving parts (an open door leaf) add temporary blockers. A blocker the player already
+// stands in is ignored, so a door swinging into them never traps them.
+const blockers=new Map()
+const inBlocker=(a,b,r=.3)=>[...blockers.values()].some(([x0,x1,z0,z1])=>a>x0-r&&a<x1+r&&b>z0-r&&b<z1+r)
 function clear(a,b){
- return antre(a,b)||walk.inside(a,b)||walk.passage(a,b)
+ if(!(antre(a,b)||walk.inside(a,b)||walk.passage(a,b)))return false
+ return inBlocker(x,z)||!inBlocker(a,b)
 }
 function antre(a,b){
  return !(a< -2.65&&b>2.48&&b<4.45)&&Math.abs(a)<3.43&&b>-4.42&&b<4.33&&!(a< -1.51&&b< -1.23)&&
@@ -75,7 +84,8 @@ function loop(){
  let impact=false
  if(active){
  time+=dt
- const a=+keys.has('KeyD')-keys.has('KeyA'),b=+keys.has('KeyS')-keys.has('KeyW')
+ const free=!held.holding
+ const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
  if(energy>=1)exhausted=false
  const run=keys.has('ShiftLeft')&&!exhausted&&(a||b)
@@ -99,15 +109,80 @@ function loop(){
  }
  const height=x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,1.72):0
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+  for(const m of moving)if(m.tick(dt))shadowsDirty=true
+ held.update(dt)
+ act.update(held.holding||!active)
+ prompt.classList.toggle('held',held.holding)
+ if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
+ if(shadowsDirty){renderer.shadowMap.needsUpdate=true;shadowsDirty=false}
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
  fx.stamp(time,getComputedStyle(osd).display!=='none')
  fx.render(scene,t,comfort,exposure,shutter)
  requestAnimationFrame(loop)
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
-room(scene)
+const parts=room(scene)
 const layout=house(scene)
 walk=walkable(layout)
+
+// Etkileşimler
+const prompt=document.querySelector('#act')
+const act=interactions(cam,prompt),held=inspector(cam),moving=[]
+let shadowsDirty=false
+const reading=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)
+// Cam kapı: iki kanat antreye doğru açılır. Açıkken kanatlar engel olur, geçit açılır.
+const glassDoor=motion({speed:.75,
+ move:e=>{parts.door[0].rotation.y=-1.66*e;parts.door[1].rotation.y=1.66*e;fx.door(e)},
+ onChange:(m,phase)=>{
+  if(phase==='start'){
+   sfx('latch');if(m.open)sfx('creak')
+   if(m.open){blockers.set('leafL',[-1.12,-.94,-4.86,-3.7]);blockers.set('leafR',[.94,1.12,-4.86,-3.7])}
+   else walk.open.delete('glass')
+  }
+  if(phase==='end'){
+   if(m.open)walk.open.add('glass')
+   else{blockers.delete('leafL');blockers.delete('leafR');sfx('shut')}
+  }
+ }})
+moving.push(glassDoor)
+act.add({targets:[proxy(scene,[-1.15,1.15,0,3.45,-5.25,-4.8])],label:()=>glassDoor.open?'Kapat':'Aç',
+ use(){
+  if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
+  glassDoor.toggle()
+ }})
+// Dış kapı: kilitli. Asıl kilit bulmacası (üç pim) bulmaca adımında gelecek.
+act.add({targets:[proxy(scene,[-.85,.85,0,3,4.7,5])],label:()=>'Aç',
+ use(){sfx('locked');say('Kilitli. Alt sürgüyü kalın bir kök tutuyor, kilitten üç boş pim sesi geliyor.')}})
+// Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
+act.add({targets:[parts.journal],label:()=>'İncele',
+ use(){held.pick(parts.journal,{base:reading,distance:.5,
+  onStart(){sfx('page');parts.journal.traverse(o=>o.castShadow=false);shadowsDirty=true},
+  onEnd(){sfx('page');parts.journal.traverse(o=>o.castShadow=true);shadowsDirty=true}})}})
+// Konsol çekmeceleri; sağdakinde eksiksiz aile fotoğrafı.
+const photoHome=parts.photo.position.clone(),photoQ=parts.photo.quaternion.clone()
+parts.drawer.forEach((d,k)=>{
+ const m=motion({speed:2.2,move:e=>{
+  d.position.x=-.32*e
+  if(k===1&&!held.holding)parts.photo.position.set(photoHome.x-.32*e,photoHome.y,photoHome.z)
+ },onChange:(m,phase)=>{if(phase==='start')sfx('drawer')}})
+ d.userData.motion=m;moving.push(m)
+ act.add({targets:[d],label:()=>m.open?'Kapat':'Aç',use:()=>m.toggle()})
+})
+act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,label:()=>'İncele',
+ use(){held.pick(parts.photo,{base:reading,distance:.3,
+  home:()=>({pos:new T.Vector3(photoHome.x+parts.drawer[1].position.x,photoHome.y,photoHome.z),quat:photoQ}),
+  onStart:()=>sfx('page'),onEnd:()=>sfx('page')})}})
+// Revirdeki dolap: saklanma yeri, şimdilik yalnızca açılır.
+const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
+moving.push(cabinet)
+act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
+// Henüz çözülemeyen engeller: ne gerektiğini söyler.
+act.add({targets:[proxy(scene,layout.spots.scissors)],label:()=>'Aç',
+ use(){sfx('locked');say('Kilitli. Kapakta üç düğme ve bir yazı: “Döşemeyi aşan dalı kökten oku.”',4200)}})
+act.add({targets:[proxy(scene,layout.spots.curtain)],enabled:()=>layout.curtain.visible,label:()=>'Kes',
+ use(){say('Çapraz lifli, iki boğumlu bir örgü. Kesmek için makas gerekiyor.')}})
+act.add({targets:[proxy(scene,layout.spots.service)],label:()=>'Aç',
+ use(){sfx('locked');say('Dışarıdan sürgülü.')}})
 Promise.all([loaded,stackBooks(scene)]).then(()=>{
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})
