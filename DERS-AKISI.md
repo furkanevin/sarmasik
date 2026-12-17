@@ -14,7 +14,7 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 1 | "Odaların genel yerleşim şablonunu oluştur", "altı odayı kur", "kaba yerleşimi yap" | Etiket `ders/01-alti-oda` (commit `b64bc9c`, dal `hazir/oda-yerlesimi`) | hazır |
 | 2 | "Sarı salonu labirente çevir", "ara odaları farklı dönemlerden yap", "labirenti kur" | Etiket `ders/02-labirent` (commit `8e51710`, dal `hazir/oda-yerlesimi`) | hazır |
 | 3 | "Etkileşim sistemini kur", "kapıları açılır yap", "kitabı elde çevirelim" | Etiket `ders/03-etkilesim` (commit `7d25e4e`, dal `hazir/etkilesim`) | hazır |
-| 4 | "Bulmacaları bağla" | Makas, vana, pimler, sayaç; yer tutucu nesnelerle | planlandı |
+| 4 | "Bulmacaları bağla", "makas kutusunu ve kilidi kur", "dış kapıdan çıkılabilsin" | Etiket `ders/04-bulmacalar` (commit `cb04891`, dal `hazir/bulmacalar`) | hazır |
 | 5 | "Katili ekle" | Bahçıvan: devriye, ses ve görüş kararları | planlandı |
 
 Yeni bir parça hazırlandıkça tabloya eklenir. Bir adım derste gösterilince durumu `derste gösterildi` olur.
@@ -92,6 +92,45 @@ Yeni bir parça hazırlandıkça tabloya eklenir. Bir adım derste gösterilince
 
 **Öğrencilere görev:** `act.add` ile odaya kendi incelenebilir nesnelerini eklesinler (bir mektup, bir anahtar). Arkasına kendi ipuçlarını yazsınlar.
 
+## 4 · Bulmacalar
+
+**Ne değişir.** Tasarım belgesinin 07. ve 08. sayfaları oynanır hale gelir. Çözüm sırası:
+
+1. **Ters büyüyen dal (B4 → C).**
+   - B4'te üç panel var. Yalnız üçüncüsünde dal süpürgeliğin üzerinden geçiyor ve alttan üste damla, göz, yaprak okunuyor.
+   - C'deki kutunun kapağında "Döşemeyi aşan dalı kökten oku" yazıyor. Duvardaki düğmelere o sırayla basılınca mandallar kalkıyor.
+   - Yanlış düğme yalnız o adımı reddediyor. Kutudan budama makası çıkıyor.
+2. **Basıncı düşür (C → F → E).**
+   - C'deki besleme çarkını ince bir dal tutuyor. Makasla kesmek için E'yi 0,8 sn basılı tutmak gerekiyor; erken bırakılırsa dal geri sarıyor. Ardından besleme kapatılıyor.
+   - F'deki levhada "Önce beslemeyi durdur, sonra suyu boşalt" yazıyor. Tahliye erken açılırsa su geri püskürüyor; vanayı kapatıp yeniden denemek gerekiyor.
+   - İbre sıfıra inince E'deki kökün dikenleri ve keseleri iniyor.
+3. **Son sürgü (E → A).**
+   - Basınç düşünce kök 2 sn'de kesiliyor. Antredeki kilit teli ve kapının dibindeki kök serbest kalıyor.
+   - E'deki saksılarda 1, 2 ve 3 çentik var; elde çevrilince diplerinde göz, yaprak ve damla görünüyor.
+   - Kapının yanındaki levhaya göz → yaprak → damla girilince üç pim kalkıyor.
+   - Birinci bulmacanın sırasını deneyen oyuncu, levhada beliren bir saksı kabartması görüyor.
+   - Dış kapı açılınca görüntü kararıyor; "KAYIT SONU" ve kayıt süresi çıkıyor.
+
+Ek olarak:
+- **Perde (E–B1):** Makasla iki boğumda kesiliyor, her boğum 1,2 sn. Tamamlanan boğum korunuyor. Perde çökünce kestirme açılıyor. G kısayolu kaldırıldı.
+- **Kamera günlüğü (J):** Görülen işaretler, kapak yazısı ve levhalar not olarak birikiyor.
+- **İpucu:** 100 sn ilerleme olmazsa günlük eksik ilişkiyi tarif ediyor (belgedeki ipucu sistemi).
+
+**Gösterim (yaklaşık 20 dk)**
+1. Önce/sonra görseli: `output/Bulmacalar-once-sonra.jpg`. Antrede değişen tek şey kapının solundaki kilit levhası ve sürgüdeki kök.
+2. PDF'in 07. sayfasını aç. Sınıfa yalnız ilk paragrafı oku, çözümü söyleme.
+3. Bir öğrenciye oynat. Hoca yalnızca şunu söylesin: "Kapı kilitli. Neden?" Öğrenci B4 panellerini ve kutu kapağını kendisi bağlasın.
+4. Tahliyeyi bilerek erken aç: geri püskürmeyi göster, "Oyun neden cezalandırmıyor da yeniden denetiyor?" diye sor.
+5. Kökü kesmeden kilide bas ("tel gergin"); kestikten sonra tekrar bas. Bilginin nereden geldiğini tahtaya ok olarak çiz: B4 → C → F → E → A.
+6. `puzzles.js`'i aç. `state` nesnesini ve bir bulmacanın `act.add` kaydını göster. `hold` ile basılı tutma süresinin nasıl tanımlandığını göster.
+
+**Anlatılacaklar**
+- Bulmaca zinciri: her çözüm bir sonrakinin aletini ya da bilgisini verir; oyuncu bildiği odalara yeni bir sebeple döner.
+- Adil bulmaca: ipucu çözümden önce görülür, yanlış deneme bilgi verir (geri püskürme, beliren kabartma), ezber gerekmez (kamera günlüğü).
+- Durum makinesi: `state` içindeki birkaç bayrak (makas, basınç, kök, pimler) bütün oyunu yönetir.
+
+**Öğrencilere görev:** Her grup kendi küçük bulmacasını tasarlasın: bir ipucu, bir kilit, bir ödül. Ödül var olan bir kapıyı açsın ya da bir not bıraksın.
+
 ---
 
 ## Derste söylenecek komutlar
@@ -110,9 +149,9 @@ Yan ekrandan okunmak için. Kalın başlıklar adımı gösterir; tırnak içind
 
 > Şimdi etkileşim sistemini kuralım. Oyuncu bir şeye baktığında ekranda "E ile aç" gibi küçük bir ipucu çıksın, E'ye basınca o şey olsun. Cam kapı menteşesinden gerçekten açılsın, açıkken içinden geçebilelim. Konsoldaki kitabı E ile elimize alalım; incelerken fareyle istediğimiz yöne döndürebilelim, ön yüzünü, arkasını, kenarını görebilelim. Arka kapağında bir ipucu olsun. Çekmeceler açılsın, birinin içinde incelenecek bir şey bulalım. Revirdeki dolabın kapağı açılsın. Kilitli kapılar da E'ye basınca neden açılmadığını söylesin, böylece oyuncu ne araması gerektiğini anlasın. Her etkileşimin kendi sesi olsun.
 
-### Adım 4 · Bulmacalar (henüz hazır değil)
+### Adım 4 · Bulmacalar
 
-> Tasarım belgesindeki bulmacaları bağlayalım. Atölyedeki makas kutusu üç düğmeli bir şifreyle açılsın, ipucu 50'ler odasındaki panellerde olsun. Makası alınca sera ile salon arasındaki sarmaşık perdesini kesebilelim. Pompa odasındaki vanayı çevirince seradaki köke su gitsin, kök gevşesin. Dış kapının kilidindeki üç pimi evin içinde bulalım; hepsi takılınca kapı açılsın. Her bulmaca bir öncekinden gelen bilgiyi kullansın, oyuncu sırayla ilerlesin. Şimdilik yer tutucu nesneler yeterli.
+> Tasarım belgesindeki üç bulmacayı birbirine bağlayalım, sonunda dış kapıdan çıkabilelim. Birincisi: 50'ler odasında birbirine benzeyen üç duvar paneli olsun, birinde dal süpürgeliğin üzerinden geçsin ve üstünde damla, göz, yaprak işaretleri olsun. Atölyedeki alet kutusu da üç düğmeyle o sırayla açılsın, içinden budama makası çıksın. İkincisi: makasla atölyedeki çarkı tutan ince dalı keselim, beslemeyi kapatalım, pompa odasında tahliyeyi açalım. Sırayı karıştırırsak su geri püskürsün. Basınç düşünce seradaki zehirli kökün dikenleri insin. Üçüncüsü: kökü kesince antredeki kilit serbest kalsın. Seradaki saksıların çentikleri ve diplerindeki işaretler kapının şifresini versin. Kesme işleri E'yi basılı tutarak olsun, perdeyi de makasla kesebilelim. Oyuncu gördüğü ipuçlarını bir kamera günlüğünden tekrar okuyabilsin. Takılırsa bir süre sonra küçük bir ipucu gelsin. Sonunda kapı açılsın, görüntü kararsın.
 
 ### Adım 5 · Katil (henüz hazır değil)
 
