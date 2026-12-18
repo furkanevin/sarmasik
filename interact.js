@@ -5,7 +5,7 @@ import * as T from 'three'
 // tanımla kaydeder: {targets, label(), use(), enabled?(), range?, hold?()}.
 // hold() saniye döndürürse eylem E basılı tutulunca, çubuk dolunca olur (kesmek gibi).
 // Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
-export function interactions(cam,prompt){
+export function interactions(cam,prompt,walls=[]){
  const items=[],ray=new T.Raycaster(),center=new T.Vector2()
  let current=null,holding=null,progress=0,need=0
  function stop(){if(holding){const h=holding;holding=null;h.release?.(progress);progress=0}}
@@ -22,6 +22,8 @@ export function interactions(cam,prompt){
      const hit=ray.intersectObjects(it.targets,true)[0]
      if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
     }
+    // Duvar ya da cam önündeyse hedef sayılmaz: E duvarın arkasındakine uzanmasın.
+    if(current){ray.far=best-.02;if(ray.intersectObjects(walls,false).length)current=null}
    }
    if(holding&&holding!==current)stop()
    if(holding){

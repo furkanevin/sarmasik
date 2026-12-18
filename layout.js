@@ -1,7 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {familyPhoto} from './photo.js'
-import {relief} from './symbols.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
 // çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
@@ -54,8 +53,14 @@ const GLASS=[
  {axis:'z',at:row(2)-HALF-.05,from:-HALF,to:HALF,beyond:-1},
 ]
 const SKIP={B3:['w','e'],B5:['n','s'],E:['w','n']}
-// B4'teki üç panel: [dal süpürgeliği aşıyor mu, alttan üste kabartmalar]. Cevap üçüncüde.
-const PANELS=[[false,['yaprak','damla','goz']],[false,['goz','yaprak','damla']],[true,['damla','goz','yaprak']]]
+// 1. bulmaca: her on yılın saati başka bir saatte durmuş. Çerçevenin malzemesi, atölyedeki
+// kutunun kadranlarıyla aynı; oyuncu kadranı malzemesinden tanır, rakamı saatten okur.
+// İkiz hücreler aynı on yıldan olduğu için saatleri de aynı.
+export const CLOCKS={
+ 1950:{hour:7,rim:0x3a2216,rough:.35,metal:0,name:'koyu bakalit'},
+ 1970:{hour:2,rim:0xd06a1c,rough:.4,metal:0,name:'turuncu'},
+ 1990:{hour:9,rim:0x6c7075,rough:.55,metal:0,name:'gri'},
+ 2010:{hour:3,rim:0xf0f0ea,rough:.22,metal:0,name:'beyaz'}}
 
 export function house(scene){
  const groups=new Map()
@@ -164,30 +169,28 @@ export function house(scene){
   box(plenum,x0-.1,x1+.1,y+.04,y+.1,z0-.1,z1+.1)
  }
 
- const obstacles=[],pillars=[]
+ const obstacles=[],pillars=[],clocks=[]
  const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
  const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
   mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
  // Her kopyada aynı aile fotoğrafı; altı kişiden başka biri kesilip çıkarılmış.
  const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:familyPhoto(cut)}))
 
- function branchPanel(over,order){
-  const map=canvasMap(256,512,(c,w,h)=>{
-   c.fillStyle='#7d6a45';c.fillRect(0,0,w,h);speckle(c,w,h,2200,'#5f4f3220','#a08a5c20')
-   c.strokeStyle='#5a4a2e';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10)
-   const base=h-58
-   // Dal: kökten tepeye kıvrılan sap, iki yana yapraklar
-   const stem=t=>[w*.5+Math.sin(t*5.2)*34*(1-t*.4),(over?h:base)-t*((over?h:base)-40)]
-   c.strokeStyle='#3a2c1a';c.lineWidth=11;c.beginPath()
-   for(let t=0;t<=1.001;t+=.02)c.lineTo(...stem(t));c.stroke()
-   for(let t=.12;t<.95;t+=.09){const [x,y]=stem(t),d=(Math.round(t*11)%2?1:-1)
-    c.fillStyle='#44522a';c.beginPath();c.ellipse(x+d*22,y-6,18,8,d*.6,0,7);c.fill()}
-   // Süpürgelik: dal ya arkasına girer ya da üzerinden geçer
-   c.fillStyle='#3e2c1b';c.fillRect(0,base,w,h-base);c.fillStyle='#5a412a';c.fillRect(0,base,w,7)
-   if(over){c.strokeStyle='#3a2c1a';c.lineWidth=11;c.beginPath();for(let y=base-6;y<=h;y+=4)c.lineTo(w*.5+Math.sin((1-(y-40)/(h-40))*5.2)*34,y);c.stroke()}
-   order.forEach((n,k)=>{const [x,y]=stem(.22+k*.27);relief(c,n,x,y,46)})
+ // Duvar saati: on yılın malzemesinden çerçeve, tam bir saatte durmuş akrep, 12'de yelkovan.
+ const clockMats={}
+ for(const [era,c] of Object.entries(CLOCKS)){
+  const face=canvasMap(256,256,(x,w,h)=>{
+   x.fillStyle=era==='1950'?'#e8dcc0':era==='1970'?'#f1e6cf':'#f4f4f0';x.beginPath();x.arc(128,128,124,0,7);x.fill()
+   x.strokeStyle='#1d1b18';x.fillStyle='#1d1b18';x.textAlign='center';x.textBaseline='middle'
+   x.font=era==='1950'?'bold 30px Georgia':era==='1970'?'bold 32px Arial':'28px Arial'
+   for(let k=1;k<=12;k++){const a=k/12*Math.PI*2-Math.PI/2
+    x.lineWidth=k%3?3:7;x.beginPath();x.moveTo(128+Math.cos(a)*112,128+Math.sin(a)*112);x.lineTo(128+Math.cos(a)*(k%3?100:92),128+Math.sin(a)*(k%3?100:92));x.stroke()
+    if(k%3===0)x.fillText(String(k),128+Math.cos(a)*74,128+Math.sin(a)*74)}
+   const hand=(a,len,wid)=>{x.lineWidth=wid;x.lineCap='round';x.beginPath();x.moveTo(128-Math.cos(a)*14,128-Math.sin(a)*14);x.lineTo(128+Math.cos(a)*len,128+Math.sin(a)*len);x.stroke()}
+   hand(c.hour/12*Math.PI*2-Math.PI/2,58,10);hand(-Math.PI/2,92,6)
+   x.beginPath();x.arc(128,128,9,0,7);x.fill()
   },false)
-  return solid(0xffffff,.85,{map})
+  clockMats[era]={rim:solid(c.rim,c.rough,{metalness:c.metal}),face:solid(0xffffff,.5,{map:face})}
  }
 
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
@@ -197,6 +200,12 @@ export function house(scene){
   const at=(u,v)=>[cx+u*c+v*s,cz-u*s+v*c]
   return {
    at,
+   // Kuzey duvarına saat (yüzü yerel +v yönüne bakar)
+   clock(era,u,y){
+    const [x,z]=at(u,-HALF+.04),m=clockMats[era]
+    add(new T.CylinderGeometry(.2,.2,.06,32).rotateX(Math.PI/2).rotateY(r.rot),m.rim,x,y,z)
+    const [fx,fz]=at(u,-HALF+.0705);add(new T.CircleGeometry(.175,32).rotateY(r.rot),m.face,fx,y,fz)
+   },
    // Yerel kutu: köşeleri dönüştürüp dünya kutusuna çevirir (dönüşler 90°'nin katı).
    box(m,u0,u1,y0,y1,v0,v1,solidFoot=true){
     const [ax,az]=at(u0,v0),[bx,bz]=at(u1,v1)
@@ -222,6 +231,7 @@ export function house(scene){
    box(era.wall,x-PILLAR/2,x+PILLAR/2,0,r.h,z-PILLAR/2,z+PILLAR/2,.5)
   }
   L.onNorth(frame,2.2,1.55,.7,.52,.02)
+  L.clock(r.era,-1.45,2.0);clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.06),stand:L.at(-1.45,-HALF+1.4)})
   L.onNorth(photos[r.cut],2.2,1.55,.62,.44,.03)
   const [lx,lz]=L.at(0,0)
   if(era.tiles)for(const v of [-2.7,0,2.7])L.box(lamp,-.78,-.18,r.h-.01,r.h+.005,v-.6,v+.6,false)
@@ -242,13 +252,9 @@ export function house(scene){
   }
   if(r.era===1950){
    L.box(prop,-3.6,-3.1,0,1.0,-1.0,.0);L.box(cloth,-2.9,-2.2,0,.9,.6,1.3)
-   // 1. bulmaca: kuzey duvarında birbirine benzeyen üç panel. İkisinde dal süpürgeliğin
-   // arkasına girer, üçüncüde üzerinden geçip döşemeye iner. Kabartmalar alttan üste okunur.
-   PANELS.forEach(([over,order],i)=>L.onNorth(branchPanel(over,order),[-2.6,-1.4,-.2][i],.82,.8,1.64))
   }
  }
- // B1: durmuş saat, antrenin kapısından bakınca görünür.
- add(new T.CylinderGeometry(.19,.19,.05,28).rotateX(Math.PI/2),solid(0xe9e2cc,.5),-1.45,2.0,ROOMS.B1.z[0]+.04)
+ // B1'in saati antrenin kapısından bakınca görünür: saat motifi ilk dakikada kurulur.
 
  // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
@@ -355,7 +361,7 @@ export function house(scene){
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles,curtain,cabinet:leaf,
+ return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

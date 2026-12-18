@@ -119,12 +119,17 @@ function loop(){
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
 const parts=room(scene)
+const before=new Set(scene.children)
 const layout=house(scene)
+// Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri
+// (Işın tek yüzlü duvarı arkasından görmez; bu yüzden iki yüzlü, sahnede olmayan kopyalar.)
+const wallSide=new T.MeshBasicMaterial({side:T.DoubleSide})
+const walls=scene.children.filter(o=>o.isMesh&&!before.has(o)).map(o=>{const m=new T.Mesh(o.geometry,wallSide);o.updateMatrixWorld();m.matrixWorld.copy(o.matrixWorld);return m})
 walk=walkable(layout)
 
 // Etkileşimler
 const prompt=document.querySelector('#act')
-const act=interactions(cam,prompt),held=inspector(cam),moving=[]
+const act=interactions(cam,prompt,walls),held=inspector(cam),moving=[]
 let shadowsDirty=false
 const reading=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)
 // Cam kapı: iki kanat antreye doğru açılır. Açıkken kanatlar engel olur, geçit açılır.
@@ -150,7 +155,7 @@ act.add({targets:[proxy(scene,[-1.15,1.15,0,3.45,-5.25,-4.8])],label:()=>glassDo
 // Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
 act.add({targets:[parts.journal],label:()=>'İncele',
  use(){held.pick(parts.journal,{base:reading,distance:.5,
-  onStart(){sfx('page');parts.journal.traverse(o=>o.castShadow=false);shadowsDirty=true},
+  onStart(){sfx('page');parts.journal.traverse(o=>o.castShadow=false);shadowsDirty=true;note('Günlük: “Bir sonraki denemede önce beslemeyi kes.”')},
   onEnd(){sfx('page');parts.journal.traverse(o=>o.castShadow=true);shadowsDirty=true}})}})
 // Konsol çekmeceleri; sağdakinde eksiksiz aile fotoğrafı.
 const photoHome=parts.photo.position.clone(),photoQ=parts.photo.quaternion.clone()
