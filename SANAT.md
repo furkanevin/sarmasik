@@ -37,3 +37,11 @@ Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yaln
 `service-kit.js` ve `service-rooms.js` atölye, revir ve pompanın malzemelerini ve nesnelerini oluşturur. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
 
 `#odalar` önizlemesinde 7 atölyeye, 8 revire, 9 pompa odasına götürür. `npm run test:odalar` yakın planları ve yerleşimi kontrol eder. `npm run test:asi` geçitlerden bulmacalara yürünebildiğini ve oyunun tamamlanabildiğini sınar.
+
+# Sera ve oda turu
+
+`greenhouse.js` demir çatı makaslarını, camın arkasındaki gökyüzünü, ekim tezgâhını, fideleri ve gövdelere gömülen ipuçlarını kurar. Giriş ve camların yerleri korunur. Üç gövde aynı söğüt kabuğu malzemesini kullanır. Kökler ve ipuçları kendi gövdesine bağlıdır. Kesilen gövdenin yerine kütük ve etkileşimli kutu gelir.
+
+`output/hazir/Odalar.html` içinde üst sıradaki 1–6 salonları, 7 atölyeyi, 8 reviri, 9 pompa odasını ve 0 serayı açar. L ile oda adları gösterilir. Oyun normal başladığında doğrudan geçiş kısayolları kapalıdır.
+
+`npm run test:odalar -- --video` 29 sabit açıdan sonra kapı, atölye, revir, pompa ve sera rotalarında 48’er kare üretir. Kamera yükseklik salınımıyla hareket ederken sabit pozlamada beyaza yakın alanı ve kareler arasındaki ortalama parlaklık farkını ölçer. Test her kamera konumunda yürünebilir alanı denetler. Kayıtlar `tmp/odalar` dizinine yazılır.
