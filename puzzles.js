@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
 import {PAINTINGS} from './photo.js'
-import {samples} from './graft.js'
+import {scar,describe} from './graft.js'
+import {placeCards} from './graft-cards.js'
 import {graftLock} from './graft-lock.js'
 import {makeTin,bark,growth} from './tin.js'
 
@@ -15,7 +16,7 @@ import {makeTin,bark,growth} from './tin.js'
 //          dibinde teneke kutu, yanında demir kollu bank. Dönem tabloları aynı köşede fidanın
 //          büyüyüp bankı yuttuğunu gösterir. Serada birbirine benzeyen üç kök var; doğrusu
 //          bankın demir koluyla ve pirinç halkayla tanınır. Yanlış kök gürültüyle yeniden kapanır.
-//          Kutunun aşı kilidi, tablolardaki örnekleri izleyen kesintisiz bir reçine yolu ister.
+//          Kutunun dört pimi ayrı yerlerdeki kartlarda. Tutan aşının izi sonraki kayıtta da var.
 // Perde (E–B1) makasla iki boğumda kesilir: isteğe bağlı kestirme.
 export function puzzles(g){
  const {scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,dirty}=g
@@ -157,10 +158,7 @@ export function puzzles(g){
  }})
  // Dönem tabloları: aynı köşe, fidan on yıllar boyunca büyür.
  for(const c of layout.paintings)act.add({targets:[onWall(c,.5,1.05,1.85)],label:()=>'İncele',use(){
-  const painting=PAINTINGS[c.era],sample=samples[painting.stage]
-  graft.remember(sample)
-  const t=painting.text+' Camın altında '+sample.year+' tarihli bir örnek var, '+sample.name+'.'
-  say(t,6200);note(t)}})
+  const t=PAINTINGS[c.era].text;say(t,5200);note(t)}})
  // Serada üç kök. Her birinin gövdesine bir şey gömülü; tablolar hangisinin 1957'nin fidanı olduğunu söyler.
  const KINDS=['kova','fidan','kova ağzı']
  const trunkMat=mat(0xffffff,.94,{map:canvas(768,1024,bark)})
@@ -209,6 +207,7 @@ export function puzzles(g){
  const stump=mesh(new T.CylinderGeometry(.55,.62,.5,18),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
  const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving)
+ const updateDrawerCard=placeCards(g,graft,{mesh,mat,tube,canvas,progress,onChange(){lidFace.needsUpdate=true}})
  let inspectingLock=false
  let hissAt=0
  for(const R of roots){
@@ -232,8 +231,8 @@ export function puzzles(g){
     R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
     stump.visible=tin.visible=true;dirty()
     frontRoot.userData.retract=true
-    say('Kütüğün içinde bir kutu var. Kapaktaki oluklara reçine doluyor.',4600)
-    note('E · Fidanın içinden teneke kutu çıktı. Kapağında dört halka, ortasında bir tohum var.')
+    say('Kütüğün içinde bir kutu var. Taze kesitte iki koyu iz görünüyor.',4600)
+    note('Sera · Bugünkü kesitte '+describe(scar)+'. Kutunun dört köşesinde pirinç pim yuvaları var.')
    }})
  }
  act.add({targets:[tin,stump],enabled:()=>state.root&&!state.unlocked,label:()=>'Aşı kilidini incele',use:()=>graft.show()})
@@ -309,6 +308,7 @@ export function puzzles(g){
 
  return {state,lock:graft,
   update(dt,t,player){
+   updateDrawerCard()
    graft.update(dt)
    if(inspectingLock&&!graft.active)lidFace.needsUpdate=true
    inspectingLock=graft.active

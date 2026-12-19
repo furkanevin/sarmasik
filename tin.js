@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {scar,specimen} from './graft.js'
 
 // Kilit ve anahtar, kesilince açığa çıkan kütüğün üstünde kalır.
 export function makeTin(parent,face,mesh,mat,motion,moving){
@@ -38,7 +39,7 @@ export function makeTin(parent,face,mesh,mat,motion,moving){
 
 export function growth(c,w,h){
  c.fillStyle='#bf925b';c.fillRect(0,0,w,h)
- c.translate(w*.49,h*.48)
+ c.save();c.translate(w*.49,h*.48)
  for(let i=1;i<53;i++){
   c.beginPath()
   for(let j=0;j<=128;j++){
@@ -47,6 +48,9 @@ export function growth(c,w,h){
   }
   c.strokeStyle=i%4?'#502c1990':'#edd09e99';c.lineWidth=i%4?1:3;c.stroke()
  }
+ c.restore()
+ c.translate(w/2,h/2);c.rotate(.58)
+ scar.forEach((mark,i)=>specimen(c,mark,100*i-50,185,74,'#351b0f','#dba969'))
 }
 
 // Dalgalı lifler ve kabuk çatlakları. Aynı kabuk üç ağacı da sarar.

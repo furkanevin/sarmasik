@@ -180,8 +180,8 @@ parts.drawer.forEach((d,k)=>{
 act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,label:()=>'İncele',
  use(){held.pick(parts.photo,{base:reading,distance:.3,
   home:()=>({pos:new T.Vector3(photoHome.x+parts.drawer[1].position.x,photoHome.y,photoHome.z),quat:photoQ}),
-  onStart(){sfx('page');note('Ağustos 1957. Pirinç halkalı saksının dibinde teneke kutu, sağda demir kollu bank. Fotoğrafın arkasında dört halka ve “İlk yıl, ağacın özünde.”')},onEnd:()=>sfx('page')})}})
-// Revirdeki dolap: saklanma yeri, şimdilik yalnızca açılır.
+  onStart(){sfx('page');note('Ağustos 1957. Saksının dibinde teneke kutu, sağda demir kollu bank. Fotoğrafın arkasında “İlk yıl özde. Tutan aşı bir sonraki kayıtta da iz bırakır.”')},onEnd:()=>sfx('page')})}})
+// Revirdeki dolap, kapak açıldıktan sonra aşı kartına erişim verir.
 const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
 moving.push(cabinet)
 act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
@@ -208,7 +208,7 @@ function finish(){
  setTimeout(()=>fade.classList.add('on'),1600)
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},5200)
 }
-const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,finish,dirty:()=>{shadowsDirty=true}})
+const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
 Promise.all([loaded,stackBooks(scene)]).then(()=>{

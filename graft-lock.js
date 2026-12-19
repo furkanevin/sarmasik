@@ -1,7 +1,7 @@
-import {rings,trace,wrap,card,specimen,latch} from './graft.js'
+import {rings,trace,wrap,samples,specimen,teeth} from './graft.js'
 
-const step=Math.PI/4,base=69,width=83
-const start=[2,6,1,3]
+const step=2*Math.PI/teeth,base=69,width=83
+const start=[5,9,11,2]
 function disc(c,r,fill,stroke,line=1){
  c.beginPath();c.arc(0,0,r,0,2*Math.PI)
  if(fill){c.fillStyle=fill;c.fill()}
@@ -30,7 +30,7 @@ function cover(){
   c.beginPath();c.roundRect(-inset,-inset,inset*2,inset*2,49);c.strokeStyle=color;c.lineWidth=3;c.stroke()
  }
  for(let k=0;k<4;k++){
-  screw(c,404,404,19)
+  discSocket(c)
   for(let j=0;j<3;j++){
    c.strokeStyle='#baa06a80';c.lineWidth=2;c.beginPath();c.arc(432,432,74+j*9,Math.PI,1.5*Math.PI);c.stroke()
   }
@@ -44,7 +44,7 @@ function cover(){
   c.fillRect(-1.5,-427,3,i%12?7:12);c.rotate(Math.PI/48)
  }
  // Mandal, sağ kenarda.
- c.rotate(latch*step)
+ c.rotate(Math.PI/2)
  c.fillStyle='#211f15';c.strokeStyle='#dfbd7e';c.lineWidth=3
  c.beginPath();c.roundRect(-41,-470,82,64,9);c.fill();c.stroke()
  for(const x of [-29,29])screw(c,x,-447,6)
@@ -60,6 +60,12 @@ function cover(){
   c.fillRect(random()*960,random()*960,1+random()**8*26,random()*2)
  }
  return canvas
+}
+
+function discSocket(c){
+ c.save();c.translate(404,404)
+ disc(c,32,'#111612','#977644',4);disc(c,22,'#030605','#4e3622',3)
+ c.restore()
 }
 
 function channel(c,r,shift,mark,wet){
@@ -80,9 +86,16 @@ function channel(c,r,shift,mark,wet){
  c.restore()
 }
 
-function dial(c,plate,angles,selected,result,failed=false){
+function dial(c,plate,angles,selected,pins,result,failed=false){
  c.save();c.translate(480,480)
  c.drawImage(plate,-480,-480)
+ for(const s of samples){
+  if(pins.has(s.year))screw(c,404,404,23)
+  c.rotate(Math.PI/2)
+ }
+ // Çevresel kanal farklı çıkışlardan gelen reçineyi toplar.
+ disc(c,406,null,'#15120e',11)
+ disc(c,406,null,result?.connected?'#ffca57':'#816338',5)
  const brass=alloy(c,395,['#b19055','#644418','#b39663','#674523','#3c2f1e','#987341'])
  const bronze=alloy(c,370,['#37392a','#927044','#382b1a','#645036','#263832'])
  for(let i=rings.length-1;i>=0;i--){
@@ -92,12 +105,12 @@ function dial(c,plate,angles,selected,result,failed=false){
   disc(c,r+width-7,null,active?'#fff1b1':'#c3a16d',active?5:1.5)
   disc(c,r+7,null,active?'#ffdd87':'#2b2415',active?4:2)
   c.save();c.rotate(angles[i]*step)
-  for(let n=0;n<64;n++){
+  for(let n=0;n<teeth*8;n++){
    c.fillStyle=n%8?'#1e1a157a':'#e1c792'
    c.fillRect(-1.5,-r-15,3,n%8?5:11);c.rotate(step/8)
   }
   for(const [n,[mark,shift]] of rings[i].entries()){
-   channel(c,r,shift,mark,result.path[i]===n)
+   channel(c,r,shift,mark,result?.path[i]===n)
    c.rotate(2*step)
   }
   c.restore()
@@ -111,8 +124,8 @@ function dial(c,plate,angles,selected,result,failed=false){
  amber.addColorStop(0,'#fffbd9');amber.addColorStop(.38,'#f3b535');amber.addColorStop(.9,'#a44b10');amber.addColorStop(1,'#442409')
  disc(c,45,amber,'#e7bd7c',3)
  c.fillStyle='#5f3310';c.fill(new Path2D('M0 27 Q-31 10 0 -26 Q31 10 0 27'))
- c.rotate(latch*step);c.translate(0,-419)
- disc(c,14,failed?'#e85829':result.connected?'#ffcf4d':'#0a100f','#a17b43',3)
+ c.rotate(Math.PI/2);c.translate(0,-419)
+ disc(c,14,failed?'#e85829':result?.connected?'#ffcf4d':'#0a100f','#a17b43',3)
  c.restore()
 }
 
@@ -120,34 +133,34 @@ function dial(c,plate,angles,selected,result,failed=false){
 export function graftLock({sfx,say,onOpen}){
  const panel=document.querySelector('#graft'),canvas=panel.querySelector('.dial')
  const c=canvas.getContext('2d'),plate=cover(),turns=start.slice(),angles=turns.slice()
- const seen=new Set()
- let selected=0,redraw=true,failed=0
+ const pins=new Set()
+ let selected=0,redraw=true,failed=0,result=null
  function paint(){
-  dial(c,plate,angles,selected,trace(turns),failed>0)
+  dial(c,plate,angles,selected,pins,result,failed>0)
   redraw=false
  }
  paint()
- function remember(sample){
-  if(seen.has(sample.year))return
-  seen.add(sample.year)
-  const paper=document.createElement('canvas')
-  paper.width=200;paper.height=220
-  card(paper.getContext('2d'),sample,100,110,2,seen.size%2?.055:-.05)
-  panel.querySelector('.samples').append(paper)
+ function collect(sample){
+  pins.add(sample.year);paint()
  }
  function close(){
-  panel.hidden=true;say('');failed=0
+  panel.hidden=true;say('');failed=0;result=null
   angles.splice(0,angles.length,...turns)
   paint()
  }
  function input(code){
   if(code==='KeyE'){close();return}
   if(code==='Space'){
-   const {connected,opens}=trace(turns)
+   const attempt=trace(turns,pins)
+   if(!attempt.ready){
+    sfx('locked');say('Boş yuvalardan hava kaçıyor. Aşı kartlarının pirinç pimleri eksik.',3800);return
+   }
+   result=attempt
+   const {connected,opens}=attempt
    if(opens){
     close();sfx('open');onOpen();return
    }
-   sfx('reject');sfx(connected?'hiss':'locked');failed=.55
+   sfx('reject');sfx(connected?'hiss':'locked');failed=1.8
    say(connected?'Reçine mandala vardı ama aşılar tutmadı.':'Reçine yolda kesildi. Mandal kıpırdamıyor.',3000)
   }else{
    const direction={KeyD:1,ArrowRight:1,KeyA:-1,ArrowLeft:-1}[code]
@@ -159,27 +172,27 @@ export function graftLock({sfx,say,onOpen}){
    }else if(ring){
     selected=(selected+ring+rings.length)%rings.length;sfx('button')
    }else return
-   failed=0;say('')
+   result=null;failed=0;say('')
   }
   redraw=true
  }
- return {canvas,remember,input,close,
+ function hint(){
+  const missing=samples.find(s=>!pins.has(s.year))
+  return missing?.hint??'Tutan aşının izi bir sonraki kayıtta da var. Son kayıt kütüğün üstünde.'
+ }
+ return {canvas,collect,input,close,hint,
+  get count(){return pins.size},
   get active(){return !panel.hidden},
   show(){
    panel.hidden=false;sfx('latch');redraw=true
-   say(seen.size?'':'Bu oyma dallar… Sarı odalardaki tablolarda da vardı.',4000)
-  },
-  hint(){
-   if(!seen.size)return 'Kapağın üstündeki dalları bir yerde gördüm. Sarı odalarda…'
-   if(seen.size<rings.length)return 'Çerçevelerin camına sıkışmış başka örnekler de olmalı.'
-   return 'Ağacın en eski halkası özünde. Sonuncusu kabuğun hemen altında.'
+   say(pins.size===samples.length?'':'Köşe yuvalarındaki pimler  ·  '+pins.size+' / '+samples.length,4000)
   },
   update(dt){
    if(panel.hidden)return
-   if(failed>0){failed=Math.max(0,failed-dt);redraw=true}
+   if(failed>0){failed=Math.max(0,failed-dt);if(!failed){result=null;redraw=true}}
    for(let i=0;i<turns.length;i++){
     if(angles[i]===turns[i])continue
-    const diff=wrap(turns[i]-angles[i]+4)-4
+    const diff=wrap(turns[i]-angles[i]+teeth/2)-teeth/2
     angles[i]=Math.abs(diff)<=dt*9?turns[i]:angles[i]+Math.sign(diff)*dt*9
     redraw=true
    }

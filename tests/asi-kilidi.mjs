@@ -35,17 +35,26 @@ try{
  await page.goto(server.resolvedUrls.local[0])
  await page.waitForFunction(()=>window.testGame!=null,null,{timeout:45000})
  const results=await page.evaluate(async()=>{
-  const {trace}=await import('/graft.js')
+  const {trace,teeth,rings,samples}=await import('/graft.js')
   const {aim,step,puzzle,layout,walk}=testGame
   const s=puzzle.state
   function check(ok,name){if(!ok)throw new Error(name+' '+JSON.stringify(s))}
-  let connected=0,solutions=0
-  for(let n=0;n<4096;n++){
-   const {opens,connected:ok}=trace(n.toString(8).padStart(4,'0').split('').map(Number))
+  let connected=0,solutions=0,different=0
+  const all=new Set(samples.map(s=>s.year))
+  for(let n=0;n<teeth**4;n++){
+   const turns=[0,1,2,3].map(i=>Math.floor(n/teeth**i)%teeth)
+   const {opens,connected:ok,path}=trace(turns,all)
    if(ok)connected++
-   if(opens)solutions++
+   if(ok&&new Set(path.map((j,i)=>rings[i][j][0])).size===4)different++
+   if(opens){
+    solutions++
+    for(const year of all){
+     const missing=new Set(all);missing.delete(year)
+     check(!trace(turns,missing).opens,'Eksik pimle açılmamalı')
+    }
+   }
   }
-  check(connected>1&&solutions===1,'Tek çözüm ve yanıltıcı bağlantılar')
+  check(connected===1296&&different===360&&solutions===1,'Tek çözüm ve yanıltıcı bağlantılar')
   function press(code='KeyE',frames=1){
    window.dispatchEvent(new KeyboardEvent('keydown',{code}))
    step(frames)
@@ -63,7 +72,21 @@ try{
   use(door,'Aç');check(!testGame.ended,'Kapı kilitli')
   use(root,'İncele',42);check(!s.root,'Basınç varken kesilmez')
   for(const c of layout.paintings)use([...c.stand,c.at[0],1.45,c.at[1]],'İncele')
-  check(document.querySelectorAll('.samples canvas').length===4,'İkiz odalar tek kayıt')
+  check(puzzle.lock.count===0,'Tablolardan kart çıkmamalı')
+  const drawer=[2.57,-1.49,2.912,.702,-1.49],cabinet=[8.23,-.46,9.93,1.32,-.46]
+  const bench=[9.49,-9.67,10.32,.908,-9.67],twig=[-8.28,-25.48,-8.28,1.67,-26.75]
+  for(const pos of [bench,cabinet,twig])check(walk.inside(...pos.slice(0,2)),'Kart erişimi '+pos)
+  const take=pos=>{
+   use(pos,'Aşı kartını al')
+   check(aim(...pos)!=='Aşı kartını al','Tekil kart')
+  }
+  check(aim(...drawer)!=='Aşı kartını al'&&aim(...cabinet)!=='Aşı kartını al','Kapalı dolap ve çekmece')
+  use([2.57,-1.49,3.02,.74,-1.49],'Aç',12)
+  take(drawer)
+  take(bench)
+  use(cabinet,'Aç',20)
+  take(cabinet)
+  check(puzzle.lock.count===3,'Üç kart alındı')
   for(const [i,digit] of [7,2,9,3].entries()){
    const z=-9.08+i*.12
    for(let j=0;j<digit;j++)use([9.42,z,10.128,1,z],'Çevir')
@@ -84,14 +107,18 @@ try{
   use(tin,'Aşı kilidini incele')
   check(puzzle.lock.active,'Yakın plan açıldı')
   press('KeyJ');press('KeyJ');check(document.querySelector('#notes').hidden,'Günlük kapanır')
-  press('Space');check(!s.unlocked,'Kopuk yol')
   const enter=keys=>{for(const k of keys)press('Key'+k,3)}
-  // 2,0,1,7 mandala ulaşır, aşıları tutmaz.
-  enter('SDDSSDDDD')
-  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('aşılar'),'Yanlış aşı')
+  enter('DDDSDDDDSAAASAAA')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('yuva'),'Doğru yol, eksik pim')
   press();check(!puzzle.lock.active,'Kutuyu bırak')
+  take(twig)
+  check(puzzle.lock.count===4,'Dört farklı kart')
   use(tin,'Aşı kilidini incele')
-  enter('WDDDWDWDD')
+  enter('D')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('kesildi'),'Kopuk yol')
+  enter('D')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('aşılar'),'Yanlış aşı')
+  enter('AA')
   press('Space')
   check(!puzzle.lock.active&&s.unlocked&&!s.key,'Ayarlar korundu, mandal açıldı')
   step(20)
@@ -99,7 +126,7 @@ try{
   use(door,'Aç');check(!testGame.ended,'Anahtarı çevirmeden çıkış yok')
   use(lock,'Anahtarı tak');check(s.turned,'Anahtar döndü')
   use(door,'Aç');check(testGame.ended,'Çıkış')
-  return {connected,solutions,exit:testGame.ended}
+  return {connected,different,solutions,cards:puzzle.lock.count,exit:testGame.ended}
  })
  assert.deepEqual(errors,[])
  console.log(results)

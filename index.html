@@ -11,6 +11,7 @@ p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
 #act.held{top:auto;bottom:4%;opacity:.8}
+#act[data-text="Aşı kartını al"]{top:70%}
 #act i{display:inline-block;width:84px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638}
 #act s{display:block;height:100%;width:0;background:#f2f0e6;text-decoration:none}
 #notes{position:absolute;left:6%;top:12%;max-width:40%;padding:16px 22px;background:#0b0d0ce0;border:1px solid #f2f0e640;font:14px/1.5 Georgia;color:#e9e4d2}
@@ -21,10 +22,7 @@ p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
 #graft:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vmin;padding-bottom:9vh;background:radial-gradient(ellipse,#0b1009a8,#040805ed);backdrop-filter:blur(5px)}
 #graft canvas{position:static;inset:auto;height:auto;z-index:auto;filter:drop-shadow(0 8px 12px #000b)}
-#graft .dial{width:min(78vh,72vw)}
-.samples{display:grid;grid-template-columns:1fr 1fr;gap:1vmin}
-.samples:empty{display:none}
-.samples canvas{width:min(14vh,10vw)}
+#graft .dial{width:min(78vh,94vw)}
 #graft footer{position:absolute;bottom:3%;text-align:center;font:14px Arial;color:#eee4c9;line-height:1.6}
 #graft kbd{font-weight:bold;border:1px solid #b59865;padding:2px 5px;margin:0 5px 0 12px}
 #notes{max-height:74vh;overflow:auto;z-index:1}
@@ -33,7 +31,6 @@ body:has(#graft:not([hidden])) #act{display:none}
 </style>
 <section id="graft" hidden aria-label="Teneke kutunun aşı kilidi">
  <canvas class="dial" width="960" height="960" aria-label="Reçine kanalları ve dört döner halka"></canvas>
- <div class="samples" aria-label="İncelenen tablolardan aşı örnekleri"></div>
  <footer><kbd>W S</kbd>Halka seç <kbd>A D</kbd>Çevir <kbd>Boşluk</kbd>Mandalı dene <kbd>J</kbd>Günlük <kbd>E</kbd>Bırak</footer>
 </section>
 <div id="osd"></div>
