@@ -342,8 +342,5 @@ light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)
-return {door,drawer,journal:journalPart,photo,front:frontDoor}
+return {door,drawer,journal:journalPart,photo,front:frontDoor,surfaces:{wall,ceil,floor,oak,trim,leather}}
 }
-
-
-

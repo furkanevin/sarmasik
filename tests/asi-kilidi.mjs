@@ -75,6 +75,22 @@ try{
   check(puzzle.lock.count===0,'Tablolardan kart çıkmamalı')
   const drawer=[2.57,-1.49,2.912,.702,-1.49],cabinet=[8.23,-.46,9.93,1.32,-.46]
   const bench=[9.49,-9.67,10.32,.908,-9.67],twig=[-8.28,-25.48,-8.28,1.67,-26.75]
+  // B4 içindeki geçilebilir alanı güney kapısından başlayarak 10 cm adımlarla tara.
+  const clock=layout.clocks.find(c=>c.key==='B4'),painting=layout.paintings.find(c=>c.key==='B4')
+  const queue=[[0,38]],visited=new Set()
+  for(const [i,j] of queue){
+   const x=-7.4+i/10,z=-23.66+j/10
+   if(Math.abs(i)>38||Math.abs(j)>38||visited.has(i+','+j))continue
+   if(!walk.inside(x,z)&&!walk.passage(x,z))continue
+   visited.add(i+','+j)
+   queue.push([i-1,j],[i+1,j],[i,j-1],[i,j+1])
+  }
+  check(visited.has('38,0'),'B4 doğu geçidi')
+  for(const [x,z] of [clock.stand,painting.stand,twig,layout.salon.entry]){
+   check(walk.inside(x,z)&&visited.has(Math.round((x+7.4)*10)+','+Math.round((z+23.66)*10)),'B4 erişimi '+[x,z])
+  }
+  use([...clock.stand,clock.at[0],2,clock.at[1]],'İncele')
+  check(document.querySelector('#hint').textContent.includes('yedide'),'B4 saati')
   for(const pos of [bench,cabinet,twig])check(walk.inside(...pos.slice(0,2)),'Kart erişimi '+pos)
   const take=pos=>{
    use(pos,'Aşı kartını al')

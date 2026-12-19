@@ -85,7 +85,7 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
  float lit=(.33+2.8*exp(-pow(abs(st.y-.5)*3.7,2.)))*(.42+.62*facing);
  gl_FragColor=vec4(vec3(1.32,.77,.32)*lit*(.9+.18*ribs)+.18*ribs,1.);
  }`}))
- function sconce(x,y){
+ function sconce(x,y,power=x===-2.54?6.8:x===.1?5.8:4.25){
   for(const [r,z,m] of [[.094,.014,dark],[.087,.024,old],[.074,.033,patina]]){
    add(new T.SphereGeometry(1,40,24).scale(r,r*1.82,.026),m,x,y,z)
    bead(m===old?gold:old,x,y,z+.012,r*.95,.0035,0,1.82)
@@ -101,7 +101,7 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   turned(old,x,y,.335,[[.046,.267],[.058,.27],[.059,.28],[.041,.284],[.029,.3],[.011,.307],[0,.31]])
   bead(gold,x,y+.277,.335,.058,.003)
   ball(old,x,y+.318,.335,.013,.024,.013)
-  point(0xffbd85,x===-2.54?6.8:x===.1?5.8:4.25,x,y+.17,.359,5.4)
+  point(0xffbd85,power,x,y+.17,.359,5.4)
  }
 
  function tableLamp(x,z){

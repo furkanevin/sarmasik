@@ -1,3 +1,4 @@
+import {salon1950} from './salon1950.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {familyPhoto,painting,PAINTINGS} from './photo.js'
@@ -64,7 +65,7 @@ export const CLOCKS={
  1990:{hour:9,rim:0x6c7075,rough:.55,metal:0,name:'gri'},
  2010:{hour:3,rim:0xf0f0ea,rough:.22,metal:0,name:'beyaz'}}
 
-export function house(scene){
+export function house(scene,surfaces){
  const groups=new Map()
  const put=(m,g)=>{if(!groups.has(m))groups.set(m,[]);groups.get(m).push(g.index?g.toNonIndexed():g)}
  // Kutu, dünya ölçüsünde UV ile: doku metre başına tekrar eder, uzayan duvarda esnemez.
@@ -111,13 +112,7 @@ export function house(scene){
    lower:{y:1.05,m:tex((c,w,h)=>{c.fillStyle='#5e3f22';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=22){c.fillStyle='#4a301a';c.fillRect(x,0,3,h)}},.7)},
    floor:tex((c,w,h)=>{c.fillStyle='#93561f';c.fillRect(0,0,w,h);speckle(c,w,h,5000,'#7a441630','#b06a2a30')},1,128),
    ceil:solid(0xd8cfb8),pendant:true,light:[0xffc27a,3.4]},
-  1950:{
-   wall:tex((c,w,h)=>{c.fillStyle='#ddd09a';c.fillRect(0,0,w,h);c.fillStyle='#c9bb82'
-    for(let y=0;y<h;y+=48)for(let x=(y/48%2)*24;x<w;x+=48){c.beginPath();c.ellipse(x,y,6,12,0,0,7);c.fill();c.fillRect(x-1,y+10,2,10)}}),
-   lower:{y:.9,m:tex((c,w,h)=>{c.fillStyle='#cfc6a8';c.fillRect(0,0,w,h);c.strokeStyle='#b5ab8a';c.lineWidth=4
-    for(let x=8;x<w;x+=64)c.strokeRect(x,24,48,h-48)})},
-   floor:tex((c,w,h)=>{for(let y=0;y<h;y+=16)for(let x=-32;x<w;x+=64){c.fillStyle=(x/32+y/16)%2?'#7b5533':'#6a4729';c.fillRect(x+(y/16%2)*32,y,64,16)}},.6),
-   ceil:solid(0xdcd4bf),bulb:true,light:[0xffd49a,2.8]},
+  1950:{floor:surfaces.floor.clone()},
  }
  const tiles=tex((c,w,h)=>{c.fillStyle='#d8cfa2';c.fillRect(0,0,w,h);c.strokeStyle='#8f8660';c.lineWidth=5;c.strokeRect(0,0,w,h)},.9,128)
  const plenum=solid(0x0d0c09,1)
@@ -227,9 +222,16 @@ export function house(scene){
  }
 
  // Sarı hücreler
+ let salon
  for(const [key,r] of Object.entries(ROOMS)){
   if(!r.era)continue
   const era=ERA[r.era],L=local(r),[x0,x1]=r.x,[z0,z1]=r.z
+  if(r.era===1950){
+   salon=salon1950({scene,surfaces,local:L,room:r,doors:DOORS,obstacles,pillars,half:HALF,pillar:PILLAR})
+   L.clock(r.era,-1.45,2);clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.1),stand:L.at(-1.45,-HALF+.93)})
+   paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.11),stand:L.at(-2.65,-HALF+1.5)})
+   continue
+  }
   shell(key,era.wall,era.floor,era.ceil,era.lower)
   if(era.tiles)dropCeiling(x0,x1,z0,z1,r.h,r.shift?.5:0)
   // Dört kolon, 3,6 m aralık: her kopyada aynı.
@@ -246,7 +248,6 @@ export function house(scene){
   const [lx,lz]=L.at(0,0)
   if(era.tiles)for(const v of [-2.7,0,2.7])L.box(lamp,-.78,-.18,r.h-.01,r.h+.005,v-.6,v+.6,false)
   if(era.pendant){add(new T.SphereGeometry(.2,16,12),warmGlow,lx,r.h-.55,lz);box(dark,lx-.01,lx+.01,r.h-.35,r.h,lz-.01,lz+.01)}
-  if(era.bulb){add(new T.SphereGeometry(.06,12,8),warmGlow,lx,r.h-.45,lz);box(dark,lx-.006,lx+.006,r.h-.39,r.h,lz-.006,lz+.006)}
   // B1'in lambası kuzeye kaydırıldı: gölgesiz ışık antrenin döşemesine ulaşmasın.
   const l=new T.PointLight(era.light[0],era.light[1],5.6,2);l.position.set(lx,r.h-.3,lz-(key==='B1'?1:0));scene.add(l)
   // On yıla özgü eşyalar (yer tutucu). Yerel batı ve güney duvarları kapısızdır.
@@ -259,9 +260,6 @@ export function house(scene){
    // Seranın camına dönük kanepe
    L.box(cloth,1.95,2.8,0,.42,-1.2,1.2);L.box(cloth,1.95,2.15,.42,.82,-1.2,1.2,false)
    const [tx,tz]=L.at(-1.0,.2);add(new T.CylinderGeometry(.45,.45,.4,20),prop,tx,.2,tz);obstacles.push([tx-.45,tx+.45,tz-.45,tz+.45])
-  }
-  if(r.era===1950){
-   L.box(prop,-3.6,-3.1,0,1.0,-1.0,.0);L.box(cloth,-2.9,-2.2,0,.9,.6,1.3)
   }
  }
  // B1'in saati antrenin kapısından bakınca görünür: saat motifi ilk dakikada kurulur.
@@ -364,14 +362,14 @@ export function house(scene){
  // Oda etiketleri: kaba yerleşimde hangi odada olunduğu okunsun (L tuşu).
  const labels=new T.Group()
  for(const [k,r] of Object.entries(ROOMS)){
-  if(k==='A')continue
+  if(k==='A'||k==='B4')continue
   const map=canvasMap(512,96,(c,w,h)=>{c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#ffffffd8';c.strokeStyle='#000a';c.lineWidth=8;c.strokeText(r.name,w/2,66);c.fillText(r.name,w/2,66)},false)
   const s=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));s.scale.set(2.2,.41,1)
   s.position.set((r.x[0]+r.x[1])/2,Math.min(r.h,2.65)-.45,(r.z[0]+r.z[1])/2);labels.add(s)
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,
+ return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

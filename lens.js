@@ -22,13 +22,14 @@ const hudCanvas=document.createElement('canvas'),hudCtx=hudCanvas.getContext('2d
 const hudTex=new T.CanvasTexture(hudCanvas);hudTex.minFilter=hudTex.magFilter=T.NearestFilter;hudTex.generateMipmaps=false
 const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6},door:{value:0}}
+u.bay={value:new T.Vector2()}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
 varying vec2 v;
 uniform sampler2D frame,depthTex,hud;
 uniform mat4 inv,world;
 uniform float door;
-uniform vec2 motion;
+uniform vec2 motion,bay;
 uniform vec3 wb;
 uniform float clock,strength,expScale,hudOn,aspect;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
@@ -68,9 +69,17 @@ void main(){
  // Wide light scattering from the brightest patches of the image
  vec3 bloom=textureLod(frame,p,4.).rgb*.03+textureLod(frame,p,5.8).rgb*.045+textureLod(frame,p,7.).rgb*.022;
  color+=bloom;
- float mist=0.;
+ float mist=0.,moon=0.;
+ bool nearBay=distance(world[3].xz,bay)<10.;
  for(int i=0;i<16;i++){
   vec3 s=world[3].xyz+ray*z*((float(i)+n)/16.);
+  if(nearBay){
+   float a=s.x-bay.x;
+   vec2 pane=vec2(s.z-bay.y-.15*a,s.y-1.68+.4*a);
+   vec2 grid=abs(fract(pane/vec2(.475,.54)+vec2(.5,0.))-.5);
+   float aperture=(1.-smoothstep(.92,1.35,abs(pane.x)))*(1.-smoothstep(.64,.82,abs(pane.y)));
+   moon+=step(0.,a)*exp(-.47*max(0.,a))*aperture*(.2+.8*smoothstep(.025,.17,min(grid.x,grid.y)));
+  }
   vec3 l=s-vec3(-.48,2.55,-8.8);
   vec2 window=vec2(-.48,2.55)+l.xy*3.8/max(l.z,.01);
   vec2 bars=abs(fract(window/vec2(.54,.622)+vec2(.5,0.))-.5);
@@ -79,6 +88,7 @@ void main(){
   mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
  }
  color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
+ color+=vec3(.012,.024,.04)*moon*z/16.;
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
  // corners sink to roughly a quarter of the centre and the edges dim gently.
  color*=1.-.78*pow(smoothstep(.12,1.,r2),1.35);
@@ -237,6 +247,7 @@ render(scene,t,comfort,exposure,shutter){
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 },
 door(open){u.door.value=open},
+salonWindow(x,z){u.bay.value.set(x,z)},
 // Exposed for calibration in the console.
 get metering(){return {reading,exposure:2**ev,wb:wb.toArray()}}
 }

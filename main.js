@@ -118,6 +118,7 @@ function loop(){
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
  act.update(held.holding||!active||ended||puzzle.lock.active,dt)
+ layout.salon.update(time,comfort)
  puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
  if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
@@ -130,7 +131,12 @@ function loop(){
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
 const parts=room(scene)
 const before=new Set(scene.children)
-const layout=house(scene)
+const layout=house(scene,parts.surfaces)
+fx.salonWindow(...layout.salon.window)
+if(location.hash==='#salon-1950'){
+ [x,z]=layout.salon.entry
+ yaw=0;layout.labels.visible=false
+}
 // Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri
 // (Işın tek yüzlü duvarı arkasından görmez; bu yüzden iki yüzlü, sahnede olmayan kopyalar.)
 const wallSide=new T.MeshBasicMaterial({side:T.DoubleSide})
