@@ -18,7 +18,7 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 5 | Şimdi bir şeyi dürüstçe söyleyelim: elimizde aslında tek gerçek bulmaca var, o da saatler. Su adımında günlükte yazanı yapıyoruz, kökte de E'ye basılı tutup çıkıyoruz; bu bulmaca bile sayılmaz. Katili eklemeden önce üçüncü, gerçekten düşündüren bir bulmaca istiyorum. Ama iki kuralım var. Birincisi, hiçbir nesne soru sormasın; kasanın üstüne 'bunlar kim' yazmak da, yüzleri kazımak da soru sormaktır. Her şey oyunun hikâyesine yedirilmiş olsun. İkincisi, yeni bir sayı şifresi olmasın; olursa oyuncu saatlerden çıkan şifreyi orada da dener, ikisi birbirine karışır.<br><br>Benim kafamdaki şöyle: antredeki çekmecede zaten 1957'den kalma bir aile fotoğrafı var, arkasında 'Sera kurulurken' yazıyor. O fotoğrafa yeni dikilmiş bir fidan koy: pirinç halkalı bir saksıda duruyor, dibinde küçük bir teneke kutu var, yanında da demir kollu bir bank. Sonra labirentteki her dönem odasına aynı köşenin o on yılda yapılmış bir tablosunu as. Atıyorum 50'lerde fidan, 70'lerde ağaç büyümüş ve saksı çatlamış, 90'larda saksı kırılmış ve gövde banka dayanmış, 2010'larda gövde bankı yutmuş, sadece demir kolu dışarıda kalmış. Oyuncu labirentte gezerken ağacın büyüdüğünü kendi görsün, kimse 'bak' demesin.<br><br>Serada da birbirine benzeyen üç kalın kök olsun, her birinin gövdesine bir şey gömülü olsun ki 'farklı olanı seç' diye çözülmesin. Mesela birinde eski bir kova sapı, birinde sulama kabı ağzı, doğrusunda da bankın demir kolu ve dibinde saksının pirinç halkası. Basınç düşmeden kökler dikenli kalsın ki sıra bozulmasın. Yanlış kökü kesersek 'yanlış' diye bir yazı çıkmasın; kök inlesin, reçine taşsın, yeniden kapansın ve sesi bütün evde duyulsun. Katili eklediğimizde o ses onu çağıracak. Doğru kökü kesince gövde yarılsın, fotoğraftaki teneke kutu yuvarlansın, içinden kapının anahtarı çıksın.<br><br>Bu durumda antredeki tele gerek kalmıyor, çünkü hangi kökün doğru olduğunu o söylerdi; onu kaldır. Kilit de iki pim ve bir anahtar deliği olsun: saatler, su, anahtar. Takılırsak günlük 'Ağaçlar yer değiştirmez, yalnızca büyür' gibi yön göstersin ama cevabı söylemesin. Bir de anahtar evin en derin yerinde, serada çıksın ki oyuncu antreye kadar geri koşmak zorunda kalsın; katil gelince o dönüş yolu asıl gerilim olacak. Tablolar loş odalarda da seçilsin. Tasarım belgesini de buna göre güncelle, önce/sonra görsellerini ver. | Etiket `ders/05-fidan` (commit `dfe4b98`, dal `hazir/fidan`) | hazır |
 | 6 | Üçüncü bulmacanın gelişmiş halini getir. Aşı kartları evin farklı yerlerinde saklı olsun. Oyuncu kartlardaki izleri karşılaştırıp kutunun pirinç pimlerini toplasın. Cevap kilidin yanında yazmasın. Birçok yol dış bileziğe ulaşsın ama yalnızca doğru aşı kutuyu açsın. | Etiket `ders/06-asi-kilidi-v2` (commit `1cf52e4`, dal `hazir/asi-kilidi`) | hazır |
 | 7 | 1950’ler salonunu getir. Antreyi referans alarak B4’ü baştan döşeyelim. Kapılar ve dört kolon aynı yerde kalsın. Pencereden gelen soğuk ışıkla lambaların sıcak ışığı birbirinden ayrılsın. Yaklaşınca radyonun kadranı, fincanlar ve aile fotoğrafındaki eksik kişi seçilsin. Oyuncu saati, sera tablosunu ve daldaki aşı kartını eskisi gibi kullanabilsin. Lambayı yürüyerek kontrol edelim. Kartlar evde yıllardır duran yıpranmış kâğıtlar gibi görünsün. | Etiket `ders/07-salon-1950-v2` (commit `68143d0`, dal `hazir/salon-1950`) | hazır |
-| 8 | Kalan dönem salonlarını yenileyelim. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. | B1, B2, B3, B5 ve B6 | planlandı |
+| 8 | Kalan dönem salonlarını getir. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. İkiz odaların yön ipuçlarını koruyalım. Eşyalara yaklaşarak ve lambaların önünden yürüyerek görüntüyü kontrol edelim. | Etiket `ders/08-donem-salonlari` (commit `e6eecae`, dal `hazir/donem-salonlari`) | hazır |
 | 9 | Atölyeyi, reviri ve pompa odasını yaptıkları işe göre döşeyelim. Kullanılan aletler ve geçitler seçilebilsin. | C, D ve F | planlandı |
 | 10 | Serayı yenileyelim. Fidanın büyüme izlerini, bankın kolunu ve pirinç halkayı önceki odalarda gördüğümüz ipuçlarıyla eşleştirelim. | E | planlandı |
 | 11 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
@@ -257,7 +257,7 @@ Dört pimle, halkalara ilk kez dokunurken, içten dışa hızlı gösterim için
 
 - Dal `hazir/salon-1950`, başlangıç `hazir/asi-kilidi` (`1cf52e4`).
 - Güncel etiket `ders/07-salon-1950-v2`, commit `68143d0`. Durum **hazır**. Oyun kodu derste birleştirilecek. İlk sürüm `ders/07-salon-1950` (`47aa91f`) yalnızca karşılaştırma için saklandı.
-- İlk uygulama için B4 seçildi. 8. adım ve sonrası önerilen çalışma sırası.
+- İlk uygulama için B4 seçildi. 9. adım ve sonrası önerilen çalışma sırası.
 
 **Girilen istemler**
 
@@ -299,6 +299,39 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 **Yerel materyaller** · `output/hazir/Salon-1950.html` doğrudan salondan, `output/Sarmasik-Antre.html` antreden başlar. İki dosya da çevrimdışı çalışır. Karşılaştırma görseli hazır dalda, çevrimdışı oyun dosyaları Git dışında tutulur.
 
 **Öğrencilere görev** · Bir mobilyanın yerini değiştirin. İki kapı arasındaki yolun, kartın ve tablonun erişilebilir kaldığını hem oynayarak hem testle kontrol edin.
+
+---
+
+## 8 · Kalan dönem salonları
+
+**Hazır** · 19 Aralık 2026 · `hazir/donem-salonlari` · `ders/08-donem-salonlari` · `e6eecae`
+**Önkoşul** · `ders/07-salon-1950-v2` · `68143d0`
+
+**Hocanın isteği**
+
+> Şimdi kalan dönem odalarına geçelim. Görsel kaliteden ödün verme, her odanın kendi dönemine özgü eşyaları olsun. Bu sefer yakın planları ve hareket ederken ışıkları da kendin kontrol et.
+
+**Derste çağırma** · “Kalan dönem salonlarını getir.” “Diğer beş salonu getir” ve “Pikaplı, tüplü televizyonlu ve bilgisayarlı odaları getir” de bu adıma karşılık gelir.
+
+**Çıktı**
+
+- B1, 2010’ların arşiv odası oldu. Floresanların altında su birikintileri, etiketli çekmeceler, iki ekran, Türkçe klavye ve telefon var. Ekranlardan birinde seranın görüntüsü görünüyor.
+- B2 ve B6’da 1990’ların tüplü televizyonu, video oynatıcısı, kasetleri, kumandası, çiçekli kanepesi ve dantelli sehpası var. B6’da tavan dizisi 30 cm kayıyor.
+- B3 ve B5’te 1970’lerin desenli duvarları, kadife kanepesi, çevirmeli telefonu, pikabı, plakları ve hoparlörleri var. Küre lambanın ışığı sıcak, camın arkasında sera görünüyor.
+- İkizlerin yerleşimi ve çarpışma alanları birlikte döner. Aile portresinde her seferinde başka biri eksiktir. Tablolarda saksı çatlar, kök banka dayanır ve sonunda gövdenin içinden yalnız demir kol görünür. Dönem saatleri aynı bulmaca değerlerini korur.
+- Yakın planlarda çekmece etiketleri ve tuşlar ayrıntılandırıldı. B1’de lambayla çakışan dolaplar taşındı. Antreden gelen yeşil ışığın tavanda oluşturduğu sert parlama azaltıldı.
+
+**Gösterim (yaklaşık 6 dk)**
+
+1. `output/Donem-salonlari-once-sonra.jpg` üzerinde beş eski ve yeni görünümü karşılaştır. Öğrencilerden oda adlarına bakmadan dönemi anlatan üç eşya bulmalarını iste.
+2. `npm run dev` ile [salon önizlemesini](http://127.0.0.1:5386/#donemler) aç. “Keşfe başla”ya tıkla. Üst sıradaki 1–6 tuşları yalnız bu önizlemede B1–B6’ya götürür. 4 ile 1950’ler salonuna da geçilebilir.
+3. 1, 2, 3 ve 4 sırasıyla zamanda geriye git. Sağ tıkla etiketlere, kasetlere ve plaklara yaklaş. Saatleri ve sera tablolarını E ile incele. 5 ve 6 ile dönüş yolunda fotoğraflardaki eksik kişileri karşılaştır.
+4. `output/Donem-salonlari-yakin-plan.jpg` ve `output/Donem-salonlari-isik.mp4` dosyalarını göster. Floresanların ve küre lambanın önünden geçerken çevredeki yüzeylerin nasıl aydınlandığına bak.
+5. `period-rooms.js` içinde odanın nasıl döndüğünü, `period-furniture.js` ve `period-devices.js` içinde eşya geometrilerini göster. Bir koltuğu taşırsak yürünebilir alanda nelerin değişeceğini tartışın.
+
+**Kontrol** · `npm run test:donem -- --video` 26 yakın plan ve beş kamera rotasında 320 kare üretti. Sabit pozlamada ardışık karelerin ortalama parlaklık farkı en fazla 2,10/255 oldu. Beyaza yaklaşan alan en fazla %0,08 ölçüldü. `npm run test:salon` ve `npm run test:asi` geçti. Altı salonun geçitlerine, saatlerine ve tablolarına erişim, dört kart, kilidin tek çözümü ve çıkış doğrulandı. `npm test` antrede önceden de fark veren dokuz açıyı bildirdi. Referanslar korunuyor.
+
+**Yerel materyaller** · `npm run portable` ile üretilen `output/hazir/Donem-Salonlari.html`, `output/hazir/Salon-1950.html` ve `output/Sarmasik-Antre.html` Chrome’da çevrimdışı açıldı. İlk dosyada altı oda kısayolu ve yürüyüş kontrol edildi. Çevrimdışı HTML dosyaları Git dışında tutulur.
 
 ---
 
