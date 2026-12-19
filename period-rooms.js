@@ -93,7 +93,7 @@ function palette(k,era,surfaces,maps){
   enamel,dark,steel,brass,ivory,accent,lit,art}
 }
 
-function shell(k){
+function shell(k,columns){
  const {box,place,wall,wood,paint,ceiling,floor,trim,steel,brass,dark,contact,vintage,nineties}=k
  const H=2.65,base=vintage?wood:nineties?paint:wall,rail=vintage?brass:nineties?wood:steel
  box(floor,0,-.065,0,7.2,.13,7.2)
@@ -127,7 +127,7 @@ function shell(k){
    const h=j===2&&gap>1?2.65:gap===1?2.25:2.2
    for(const s of [-1,1]){
     panel(s*(3.6+gap)/2,3.6-gap)
-    box(trim,s*(gap+.054),h/2,.015,.108,h,.114)
+    box(trim,s*(gap+.061),h/2,.021,.106,h,.102)
     box(rail,s*(gap+.083),h/2,.072,.017,h,.02)
    }
    if(h<H){
@@ -140,16 +140,16 @@ function shell(k){
   box(rail,0,2.544,.042,7.2,.02,.104)
  }
  for(let i=0;i<4;i++)place(0,0,-i*pi/2,()=>place(0,-3.6,0,()=>side(i)))
- for(const x of [-1.8,1.8])for(const z of [-1.8,1.8]){
+ for(const [x,z] of columns){
   box(wall,x,H/2,z,.6,H,.6)
   if(vintage||nineties){
-   box(base,x,.5,z,.605,1,.605)
+   box(base,x,.5,z,.614,1,.614)
    if(vintage)for(let j=-2;j<=2;j++)for(const s of [-1,1]){
     box(trim,x+j*.11,.5,z+s*.304,.012,1,.013)
     box(trim,x+s*.304,.5,z+j*.11,.013,1,.012)
    }
    for(const [m,y,h,w] of [[wood,.987,.075,.651],[rail,1.03,.016,.662]])box(m,x,y,z,w,h,w)
-   if(nineties)box(k.border,x,1.094,z,.608,.11,.608)
+   if(nineties)box(k.border,x,1.094,z,.616,.11,.616)
   }
   for(const [m,y,h,w] of [[trim,.06,.12,.68],[rail,.127,.014,.686],[trim,2.594,.11,.671],[rail,2.523,.034,.703]])box(m,x,y,z,w,h,w)
   contact(x,z,1.47,1.47)
@@ -205,7 +205,7 @@ function frame(k,x,y,w,h,map,mat){
  }
 }
 
-export function periods({scene,surfaces,salon,obstacles,rooms,local}){
+export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
  const kit=salon.kit
  const maps=atlas('donem-dokular.jpg',416,416,null,3)
  const [seventy,ninety,ten,ferry]=atlas('donem-tablolar.jpg',720,540)
@@ -223,7 +223,7 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local}){
   const start=obstacles.length,bookStart=k.shelves.length
   // Tek yerel model, ikizinde paylaşılan tamponlar. Çarpışmalar ve kitaplar da döner.
   place(-origin.x,-origin.z,0,()=>{
-   shell(k)
+   shell(k,posts[year])
    place(0,-3.6,0,()=>{
     frame(k,-2.65,1.45,.962,.751,art([seventy,ninety,ten][index],.26),casing)
     frame(k,2.2,1.55,.81,.629,photos[0],casing)
@@ -241,8 +241,10 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local}){
    if(vintage)ceilingLights(k,0)
    furnish(k,{album,back,snow,archive,ferry})
   })
+  salon.devices??={}
   const batch=k.finish(),blocks=obstacles.splice(start),books=k.shelves.splice(bookStart)
   keys.forEach((id,i)=>{
+   const devices=salon.devices[id]={archive,night:k.night,snow,phone:k.phone,screen:k.screen,overlay:k.overlay}
    const r=rooms[id],L=local(r),[ox,oz]=L.at(0,0)
    const pose=new T.Matrix4().makeRotationY(r.rot).setPosition(ox,0,oz)
    for(const [x0,x1,z0,z1] of blocks){
@@ -259,6 +261,10 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local}){
     const obj=i&&batch.includes(src)?src.clone():src
     if(obj!==src)scene.add(obj)
     if(src.material===photos[0])obj.material=photos[i]
+    if(src.material===k.tv){
+     if(i)obj.material=src.material.clone()
+     devices.tv=obj.material
+    }
     if(lights.includes(src))obj.castShadow=false
     obj.position.set(ox,0,oz);obj.rotation.y=r.rot
     obj.name=id+' / '+obj.material.type

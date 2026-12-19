@@ -94,10 +94,10 @@ const wallSeed=seed
 place(3.8,0,-pi/2,()=>{
  side(5.9,-2.05);side(2.9,3.55)
  box(wall,1.5,3.3,-.08,1.2,2.2,.16)
- for(let [y,h,d] of [[1.04,.1,.11],[1.13,.05,.14]])box(trim,1.5,y,d/2,0,h,d)
+ for(let j=0;j<2;j++)rand()
  for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,1.5,y,d/2,1.2,h,d)
- for(const k of [-1,1]){box(trim,1.5+k*.64,1.12,.03,.1,2.24,.07);box(oak,1.5+k*.6,1.1,-.08,.005,2.2,.17)}
- box(trim,1.5,2.27,.03,1.38,.1,.07);box(oak,1.5,2.2,-.08,1.2,.005,.17)
+ for(const k of [-1,1]){box(trim,1.5+k*.659,1.1,.034,.102,2.2,.068)}
+ box(trim,1.5,2.27,.03,1.38,.1,.07)
 })
 seed=wallSeed;for(let i=0;i<73;i++)rand()
 place(0,5,pi,()=>side(7.6))
@@ -107,12 +107,12 @@ place(0,-5,0,()=>{
  for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,0,y,d/2,2.2,h,d)
 })
 const glass=new T.ShaderMaterial({uniforms:{tex:{value:wall.map},rest:{value:new T.Matrix4()}},vertexShader:`
-uniform mat4 rest;varying vec2 v; void main(){v=(rest*vec4(position,1.)).xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`varying vec2 v;uniform sampler2D tex;
+uniform mat4 rest;varying vec2 v;varying float face; void main(){face=normal.z;v=(rest*vec4(position,1.)).xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec2 v;varying float face;uniform sampler2D tex;
 void main(){float dirt=texture2D(tex,v*.54).r;
  dirt*=.78+1.85*texture2D(tex,v*vec2(2.7,.52)).r;
 float b=length((v-vec2(-.24,1.75))*vec2(1.,.81));
-gl_FragColor=vec4(vec3(.26,1.,.69)*(.09+8.*exp(-b*3.7))*(.12+4.*dirt),1.);}`})
+gl_FragColor=vec4(vec3(.26,1.,.69)*(.085+(face>0.?6.:1.05)*exp(-b*3.7))*(.12+4.*dirt),1.);}`})
 function casing(w,h){
  for(let k of [-1,1]){
  box(oak,k*(w/2+.09),h/2,.08,.18,h,.26)
@@ -122,49 +122,62 @@ function casing(w,h){
  }
  for(let [dy,b,d] of [[.07,.15,.24],[.17,.05,.34],[.225,.07,.4]])box(trim,0,h+dy,d/2,w+.55+dy,b,d)
 }
-// Each leaf of the glass door is collected separately so it can swing on its hinge.
-// Pieces that used to span both leaves are split; the second half replays the same
-// random offset so every later texture offset stays as it was.
-const leaves=[new Map(),new Map()]
+// İki menteşe, tek doğrama. Cam ve ahşap kayıtlar ortak, yalnız çıta ve
+// pirinç aksam iki yüze işleniyor. Ölçüler kanadın orta düzlemine göre.
+const leaves=[new Map(),new Map()],hingeZ=-4.88,hingeX=1.085
 place(0,-5,0,()=>{
  casing(2.2,3.45)
- // Recessed stops prevent the bright backlight leaking around the joinery.
- for(const k of [-1,1])box(black,k*1.17,1.76,-.138,.408,3.72,.09)
- box(black,0,3.57,-.138,2.37,.466,.09)
- let s0=seed
- into(leaves[0],()=>box(black,-.5925,.45,-.138,1.185,1.08,.09));seed=s0
- into(leaves[1],()=>box(black,.5925,.45,-.138,1.185,1.08,.09))
- s0=seed
- into(leaves[0],()=>box(glass,-.50875,1.74,-.022,1.0175,3.42,.02));seed=s0
- into(leaves[1],()=>box(glass,.50875,1.74,-.022,1.0175,3.42,.02))
- box(oak,0,3.432,.052,2.28,.119,.19)
- for(const x of [-1.051,0,1.051])into(leaves[x>0?1:0],()=>box(oak,x,1.73,.022,.128,3.46,.143))
- for(let k of [-1,1])into(leaves[k>0?1:0],()=>{
- panel(oak,.55*k,.455,.065,1.08,.91,.112)
- for(let a of [.05,1.045,.55])box(oak,k*a,1.75,.064,a===.55?.045:.095,3.5,.14)
- for(let y of [.92,1.55,2.15,2.79,3.42])box(oak,.55*k,y,.06,1.1,y===2.79?.13:.06,.15)
- // A continuous timber stile overlaps both glass and rail, with a 2 mm centre seam.
- box(oak,k*.091,1.744,.109,.18,3.46,.102)
- box(trim,k*.178,1.749,.152,.018,3.46,.029)
- knob(k*.092,1.17,.16)
- })
- // B1'den bakıldığında iki kanadın da arkası görünüyor. Ön cephenin
- // gölge siluetini ve sonraki yüzeylerin rastgele UV dizisini koru.
- const prev=seed,back=oak.clone(),knobMetal=brass.clone()
- noShadow.add(back);noShadow.add(knobMetal)
- for(const k of [-1,1])into(leaves[k>0?1:0],()=>{
-  box(back,k*.55,.49,-.195,1.094,.98,.043)
-  for(const a of [.062,.55,1.024]){
-   box(back,k*a,1.741,-.095,a===.55?.056:.117,3.48,.146)
-   box(back,k*a,.498,-.225,.055,.975,.029)
+ // Duvar kesitini tek parça meşe ile dön.
+ for(const s of [-1,1]){
+  box(oak,s*1.127,1.714,-.108,.076,3.428,.347)
+  box(trim,s*1.133,1.704,-.284,.125,3.408,.043)
+  box(trim,s*1.092,1.698,.053,.082,3.396,.042)
+ }
+ box(oak,0,3.433,-.087,2.18,.087,.32)
+ box(trim,0,.016,.002,2.173,.032,.54)
+ box(oak,0,.036,.058,2.17,.035,.031)
+})
+for(const s of [-1,1])into(leaves[s>0?1:0],()=>{
+ place(s*.543,hingeZ,0,()=>{
+  const w=1.079,h=3.35,low=.036,stile=.144,inner=w-2*stile
+  for(const side of [-1,1])box(oak,side*(w-stile)/2,low+h/2,0,stile,h,.078)
+  const rails=[[low,.174],[.84,.981],[1.532,1.588],[2.126,2.182],[2.719,2.822],[3.265,low+h]]
+  for(const [a,b] of rails)box(oak,0,(a+b)/2,0,inner+.012,b-a,.069)
+  box(oak,0,.507,0,inner+.014,.683,.037)
+  // Yatay kayıtların arasına ayrı dikmeler ve cam bölmeler oturur.
+  const pane=(inner-.046)/2
+  for(let j=1;j<rails.length-1;j++){
+   const a=rails[j][1],b=rails[j+1][0],y=(a+b)/2
+   box(oak,0,y,0,.046,b-a+.012,.059)
+   for(const side of [-1,1]){
+    const x=side*(pane+.046)/2
+    box(glass,x,y,0,pane+.012,b-a+.012,.009)
+    for(const face of [-1,1]){
+     for(const k of [-1,1]){
+      box(trim,x+k*(pane-.015)/2,y,face*.016,.015,b-a+.008,.022)
+      box(trim,x,y+k*(b-a-.015)/2,face*.016,pane-.022,.015,.017)
+     }
+    }
+   }
   }
-  for(const y of [.059,.901,.98,1.55,2.15,2.79]){
-   box(back,k*.55,y,-.191,1.09,.066,.112)
+  for(const face of [-1,1])place(s*.543,hingeZ,face<0?pi:0,()=>{
+   // Basamaklı göbek, derz payı ve profilli çıtalar.
+   for(const [width,height,edge,z,depth,m] of [[inner,.666,.047,.033,.026,trim],[inner-.094,.572,.013,.029,.019,oak],[inner-.157,.509,.018,.025,.012,trim]]){
+    for(const k of [-1,1]){
+     box(m,k*(width-edge)/2,.507,z,edge,height,depth)
+     box(m,0,.507+k*(height-edge)/2,z,width-2*edge,edge,depth)
+    }
+   }
+   box(oak,0,.507,.021,inner-.18,.486,.008)
+   for(const k of [-1,1])box(trim,k*.405,1.71,.041,.013,3.31,.008)
+   knob(-s*face*.466,1.219,.039)
+  })
+  if(s===1)box(trim,-.539,1.706,.044,.036,3.338,.012)
+  for(const y of [.29,1.71,3.115]){
+   lathe(brass,s*.54,y,0,[[0,-.091],[.013,-.091],[.019,-.082],[.015,-.063],[.015,.063],[.019,.082],[.013,.091],[0,.091]])
+   for(const dy of [-.038,.038])lathe(black,s*.54,y+dy,0,[[.016,-.002],[.016,.002]])
   }
-  ball(knobMetal,k*.104,1.17,-.212,.042,.042,.05)
  })
- seed=prev
- box(trim,0,.023,.07,2.2,.046,.34)
 })
 const drawers=[new Map(),new Map()],drawerWood=solid(0x4a3524,0,.8)
 // Front door on the opposite wall
@@ -326,12 +339,27 @@ function part(map,pivot,rot=0){
  for(const [m,gs] of map){
   const geo=mergeGeometries(gs)
   if(!rot)geo.applyMatrix4(inv);else geo.translate(0,-pivot.y,0)
-  const mesh=new T.Mesh(geo,pin(m,g.matrixWorld.clone()))
+  const material=pin(m,g.matrixWorld.clone())
+  if(leaves.includes(map)&&(m===oak||m===trim)){
+   material.color.multiplyScalar(.48)
+   material.roughnessMap=null
+   material.roughness=.96
+   material.normalScale.set(.37,.37)
+   const apply=material.onBeforeCompile
+   material.onBeforeCompile=shader=>{
+    apply(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+     outgoingLight/=1.+2.4*max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+     #include <opaque_fragment>`)
+   }
+   material.customProgramCacheKey=()=>'door-oak'
+  }
+  const mesh=new T.Mesh(geo,material)
   mesh.castShadow=m!==glass&&!noShadow.has(m);mesh.receiveShadow=true;g.add(mesh)
  }
  scene.add(g);return g
 }
-const door=[part(leaves[0],new V(-1.11,0,-4.83)),part(leaves[1],new V(1.11,0,-4.83))]
+const door=[part(leaves[0],new V(-hingeX,0,hingeZ)),part(leaves[1],new V(hingeX,0,hingeZ))]
 const drawer=drawers.map(d=>part(d,new V(0,0,0)))
 // The front door swings on its hinge, on the side away from the knob.
 const frontDoor=part(frontLeaf,new V(.83,0,4.84))

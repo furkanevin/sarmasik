@@ -64,6 +64,14 @@ export function sfx(name){
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
   o.connect(g);g.connect(master);g.connect(reverb);o.start(t);o.stop(t+len)
  }
+ if(name==='phone')for(let j=0;j<2;j++){
+  tone(436,.31,.46,j*.49,441,'sine');tone(499,.21,.44,j*.49,491,'sine')
+ }
+ if(name==='tape'){
+  burst(1190,.7,.16,2.15)
+  for(const [i,n] of [220,329.63,311.13,196,164.8].entries())tone(n,.21,1.28,i*.43,n*.984,'sine')
+ }
+ if(name==='line'){burst(2200,.56,.26,.28);tone(421,.14,.45,0,416,'sine')}
  if(name==='button'){burst(3000,5,.3,.03);tone(820,.12,.06)}
  if(name==='step'){burst(2600,6,.35,.04);tone(1240,.1,.12,.03,1300)}
  if(name==='reject'){burst(160,1.5,.5,.18);tone(110,.18,.25,0,80,'sawtooth')}

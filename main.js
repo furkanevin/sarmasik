@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {echoHall} from './echo.js'
+import {houseExtras} from './extras.js'
 import {prepareView} from './visibility.js'
 import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
@@ -78,6 +80,7 @@ let walk
 const blockers=new Map()
 const inBlocker=(a,b,r=.3)=>[...blockers.values()].some(([x0,x1,z0,z1])=>a>x0-r&&a<x1+r&&b>z0-r&&b<z1+r)
 function clear(a,b){
+ if(echo.active)return echo.clear(a,b)
  if(!(antre(a,b)||walk.inside(a,b)||walk.passage(a,b)))return false
  return inBlocker(x,z)||!inBlocker(a,b)
 }
@@ -109,24 +112,27 @@ function loop(){
  if(impact)foot(vel,x< -2.15&&z<1.65&&z>-4.6,lastStep%2?1:-1)
  bob=damp(bob,vel/2,12,dt)
  }
+ extras.update(active&&!ended?dt:0,x,z)
+ if(active)echo.update(dt,x,z)
  const targetFov=inspecting?44:79
  if(Math.abs(cam.fov-targetFov)>.01){
   cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
   cam.updateProjectionMatrix()
  }
- const height=x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,1.72):0
+ const height=!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,1.72):0
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
- act.update(held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
+ act.update(echo.active||held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
  layout.salon.update(time,comfort)
- puzzle.update(dt,t,{x,z})
+ if(!echo.active)puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
  if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
  if(shadowsDirty){renderer.shadowMap.needsUpdate=true;shadowsDirty=false}
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
  fx.stamp(time,!osd.hidden)
- fx.render(scene,t,comfort,exposure,shutter)
+ if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
+ else {fx.render(scene,t,comfort,exposure,shutter)}
  requestAnimationFrame(loop)
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
@@ -155,7 +161,7 @@ if(['#donemler','#odalar'].includes(location.hash)){
  }
  visit(all?7:1)
  window.addEventListener('keydown',ev=>{
-  if(!ev.repeat&&(all?/^Digit[0-9]$/:/^Digit[1-6]$/).test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended)visit(ev.code.at(-1))
+  if(!ev.repeat&&(all?/^Digit[0-9]$/:/^Digit[1-6]$/).test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended&&!echo.active)visit(ev.code.at(-1))
  })
 }
 // Sabit duvar, cam ve eşya gövdelerini başlangıç konumlarıyla kaydet.
@@ -170,11 +176,11 @@ let shadowsDirty=false
 const reading=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)
 // Cam kapı: iki kanat antreye doğru açılır. Açıkken kanatlar engel olur, geçit açılır.
 const glassDoor=motion({speed:.75,
- move:e=>{parts.door[0].rotation.y=-1.66*e;parts.door[1].rotation.y=1.66*e;fx.door(e)},
+ move:e=>{parts.door[0].rotation.y=-1.568*e;parts.door[1].rotation.y=1.568*e;fx.door(e)},
  onChange:(m,phase)=>{
   if(phase==='start'){
    sfx('latch');if(m.open)sfx('creak')
-   if(m.open){blockers.set('leafL',[-1.12,-.94,-4.86,-3.7]);blockers.set('leafR',[.94,1.12,-4.86,-3.7])}
+   if(m.open){blockers.set('leafL',[-1.48,-.68,-5.13,-3.46]);blockers.set('leafR',[.68,1.48,-5.13,-3.46])}
    else walk.open.delete('glass')
   }
   if(phase==='end'){
@@ -183,7 +189,14 @@ const glassDoor=motion({speed:.75,
   }
  }})
 moving.push(glassDoor)
-act.add({targets:[proxy(scene,[-1.15,1.15,0,3.45,-5.25,-4.8])],label:()=>glassDoor.open?'Kapat':'Aç',
+// Açılınca etkileşim alanı da kanatla döner. Boş eşik hedef olmaz.
+const leafHits=parts.door.map((leaf,i)=>{
+ const target=proxy(scene,[-.549,.549,.036,3.39,-.055,.055])
+ target.position.x=i?-.543:.543
+ leaf.add(target);leaf.updateMatrixWorld()
+ return target
+})
+act.add({targets:leafHits,label:()=>glassDoor.open?'Kapat':'Aç',
  use(){
   if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
   glassDoor.toggle()
@@ -235,10 +248,17 @@ function finish(){
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},5200)
 }
 const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
+const echo=echoHall(parts.surfaces,{say,note,sfx,move:pose=>{
+ x=pose.x;z=pose.z;yaw=pose.yaw;pitch=pose.pitch;vx=vz=bob=0
+ keys.clear();notes.hidden=true;inspecting=false
+ document.querySelector('#cut').animate([{opacity:1},{opacity:0}],{duration:comfort?300:890,easing:'ease-out'})
+}})
+const extras=houseExtras({scene,act,proxy,layout,note,say,sfx,echo,enter:()=>echo.enter({x,z,yaw,pitch})})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(async()=>{
  prepareView(scene)
  await fx.prepare(scene)
+ await fx.prepare(echo.scene)
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

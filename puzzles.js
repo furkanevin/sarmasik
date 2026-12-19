@@ -1,3 +1,4 @@
+import {leak} from './water.js'
 import {trunkShape,rootDetail} from './greenhouse.js'
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
@@ -182,15 +183,14 @@ export function puzzles(g){
  const drainWheel=mesh(new T.TorusGeometry(.16,.023,12,48),layout.service.red,9.2,1.5,-19.715)
  for(let i=0;i<3;i++)mesh(new T.BoxGeometry(.307,.021,.023),layout.service.red,0,0,0,drainWheel).rotation.z=i*Math.PI/3
  mesh(new T.CylinderGeometry(.042,.042,.12,8).rotateX(Math.PI/2),brass,0,0,-.015,drainWheel)
- const spray=new T.Mesh(new T.ConeGeometry(.16,.55,14,1,true).rotateX(-Math.PI/2).translate(0,0,.3),new T.MeshBasicMaterial({color:0xcfe6ea,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}))
- spray.position.set(9.2,1.5,-19.8);scene.add(spray)
+ const spray=leak(scene,kit,sfx)
  const drain=motion({speed:1.1,move:e=>{drainWheel.rotation.z=e*Math.PI*2}})
  moving.push(drain)
  act.add({targets:[plate],label:()=>'İncele',use(){const t='Sulama hattı şeması: besleme, sera ve tahliye.';say(t,3000);note('F · '+t)}})
  act.add({targets:[gauge],label:()=>'İncele',use(){say(state.pressure>0?`İbre ${Math.round(state.pressure*6)} barda.`:'İbre sıfırda.',2000)}})
  act.add({targets:[drainWheel,disc(.18,drainWheel)],enabled:()=>state.pressure>0,label:()=>drain.open?'Tahliyeyi kapat':'Tahliyeyi aç',use(){
   sfx('valve');drain.toggle();state.drain=drain.open;progress()
-  if(state.drain&&state.feed){state.sprayed=true;sfx('spray');say('Su vanadan geri püskürdü.',2600);note('F · Tahliyeyi açınca su geri püskürdü.')}
+  if(state.drain&&state.feed){state.sprayed=true;say('Su vanadan geri püskürdü.',2600);note('F · Tahliyeyi açınca su geri püskürdü.')}
   if(!state.drain)state.sprayed=false
   if(state.drain&&!state.feed&&!state.sprayed){sfx('drain');say('Su boşalıyor. İbre iniyor.',2400)}
  }})
@@ -368,7 +368,7 @@ export function puzzles(g){
     R.sacs.forEach((o,i)=>{const q=o.userData.pulse||0;if(q)o.userData.pulse=Math.max(0,q-dt);o.scale.setScalar(.5+.5*p+.04*Math.sin(t*3+i)*p+.5*q)})
    }
    water.offset.y-=dt*(state.feed?1.6:state.drain&&!state.sprayed&&p>0?-1:0)
-   spray.material.opacity=state.sprayed?.22+.08*Math.sin(t*30):0
+   spray(dt,state.sprayed&&state.feed,state.pressure,player)
    for(const d of drums){const goal=-(d.userData.turn||0)*Math.PI/5;if(d.rotation.z!==goal)d.rotation.z+=Math.max(-dt*6,goal-d.rotation.z)}
    if(p>0&&t>hissAt&&roots.some(R=>Math.hypot(player.x-R.x,player.z-R.z)<4)){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
    if(frontRoot.userData.retract&&frontRoot.scale.x>.01){frontRoot.scale.setScalar(Math.max(.01,frontRoot.scale.x-dt*.6));dirty()}

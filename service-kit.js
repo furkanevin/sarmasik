@@ -78,8 +78,8 @@ export function serviceKit(salon,surfaces){
   for(const s of [-1,1]){
    box(wood,x+s*(w/2+.024),y,.081,.055,h+.109,.042)
    box(wood,x,y+s*(h/2+.024),.081,w+.054,.053,.046)
-   box(gold,x+s*(w/2+.003),y,.098,.006,h,.008)
-   box(gold,x,y+s*(h/2+.003),.098,w,.006,.008)
+   box(gold,x+s*(w/2+.003),y,.106,.006,h,.012)
+   box(gold,x,y+s*(h/2+.003),.106,w,.006,.012)
   }
  }
  function shade(x,y,z,r,finish=enamel,cable=3){

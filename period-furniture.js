@@ -35,6 +35,41 @@ export function furnish(k,images){
  }
  function seat(w){
   block(0,0,w,.889);contact(0,0,w*1.32,1.6)
+  if(modern){
+   // Çökmüş minder ve yan fitiller. Şal, kolçağın üzerinden aşağı sarkar.
+   const hide=fabric.clone(),welt=k.enamel(0x573c2c,0,.82)
+   hide.color.setHex(0xc18d68)
+   for(const x of [-.79,.79])for(const z of [-.32,.32])foot(x,z,.19)
+   round(hide,0,.229,0,w-.032,.223,.873,.063)
+   round(hide,0,.647,-.352,w-.024,.89,.231,.088,-.119)
+   for(const s of [-1,1]){
+    const x=.368*s
+    round(hide,s*.856,.485,0,.251,.532,.925,.112)
+    round(hide,x,.418,.061,.727,.197,.754,.091)
+    round(hide,x,.768,-.18,.733,.601,.282,.114,-.222)
+    for(const y of [.399,.446])tube(welt,[[x-.35,y,.33],[x-.321,y,.414],[x-.219,y,.437],[x+.208,y,.437],[x+.319,y,.412],[x+.351,y,.33]],.0029,30)
+    for(let j=-2;j<=2;j++){
+     const u=x+.123*j
+     for(const y of [.699,.854]){
+      const z=-.033-(y-.767)*.218
+      ball(welt,u,y,z,.012,.012,.007)
+      for(const a of [-1,1])tube(welt,[[u,y,z],[u+.018*a,y+.019,z-.009],[u+.054*a,y+.047,z-.018]],.0017,6)
+     }
+    }
+    for(const a of [-1,1])tube(welt,[[x+a*.329,.56,-.036],[x+a*.334,.76,-.072],[x+a*.333,.972,-.116],[x+a*.278,1.04,-.151],[x,1.058,-.145]],.0032,32)
+   }
+   round(pillow,-.473,.713,.09,.477,.464,.214,.105,-.24,.31,-.29)
+   const shawl=new T.PlaneGeometry(1,1,46,60),p=shawl.attributes.position
+   const curve=new T.CatmullRomCurve3([[.32,.525],[.576,.541],[.698,.626],[.779,.742],[.91,.754],[.994,.66],[1.009,.221]].map(([x,y])=>new T.Vector3(x,y,0)))
+   for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getY(i)+.5,q=curve.getPoint(v),n=curve.getTangent(v)
+    const f=.012*Math.sin(43*u+v*3)+.009*Math.cos(19*u-4*v)+.012
+    p.setXYZ(i,q.x-f*n.y,q.y+f*n.x,u*.506+.087+v*.094)
+   }
+   shawl.computeVertexNormals()
+   add(shawl,mat(0xb68a67,.96,{map:k.velvet.map,side:T.DoubleSide}))
+   return
+  }
   const x=w/2-.129
   for(const a of [-x,x])for(const z of [-.336,.336])foot(a,z,.213)
   round(fabricEdge,0,.226,0,w-.066,.163,.854,.04)
@@ -120,6 +155,21 @@ export function furnish(k,images){
    mediaStand(2.32,.756)
    stereo(k,images)
   })
+  // Sık kullanılan plaklar, pikabın önündeki eğimli kutuda.
+  place(1.108,-.95,.29,()=>{
+   block(0,0,.552,.54);contact(0,0,.875,.85)
+   for(const a of [-1,1]){
+    box(wood,a*.216,.206,0,.022,.362,.467)
+    for(let i=0;i<3;i++)box(trim,0,.077+i*.098,a*.227,.421,.083,.019)
+    for(const s of [-1,1])foot(s*.18,a*.186,.052)
+   }
+   box(wood,0,.06,0,.45,.045,.454)
+   for(let i=0;i<14;i++)place(.026*Math.cos(i),-.174+i*.025,.058*Math.sin(i),()=>{
+    const angle=-.238+.028*i,h=.452+.031*Math.cos(i)
+    box([ivory,accent,wood,trim][i%4],0,h/2+.07,0,.369,h,.014,0,0,angle)
+    if(i===13)add(new T.PlaneGeometry(.36,.37),art(images.album),0,h/2+.105,.017,angle)
+   })
+  })
   place(-1.295,.09,0,()=>{
    block(0,0,.824,.824);contact(0,0,1.29,1.29)
    lathe(wood,0,0,0,[[0,0],[.301,.01],[.293,.037],[.19,.054],[.075,.109],[.061,.319],[.164,.4],[.425,.417],[.429,.461],[0,.463]],0,64)
@@ -165,7 +215,10 @@ export function furnish(k,images){
    // Anı defteri, televizyon kumandası ve ince belli çay bardağı.
    box(trim,.444,.465,0,.367,.037,.263,0,-.2)
    place(.444,0,-.2,()=>{
-    add(new T.PlaneGeometry(.314,.212),art(k.city),0,.485,0,-pi/2)
+    box(ivory,0,.486,0,.355,.006,.245)
+    add(new T.PlaneGeometry(.206,.157),art(k.city),.047,.490,0,-pi/2)
+    for(const side of [-1,1])for(const edge of [-1,1])
+     box(trim,.047+side*.104,.491,edge*.078,.022,.003,.017,.49*side*edge)
    })
    place(-.462,.102,.463,()=>{
     round(dark,0,.462,0,.061,.032,.211,.011)

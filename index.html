@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,"><title>Sarmaşık — Antre</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080c0c;color:#fafaf3;font:600 clamp(11px,1vw,16px) 'Courier New',monospace;letter-spacing:.06em;overflow:hidden;user-select:none}
@@ -8,6 +8,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #ffffff70;letter-spacing:.04em;padding:14px 24px;cursor:pointer;border-radius:3px}
 button:hover{background:#e3e7dd;color:#14211b}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
+#call{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;background:#0b110fea;color:#f2f0de;font:18px/1.48 Georgia;padding:.54em 1em;max-width:78%;text-align:center;pointer-events:none}
+#cut{position:fixed;inset:0;background:#030504;pointer-events:none;opacity:0}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
 #act.held{top:auto;bottom:4%;opacity:.8}
@@ -28,12 +30,12 @@ p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #notes{max-height:74vh;overflow:auto;z-index:1}
 #hint{z-index:1}
 body:has(#graft:not([hidden])) #act{display:none}
-</style>
+</style></head><body>
 <section id="graft" hidden aria-label="Teneke kutunun aşı kilidi">
  <canvas class="dial" width="960" height="960" aria-label="Reçine kanalları ve dört döner halka"></canvas>
  <footer><kbd>W S</kbd>Halka seç <kbd>A D</kbd>Çevir <kbd>Boşluk</kbd>Mandalı dene <kbd>J</kbd>Günlük <kbd>E</kbd>Bırak</footer>
 </section>
 <div id="osd"></div>
 <div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim (kesmek için basılı tut)　 J · Kamera günlüğü　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: L · Oda etiketleri</p></div>
-<div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3>KAMERA GÜNLÜĞÜ</h3><ol></ol></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
-<script type="module" src="/main.js"></script></html>
+<div id="cut"></div><div id="call" role="status" hidden></div><div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3>KAMERA GÜNLÜĞÜ</h3><ol></ol></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
+<script type="module" src="/main.js"></script></body></html>

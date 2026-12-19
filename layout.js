@@ -14,6 +14,8 @@ import {periods} from './period-rooms.js'
 // halkanın öbür yarısı ters sırayla geri döner (B5 1970'ler, B6 1990'lar). Aynı on yıla ait
 // hücreler birbirinin döndürülmüş kopyasıdır; onları yalnızca küçük farklar ayırır.
 // Batı −x, kuzey −z (cam kapının arkası). Tüm ölçüler oda içi, metre.
+// Çarpışma ve çizim aynı diziyi kullanır. B4'te eski dört kolon korunur.
+export const posts={1970:[[-1.8,-1.8],[1.8,1.8]],1990:[[-1.8,-1.8],[1.8,1.8]],2010:[]}
 const PITCH=7.4,HALF=3.6,PILLAR=.6
 const col=i=>(i-1)*PITCH,row=j=>-8.86-j*PITCH
 const cell=(i,j,h,extra={})=>({x:[col(i)-HALF,col(i)+HALF],z:[row(j)-HALF,row(j)+HALF],h,...extra})
@@ -192,13 +194,13 @@ export function house(scene,surfaces){
   if(r.era===1950){
    salon=salon1950({scene,surfaces,local:L,room:r,doors:DOORS,obstacles,pillars,half:HALF,pillar:PILLAR})
   }else{
-   for(const u of [-1.8,1.8])for(const v of [-1.8,1.8])pillars.push(L.at(u,v))
+   for(const [u,v] of posts[r.era])pillars.push(L.at(u,v))
   }
   L.clock(r.era,-1.45,2)
   clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.1),stand:L.at(-1.45,-HALF+.93)})
   paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.11),stand:L.at(-2.65,-HALF+(key==='B1'?.82:1.5))})
  }
- const periodFloors=periods({scene,surfaces,salon,obstacles,rooms:ROOMS,local})
+ const periodFloors=periods({scene,surfaces,salon,obstacles,rooms:ROOMS,local,posts})
  // Ortak açıklığın tek iç kasası. Duvarın kesiti ve iki pervazdan önde biter.
  const jamb=surfaces.oak.clone()
  jamb.color.setHex(0xb8906c)
@@ -206,7 +208,7 @@ export function house(scene,surfaces){
  stop.color.setHex(0x835b3c)
  for(const d of DOORS){
   if(d.id==='A-B1')continue
-  const depth=d.id==='A-D'?.36:.2,mid=d.id==='A-D'?3.93:d.at
+  const depth=d.id==='A-D'?.343:.298,mid=d.id==='A-D'?3.93:d.at
   const strip=(m,u,v,low,high,w,l=0)=>{
    const a=mid+l-w/2,b=a+w
    if(d.axis==='x')box(m,a,b,low,high,d.c+u,d.c+v,1.15)
@@ -215,12 +217,12 @@ export function house(scene,surfaces){
   const h=d.top,gap=d.w/2
   for(const side of [-1,1]){
    const x=side*gap
-   strip(jamb,x-.016,x+.016,0,h-.018,depth+.032)
-   strip(stop,x-.029,x+.029,0,h-.031,.041,.016)
-   strip(stop,x-.023,x+.023,.009,.171,depth+.052)
+   strip(jamb,x-.018,x+.018,.008,h-.019,depth)
+   strip(stop,x-.032,x+.032,.008,h-.034,.044,.016)
+   strip(stop,x-.026,x+.026,.007,.171,depth+.016)
   }
-  strip(jamb,-gap-.018,gap+.018,h-.018,h+.027,depth+.032)
-  strip(stop,-gap-.031,gap+.031,h-.031,h+.028,.041,.016)
+  strip(jamb,-gap-.018,gap+.018,h-.019,h+.027,depth)
+  strip(stop,-gap-.032,gap+.032,h-.034,h+.032,.044,.016)
  }
 
  service=serviceKit(salon,surfaces)
