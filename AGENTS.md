@@ -2,6 +2,6 @@
 
 Türkçe yanıt ver. Proje akışı için `CLAUDE.md` ve `DERS-AKISI.md` dosyalarını oku. Başka bir dalda bu dosyalar yoksa `git show main:DERS-AKISI.md` ile güncel ders kaydına bak.
 
-- Derste “getir” isteğini anlamına göre hazır adımla eşleştir. Örneğin “üçüncü bulmacanın gelişmiş halini getir”, “anahtar bulma cihazı” ve “aşı kilidi” 6. adımdır. Fidanın ilk sürümü 5. adımdır.
+- Derste “getir” isteğini anlamına göre hazır adımla eşleştir. Örneğin “üçüncü bulmacanın gelişmiş halini getir”, “anahtar bulma cihazı” ve “aşı kilidi” 6. adımdır. Fidanın ilk sürümü 5. adımdır. “1950’ler salonunu getir”, “B4’ün yeni hâlini getir” veya “radyolu salon” 7. adımdır.
 - Hazır parçayı yeniden yazma. Ders akışındaki birleştirme adımlarını izle, eksik önkoşulları sırayla getir ve çakışmada dur. Birden fazla adım makul görünüyorsa önce sor.
 - Ders dışı hazırlıkta son hazır sürümden yeni bir `hazir/<konu>` dalı aç ve yeni bir `ders/NN-<konu>` etiketi ver. İsteği, çıktıyı, çağırma cümlesini ve gösterim planını `main` dalındaki ders kaydına ekle. Oyun kodunu derse kadar hazır dalda tut.
