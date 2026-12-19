@@ -15,3 +15,5 @@ writeFileSync('output/hazir/Salon-1950.html',html.replace('<title>Sarmaşık —
  '<title>Sarmaşık — 1950’ler salonu</title><script>location.hash="salon-1950"</script>'))
 writeFileSync('output/hazir/Donem-Salonlari.html',html.replace('<title>Sarmaşık — Antre</title>',
  '<title>Sarmaşık — Dönem salonları</title><script>location.hash="donemler"</script>'))
+writeFileSync('output/hazir/Odalar.html',html.replace('<title>Sarmaşık — Antre</title>',
+ '<title>Sarmaşık — Oda turu</title><script>location.hash="odalar"</script>'))

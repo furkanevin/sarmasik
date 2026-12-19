@@ -1,3 +1,5 @@
+import {serviceKit} from './service-kit.js'
+import {services} from './service-rooms.js'
 import {salon1950,clockFace} from './salon1950.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -67,13 +69,19 @@ export const CLOCKS={
 
 export function house(scene,surfaces){
  const groups=new Map()
+ let service
  const put=(m,g)=>{if(!groups.has(m))groups.set(m,[]);groups.get(m).push(g.index?g.toNonIndexed():g)}
  // Kutu, dünya ölçüsünde UV ile: doku metre başına tekrar eder, uzayan duvarda esnemez.
  function box(m,x0,x1,y0,y1,z0,z1,tile=1){
+  tile=service?.scales.get(m)??tile
   const w=x1-x0,h=y1-y0,d=z1-z0,g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv
   for(let i=0;i<24;i++){
    const face=Math.floor(i/4),[a,b]=face<2?[d,h]:face<4?[w,d]:[w,h]
-   uv.setXY(i,uv.getX(i)*a/tile,uv.getY(i)*b/tile)
+   if(service?.scales.has(m)){
+    const p=g.attributes.position
+    uv.setXY(i,(face<2?p.getZ(i)+(z0+z1)/2:p.getX(i)+(x0+x1)/2)/tile,
+     (face===2||face===3?p.getZ(i)+(z0+z1)/2:p.getY(i)+(y0+y1)/2)/tile)
+   }else uv.setXY(i,uv.getX(i)*a/tile,uv.getY(i)*b/tile)
   }
   g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);put(m,g)
  }
@@ -90,8 +98,6 @@ export function house(scene,surfaces){
  const tiles=solid(0x574c37)
  const beyond={wall:solid(0x96753c),floor:solid(0x58402c)}
  const plenum=solid(0x0d0c09,1)
- const tones={C:solid(0x7d8a8f),D:solid(0x8c9488),E:solid(0x4f6346),F:solid(0x6c6c66)}
- const floors={C:solid(0x4d4b47),D:solid(0x9aa39a),E:solid(0x3a3328),F:solid(0x55534e,.6)}
  const lamp=new T.MeshBasicMaterial({color:0xfff2c4})
  const frame=solid(0x2b2b27,.5,{metalness:.5})
  // Cam: kir lekeleri ve dikey akıntılar onu görünür yapar; çıplak bir saydam düzlem
@@ -133,9 +139,6 @@ export function house(scene,surfaces){
   if(!skip.includes('s'))wall(wallMat,'z',z1,x0,x1,H,1,lower)
  }
  const obstacles=[],pillars=[],clocks=[],paintings=[]
- const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
- const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
-  mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
  // Duvar saati: on yılın malzemesinden çerçeve, tam bir saatte durmuş akrep, 12'de yelkovan.
  const clockMats={}
  for(const [era,c] of Object.entries(CLOCKS)){
@@ -219,6 +222,10 @@ export function house(scene,surfaces){
   strip(stop,-gap-.031,gap+.031,h-.031,h+.028,.041,.016)
  }
 
+ service=serviceKit(salon,surfaces)
+ const {floors,walls:tones}=service
+ const prop=service.wood,metal=service.iron
+ const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
  // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
  for(const g of GLASS){
@@ -246,36 +253,22 @@ export function house(scene,surfaces){
  }
 
  // İşlevli odalar
- shell('C',tones.C,floors.C,tones.C)
- shell('D',tones.D,floors.D,tones.D)
+ shell('C',tones.C,floors.C,surfaces.ceil,{m:service.trim,y:.94})
+ shell('D',tones.D,floors.D,surfaces.ceil,{m:service.grout,y:1.32})
  shell('E',tones.E,floors.E,null)
- shell('F',tones.F,floors.F,tones.F)
+ shell('F',tones.F,floors.F,surfaces.ceil,{m:service.paint,y:1.02})
  const E=ROOMS.E
  const roof=new T.Mesh(new T.PlaneGeometry(E.x[1]-E.x[0],E.z[1]-E.z[0]).rotateX(Math.PI/2),glass)
  roof.position.set(0,E.h,(E.z[0]+E.z[1])/2);roof.renderOrder=2;scene.add(roof)
  for(let x=E.x[0];x<=E.x[1]+.01;x+=1.2)box(frame,x-.03,x+.03,E.h,E.h+.06,E.z[0],E.z[1])
 
- // C: doğu duvarı boyunca tezgâh. Makas kutusu, düğmeler ve besleme çarkı puzzles.js'te.
- block(prop,10.05,11.0,0,.9,-10.4,-7.4)
- box(metal,10.94,11.0,0,2.6,-11.56,-11.44)
- // D: saklanma dolabı (açılan kapaklı gövde) ve iğnenin durduğu masa
- for(const b of [[9.95,10,0,2.1,-1,0],[8.8,10,0,.05,-1,0],[8.8,10,2.05,2.1,-1,0],[8.8,10,0,2.1,-1,-.97],[8.8,10,0,2.1,-.03,0]])box(prop,...b)
- box(dark,9.3,9.95,1.82,1.84,-.97,-.03)
- obstacles.push([8.8,10,-1,0])
- const leaf=new T.Group();leaf.position.set(8.785,0,0)
- const leafMesh=new T.Mesh(new T.BoxGeometry(.03,2.06,1).translate(0,1.05,-.5),prop);leafMesh.castShadow=leafMesh.receiveShadow=true
- const pull=new T.Mesh(new T.BoxGeometry(.03,.14,.03).translate(-.03,1.05,-.88),metal);leaf.add(leafMesh,pull);scene.add(leaf)
- block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
+ const leaf=services(service,scene)
  // E: etrafı dolaşılabilen tezgâh ve birbirine benzeyen üç kalın kök (puzzles.js).
  // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
  block(prop,-.4,2.4,0,.9,-16.8,-15.8)
  for(const [x,z] of ROOTS)obstacles.push([x-.6,x+.6,z-.6,z+.6])
- // F: pompa, depo, cam boru, tahliye vanası, katilin servis kapısı (doğu dış duvarı)
- add(new T.CylinderGeometry(.5,.5,1.2,16),metal,5.8,.6,-17.4);obstacles.push([5.3,6.3,-17.9,-16.9])
- add(new T.CylinderGeometry(.9,.9,2.4,20),metal,9.6,1.2,-14.2);obstacles.push([8.7,10.5,-15.1,-13.3])
- add(new T.CylinderGeometry(.06,.06,4.6,10).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
- box(metal,9.17,9.23,0,1.5,-19.86,-19.8)
- box(solid(0x241a12,.7),10.98,11.02,0,2.1,-17.6,-16.6)
+ const pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.24,depthWrite:false})
+ add(new T.CylinderGeometry(.06,.06,4.6,24).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
 
  // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
  const floorOf=k=>ROOMS[k].era?periodFloors[ROOMS[k].era]:floors[k]
@@ -315,23 +308,23 @@ export function house(scene,surfaces){
   scene.add(mesh)
  }
  // İşlevli odalarda tek bir loş lamba. Gölgesizler: mesafe sınırı kısa tutuldu.
- for(const [k,colr,p] of [['C',0xcfe0ff,2.2],['D',0xe9f5ea,1.1],['E',0x9fc4b0,2.6],['F',0xffd9a8,2.2]]){
+ for(const [k,colr,p] of [['C',0xffd697,5.85],['D',0xd8f6ed,5.81],['E',0x9fc4b0,2.6],['F',0xffd297,6.38]]){
   const r=ROOMS[k],l=new T.PointLight(colr,p,4.6,2)
   // D antrenin hemen yanında: lamba doğu yarısında durur, ışığı duvardan antreye sızmaz.
-  l.position.set(k==='D'?8.2:(r.x[0]+r.x[1])/2,r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
+  l.position.set(k==='D'?7.49:(r.x[0]+r.x[1])/2,k==='C'||k==='F'?2.287:r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
  }
 
  // Oda etiketleri: kaba yerleşimde hangi odada olunduğu okunsun (L tuşu).
  const labels=new T.Group()
  for(const [k,r] of Object.entries(ROOMS)){
-  if(k==='A'||r.era)continue
+  if(k!=='E')continue
   const map=canvasMap(512,96,(c,w,h)=>{c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#ffffffd8';c.strokeStyle='#000a';c.lineWidth=8;c.strokeText(r.name,w/2,66);c.fillText(r.name,w/2,66)},false)
   const s=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));s.scale.set(2.2,.41,1)
   s.position.set((r.x[0]+r.x[1])/2,Math.min(r.h,2.65)-.45,(r.z[0]+r.z[1])/2);labels.add(s)
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
+ return {service,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

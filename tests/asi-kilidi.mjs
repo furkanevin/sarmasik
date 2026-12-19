@@ -123,6 +123,21 @@ try{
   use([9.58,-8.9,10.45,.97,-8.9],'Al')
   check(s.shears&&s.pins===1,'Makas ve ilk pim')
   const valve=[9.2,-18.55,9.2,1.5,-19.8],feed=[9.6,-11.5,10.9,1.4,-11.5]
+  use([5.94,-18.42,5.9,1.55,-19.83],'İncele')
+  use([8.31,-18.42,8.2,1.55,-19.82],'İncele')
+  // A–D–C halkası, pompa ve sera. Tezgâhın dört kenarından da geçilebilmeli.
+  const pending=[[74,-88]],seen=new Set()
+  for(const [i,j] of pending){
+   if(seen.has(i+','+j))continue
+   const x=i/10,z=j/10
+   if(!walk.inside(x,z)&&!walk.passage(x,z))continue
+   seen.add(i+','+j)
+   pending.push([i-1,j],[i+1,j],[i,j-1],[i,j+1])
+  }
+  for(const [x,z] of [bench,cabinet,feed,valve,root,[5.6,-3.13],[8.7,-5.16],[7.4,-12.56],[3.7,-16.26],
+   [3.98,1.5],[3.7,-8.86],[7.4,-19.96],[-1,-16.3],[2.97,-16.3],[1,-17.4],[1,-15.2]]){
+   check(seen.has(Math.round(x*10)+','+Math.round(z*10)),'Yürüyüş yolu '+[x,z])
+  }
   use(valve,'Tahliyeyi aç');check(s.sprayed,'Su geri püskürür')
   use(valve,'Tahliyeyi kapat')
   use(feed,'Kes',18);use(feed,'Beslemeyi kapat')
