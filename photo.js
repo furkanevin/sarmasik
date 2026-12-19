@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {card,samples} from './graft.js'
 
 // Aile fotoğrafı ve dönem tabloları aynı köşeyi gösterir: 1957'de seranın içi. Önde pirinç
 // halkalı bir saksıda yeni dikilmiş fidan, dibinde küçük bir teneke kutu, sağda demir kollu bir
@@ -95,6 +96,12 @@ export function photoBack(){
   x.fillText('Ağustos 1957',24,48)
   x.fillText('Sera kurulurken.',24,80)
   x.fillText('Hepimiz buradayız.',24,112)
+  x.font='italic 16px Georgia'
+  x.fillText('İlk yıl, ağacın özünde.',24,154)
+  x.strokeStyle='#70563e'
+  for(let k=1;k<=4;k++){
+   x.beginPath();x.ellipse(213+k,143,6*k,5*k,-.4,0,Math.PI*2);x.stroke()
+  }
  })
 }
 
@@ -119,6 +126,8 @@ export function painting(era){
   if(stage<3)bench(x,stage===2?176:212,ground+4,1.05,pal,stage===2?-.12:0)
   tree(x,stage<2?140:166,ground+6,s,stage,pal)
   if(stage===3)bench(x,186,ground-10,1.05,pal,0,true)
+  // Çerçevenin camına sıkıştırılmış tarihli aşı örneği.
+  card(x,samples[stage],58,219,1.14,-.09)
   // Üslup: 50'ler ve 70'ler fırça dokusu, 90'lar pastel tozu, 2010'lar baskı noktası
   if(stage<2)for(let i=0;i<900;i++){const a=(i*37)%w,b=(i*91)%h;x.fillStyle=i%2?'#00000014':'#ffffff12';x.fillRect(a,b,9,2)}
   else noise(x,w,h,stage===2?2600:1200,stage===2?['#ffffff22','#00000010']:['#0000001a','#ffffff10'],stage===2?3:1.5,era)

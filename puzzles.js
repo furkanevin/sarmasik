@@ -1,6 +1,9 @@
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
 import {PAINTINGS} from './photo.js'
+import {samples} from './graft.js'
+import {graftLock} from './graft-lock.js'
+import {makeTin,bark,growth} from './tin.js'
 
 // Üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde iki boş pim ve bir anahtar
 // deliği var. Oyun hiçbir yerde "şunu yap" demez: kilit biçimiyle sorar, ev cevaplar.
@@ -12,10 +15,11 @@ import {PAINTINGS} from './photo.js'
 //          dibinde teneke kutu, yanında demir kollu bank. Dönem tabloları aynı köşede fidanın
 //          büyüyüp bankı yuttuğunu gösterir. Serada birbirine benzeyen üç kök var; doğrusu
 //          bankın demir koluyla ve pirinç halkayla tanınır. Yanlış kök gürültüyle yeniden kapanır.
+//          Kutunun aşı kilidi, tablolardaki örnekleri izleyen kesintisiz bir reçine yolu ister.
 // Perde (E–B1) makasla iki boğumda kesilir: isteğe bağlı kestirme.
 export function puzzles(g){
  const {scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,dirty}=g
- const state={code:[0,0,0,0],shears:false,vine:false,feed:true,drain:false,sprayed:false,pressure:1,root:false,wrong:0,key:false,turned:false,pins:0,curtain:0}
+ const state={code:[0,0,0,0],shears:false,vine:false,feed:true,drain:false,sprayed:false,pressure:1,root:false,wrong:0,unlocked:false,key:false,turned:false,pins:0,curtain:0}
  const mat=(color,rough=.7,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,...extra})
  const metal=mat(0x5c6266,.45,{metalness:.6}),brass=mat(0xb08d48,.35,{metalness:.8}),olive=mat(0x3f4a2c,.6,{metalness:.3})
  const iron=mat(0x24221f,.5,{metalness:.6}),rust=mat(0x6e3a1e,.75,{metalness:.35}),zinc=mat(0x8d9290,.4,{metalness:.7}),vineMat=mat(0x3a4a22,.9),rootMat=mat(0x3b2a1a,.95)
@@ -146,17 +150,32 @@ export function puzzles(g){
  }})
 
  // ── Anahtar · Fidan ─────────────────────────────────────────────────────────────
+ const graft=graftLock({say,sfx,onOpen(){
+  state.unlocked=true;caseLid.toggle();progress()
+  say('Mandal düştü. Kadifenin üstünde pirinç bir anahtar var.',3500)
+  note('E · Aşılar tuttu. Teneke kutunun kapağı açıldı.')
+ }})
  // Dönem tabloları: aynı köşe, fidan on yıllar boyunca büyür.
  for(const c of layout.paintings)act.add({targets:[onWall(c,.5,1.05,1.85)],label:()=>'İncele',use(){
-  const t=PAINTINGS[c.era].text;say(t,5200);note(c.key+' · '+t)}})
+  const painting=PAINTINGS[c.era],sample=samples[painting.stage]
+  graft.remember(sample)
+  const t=painting.text+' Camın altında '+sample.year+' tarihli bir örnek var, '+sample.name+'.'
+  say(t,6200);note(t)}})
  // Serada üç kök. Her birinin gövdesine bir şey gömülü; tablolar hangisinin 1957'nin fidanı olduğunu söyler.
  const KINDS=['kova','fidan','kova ağzı']
+ const trunkMat=mat(0xffffff,.94,{map:canvas(768,1024,bark)})
+ const lamp=new T.PointLight(0xffe3ad,21,5.4,2)
+ lamp.position.set(.12,2.12,-16.84);scene.add(lamp)
  const roots=ROOTS.map(([rx,rz],i)=>{
   const kind=KINDS[i],g=new T.Group();g.position.set(rx,0,rz);scene.add(g)
   const a=Math.atan2(-16.3-rz,.6-rx),dx=Math.cos(a),dz=Math.sin(a)  // seranın ortasına bakan yüz
-  const trunk=mesh(new T.CylinderGeometry(.35,.6,4.2,10),rootMat,0,2.1,0,g)
-  const r=y=>.6-.25*y/4.2
+  const trunk=mesh(new T.CylinderGeometry(.35,.6,4.2,18),trunkMat,0,2.1,0,g)
   const thorns=[],sacs=[],embed=[]
+  for(let k=0;k<7;k++){
+   const b=k*2.4+i,root=tube([[.38,1.08,0],[.55,.36,.05],[.67,.1,0],[.91,-.05,.06]],.082,rootMat)
+   root.rotation.y=b;g.add(root);embed.push(root)
+  }
+  const r=y=>.6-.25*y/4.2
   for(let k=0;k<26;k++){
    const b=k*2.4+i,y=.4+(k*.137%1)*3.4,rr=r(y)
    const t=mesh(new T.ConeGeometry(.035,.22,6),mat(0x5a4632,.8),Math.cos(b)*rr,y,Math.sin(b)*rr,g)
@@ -167,13 +186,13 @@ export function puzzles(g){
   let text
   if(kind==='fidan'){
    // Bankın demir kolu: gövdeden çıkan yatay bar, dikme ve üstte kıvrım; yanında iki tahta kalıntısı
-   const arm=out(0,0)
+   const arm=out(0,0);arm.rotation.y+=.76
    mesh(new T.BoxGeometry(.45,.035,.035),rust,.62,.6,0,arm)
    mesh(new T.BoxGeometry(.035,.6,.035),rust,.84,.3,0,arm)
    mesh(new T.TorusGeometry(.07,.017,6,14,Math.PI*1.4).rotateZ(-.3),rust,.84,.67,0,arm)
    for(const k of [-1,1])mesh(new T.BoxGeometry(.28,.025,.07),mat(0x8a6a44,.9),.68,.42,k*.06,arm)
    embed.push(arm)
-   const ring=mesh(new T.TorusGeometry(.66,.03,8,32).rotateX(Math.PI/2),brass,0,.05,0,g);ring.castShadow=false
+   const ring=mesh(new T.TorusGeometry(.66,.034,8,32).rotateX(Math.PI/2),mat(0xdeae50,.48,{metalness:.32,emissive:0x503409}),0,.075,0,g);ring.castShadow=false
    text='Gövdeden paslı, kıvrık bir demir kol çıkıyor; yanında iki çürük tahta. Dipte toprağa gömülü pirinç bir halka.'
   }else if(kind==='kova'){
    const h=out(.5,1.15);mesh(new T.TorusGeometry(.16,.018,6,16,Math.PI),zinc,.0,0,0,h);mesh(new T.CylinderGeometry(.14,.14,.09,14,1,true,0,Math.PI).rotateZ(Math.PI/2),zinc,-.03,-.1,0,h)
@@ -183,10 +202,14 @@ export function puzzles(g){
    mesh(new T.CylinderGeometry(.06,.05,.04,12),zinc,.38,.24,0,s2).rotation.z=-1.0
    embed.push(s2);text='Gövdeden paslı bir sulama kabı ağzı çıkıyor.'
   }
-  const stump=mesh(new T.CylinderGeometry(.5,.62,.5,10),rootMat,0,.25,0,g);stump.visible=false
-  const tin=mesh(new T.BoxGeometry(.18,.07,.12),zinc,dx*.85,.035,dz*.85,g);tin.rotation.y=-a+.4;tin.visible=false
-  return {kind,g,trunk,thorns,sacs,embed,stump,tin,text,x:rx,z:rz}
+  return {kind,g,trunk,thorns,sacs,embed,text,x:rx,z:rz}
  })
+ const tree=roots.find(r=>r.kind==='fidan')
+ const cut=mat(0xffffff,.92,{map:canvas(512,512,growth)})
+ const stump=mesh(new T.CylinderGeometry(.55,.62,.5,18),[trunkMat,cut,rootMat],0,.25,0,tree.g)
+ stump.visible=false
+ const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving)
+ let inspectingLock=false
  let hissAt=0
  for(const R of roots){
   act.add({targets:[R.trunk,...R.embed],enabled:()=>!state.root,label:()=>state.pressure>0||!state.shears?'İncele':'Kes',
@@ -207,15 +230,16 @@ export function puzzles(g){
     }
     state.root=true;sfx('wire');sfx('fall')
     R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
-    R.stump.visible=true;R.tin.visible=true;dirty()
+    stump.visible=tin.visible=true;dirty()
     frontRoot.userData.retract=true
-    say('Gövde yarıldı. İçinden paslı bir teneke kutu yuvarlandı. Antre tarafından bir şey hızla çekildi.',4600)
-    note('E · 1957 fidanının kökü kesildi; içinden teneke kutu çıktı.')
+    say('Kütüğün içinde bir kutu var. Kapaktaki oluklara reçine doluyor.',4600)
+    note('E · Fidanın içinden teneke kutu çıktı. Kapağında dört halka, ortasında bir tohum var.')
    }})
-  act.add({targets:[R.tin],enabled:()=>R.tin.visible&&!state.key,label:()=>'Al',use(){
-   state.key=true;R.tin.visible=false;sfx('pick');progress()
-   say('Fotoğraftaki teneke kutu. İçinde ağır, paslı bir anahtar.',4200);note('Anahtar alındı: 1957 fidanının dibindeki teneke kutudan.')}})
  }
+ act.add({targets:[tin,stump],enabled:()=>state.root&&!state.unlocked,label:()=>'Aşı kilidini incele',use:()=>graft.show()})
+ act.add({targets:[tin,stump],enabled:()=>caseLid.t===1&&!state.key,label:()=>'Anahtarı al',use(){
+  state.key=true;key.visible=false;sfx('pick');progress();dirty()
+  say('Ağır bir pirinç anahtar. Antredeki kilide uyar.',3200);note('E · Kutudaki anahtarı aldım.')}})
 
  // ── Antre: dış kapının kilidi ───────────────────────────────────────────────────
  // İki pim yuvası, altında eski bir anahtar deliği.
@@ -278,12 +302,16 @@ export function puzzles(g){
   if(!state.vine)return 'Çarkı tutan şey de bir bitki.'
   if(state.pressure>0)return state.sprayed?'İlk sayfada bunu zaten yazmışım.':'Su bir yerden geliyor, bir yere gidiyor.'
   if(!state.root)return state.wrong?'Ağaçlar yer değiştirmez, yalnızca büyür.':'Fotoğraftaki fidan hâlâ bu evde olmalı.'
-  if(!state.key)return 'Kutuyu fotoğrafta görmüştüm.'
+  if(!state.unlocked)return graft.hint()
+  if(!state.key)return 'Anahtar hâlâ açık kutunun içinde.'
   return 'Kapı.'
  }
 
- return {state,
+ return {state,lock:graft,
   update(dt,t,player){
+   graft.update(dt)
+   if(inspectingLock&&!graft.active)lidFace.needsUpdate=true
+   inspectingLock=graft.active
    if(state.pressure>0){
     if(!state.feed&&state.drain&&!state.sprayed)state.pressure=Math.max(0,state.pressure-dt/6)
     if(state.pressure===0){sfx('hiss');say('İbre sıfıra indi. Seradan gelen tıslama kesildi.',3200);note('F · Basınç sıfır.');raisePin()}
