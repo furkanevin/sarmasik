@@ -195,6 +195,29 @@ export function house(scene,surfaces){
   paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.11),stand:L.at(-2.65,-HALF+(key==='B1'?.82:1.5))})
  }
  const periodFloors=periods({scene,surfaces,salon,obstacles,rooms:ROOMS,local})
+ // Ortak açıklığın tek iç kasası. Duvarın kesiti ve iki pervazdan önde biter.
+ const jamb=surfaces.oak.clone()
+ jamb.color.setHex(0xb8906c)
+ const stop=surfaces.trim.clone()
+ stop.color.setHex(0x835b3c)
+ for(const d of DOORS){
+  if(d.id==='A-B1')continue
+  const depth=d.id==='A-D'?.36:.2,mid=d.id==='A-D'?3.93:d.at
+  const strip=(m,u,v,low,high,w,l=0)=>{
+   const a=mid+l-w/2,b=a+w
+   if(d.axis==='x')box(m,a,b,low,high,d.c+u,d.c+v,1.15)
+   else box(m,d.c+u,d.c+v,low,high,a,b,1.15)
+  }
+  const h=d.top,gap=d.w/2
+  for(const side of [-1,1]){
+   const x=side*gap
+   strip(jamb,x-.016,x+.016,0,h-.018,depth+.032)
+   strip(stop,x-.029,x+.029,0,h-.031,.041,.016)
+   strip(stop,x-.023,x+.023,.009,.171,depth+.052)
+  }
+  strip(jamb,-gap-.018,gap+.018,h-.018,h+.027,depth+.032)
+  strip(stop,-gap-.031,gap+.031,h-.031,h+.028,.041,.016)
+ }
 
  // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).

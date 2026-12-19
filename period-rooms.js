@@ -129,13 +129,11 @@ function shell(k){
     panel(s*(3.6+gap)/2,3.6-gap)
     box(trim,s*(gap+.054),h/2,.015,.108,h,.114)
     box(rail,s*(gap+.083),h/2,.072,.017,h,.02)
-    box(wood,s*(gap+.008),h/2,-.098,.016,h,.2)
    }
    if(h<H){
     box(wall,0,(H+h)/2,-.05,gap*2,H-h,.1)
     box(trim,0,h+.062,.01,gap*2+.24,.124,.105)
     box(rail,0,h+.088,.07,gap*2+.245,.023,.023)
-    box(wood,0,h,-.092,gap*2,.017,.19)
    }
   }
   box(trim,0,2.6,.033,7.2,.092,.081)

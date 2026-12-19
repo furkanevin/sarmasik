@@ -156,12 +156,48 @@ export function television(k){
  for(let j=0;j<5;j++)box(dark,.234+.029*j,.749,.244,.021,.017,.015)
  ball(red,-.305,.748,.245,.006)
  // Kasetçalar ve sağ tarafta tarih atılmış kasetler.
- round(plastic,0,.283,.047,.637,.176,.425,.012)
- box(dark,0,.286,.263,.623,.141,.012)
- box(plastic,-.094,.303,.273,.366,.064,.009)
- box(dark,-.094,.282,.28,.33,.003,.006)
- add(new T.PlaneGeometry(.129,.032),label(k,'--:--','#7eeedc','#0a1713'),.18,.307,.275)
- for(let i=0;i<6;i++)box(steel,.084+.034*i,.245,.275,.024,.014,.009)
+ // VHS çaların baskılı ön paneli, havalandırma yarıkları ve kaset kapağı.
+ const graphite=k.enamel(0x262c2f,.31,.36),rim=k.enamel(0x928b79,.77,.28)
+ for(const x of [-.272,.272])for(const z of [-.121,.185])round(dark,x,.197,z,.051,.032,.043,.007)
+ round(graphite,0,.289,.034,.639,.161,.428,.011)
+ for(const side of [-1,1]){
+  for(let i=0;i<20;i++)box(dark,side*.212,.37,-.108+i*.013,.134,.002,.005)
+  for(const z of [-.129,.172])ball(rim,side*.296,.37,z,.004,.001,.004)
+ }
+ box(dark,0,.292,.252,.626,.144,.012)
+ const print=texture(1536,352,c=>{
+  const g=c.createLinearGradient(0,0,0,352)
+  g.addColorStop(0,'#3d4143');g.addColorStop(.6,'#1d2125');g.addColorStop(1,'#333738')
+  c.fillStyle=g;c.fillRect(0,0,1536,352)
+  c.fillStyle='#d2cdba';c.font='bold italic 39px Georgia';c.fillText('DURU',28,58)
+  c.font='bold 19px Arial';c.fillText('V I D E O    C A S S E T T E    R E C O R D E R',200,47)
+  c.font='17px Arial';c.fillText('HQ     •     4 HEAD    /    Hi-Fi STEREO',677,48)
+  c.fillText('POWER',43,230);c.fillText('VIDEO     L   AUDIO   R',224,231)
+  c.fillText('PAL   /   SECAM       VR – 415',567,300)
+  c.fillStyle='#988772';c.fillRect(0,200,1536,3);c.fillRect(0,335,1536,3)
+  c.fillStyle='#0a1517';c.fillRect(983,34,498,143)
+  c.fillStyle='#78d9be';c.font='bold 62px monospace';c.fillText('0:12:48',1135,125)
+  c.font='bold 21px monospace';c.fillText('SP',1021,86);c.fillText('PLAY',1019,131)
+  c.fillStyle='#c3c4ba';c.font='19px Arial';c.textAlign='center'
+  ;['EJECT','REW','PLAY','FF','STOP','REC'].forEach((t,i)=>c.fillText(t,976+i*92,236))
+ })
+ add(new T.PlaneGeometry(.62,.142),k.art(print,.55),0,.293,.26)
+ round(dark,-.098,.312,.263,.348,.053,.008,.003)
+ round(graphite,-.098,.313,.268,.339,.046,.006,.002)
+ box(rim,-.098,.293,.272,.323,.0015,.002)
+ add(new T.PlaneGeometry(.05,.017),label(k,'VHS','#e5dec9','#23272a'),-.097,.313,.272)
+ for(let i=0;i<6;i++){
+  const x=.084+.0372*i
+  round(i===5?k.accent:i===2?rim:graphite,x,.251,.266,.032,.019,.015,.003)
+  box(steel,x,.257,.274,.025,.001,.002)
+ }
+ ball(red,-.293,.307,.262,.004)
+ round(rim,-.28,.251,.266,.036,.019,.014,.004)
+ for(let i=0;i<3;i++){
+  const x=-.21+i*.038
+  torus([k.brass,ivory,k.accent][i],x,.252,.264,.009,.0028,0)
+  ball(dark,x,.252,.265,.006)
+ }
  for(const [j,title] of ['YAZLIK','DÜĞÜN','KASIM 94','BAYRAM'].entries()){
   place(.713,.04,.075*Math.sin(j*4),()=>{
    const y=.662+j*.044
@@ -171,10 +207,20 @@ export function television(k){
  }
  // Seramik vazo ve ev telefonu.
  place(-.766,0,0,()=>k.accessories.vase(0,0),.637-.952*.55,.55)
- round(ivory,.726,.853,.066,.248,.075,.153,.021,.13)
- round(ivory,.656,.908,.079,.058,.041,.178,.014,.14)
- for(let i=0;i<3;i++)for(let n=0;n<4;n++)box(paint,.729+i*.033,.907-.005*n,.01+.033*n,.027,.012,.024)
- tube(dark,[[.649,.886,.165],[.58,.681,.224],[.583,.649,.161],[.595,.643,-.13]],.004)
+ round(ivory,.726,.864,.066,.247,.084,.193,.022,.14)
+ for(const s of [-1,1]){
+  round(ivory,.659,.926,.069+s*.082,.075,.059,.065,.023,.14)
+  for(let n=-2;n<=2;n++)box(trim,.659+n*.008,.955-s*.011,.069+s*.082,.003,.002,.027,0,0,.14)
+ }
+ tube(ivory,[[.659,.943,-.015],[.659,.961,.025],[.659,.951,.105],[.659,.925,.153]],.019)
+ for(let i=0;i<3;i++)for(let n=0;n<4;n++){
+  const z=.02+.032*n,y=.918-.0045*n
+  round(n===3?graphite:rim,.723+i*.035,y,z,.028,.012,.024,.004,.14)
+  add(new T.PlaneGeometry(.026,.016),label(k,'123456789*0#'[n*3+i],'#eddfca','#493f31'),.723+i*.035,y+.0065,z,-pi/2+.14)
+ }
+ const cord=Array.from({length:143},(_,i)=>[.655-.00054*i+.006*Math.cos(i),.918-.0018*i,.173+.009*Math.sin(i)])
+ tube(dark,cord,.0025,175)
+ tube(dark,[cord.at(-1),[.568,.649,.161],[.595,.643,-.13],[.735,.855,-.049]],.004)
 }
 
 export function workstation(k,{archive}){
@@ -244,6 +290,9 @@ export function workstation(k,{archive}){
  box(dark,.449,.783,.191,.326,.005,.245)
  ball(accent,.427,.814,.203,.045,.029,.074)
  box(dark,.427,.841,.18,.003,.003,.072)
+ ball(black,.427,.844,.168,.007,.005,.012)
+ tube(dark,[[.385,.813,.178],[.426,.842,.193],[.469,.813,.178]],.0014)
+ for(let i=0;i<3;i++)box(steel,.394,.832,.213+.006*i,.007,.001,.002)
  tube(black,[[.427,.813,.142],[.512,.792,-.024],[.758,.79,-.234],[.605,.786,-.396],[.639,.089,-.42],[.803,.047,-.225]],.003)
  place(-.679,.214,.345,()=>{
   round(steel,0,.79,0,.087,.014,.166,.006)

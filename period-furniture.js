@@ -12,7 +12,7 @@ export function furnish(k,images){
  const fabricEdge=vintage?trim:nineties?accent:dark
  const shade=lit(1.04,.542,.197)
  const green=mat(0x455225,.72,{map:k.plaster.map,side:T.DoubleSide})
- const glass=mat(0x98bfbd,.15,{transparent:true,opacity:.16,depthWrite:false,envMap:k.patina.envMap,envMapIntensity:.25})
+
  function foot(x,z,h,r=.034){
   lathe(wood,x,0,z,[[r*.65,0],[r*.77,.019],[r*.72,.04],[r,h-.02],[r*1.1,h]],0,12)
   torus(brass,x,.021,z,r*.74,.003)
@@ -169,14 +169,52 @@ export function furnish(k,images){
    })
    place(-.462,.102,.463,()=>{
     round(dark,0,.462,0,.061,.032,.211,.011)
-    for(let x=-1;x<=1;x++)for(let j=0;j<9;j++)ball(j===0?accent:j>5?steel:ivory,x*.016,.48,-.08+j*.019,.006,.004,.006)
+    for(let x=-1;x<=1;x++)for(let j=0;j<9;j++){
+     if(!x&&j===4)continue
+     const ink=j===0&&x<0?accent:j===8?brass:j<4?steel:trim
+     ball(ink,x*.016,.48,-.08+j*.019,.0058,.0036,.005)
+    }
+    torus(steel,0,.479,-.004,.011,.0016)
+    ball(accent,0,.481,-.004,.006,.002,.006)
+    box(trim,0,.47,-.106,.037,.009,.003)
    })
-   lathe(ivory,-.116,.451,0,[[0,0],[.04,.002],[.068,.012],[.067,.016],[0,.007]])
-   torus(brass,-.116,.466,0,.062,.0015)
-   lathe(glass,-.116,.46,0,[[0,0],[.032,0],[.031,.013],[.037,.034],[.026,.065],[.039,.108]])
-   lathe(mat(0x762509,.2,{emissive:0x310900}),-.116,.466,0,[[.028,0],[.034,.029],[.024,.057],[.029,.078],[0,.078]])
-   torus(steel,-.116,.568,0,.038,.001)
-   tube(steel,[[-.13,.493,0],[-.065,.612,0]],.002)
+   // Lale biçimli camın duvarı, içindeki çay ve menisküs ayrı yüzeyler.
+   place(-.116,0,-.4,()=>{
+    const glaze=k.enamel(0xecd9aa,.04,.21),red=k.enamel(0x872922,.04,.22)
+    const glass=new T.ShaderMaterial({
+     transparent:true,depthWrite:false,side:T.DoubleSide,
+     vertexShader:`varying vec3 N,V;
+      void main(){vec4 p=modelViewMatrix*vec4(position,1.);N=normalMatrix*normal;
+       V=-p.xyz;gl_Position=projectionMatrix*p;}`,
+     fragmentShader:`varying vec3 N,V;
+      void main(){vec3 n=normalize(N),v=normalize(V),r=reflect(-v,n);
+       float edge=pow(1.-abs(dot(n,v)),3.);
+       float hl=pow(max(dot(r,normalize(vec3(-.5,.83,.22))),0.),60.);
+       gl_FragColor=vec4(vec3(.91,.81,.63),.012+.37*edge+.7*hl);}`
+    })
+    const tea=new T.MeshBasicMaterial({map:k.texture(16,128,c=>{
+     const grad=c.createLinearGradient(0,0,0,128)
+     for(const [p,color] of [[0,'#a73d0a'],[.16,'#621502'],[.4,'#441002'],[.7,'#5d1200'],[.87,'#992502'],[1,'#461000']])grad.addColorStop(p,color)
+     c.fillStyle=grad;c.fillRect(0,0,16,128)
+    })})
+    const surface=mat(0x370901,.17,{emissive:0x190200})
+    const edge=k.enamel(0xc7c5b6,.42,.18)
+    contact(0,0,.207,.207,.447)
+    lathe(glaze,0,.451,0,[[0,0],[.04,0],[.07,.014],[.071,.018],[.068,.019],[.043,.009],[0,.008]],0,56)
+    for(const r of [.043,.065,.069])torus(r===.069?brass:red,0,.46+(r-.043)*.41,0,r,.0011)
+    for(let n=0;n<12;n++)place(0,0,n*pi/6,()=>{
+     for(let i=-1;i<=1;i++)ball(i?red:brass,i*.0045,.465,.053,.002,.0016,.005)
+    })
+    lathe(glass,0,.459,0,[[0,0],[.031,0],[.033,.005],[.033,.012],[.038,.025],[.037,.036],[.03,.049],[.025,.062],[.025,.074],[.028,.088],[.036,.111],[.034,.111],[.026,.088],[.023,.073],[.023,.063],[.036,.026],[.03,.013],[0,.011]],0,52)
+    lathe(tea,0,.459,0,[[.028,.011],[.031,.017],[.035,.025],[.034,.035],[.027,.048],[.022,.062],[.022,.074],[.0237,.083],[.027,.093]],0,52)
+    lathe(surface,0,.552,0,[[.027,0],[.025,-.0015],[0,-.0015]],0,48)
+    torus(edge,0,.57,0,.035,.0009)
+    torus(brass,0,.564,0,.033,.0006)
+    torus(edge,0,.466,0,.032,.0012)
+    for(const side of [-1,1])tube(edge,[[.03*side,.482,.022],[.028*side,.494,.024],[.024*side,.505,.019]],.00068)
+    tube(steel,[[-.011,.483,0],[.015,.547,0],[.034,.581,0],[.05,.611,0]],.0019)
+    ball(steel,.05,.611,0,.004,.006,.002)
+   })
   })
   place(-3.6,0,pi/2,()=>{
    frame(-.244,1.92,1.07,.571,art(k.city),wood)
@@ -221,8 +259,11 @@ export function furnish(k,images){
      const paper=new T.PlaneGeometry(.134,.034),uv=paper.attributes.uv
      for(let i=0;i<4;i++)uv.setY(i,(9-j-n*5+uv.getY(i))/10)
      add(paper,archiveLabels,u,y+.052,.740,0,0,.023*Math.cos(j+n))
-     box(steel,u,y-.018,.744,.206,.029,.054)
-     ball(dark,u+.219,y+.099,.717,.014,.014,.005)
+     tube(steel,[[u-.084,y-.024,.71],[u-.084,y-.018,.753],[u-.062,y-.014,.765],[u+.062,y-.014,.765],[u+.084,y-.018,.753],[u+.084,y-.024,.71]],.008,24)
+     for(const s of [-1,1])round(dark,u+s*.084,y-.024,.715,.034,.041,.009,.004)
+     torus(brass,u+.219,y+.099,.717,.014,.002,0)
+     ball(dark,u+.219,y+.099,.717,.011,.011,.005)
+     box(steel,u+.219,y+.099,.722,.002,.013,.002)
     }
     k.books(u-.285,1.581,.568,.482)
    }
