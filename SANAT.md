@@ -14,7 +14,17 @@ Bu oda için görsel üretim aracıyla üç özgün doku sayfası hazırlandı. 
 
 Kumaş kıvrımları, mobilyalar, porselenler ve aydınlatma elemanları Three.js geometrisidir. Kadranlar, mektup ve aşı kayıtlarının mürekkep izleri Canvas ile çizilir. Kitaplar antredeki `volumes.gltf` modellerini kullanır. `#salon-1950` adres eki oyuncuyu doğrudan güney girişine yerleştirir.
 
+# Dönem salonları
+
+Bu beş salon için görsel üretim aracıyla üç doku sayfası hazırlandı. `donem-dokular.jpg` duvar, döşeme, tavan ve kumaş örneklerini içerir. `donem-tablolar.jpg` sera köşesinin üç çağını ve vapur tablosunu, `donem-baskilar.jpg` iki plak kapağını, kar manzarasını ve seranın arşiv görüntüsünü içerir. Fotoğraflarda 1950’ler salonundaki aile portresinin aynı baskısı kullanılır. Eksik kişi her oda için ayrı kesilir.
+
+Mobilyalar, ayaklı lambalar, bilgisayar, tüplü televizyon, pikap ve telefon Three.js geometrisidir. Klavyenin Türkçe tuşları, kaset sırtları ve arşiv etiketleri Canvas ile çizilir. İkiz salonlarda aynı model, ışıklar ve çarpışma alanları birlikte döner. B6'nın tavan dizisi 30 cm kayar.
+
+`npm run portable` ile oluşan `output/hazir/Donem-Salonlari.html` dosyasında veya `#donemler` önizlemesinde üst sıradaki 1–6 tuşları B1–B6 salonlarına götürür. Normal oyunda bu kısayollar kapalıdır.
+
 # Görsel kontrol
+
+`npm run test:donem` beş salonun saatlerini, tablolarını, aile fotoğraflarını ve eşyalarını yakından görüntüler. Kamera konumlarının yürünebilir olduğunu kontrol eder. Her salonda sabit pozlamayla 17 karede ortalama parlaklık değişimini ve beyaza yaklaşan alanı ölçer. `npm run test:donem -- --video` ile salon başına 64 kare alınır. Dosyalar `tmp/donem` altındadır.
 
 `npm run test:salon` radyoyu, vitrini, kartı, çay takımını ve mektubu yakından görüntüler. Sabit pozlamada kamerayı lambanın önünden geçirirken 17 kare boyunca beyaza yaklaşan piksel sayısını ve ani değişimleri denetler. Görüntüler `tmp/salon` altına yazılır.
 

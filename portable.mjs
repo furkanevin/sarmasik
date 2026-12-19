@@ -13,3 +13,5 @@ writeFileSync('output/Sarmasik-Antre.html',html)
 mkdirSync('output/hazir',{recursive:true})
 writeFileSync('output/hazir/Salon-1950.html',html.replace('<title>Sarmaşık — Antre</title>',
  '<title>Sarmaşık — 1950’ler salonu</title><script>location.hash="salon-1950"</script>'))
+writeFileSync('output/hazir/Donem-Salonlari.html',html.replace('<title>Sarmaşık — Antre</title>',
+ '<title>Sarmaşık — Dönem salonları</title><script>location.hash="donemler"</script>'))

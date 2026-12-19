@@ -75,22 +75,34 @@ try{
   check(puzzle.lock.count===0,'Tablolardan kart çıkmamalı')
   const drawer=[2.57,-1.49,2.912,.702,-1.49],cabinet=[8.23,-.46,9.93,1.32,-.46]
   const bench=[9.49,-9.67,10.32,.908,-9.67],twig=[-8.28,-25.48,-8.28,1.67,-26.75]
-  // B4 içindeki geçilebilir alanı güney kapısından başlayarak 10 cm adımlarla tara.
-  const clock=layout.clocks.find(c=>c.key==='B4'),painting=layout.paintings.find(c=>c.key==='B4')
-  const queue=[[0,38]],visited=new Set()
-  for(const [i,j] of queue){
-   const x=-7.4+i/10,z=-23.66+j/10
-   if(Math.abs(i)>38||Math.abs(j)>38||visited.has(i+','+j))continue
-   if(!walk.inside(x,z)&&!walk.passage(x,z))continue
-   visited.add(i+','+j)
-   queue.push([i-1,j],[i+1,j],[i,j-1],[i,j+1])
+  // Kapalı kapıların iç eşiğinden başlayarak her salonu 10 cm adımlarla tara.
+  const {ROOMS,DOORS}=await import('/layout.js')
+  const words={1950:'yedide',1970:'ikide',1990:'dokuzda',2010:'üçte'}
+  check(layout.clocks.length===6&&layout.paintings.length===6,'Altı salon')
+  for(const clock of layout.clocks){
+   const {key,era}=clock,r=ROOMS[key],cx=r.x[0]+3.6,cz=r.z[0]+3.6
+   const painting=layout.paintings.find(c=>c.key===key)
+   const targets=[clock.stand,painting.stand]
+   if(key==='B4')targets.push(twig,layout.salon.entry)
+   for(const d of DOORS.filter(d=>d.id.split('-').includes(key))){
+    const edge=d.axis==='x'?cx:cz
+    const v=d.gate?edge+Math.sign(d.at-edge)*3.1:d.at
+    targets.push(d.axis==='x'?[v,d.c]:[d.c,v])
+   }
+   const queue=[[0,0]],visited=new Set()
+   for(const [i,j] of queue){
+    const x=cx+i/10,z=cz+j/10
+    if(Math.abs(i)>38||Math.abs(j)>38||visited.has(i+','+j))continue
+    if(!walk.inside(x,z)&&!walk.passage(x,z))continue
+    visited.add(i+','+j)
+    queue.push([i-1,j],[i+1,j],[i,j-1],[i,j+1])
+   }
+   for(const [x,z] of targets){
+    check((walk.inside(x,z)||walk.passage(x,z))&&visited.has(Math.round((x-cx)*10)+','+Math.round((z-cz)*10)),key+' erişimi '+[x,z])
+   }
+   use([...clock.stand,clock.at[0],2,clock.at[1]],'İncele')
+   check(document.querySelector('#hint').textContent.includes(words[era]),key+' saati')
   }
-  check(visited.has('38,0'),'B4 doğu geçidi')
-  for(const [x,z] of [clock.stand,painting.stand,twig,layout.salon.entry]){
-   check(walk.inside(x,z)&&visited.has(Math.round((x+7.4)*10)+','+Math.round((z+23.66)*10)),'B4 erişimi '+[x,z])
-  }
-  use([...clock.stand,clock.at[0],2,clock.at[1]],'İncele')
-  check(document.querySelector('#hint').textContent.includes('yedide'),'B4 saati')
   for(const pos of [bench,cabinet,twig])check(walk.inside(...pos.slice(0,2)),'Kart erişimi '+pos)
   const take=pos=>{
    use(pos,'Aşı kartını al')

@@ -148,6 +148,22 @@ place(0,-5,0,()=>{
  box(trim,k*.178,1.749,.152,.018,3.46,.029)
  knob(k*.092,1.17,.16)
  })
+ // B1'den bakıldığında iki kanadın da arkası görünüyor. Ön cephenin
+ // gölge siluetini ve sonraki yüzeylerin rastgele UV dizisini koru.
+ const prev=seed,back=oak.clone(),knobMetal=brass.clone()
+ noShadow.add(back);noShadow.add(knobMetal)
+ for(const k of [-1,1])into(leaves[k>0?1:0],()=>{
+  box(back,k*.55,.49,-.195,1.094,.98,.043)
+  for(const a of [.062,.55,1.024]){
+   box(back,k*a,1.741,-.095,a===.55?.056:.117,3.48,.146)
+   box(back,k*a,.498,-.225,.055,.975,.029)
+  }
+  for(const y of [.059,.901,.98,1.55,2.15,2.79]){
+   box(back,k*.55,y,-.191,1.09,.066,.112)
+  }
+  ball(knobMetal,k*.104,1.17,-.212,.042,.042,.05)
+ })
+ seed=prev
  box(trim,0,.023,.07,2.2,.046,.34)
 })
 const drawers=[new Map(),new Map()],drawerWood=solid(0x4a3524,0,.8)

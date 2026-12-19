@@ -16,14 +16,14 @@ function texture(w,h,draw){
  return map
 }
 
-// Dört bölgenin her biri kendi mip zincirini kullanır. Uzakta komşu renkler karışmaz.
-function atlas(file,w,h,finish){
- const maps=Array.from({length:4},()=>texture(w,h))
+// Her bölge kendi mip zincirini kullanır. Uzakta komşu renkler karışmaz.
+export function atlas(file,w,h,finish,cols=2){
+ const maps=Array.from({length:cols*cols},()=>texture(w,h))
  new T.ImageLoader().load(window.embedded?.[file]||'/'+file,image=>{
-  const a=image.width/2,b=image.height/2
+  const a=image.width/cols,b=image.height/cols
   maps.forEach((map,i)=>{
    const c=map.image.getContext('2d')
-   c.drawImage(image,(i%2)*a+2,Math.floor(i/2)*b+2,a-4,b-4,0,0,w,h)
+   c.drawImage(image,(i%cols)*a+2,Math.floor(i/cols)*b+2,a-4,b-4,0,0,w,h)
    finish?.(c,i,w,h)
    map.needsUpdate=true
   })
@@ -35,7 +35,8 @@ export function salonKit(scene,surfaces,origin,obstacles){
  const groups=new Map(),noShadow=new Set(),tiles=new Map(),shelves=[]
  let seed=1957
  const rnd=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
- let ready
+ let ready,original
+ const portrait=new Promise(resolve=>{original=resolve})
  const stationery=new Promise(resolve=>{ready=resolve})
  const [,plateMap,flowerMap,laceMap]=atlas('salon-1950-detay.jpg',624,624,(c,i,w,h)=>{
   if(i===0)ready(c.canvas)
@@ -48,6 +49,8 @@ export function salonKit(scene,surfaces,origin,obstacles){
  const [rugMap,paperMap,clothMap,velvetMap]=atlas('salon-1950-dokular.jpg',624,624)
  const [tree,family,city,night]=atlas('salon-1950-resimler.jpg',720,540,(c,i,w,h)=>{
   if(i===1){
+   const copy=texture(w,h,ctx=>ctx.drawImage(c.canvas,0,0))
+   original(copy.image)
    // B4'te eksik olan dördüncü kişi. Kesik camın altındaki mukavvayı açığa çıkarır.
    c.fillStyle='#d4bf97'
    c.fill(new Path2D('M393 540 L389 443 395 331 384 219 414 178 409 135 428 99 474 93 499 126 496 180 518 220 510 335 516 475 510 540Z'))
@@ -153,16 +156,19 @@ export function salonKit(scene,surfaces,origin,obstacles){
  }),transparent:true,depthWrite:false})
  const contact=(x,z,w,d,y=.004)=>add(new T.PlaneGeometry(w,d),soft,x,y,z,-pi/2)
  function finish(){
+  const batch=[]
   for(const [m,gs] of groups){
    const obj=new T.Mesh(mergeGeometries(gs),m)
    obj.name='B4 / '+(m.name||m.type)
    obj.castShadow=!m.transparent&&!m.isMeshBasicMaterial&&!noShadow.has(m)&&!accessories.noShadow.has(m)
    obj.receiveShadow=true
-   scene.add(obj)
+   scene.add(obj);batch.push(obj)
   }
   groups.clear()
+  return batch
  }
  return {add,box,round,ball,tube,lathe,torus,point,block,place,mat,texture,rnd,contact,vine,accessories,noShadow,finish,
+  portrait,origin,tiles,
   stationery,plateMap,flowerMap,laceMap,patina,books,shelves,
   oak,trim,plaster,floor,cream,paper,cloth,velvet,rug,brass,iron,china,blue,ebony,aged,tree,family,city,night}
 }

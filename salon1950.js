@@ -171,7 +171,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   lightMat.color.setRGB(3.2*power,1.96*power,.91*power)
   motes.position.y=1.4+.05*Math.sin(.47*t)
  }
- return {update,shelves:kit.shelves,stationery:kit.stationery,entry:local.at(0,half-.41),window:local.at(-half+.1,0),bulb:origin.clone().setY(2.065)}
+ return {kit,update,shelves:kit.shelves,stationery:kit.stationery,entry:local.at(0,half-.41),window:local.at(-half+.1,0),bulb:origin.clone().setY(2.065)}
 }
 
 function windowBay(k,scene,origin,half){

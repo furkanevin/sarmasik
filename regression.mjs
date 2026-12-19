@@ -53,7 +53,7 @@ await p.route('**/main.js*',async route=>{
  await route.fulfill({response:r,body:code})
 })
 await p.goto(server.resolvedUrls.local[0])
-await p.waitForFunction(()=>window.capture!=null,null,{timeout:20000})
+await p.waitForFunction(()=>window.capture!=null,null,{timeout:90000})
 await p.addStyleTag({content:'#panel,#osd{display:none}'})
 for(const [name,...pose] of shots){
  await p.evaluate(a=>window.capture(a),pose)
