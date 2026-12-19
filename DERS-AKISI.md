@@ -18,12 +18,13 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 5 | Şimdi bir şeyi dürüstçe söyleyelim: elimizde aslında tek gerçek bulmaca var, o da saatler. Su adımında günlükte yazanı yapıyoruz, kökte de E'ye basılı tutup çıkıyoruz; bu bulmaca bile sayılmaz. Katili eklemeden önce üçüncü, gerçekten düşündüren bir bulmaca istiyorum. Ama iki kuralım var. Birincisi, hiçbir nesne soru sormasın; kasanın üstüne 'bunlar kim' yazmak da, yüzleri kazımak da soru sormaktır. Her şey oyunun hikâyesine yedirilmiş olsun. İkincisi, yeni bir sayı şifresi olmasın; olursa oyuncu saatlerden çıkan şifreyi orada da dener, ikisi birbirine karışır.<br><br>Benim kafamdaki şöyle: antredeki çekmecede zaten 1957'den kalma bir aile fotoğrafı var, arkasında 'Sera kurulurken' yazıyor. O fotoğrafa yeni dikilmiş bir fidan koy: pirinç halkalı bir saksıda duruyor, dibinde küçük bir teneke kutu var, yanında da demir kollu bir bank. Sonra labirentteki her dönem odasına aynı köşenin o on yılda yapılmış bir tablosunu as. Atıyorum 50'lerde fidan, 70'lerde ağaç büyümüş ve saksı çatlamış, 90'larda saksı kırılmış ve gövde banka dayanmış, 2010'larda gövde bankı yutmuş, sadece demir kolu dışarıda kalmış. Oyuncu labirentte gezerken ağacın büyüdüğünü kendi görsün, kimse 'bak' demesin.<br><br>Serada da birbirine benzeyen üç kalın kök olsun, her birinin gövdesine bir şey gömülü olsun ki 'farklı olanı seç' diye çözülmesin. Mesela birinde eski bir kova sapı, birinde sulama kabı ağzı, doğrusunda da bankın demir kolu ve dibinde saksının pirinç halkası. Basınç düşmeden kökler dikenli kalsın ki sıra bozulmasın. Yanlış kökü kesersek 'yanlış' diye bir yazı çıkmasın; kök inlesin, reçine taşsın, yeniden kapansın ve sesi bütün evde duyulsun. Katili eklediğimizde o ses onu çağıracak. Doğru kökü kesince gövde yarılsın, fotoğraftaki teneke kutu yuvarlansın, içinden kapının anahtarı çıksın.<br><br>Bu durumda antredeki tele gerek kalmıyor, çünkü hangi kökün doğru olduğunu o söylerdi; onu kaldır. Kilit de iki pim ve bir anahtar deliği olsun: saatler, su, anahtar. Takılırsak günlük 'Ağaçlar yer değiştirmez, yalnızca büyür' gibi yön göstersin ama cevabı söylemesin. Bir de anahtar evin en derin yerinde, serada çıksın ki oyuncu antreye kadar geri koşmak zorunda kalsın; katil gelince o dönüş yolu asıl gerilim olacak. Tablolar loş odalarda da seçilsin. Tasarım belgesini de buna göre güncelle, önce/sonra görsellerini ver. | Etiket `ders/05-fidan` (commit `dfe4b98`, dal `hazir/fidan`) | hazır |
 | 6 | Üçüncü bulmacanın gelişmiş halini getir. Aşı kartları evin farklı yerlerinde saklı olsun. Oyuncu kartlardaki izleri karşılaştırıp kutunun pirinç pimlerini toplasın. Cevap kilidin yanında yazmasın. Birçok yol dış bileziğe ulaşsın ama yalnızca doğru aşı kutuyu açsın. | Etiket `ders/06-asi-kilidi-v2` (commit `1cf52e4`, dal `hazir/asi-kilidi`) | hazır |
 | 7 | 1950’ler salonunu getir. Antreyi referans alarak B4’ü baştan döşeyelim. Kapılar ve dört kolon aynı yerde kalsın. Pencereden gelen soğuk ışıkla lambaların sıcak ışığı birbirinden ayrılsın. Yaklaşınca radyonun kadranı, fincanlar ve aile fotoğrafındaki eksik kişi seçilsin. Oyuncu saati, sera tablosunu ve daldaki aşı kartını eskisi gibi kullanabilsin. Lambayı yürüyerek kontrol edelim. Kartlar evde yıllardır duran yıpranmış kâğıtlar gibi görünsün. | Etiket `ders/07-salon-1950-v2` (commit `68143d0`, dal `hazir/salon-1950`) | hazır |
-| 8 | Kalan dönem salonlarını getir. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. İkiz odaların yön ipuçlarını koruyalım. Eşyalara yaklaşarak ve lambaların önünden yürüyerek görüntüyü kontrol edelim. | Etiket `ders/08-donem-salonlari-v2` (commit `f23050a`, dal `hazir/donem-salonlari`) | hazır |
-| 9 | Atölyeyi, reviri ve pompa odasını getir. Kadranları, kesilebilen bağı ve manometreyi yakından gösterelim. Dolap açıkken kartı alabilelim. | Etiket `ders/09-servis-odalari` (commit `20b95e5`, dal `hazir/servis-odalari`) | hazır |
-| 10 | Seranın yeni hâlini getir. Fidanın büyüme izlerini, bankın kolunu ve pirinç halkayı önceki odalarda gördüğümüz ipuçlarıyla eşleştirelim. | Etiket `ders/10-sera` (commit `e358d6c`, dal `hazir/sera`) | hazır |
-| 11 | Bahçıvan öncesi optimizasyonu getir. Görüntü kalitesini koruyarak oyunu nasıl hızlandırdığımızı aynı rotalarda ölçelim. | Etiket `ders/11-optimizasyon` (commit `7145b2c`, dal `hazir/optimizasyon`) | hazır |
-| 12 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
-| 13 | Oyun boyunca sesleri, ışık geçişlerini ve performansı kontrol edelim. Baştan sona oynayıp kalan sorunları düzeltelim. | Son kontroller | planlandı |
+| 8 | Şimdi kalan dönem odalarına geçelim. Görsel kaliteden ödün verme, her odanın kendi dönemine özgü eşyaları olsun. Bu sefer yakın planları ve hareket ederken ışıkları da kendin kontrol et. | Etiket `ders/08-donem-salonlari-v2` (commit `f23050a`, dal `hazir/donem-salonlari`) | hazır |
+| 9 | Şimdi atölye, revir ve pompa odasına geçelim. Mesela atölyede o makası aldığımız kutu gerçekten birinin çalıştığı tezgâhın üstünde olsun. Revirde dolabı açıp içinden kartı alabilelim. Pompa odasına girdiğimde boruların nereden gelip nereye gittiğini takip edebileyim. Vanayı çevirince basıncın düştüğünü manometreden okuyabileyim. Her eşya yakından da salonlardaki kadar iyi görünsün. | Etiket `ders/09-servis-odalari` (commit `20b95e5`, dal `hazir/servis-odalari`) | hazır |
+| 10 | Şimdi bir de serayı baştan tasarlayalım. Orayı pikabın arkasındaki camdan görüyorum ya, daha içeri girmeden dikkatimi çeksin. İçeride de saksılar, fide kasaları, birinin çalıştığı bir tezgâh olsun. Hangi kökü keseceğimi eski tablolara bakarak anlayabileyim. Mesela 1957’de bankın yanına dikilen fidan büyümüş, bankın demir kolu ve pirinç halka kökün içinde kalmış olabilir. Tezgâhın etrafından dolaşabileyim. | Etiket `ders/10-sera` (commit `e358d6c`, dal `hazir/sera`) | hazır |
+| 11 | Şimdi optimizasyona gidelim bahçivandan önce. Three.js projesi nasıl optimize edilir araştır ve oyunu en optimize hale getir kalitede ödün vermeden. Çünkü şuan çok akıcı değil benim bilgisayarımda | Etiket `ders/11-optimizasyon` (commit `7145b2c`, dal `hazir/optimizasyon`) | hazır |
+| 12 | Şimdi ana kapı iki taraftan ayrı ayrı çizildiği için çok kalın duruyor. Bunu tek kapı olacak şekilde ön tarafın kalitesiyle yeniden yazalım. Kapıyı açınca ve diğer kapıların yanından geçerken dokular karıncalanıyor, onu da düzeltelim. Her odada dört kolon olması şart mı? Odaların ortasını da kullanalım. Bilgisayar masasındaki telefonu, koltuğu ve vanadan püsküren suyu yeniden yapalım. Su yere çarpıp biriksin. Daha fazla eşyayla etkileşime geçebilelim. Mesela telefonda oyunun temasına uygun bir konuşma olsun, seslendirmeyi sonra ekleriz. Bir de pikaplı odanın arkasındaki sonsuz kolonların arasına gidebilir miyiz? Plağı çalınca oraya ışınlanalım. Bir şey bizi kovalarken yolu bulup eve dönelim ve kaldığımız yerden devam edelim. | Etiket `ders/12-yanki` (commit `2db719e`, dal `hazir/yanki`) | hazır |
+| 13 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
+| 14 | Oyun boyunca sesleri, ışık geçişlerini ve performansı kontrol edelim. Baştan sona oynayıp kalan sorunları düzeltelim. | Son kontroller | planlandı |
 
 Yeni bir parça hazırlandıkça tabloya eklenir. Bir adım derste gösterilince durumu `derste gösterildi` olur.
 
@@ -258,7 +259,7 @@ Dört pimle, halkalara ilk kez dokunurken, içten dışa hızlı gösterim için
 
 - Dal `hazir/salon-1950`, başlangıç `hazir/asi-kilidi` (`1cf52e4`).
 - Güncel etiket `ders/07-salon-1950-v2`, commit `68143d0`. Durum **hazır**. Oyun kodu derste birleştirilecek. İlk sürüm `ders/07-salon-1950` (`47aa91f`) yalnızca karşılaştırma için saklandı.
-- B4, dönem salonları, atölye, revir, pompa, sera ve optimizasyon hazır. 12. adım ve sonrası önerilen çalışma sırası.
+- B4, dönem salonları, atölye, revir, pompa, sera, optimizasyon ve plağın B yüzü hazır. 13. adım ve sonrası önerilen çalışma sırası.
 
 **Girilen istemler**
 
@@ -312,7 +313,7 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 
 > Şimdi kalan dönem odalarına geçelim. Görsel kaliteden ödün verme, her odanın kendi dönemine özgü eşyaları olsun. Bu sefer yakın planları ve hareket ederken ışıkları da kendin kontrol et.
 
-**Derste çağırma** · “Kalan dönem salonlarını getir.” “Diğer beş salonu getir” ve “Pikaplı, tüplü televizyonlu ve bilgisayarlı odaları getir” de bu adıma karşılık gelir.
+**Derste söylenecek istek** · “Şimdi kalan dönem odalarına geçelim. Görsel kaliteden ödün verme, her odanın kendi dönemine özgü eşyaları olsun. Bu sefer yakın planları ve hareket ederken ışıkları da kendin kontrol et.”
 
 **Çıktı**
 
@@ -354,12 +355,14 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 
 **Önkoşul** · `ders/08-donem-salonlari-v2`
 
-**İstek** · Yukarıdaki düzeltme isteğinin “diğer odalara geç” bölümünün ilk üç odası. **Derste çağırma** · “Atölyeyi, reviri ve pompa odasını getir.”
+**İstek** · Yukarıdaki düzeltme isteğinin “diğer odalara geç” bölümünün ilk üç odası.
+
+**Derste söylenecek istek** · “Şimdi atölye, revir ve pompa odasına geçelim. Mesela atölyede o makası aldığımız kutu gerçekten birinin çalıştığı tezgâhın üstünde olsun. Revirde dolabı açıp içinden kartı alabilelim. Pompa odasına girdiğimde boruların nereden gelip nereye gittiğini takip edebileyim. Vanayı çevirince basıncın düştüğünü manometreden okuyabileyim. Her eşya yakından da salonlardaki kadar iyi görünsün.”
 
 **Çıktı**
 
 - Atölyede askılı aletler, testere, mengene, ahşap tezgâh ve kadranlı kutu var. Besleme çarkının etrafındaki ince bağ kesilince çark serbest kalır.
-- Revirde eski fayans, yatak, serum askısı, radyatör, pansuman malzemeleri ve menteşeli dolap var. İğnenin yaralanma mekaniği 12. adımda ele alınacak.
+- Revirde eski fayans, yatak, serum askısı, radyatör, pansuman malzemeleri ve menteşeli dolap var. İğnenin yaralanma mekaniği 13. adımda ele alınacak.
 - Pompa odasında motor, depo, cam boru, 0–6 bar kadranı ve tahliye vanası var. Sulama şeması kapının solundaki duvara taşındı.
 
 **Gösterim (yaklaşık 6 dk)**
@@ -381,7 +384,7 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 
 **İstek** · 8. adımın ikinci sürümünde tam metni kayıtlı olan “diğer odalara geç soru sorma sona kadar” isteğinin son odası. Ardından “Devam et” istendi.
 
-**Derste çağırma** · “Seranın yeni hâlini getir.” “Kalan odaların hepsini getir” dendiğinde eksik önkoşulları sırayla birleştirip bu adıma kadar gel.
+**Derste söylenecek istek** · “Şimdi bir de serayı baştan tasarlayalım. Orayı pikabın arkasındaki camdan görüyorum ya, daha içeri girmeden dikkatimi çeksin. İçeride de saksılar, fide kasaları, birinin çalıştığı bir tezgâh olsun. Hangi kökü keseceğimi eski tablolara bakarak anlayabileyim. Mesela 1957’de bankın yanına dikilen fidan büyümüş, bankın demir kolu ve pirinç halka kökün içinde kalmış olabilir. Tezgâhın etrafından dolaşabileyim.”
 
 **Çıktı** · Çatıya demir kemerler, gökyüzü ve sarmaşıklar eklendi. Ekim tezgâhında fide kasası, saksılar ve el küreği var. Üç gövdenin diplerinde kökler uzanıyor. Gömülü kova sapı, sulama kabı ağzı ve bank kolu farklı uzaklıklardan görünüyor. Pirinç halka ve tahta kalıntıları tablolardaki bankla eşleşiyor. Doğru kesimden sonra gövdeyle birlikte ipuçları çekiliyor, kütük ve kilitli kutu kalıyor.
 
@@ -406,7 +409,7 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 
 **İstek** · “Şimdi optimizasyona gidelim bahçivandan önce. Three.js projesi nasıl optimize edilir araştır ve oyunu en optimize hale getir kalitede ödün vermeden. Çünkü şuan çok akıcı değil benim bilgisayarımda”
 
-**Derste çağırma** · “Bahçıvan öncesi optimizasyonu getir.” “Akıcı sürümü getir” veya “performans iyileştirmelerini getir” dendiğinde eksik adımları sırayla birleştirip burada dur. Bahçıvan 12. adımda planlandı.
+**Derste söylenecek istek** · “Şimdi optimizasyona gidelim bahçivandan önce. Three.js projesi nasıl optimize edilir araştır ve oyunu en optimize hale getir kalitede ödün vermeden. Çünkü şuan çok akıcı değil benim bilgisayarımda”
 
 **Çıktı** · Kapılar ve sera camlarından görülebilen alanlar hesaplanıyor. Raflar, antredeki büyük nesne grupları ve gölge çizimleri buna göre ayrıldı. Model köşeleri paylaşılıyor. Işık katkısı sıfır olan piksellerde gereksiz malzeme hesabı atlanıyor. Malzemeler ve dokular girişte hazırlanıyor. Etkileşimlerde, görüşü kesebilecek üçgenler önce küçük kutularla sınanıyor. Çözünürlük, 35 ışık, gölge ayrıntısı, model ve kamera efektleri korundu.
 
@@ -417,6 +420,41 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 3. `npm run test:performans -- ders . 60 1 --gecit` ile ölçümü tekrarla. Tam karşılaştırma komutları, kaynaklar ve ölçüm sınırları hazır daldaki `PERFORMANS.md` dosyasında.
 
 **Kontrol** · GTX 1650 ve Chrome 159 ile 1920 × 1080 çözünürlükte her sürüm için 12 rota, iki tur, 2.160 kare ölçüldü. 20 ms'yi aşan kare sayısı 669'dan 10'a indi. Kalanlar hareketli cam kapıdaydı. 20 sabit görüntü çifti ve 68 geçit bakışı karşılaştırıldı. Bulmacalar, çıkış, salonlar, ışık hareketleri ve çevrimdışı oda turu doğrulandı. `npm test` eski antre referanslarında dokuz fark bildirdi. Referanslar değiştirilmedi.
+
+---
+
+## 12 · Evdeki izler ve plağın B yüzü
+
+**Hazır** · 20 Aralık 2026 · `hazir/yanki` · `ders/12-yanki` · `2db719e`
+
+**Önkoşul** · `ders/11-optimizasyon`
+
+**Hocanın özgün isteği**
+
+> Şimdi ana kapı iki taraftan ayrı ayrı çizildiği için çok kalın duruyor. Yani iki kapı birleşmiş gibi ve arka tarafı da çok dandik duruyor bir kere. Bunu tek kapı olacak şekilde ön tarafın kalitesiyle yeniden yazalım. Ayrıca kapıyı açınca hala o tekstür flicker olayı gelmeye devam ediyor. Bazı kapılarda da yine aynı şekilde bazı tekstürler böyle karıncalanıyor. Onlar şimdi dört kolon her odada olmalı mı bilemedim. Odaları daraltıyor. Etkileşime geçilecek çok fazla şey yok. Burada bir sürü etkileşime daha fazla geçebileceğimiz öğe olsun. Bazı modeller hala kötü, yani bir bilgisayar masasındaki telefon mesela. Veya yine bilgisayarın olduğu odadaki koltuk belki daha iyi olabilir Suyun vanadan püskürmesi çok kötü. Dandik bir efekt. Gerçekten su püskürmüyor, gerçekten yerler su olmuyor. Basit bir PNG koyulmuş. Evet, daha fazla etkileşime geçilecek öğe kısmına katılıyorum Ayrıca şu DJ odasının arkasında görebildiğimiz sonsuz kolonların olduğu bölümü acaba gidebilmeli miyiz? Yani bir oda mı oraya bağlanmalı? Nasıl olmalı bilemedim. Orayı böyle havalı bir geçiş olabilir. Belki oyun bir noktada bizi oraya ışınlar. Bir olay gerçekleşince. Sonra biz oradan çıkışı arayabiliriz. Ama orası daha büyük olmalı. Mesela bir öğeyle etkileşime geçince bizi oraya ışınlar. Biz orada da yine bir şey öğreniriz. Ya da bir şey öğrenmesek de olabilir. Bizi bir şey kovalar belki. O kovalamacadan çıkabilirsek doğru o. Birbirini tekrarlayan kolonlar arasında doğru yolu bulabilirsek tekrardan eve geliriz ve bu maceraya devam ederiz gibi. Odaların hep dört köşesine bir şey yerleştirilmiş. Ortaları boş. Revize edilebilir. Bir odadaki telefonla konuşunca gerçekten bir oyunun temasına uygun bir konuşma yapılabilir oraya. Daha sonra Eleven Labs'ı bağlayıp konuşmayı oynatabiliriz. Şimdi altyapıyı hazırlanabilir belki. Onun haricinde sen bu fikirlere genel olarak ne diyorsun? Ayrıca main branch'indeki ders akışını güncellerken bahçıvan optimizasyonu getir görüntü kalitesini koruyarak onu nasıl hızlandırdığımızı aynı notlarda ölçelim değil, ben sana nasıl prompt girdiysem onun gibi cümlelerle güncelle. Diğerleri de aynı şekilde mesela yediye kadar, yedinci adıma kadar benim yazdığım gibi yazıyor. Bak   yedinci adımını mesela referans al, diğer adımları da sekizden itibaren yaptığımız diğer adımları da ona göre güncelle. Yani bana getir demeyeceğim. Onu gerçekten sana yaptıracakmış gibi söyleyeceğim
+
+**Derste söylenecek istek** · “Şimdi ana kapı iki taraftan ayrı ayrı çizildiği için çok kalın duruyor. Bunu tek kapı olacak şekilde ön tarafın kalitesiyle yeniden yazalım. Kapıyı açınca ve diğer kapıların yanından geçerken dokular karıncalanıyor, onu da düzeltelim. Her odada dört kolon olması şart mı? Odaların ortasını da kullanalım. Bilgisayar masasındaki telefonu, koltuğu ve vanadan püsküren suyu yeniden yapalım. Su yere çarpıp biriksin. Daha fazla eşyayla etkileşime geçebilelim. Mesela telefonda oyunun temasına uygun bir konuşma olsun, seslendirmeyi sonra ekleriz. Bir de pikaplı odanın arkasındaki sonsuz kolonların arasına gidebilir miyiz? Plağı çalınca oraya ışınlanalım. Bir şey bizi kovalarken yolu bulup eve dönelim ve kaldığımız yerden devam edelim.”
+
+**Çıktı**
+
+- Antredeki çift kanatlı kapının her kanadı iki taraftan görülen tek bir gövdeye sahip. Camları, ahşap çerçeveyi ve pirinç donanımı iki yönden de görebiliyoruz. Kasalarda aynı yüzeye denk gelen parçalar ayrıldı.
+- Bilgisayar odasındaki dört kolon kalktı. Diğer dönem odalarında ikişer kolon kaldı. Referans salon B4 olduğu gibi korundu. Oda içlerine plak kasaları, makaralı teyp ve revir arabası yerleştirildi. Telefon, çalışma sandalyesi ve deri koltuk yenilendi.
+- Vanadan basınca göre su fışkırıyor. Damlalar yere çarpıp sıçrıyor, ıslanan alan dalgalanıyor ve vana kapandığında zamanla kuruyor.
+- Evde 23 ek etkileşim noktası var. Telefon görüşmeleri altyazıyla ilerliyor ve günlüğe kaydoluyor. Seslendirme dosyaları için `voices/README.md` hazır. Henüz ses kaydı veya ElevenLabs bağlantısı yok.
+- B3 veya B5'te plağın B yüzü oyuncuyu yaklaşık 40 × 47 metrelik, 120 kolonlu bir alana taşıyor. Oyuncuyu kökler takip ediyor. Yakalanınca tekrar denemek mümkün. Çıkışı bulunca telefon konuşması değişiyor. İki durumda da oyuncu ilerlemesini koruyarak pikaba dönüyor. Bu bölüm isteğe bağlı. Bahçıvan 13. adımda.
+- 8. adımdan başlayarak derste söylenecek istekler hocanın geliştirmeyi ilk kez tarif edeceği şekilde düzenlendi. 9 ve 10 için ortak isteğin ilgili kısımları ayrı örneklere dönüştürüldü.
+
+**Gösterim (yaklaşık 7 dk)**
+
+1. `output/Yanki-once-sonra.jpg` görselini aç. `npm run dev` ile [antreden başla](http://127.0.0.1:5386/). Cam kapıyı E ile aç. Kasaya yandan yaklaş, eşiği geçip kapının arkasına dön.
+2. [Oda turunda](http://127.0.0.1:5386/#odalar) 1 ile bilgisayar odasına git. Masadaki telefonu cevapla. Konuşmadaki yeşil ışık ipucunu J ile günlükte göster.
+3. 9 ile pompaya geç. Beslemeyi kesmeden tahliye vanasını aç ve suyun çarptığı zemini izle. Vanayı kapatıp ıslaklığın nasıl değiştiğine bak.
+4. 3 ile 1970'lerin salonuna geç. Önce düz yürüyerek odanın ortasına gel, sağa dön ve pikaba yaklaş. Plağa bakıp E'yi basılı tut.
+5. Yeşil ışıklı geçitleri sırasıyla solda, sağda ve tekrar solda ara. Cam kapıya ulaş. Yakalanırsan pikaptan tekrar deneyebilirsin. Çıkışı bulduktan sonra 1 ile telefona dön ve bu kez kimin cevap verdiğine bak.
+
+**Kontrol** · `npm run test:yanki` ile 17 etkileşim hedefi, telefon ve takibin iki sonucu kontrol edildi. 56 açıdaki derinlik karşılaştırmasında farklı çıkan piksel toplamı 15.440'tan 269'a indi. Bu değer üst üste binen yüzeyleri saptamaya yardımcı oluyor. Hareket sırasındaki karıncalanmayı doğrudan ölçmüyor.
+
+Bulmacalar ve çıkış, oda turları, ışık hareketleri ve 68 geçit açısı kontrolleri geçti. Çevrimdışı oda turunda Türkçe metin, pikapla geçiş ve yakalanınca dönüş denendi. `npm test` eski antre referanslarında dokuz fark bildirdi. Referanslar korunuyor.
 
 ---
 
