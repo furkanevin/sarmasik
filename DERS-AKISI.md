@@ -21,8 +21,9 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 8 | Kalan dönem salonlarını getir. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. İkiz odaların yön ipuçlarını koruyalım. Eşyalara yaklaşarak ve lambaların önünden yürüyerek görüntüyü kontrol edelim. | Etiket `ders/08-donem-salonlari-v2` (commit `f23050a`, dal `hazir/donem-salonlari`) | hazır |
 | 9 | Atölyeyi, reviri ve pompa odasını getir. Kadranları, kesilebilen bağı ve manometreyi yakından gösterelim. Dolap açıkken kartı alabilelim. | Etiket `ders/09-servis-odalari` (commit `20b95e5`, dal `hazir/servis-odalari`) | hazır |
 | 10 | Seranın yeni hâlini getir. Fidanın büyüme izlerini, bankın kolunu ve pirinç halkayı önceki odalarda gördüğümüz ipuçlarıyla eşleştirelim. | Etiket `ders/10-sera` (commit `e358d6c`, dal `hazir/sera`) | hazır |
-| 11 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
-| 12 | Oyun boyunca sesleri, ışık geçişlerini ve performansı kontrol edelim. Baştan sona oynayıp kalan sorunları düzeltelim. | Son kontroller | planlandı |
+| 11 | Bahçıvan öncesi optimizasyonu getir. Görüntü kalitesini koruyarak oyunu nasıl hızlandırdığımızı aynı rotalarda ölçelim. | Etiket `ders/11-optimizasyon` (commit `7145b2c`, dal `hazir/optimizasyon`) | hazır |
+| 12 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
+| 13 | Oyun boyunca sesleri, ışık geçişlerini ve performansı kontrol edelim. Baştan sona oynayıp kalan sorunları düzeltelim. | Son kontroller | planlandı |
 
 Yeni bir parça hazırlandıkça tabloya eklenir. Bir adım derste gösterilince durumu `derste gösterildi` olur.
 
@@ -257,7 +258,7 @@ Dört pimle, halkalara ilk kez dokunurken, içten dışa hızlı gösterim için
 
 - Dal `hazir/salon-1950`, başlangıç `hazir/asi-kilidi` (`1cf52e4`).
 - Güncel etiket `ders/07-salon-1950-v2`, commit `68143d0`. Durum **hazır**. Oyun kodu derste birleştirilecek. İlk sürüm `ders/07-salon-1950` (`47aa91f`) yalnızca karşılaştırma için saklandı.
-- B4, dönem salonları, atölye, revir, pompa ve sera hazır. 11. adım ve sonrası önerilen çalışma sırası.
+- B4, dönem salonları, atölye, revir, pompa, sera ve optimizasyon hazır. 12. adım ve sonrası önerilen çalışma sırası.
 
 **Girilen istemler**
 
@@ -358,7 +359,7 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 **Çıktı**
 
 - Atölyede askılı aletler, testere, mengene, ahşap tezgâh ve kadranlı kutu var. Besleme çarkının etrafındaki ince bağ kesilince çark serbest kalır.
-- Revirde eski fayans, yatak, serum askısı, radyatör, pansuman malzemeleri ve menteşeli dolap var. İğnenin yaralanma mekaniği 11. adımda ele alınacak.
+- Revirde eski fayans, yatak, serum askısı, radyatör, pansuman malzemeleri ve menteşeli dolap var. İğnenin yaralanma mekaniği 12. adımda ele alınacak.
 - Pompa odasında motor, depo, cam boru, 0–6 bar kadranı ve tahliye vanası var. Sulama şeması kapının solundaki duvara taşındı.
 
 **Gösterim (yaklaşık 6 dk)**
@@ -394,6 +395,28 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 **Kontrol** · `npm run test:odalar -- --video` 29 açı ve beş yürüyüşte 240 kare üretir. Son kayıtta ortalama parlaklığın en büyük kare farkı 2,50/255 oldu. Beyaza yaklaşan alan en fazla %0,36 ölçüldü. `npm run test:asi` tezgâhın çevresini, geçitleri, kartları, su hattını, kilidi ve çıkışı doğruladı. 1950’ler salonunun hareket testi geçti. `npm test` daha önce de farklı çıkan dokuz antre açısını bildirdi. Referanslar yenilenmedi.
 
 **Materyaller** · `output/Odalar-genel.jpg` ile `output/Odalar-yakin.jpg` hazır dalda saklanır. `npm run portable` sonrası `output/hazir/Odalar.html` ile çevrimdışı oda turu, `output/Sarmasik-Antre.html` ile normal oyun açılır. Chrome’da on oda kısayolu ve yürüyüş denendi.
+
+---
+
+## 11 · Bahçıvan öncesi optimizasyon
+
+**Hazır** · 20 Aralık 2026 · `hazir/optimizasyon` · `ders/11-optimizasyon` · `7145b2c`
+
+**Önkoşul** · `ders/10-sera`
+
+**İstek** · “Şimdi optimizasyona gidelim bahçivandan önce. Three.js projesi nasıl optimize edilir araştır ve oyunu en optimize hale getir kalitede ödün vermeden. Çünkü şuan çok akıcı değil benim bilgisayarımda”
+
+**Derste çağırma** · “Bahçıvan öncesi optimizasyonu getir.” “Akıcı sürümü getir” veya “performans iyileştirmelerini getir” dendiğinde eksik adımları sırayla birleştirip burada dur. Bahçıvan 12. adımda planlandı.
+
+**Çıktı** · Kapılar ve sera camlarından görülebilen alanlar hesaplanıyor. Raflar, antredeki büyük nesne grupları ve gölge çizimleri buna göre ayrıldı. Model köşeleri paylaşılıyor. Işık katkısı sıfır olan piksellerde gereksiz malzeme hesabı atlanıyor. Malzemeler ve dokular girişte hazırlanıyor. Etkileşimlerde, görüşü kesebilecek üçgenler önce küçük kutularla sınanıyor. Çözünürlük, 35 ışık, gölge ayrıntısı, model ve kamera efektleri korundu.
+
+**Gösterim (yaklaşık 5 dk)**
+
+1. `PERFORMANS.md` içindeki tabloyu aç. 60 Hz ekranda bir kare için yaklaşık 16,7 ms bulunduğunu anlat. Cam kapının hareketinde gölgelerle çizilen üçgen sayısının 32,24 milyondan 8,44 milyona inişini göster.
+2. `npm run dev` ile [antreden başla](http://127.0.0.1:5386/). Cam kapıya yaklaş, E ile açıp geri çekil. [Oda turunda](http://127.0.0.1:5386/#odalar) 3 ile pikabın arkasından seraya, 0 ile seradan salona bak. Sağ tıkla yakınlaş.
+3. `npm run test:performans -- ders . 60 1 --gecit` ile ölçümü tekrarla. Tam karşılaştırma komutları, kaynaklar ve ölçüm sınırları hazır daldaki `PERFORMANS.md` dosyasında.
+
+**Kontrol** · GTX 1650 ve Chrome 159 ile 1920 × 1080 çözünürlükte her sürüm için 12 rota, iki tur, 2.160 kare ölçüldü. 20 ms'yi aşan kare sayısı 669'dan 10'a indi. Kalanlar hareketli cam kapıdaydı. 20 sabit görüntü çifti ve 68 geçit bakışı karşılaştırıldı. Bulmacalar, çıkış, salonlar, ışık hareketleri ve çevrimdışı oda turu doğrulandı. `npm test` eski antre referanslarında dokuz fark bildirdi. Referanslar değiştirilmedi.
 
 ---
 
