@@ -132,7 +132,7 @@ const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
 const parts=room(scene)
 const before=new Set(scene.children)
 const layout=house(scene,parts.surfaces)
-fx.salonWindow(...layout.salon.window)
+fx.salon(layout.salon)
 if(location.hash==='#salon-1950'){
  [x,z]=layout.salon.entry
  yaw=0;layout.labels.visible=false
@@ -217,6 +217,6 @@ function finish(){
 const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
-Promise.all([loaded,stackBooks(scene)]).then(()=>{
+Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(()=>{
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

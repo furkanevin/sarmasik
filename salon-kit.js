@@ -32,9 +32,19 @@ function atlas(file,w,h,finish){
 }
 
 export function salonKit(scene,surfaces,origin,obstacles){
- const groups=new Map(),noShadow=new Set(),tiles=new Map()
+ const groups=new Map(),noShadow=new Set(),tiles=new Map(),shelves=[]
  let seed=1957
  const rnd=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
+ let ready
+ const stationery=new Promise(resolve=>{ready=resolve})
+ const [,plateMap,flowerMap,laceMap]=atlas('salon-1950-detay.jpg',624,624,(c,i,w,h)=>{
+  if(i===0)ready(c.canvas)
+  if(i===3){
+   const img=c.getImageData(0,0,w,h),a=img.data
+   for(let j=0;j<a.length;j+=4)a[j+3]=Math.min(255,Math.max(0,(a[j]-19)*2.2))
+   c.putImageData(img,0,0)
+  }
+ })
  const [rugMap,paperMap,clothMap,velvetMap]=atlas('salon-1950-dokular.jpg',624,624)
  const [tree,family,city,night]=atlas('salon-1950-resimler.jpg',720,540,(c,i,w,h)=>{
   if(i===1){
@@ -86,6 +96,10 @@ export function salonKit(scene,surfaces,origin,obstacles){
   }
  }
  let basis=new T.Matrix4().makeTranslation(...origin.toArray())
+ function books(x,y,z,width){
+  shelves.push({matrix:basis.clone().multiply(new T.Matrix4().makeTranslation(x,y,z)),width})
+  contact(x+width/2,z-.071,width*1.41,.39,y+.001)
+ }
  function place(x,z,angle,build,y=0,scale=1){
   const prev=basis
   basis=basis.clone().multiply(new T.Matrix4().makeRotationY(angle).setPosition(x,y,z).scale(new V(scale,scale,scale)))
@@ -125,7 +139,13 @@ export function salonKit(scene,surfaces,origin,obstacles){
   obstacles.push([Math.min(a.x,b.x),Math.max(a.x,b.x),Math.min(a.z,b.z),Math.max(a.z,b.z)])
  }
  const accessories=furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,load:new T.TextureLoader()})
- const {vine}=growIvy({rand:rnd,add,surface:()=>trim})
+ const {vine}=growIvy({rand:rnd,add,surface:()=>surfaces.bark})
+ const patina={envMap:accessories.envMap,normalMap:ceil.normalMap,roughnessMap:wall.roughnessMap}
+ for(const m of [brass,aged,iron,ebony,china,blue]){
+  Object.assign(m,patina)
+  m.normalScale.setScalar((m===china||m===blue)?.055:.13)
+  m.envMapIntensity=m===brass?.7:.32
+ }
  const soft=new T.MeshBasicMaterial({map:texture(128,128,c=>{
   const a=c.createRadialGradient(64,64,0,64,64,64)
   a.addColorStop(0,'#080403dc');a.addColorStop(.53,'#080403a0');a.addColorStop(1,'#08040300')
@@ -143,5 +163,6 @@ export function salonKit(scene,surfaces,origin,obstacles){
   groups.clear()
  }
  return {add,box,round,ball,tube,lathe,torus,point,block,place,mat,texture,rnd,contact,vine,accessories,noShadow,finish,
+  stationery,plateMap,flowerMap,laceMap,patina,books,shelves,
   oak,trim,plaster,floor,cream,paper,cloth,velvet,rug,brass,iron,china,blue,ebony,aged,tree,family,city,night}
 }

@@ -280,7 +280,7 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
    }
   }
  }
- return {sconce,knob,tableLamp,chandelier,vase,luggage,plate,noShadow}
+ return {sconce,knob,tableLamp,chandelier,vase,luggage,plate,noShadow,envMap}
 }
 
 

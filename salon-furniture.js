@@ -1,3 +1,4 @@
+import {porcelain} from './salon-porcelain.js'
 import * as T from 'three'
 
 const pi=Math.PI
@@ -5,27 +6,50 @@ const pi=Math.PI
 // Ceviz kasalı lambalı radyo. Kadran boyasının altında sararmış bir skala var.
 function radio(k){
  const {round,box,add,ball,torus,mat,texture,trim,oak,iron,brass,aged,ebony,rnd}=k
- const dial=texture(1024,140,(c,w,h)=>{
+ const dial=texture(1152,156,(c,w,h)=>{
   const glow=c.createLinearGradient(0,0,w,0)
-  for(const [p,color] of [[0,'#66330f'],[.28,'#d38436'],[.64,'#ffc164'],[1,'#7f400e']])glow.addColorStop(p,color)
+  for(const [p,color] of [[0,'#27170f'],[.08,'#6e3719'],[.36,'#2e211d'],[.85,'#452c1b'],[.97,'#8e4f1b'],[1,'#211814']])glow.addColorStop(p,color)
   c.fillStyle=glow;c.fillRect(0,0,w,h)
-  c.fillStyle='#43210b'
-  for(let x=15;x<w-10;x+=6){
-   const t=x%60===15?24:x%30===15?16:8
-   c.fillRect(x,5,2,t);c.fillRect(x,h-5-t,2,t)
+  c.fillStyle='#ebbe74'
+  for(let x=21;x<w-17;x+=6){
+   const t=x%60===21?18:x%30===21?12:6
+   c.fillRect(x,6,1.5,t);c.fillRect(x,h-6-t,1.5,t)
   }
-  for(const y of [34,72,106])c.fillRect(8,y,w-16,1)
-  c.font='bold 20px Georgia'
-  c.fillText('ANKARA      •      VİYANA       •      SOFYA      •      PARİS      •      ROMA      •      BUDAPEŞTE',25,61)
-  c.fillText('      LONDRA         •         İSTANBUL        •        ATİNA         •         PRAG        •        BERLİN',23,97)
-  c.fillStyle='#ab2d18';c.fillRect(368,0,6,h)
+  for(const y of [30,78,126])c.fillRect(20,y,w-40,2)
+  c.textAlign='center'
+  for(let i=0;i<10;i++){
+   c.font='bold 14px Georgia';c.fillText(550+i*100,71+i*112,24)
+   c.fillText(49+i*2,71+i*112,149)
+  }
+  c.font='bold 28px Georgia'
+  c.fillStyle='#ffe296'
+  c.fillText('ANKARA     •     VİYANA     •     SOFYA     •     PARİS     •     ROMA     •     İZMİR',w/2,64,w-64)
+  c.fillStyle='#b6d0b0'
+  c.fillText('LONDRA      •      İSTANBUL      •      ATİNA      •      PRAG      •      BERLİN',w/2,112,w-64)
+  c.fillStyle='#ed572b';c.fillRect(492,0,7,h)
+  c.fillStyle='#ffbe71';c.fillRect(493,0,2,h)
  })
- const scale=mat(0xffc275,.25,{map:dial,emissive:0xffd998,emissiveMap:dial,emissiveIntensity:1.2})
- const grill=texture(512,192,(c,w,h)=>{
-  c.fillStyle='#b59665';c.fillRect(0,0,w,h)
-  for(let j=0;j<h;j+=4)for(let i=0;i<w;i+=5){
-   c.fillStyle=rnd()>.6?'#4e3522':'#171410';c.fillRect(i+(j%8?.5:2),j,3,2)
+ const scale=mat(0xa68c60,.31,{map:dial,emissive:0xffe6b9,emissiveMap:dial,emissiveIntensity:1.12,envMap:k.patina.envMap,envMapIntensity:.28})
+ const grill=texture(1024,320,(c,w,h)=>{
+  c.fillStyle='#493121';c.fillRect(0,0,w,h)
+  for(let j=0;j<h;j+=4)for(let i=0;i<w;i+=7){
+   const shift=(j%8?3:0),v=Math.sin((i+Math.abs((j%48)-24))*.14)
+   c.fillStyle=v<-.25?'#8c663c':rnd()>.32?'#d6ae70':'#c19759'
+   c.fillRect(i+shift,j,5.5,3)
+   c.fillStyle='#39251392';c.fillRect(i+shift,j+2,5,1)
   }
+  for(const x of [272,752]){
+   const g=c.createRadialGradient(x,165,10,x,165,169)
+   g.addColorStop(0,'#160a0266');g.addColorStop(.81,'#170d0657');g.addColorStop(1,'#37210e00')
+   c.fillStyle=g;c.fillRect(x-170,0,340,320)
+  }
+ })
+ const enamel=mat(0x281b13,.32,{...k.patina,normalScale:new T.Vector2(.045,.045),envMapIntensity:.48})
+ const ivory=mat(0xbd995d,.4,{...k.patina,normalScale:new T.Vector2(.07,.07)})
+ const insignia=texture(384,112,c=>{
+  c.fillStyle='#432412';c.fillRect(0,0,384,112)
+  c.font='italic bold 80px Georgia';c.textAlign='center';c.fillStyle='#ffde88';c.fillText('Lâle',192,78)
+  c.strokeStyle='#f3c367';c.lineWidth=5;c.beginPath();c.ellipse(192,56,182,51,0,0,7);c.stroke()
  })
  const weave=mat(0xd6af7c,.84,{map:grill,bumpMap:grill,bumpScale:.002})
  round(oak,0,.21,0,.746,.403,.281,.052)
@@ -33,8 +57,22 @@ function radio(k){
  round(ebony,0,.216,.134,.673,.343,.055,.023)
  round(weave,0,.276,.157,.629,.193,.024,.012)
  for(const y of [.186,.37])box(brass,0,y,.171,.624,.005,.006)
- for(let n=-3;n<=3;n++)box(trim,n*.076,.276,.171,.009,.183,.014)
- ball(brass,0,.276,.183,.06,.018,.004)
+ for(let n=-3;n<=3;n++){
+  round(trim,n*.076,.276,.171,.008,.183,.014,.003)
+  box(aged,n*.076,.276,.179,.002,.18,.002)
+ }
+ for(const side of [-1,1]){
+  for(let j=0;j<3;j++)box(brass,side*(.129-j*.014),.279-j*.006,.181,.128-j*.023,.0028,.004)
+ }
+ ball(brass,0,.276,.184,.067,.023,.005)
+ const badge=new T.CircleGeometry(1,48).scale(.063,.019,1)
+ add(badge,mat(0xffffff,.34,{map:insignia}),0,.276,.19)
+ // Tüplü radyonun istasyon ayar gözü ve bakır çerçevesi.
+ const eye=mat(0x193f38,.27,{emissive:0x3a9c75,emissiveIntensity:.48})
+ ball(eye,-.265,.31,.18,.023,.023,.009)
+ torus(aged,-.265,.31,.181,.026,.004,0)
+ ball(ebony,-.265,.31,.189,.01,.01,.003)
+ box(ebony,-.265,.325,.189,.005,.017,.002)
  add(new T.PlaneGeometry(.446,.061),scale,0,.127,.167)
  for(const y of [.091,.163])box(brass,0,y,.168,.474,.006,.01)
  for(const side of [-1,1]){
@@ -43,68 +81,46 @@ function radio(k){
    add(new T.CylinderGeometry(r,r,.018,36),m,x,.113,z,pi/2)
   }
   torus(brass,x,.113,.206,.026,.002,0)
-  box(ebony,x,.131,.207,.003,.013,.002,side*.26)
+  for(let j=0;j<28;j++){
+   const a=j*pi/14
+   box(aged,x+.039*Math.cos(a),.113+.039*Math.sin(a),.185,.003,.003,.022,a)
+  }
+  ball(enamel,x,.113,.203,.023,.023,.007)
+  box(brass,x,.131,.211,.002,.012,.002,side*.26)
   box(iron,x,.01,0,.07,.02,.202)
  }
- for(let i=-3;i<=3;i++)round(i===1?aged:k.china,i*.043,.064,.175,.039,.025,.052,.004,i===1?-.14:.18)
-}
-
-function laceMap(texture){
- return texture(512,512,c=>{
-  c.translate(256,256);c.lineWidth=3.7;c.strokeStyle='#ebd9ba';c.lineCap='round'
-  for(let n=0;n<40;n++){
-   c.rotate(pi/20)
-   for(const r of [39,133,175,196,216]){
-    c.beginPath();c.ellipse(0,r,r*.063,23,0,0,pi*2);c.stroke()
-   }
-   c.beginPath();c.moveTo(0,0);c.lineTo(0,211);c.stroke()
-   if(n%2===0){c.beginPath();c.ellipse(0,86,11,46,0,0,pi*2);c.stroke()}
-  }
-  for(const r of [10,16,23,29,37,48,53,58,121,129,154,159,164,181,204,209]){
-   c.beginPath();c.arc(0,0,r,0,2*pi);c.stroke()
-  }
- })
+ round(aged,0,.057,.156,.354,.043,.044,.01)
+ round(ebony,0,.058,.174,.336,.038,.027,.007)
+ for(let i=-3;i<=3;i++){
+  round(i===1?enamel:ivory,i*.043,.061,.192,.039,.023,.052,.006,i===1?-.14:.18)
+  box(aged,i*.043,.061,.217,.02,.0015,.002)
+ }
 }
 
 export function furnishSalon(k){
  const {place,add,ball,box,tube,torus,round,lathe,block,contact,texture,mat,rnd,vine,
   oak,trim,cloth,velvet,china,blue,brass,aged,ebony,iron,rug,accessories}=k
- const cotton=mat(0xfdeacf,.94,{map:laceMap(texture),alphaTest:.4,side:T.DoubleSide})
+ const {cup,pot,dish}=porcelain(k)
+ const cotton=mat(0xc7bca1,.96,{map:k.laceMap,bumpMap:k.laceMap,bumpScale:.0015,alphaTest:.32,side:T.DoubleSide})
  const pages=mat(0xc9b78e)
- const teaLiquid=mat(0x471806,.8,{metalness:.15})
- const letter=mat(0x928469,.96,{map:texture(600,424,c=>{
-  c.fillStyle='#eddbbd';c.fillRect(0,0,600,424)
-  c.fillStyle='#301f12';c.font='italic 28px Georgia'
-  c.fillText('Sevgili kardeşim,',48,67)
-  c.font='bold italic 24px Georgia'
-  const lines=['Dün akşam radyoda bizim şarkımız çaldı.','Annem her zamanki gibi sana da çay koydu.',
-   'Kimse fincanı kaldırmaya kıyamadı.','Bu yaz eve gel.']
-  lines.forEach((line,i)=>c.fillText(line,50,134+44*i,500))
-  c.lineWidth=5;c.strokeStyle='#9b4b203a'
-  c.beginPath();c.arc(455,340,88,0,2*pi);c.stroke()
-  c.fillStyle='#704a292a';c.fillRect(298,0,3,424)
- })})
- const spines=[0x542e23,0x313b2a,0x714529,0x262632,0x722825].map(c=>mat(c))
- function books(x,y,z,n){
-  for(let i=0;i<n;i++){
-   const h=.19+rnd()*.097,w=.033+rnd()*.032
-   box(spines[i%spines.length],x+w/2,y+h/2,z,w,h,.167)
-   box(pages,x+w/2,y+h-.002,z-.004,w-.007,.005,.147)
-   for(const f of [.07,.12,.76,.89])box(aged,x+w/2,y+h*f,z+.085,w-.005,.003,.002)
-   x+=w+.002
-  }
- }
+ const note=texture(600,832)
+ k.stationery.then(stock=>{
+  const c=note.image.getContext('2d')
+  c.drawImage(stock,0,0,600,832)
+  c.fillStyle='#fff8da60';c.fillRect(0,0,600,832)
+  c.fillStyle='#342318';c.font='bold 37px "Segoe Print", Georgia'
+  c.rotate(-.02);c.fillText('Sevgili kardeşim,',56,126)
+  c.font='bold 31px "Segoe Print", Georgia'
+  const lines=['Dün akşam radyoda bizim','şarkımız çaldı. Annem her','zamanki gibi sana da çay','koydu. Kimse fincanı','kaldırmaya kıyamadı.','','Bu yaz eve gel.']
+  lines.forEach((line,i)=>c.fillText(line,55,219+59*i,480))
+  c.lineWidth=5;c.strokeStyle='#7c330845'
+  c.beginPath();c.arc(435,678,112,0,2*pi);c.stroke()
+  note.needsUpdate=true
+ })
+ const letter=mat(0xa59683,.96,{map:note,bumpMap:note,bumpScale:.0005})
+ const books=k.books
  function doily(x,y,z,size){
   add(new T.PlaneGeometry(size,size),cotton,x,y+.002,z,-pi/2)
- }
- function tea(x,y,z){
-  lathe(china,x,y,z,[[0,0],[.056,.003],[.078,.014],[.076,.018],[.052,.011],[0,.009]])
-  torus(brass,x,y+.018,z,.074,.0016)
-  lathe(china,x,y,z,[[0,.009],[.026,.01],[.027,.02],[.044,.048],[.047,.078],[.043,.078],[.039,.045],[0,.021]])
-  torus(blue,x,y+.06,z,.045,.004)
-  torus(brass,x,y+.079,z,.045,.0015)
-  torus(china,x+.048,y+.047,z,.021,.005,0)
-  add(new T.CircleGeometry(.042,32),teaLiquid,x,y+.068,z,-pi/2)
  }
  function turnedLeg(x,z,y){
   lathe(oak,x,0,z,[[.028,0],[.035,.018],[.029,.054],[.022,y*.53],[.036,y*.7],[.039,y*.83],[.029,y*.91],[.037,y]],0,16)
@@ -116,8 +132,15 @@ export function furnishSalon(k){
    box(trim,x+sign*(w/2-.024),y,z+.023,.026,h-.023,.018)
    box(trim,x,y+sign*(h/2-.02),z+.024,w-.035,.023,.018)
   }
-  ball(aged,x,y,z+.027,.037,.026,.009)
-  ball(brass,x,y,z+.052,.02,.016,.021)
+  ball(aged,x,y,z+.027,.05,.024,.009)
+  for(const side of [-1,1]){
+   const a=x+side*.033
+   ball(brass,a,y,z+.036,.006,.006,.002)
+   box(ebony,a,y,z+.038,.008,.001,.001,side*.5)
+  }
+  lathe(aged,x,y,z+.034,[[.021,0],[.014,.007],[.011,.017],[.018,.023],[.021,.027],[0,.032]],pi/2)
+  torus(brass,x,y,z+.062,.019,.002,0)
+  ball(brass,x,y,z+.063,.017,.017,.006)
  }
  // Radyo konsolu. Önünde, karta bakılabilecek kadar boşluk bırakılır.
  place(.44,-3.236,0,()=>{
@@ -133,8 +156,10 @@ export function furnishSalon(k){
   }
   for(let j=0;j<3;j++)drawers(0,.354+j*.175,.25,.602,.159)
   doily(-.1,.912,0,.573)
+  contact(-.108,.036,1.04,.392,.915)
+  contact(.644,.01,.287,.249,.915)
   place(-.108,0,-.064,()=>radio(k),.917)
-  books(-.84,.911,-.04,5)
+  books(-.84,.911,.063,.285)
   place(.644,.01,0,()=>accessories.vase(0,0),.911-.953*.67,.67)
   doily(.644,.912,0,.354)
  })
@@ -177,16 +202,19 @@ export function furnishSalon(k){
   box(trim,0,.365,0,.516,.077,.983)
   round(oak,0,.442,0,.644,.058,1.12,.026)
   doily(0,.473,0,.588)
-  tea(-.103,.478,.102);tea(.118,.478,-.09)
+  cup(-.103,.476,.102,true,2.24);cup(.118,.476,-.09,true,-.64)
+  const silver=mat(0xc3b9a3,.28,{metalness:.78,...k.patina,envMapIntensity:.9,normalScale:new T.Vector2(.035,.035)})
+  place(.086,.089,-.41,()=>{
+   ball(silver,0,.481,-.048,.015,.003,.023)
+   tube(silver,[[0,.481,-.034],[0,.482,-.011],[0,.481,.052],[0,.481,.091]],.0026)
+   ball(silver,0,.481,.083,.005,.0026,.023)
+  })
+  contact(.01,-.364,.46,.32,.472)
   for(let i=0;i<3;i++){
    box(pages,.013,.476+i*.005,-.372,.278,.003,.192,0,.13*i-.08)
   }
-  add(new T.PlaneGeometry(.277,.191),letter,.013,.489,-.372,-pi/2,.18)
-  lathe(blue,.094,.471,.359,[[0,0],[.064,0],[.096,.056],[.085,.114],[.05,.15],[.036,.209],[.04,.222],[0,.222]])
-  torus(brass,.094,.693,.359,.041,.004)
-  tube(blue,[[.171,.59,.36],[.232,.637,.36],[.213,.505,.36],[.17,.522,.36]],.011)
-  tube(blue,[[.043,.525,.36],[-.014,.539,.36],[-.056,.625,.36],[-.102,.656,.36]],.018)
-  ball(brass,.094,.711,.359,.017)
+  add(new T.PlaneGeometry(.191,.277),letter,.013,.489,-.372,-pi/2,pi/2+.18)
+  place(.084,.357,-.55,()=>pot(0,.471,0))
  })
  // Halının saçakları tek çizimde birleştirilir.
  place(.012,0,-.021,()=>{
@@ -204,15 +232,15 @@ export function furnishSalon(k){
   for(const y of [.11,.71,1.08,1.47,1.86,2.037])box(oak,0,y,0,1.86,.056,.47)
   box(trim,0,2.099,0,1.949,.093,.512)
   for(let i=-1;i<=1;i++)drawers(i*.566,.419,.178,.55,.54)
-  books(-.818,.74,0,15);books(.185,.74,0,10)
-  books(-.802,1.11,0,6);books(.474,1.11,0,6)
-  for(const x of [-.59,-.235,.16,.548]){
-   add(new T.CylinderGeometry(.152,.143,.021,36),china,x,1.657,-.028,pi*.415)
-   for(const r of [.134,.087])torus(blue,x,1.659,-.014,r,.005,pi*-.085)
-   ball(blue,x,1.66,-.007,.043,.043,.009)
-   tea(x,1.5,.12)
+  books(-.818,.738,.118,.744);books(.122,.738,.152,.67)
+  books(-.802,1.108,.126,.416);books(.436,1.108,.142,.36)
+  for(const [i,x] of [-.64,-.252,.211,.614].entries()){
+   dish(x,1.639,-.046,.151,pi*.415,[.32,-.4,.1,-.05][i])
+   for(const s of [-1,1])box(aged,x+s*.061,1.515,.014,.013,.043,.015)
   }
-  for(let i=-1;i<=1;i++)tea(i*.2,1.114,.067)
+  cup(-.602,1.498,.125,false,2.9);cup(.251,1.498,.122,false,.23)
+  cup(-.207,1.108,.08,false,2.54);cup(.163,1.108,.104,false,.57)
+  for(let n=0;n<4;n++)dish(.319,1.108+.012*n,-.012,.076,0,.31*n)
   for(const x of [-.86,.86,0])box(trim,x,1.366,.218,.047,1.326,.047)
   vine(.816,2.499,.178,-.21,-1.518,.174,.016)
  })

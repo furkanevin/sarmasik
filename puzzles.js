@@ -207,7 +207,7 @@ export function puzzles(g){
  const stump=mesh(new T.CylinderGeometry(.55,.62,.5,18),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
  const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving)
- const updateDrawerCard=placeCards(g,graft,{mesh,mat,tube,canvas,progress,onChange(){lidFace.needsUpdate=true}})
+ const updateDrawerCard=placeCards(g,graft,{mesh,mat,canvas,progress,onChange(){lidFace.needsUpdate=true}})
  let inspectingLock=false
  let hissAt=0
  for(const R of roots){

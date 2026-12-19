@@ -1,4 +1,4 @@
-import {salon1950} from './salon1950.js'
+import {salon1950,clockFace} from './salon1950.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {familyPhoto,painting,PAINTINGS} from './photo.js'
@@ -176,10 +176,10 @@ export function house(scene,surfaces){
  // Duvar saati: on yılın malzemesinden çerçeve, tam bir saatte durmuş akrep, 12'de yelkovan.
  const clockMats={}
  for(const [era,c] of Object.entries(CLOCKS)){
-  const face=canvasMap(256,256,(x,w,h)=>{
-   x.fillStyle=era==='1950'?'#e8dcc0':era==='1970'?'#f1e6cf':'#f4f4f0';x.beginPath();x.arc(128,128,124,0,7);x.fill()
+  const face=era==='1950'?canvasMap(512,512,x=>clockFace(x,c.hour),false):canvasMap(256,256,(x,w,h)=>{
+   x.fillStyle=era==='1970'?'#f1e6cf':'#f4f4f0';x.beginPath();x.arc(128,128,124,0,7);x.fill()
    x.strokeStyle='#1d1b18';x.fillStyle='#1d1b18';x.textAlign='center';x.textBaseline='middle'
-   x.font=era==='1950'?'bold 30px Georgia':era==='1970'?'bold 32px Arial':'28px Arial'
+   x.font=era==='1970'?'bold 32px Arial':'28px Arial'
    for(let k=1;k<=12;k++){const a=k/12*Math.PI*2-Math.PI/2
     x.lineWidth=k%3?3:7;x.beginPath();x.moveTo(128+Math.cos(a)*112,128+Math.sin(a)*112);x.lineTo(128+Math.cos(a)*(k%3?100:92),128+Math.sin(a)*(k%3?100:92));x.stroke()
     if(k%3===0)x.fillText(String(k),128+Math.cos(a)*74,128+Math.sin(a)*74)}

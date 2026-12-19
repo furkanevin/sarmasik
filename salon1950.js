@@ -4,6 +4,38 @@ import {furnishSalon} from './salon-furniture.js'
 
 const pi=Math.PI
 
+// Kadran, saatin oyun mantığıyla aynı saati gösterir.
+export function clockFace(c,hour){
+ c.translate(256,256)
+ const rim=c.createRadialGradient(4,9,75,0,0,255)
+ for(const [stop,color] of [[0,'#ebd6a7'],[.75,'#dbc79d'],[.92,'#ad8858'],[1,'#372114']])rim.addColorStop(stop,color)
+ c.fillStyle=rim;c.fillRect(-256,-256,512,512)
+ for(let i=1;i<1600;i++){
+  const r=246*Math.sqrt((i*197%1601)/1601)
+  c.fillStyle=i%2?'#6e391429':'#f6f2cf22'
+  c.beginPath();c.arc(Math.sin(i)*r,Math.cos(i)*r,1+i%3,0,2*pi);c.fill()
+ }
+ c.strokeStyle='#563620';c.lineWidth=2
+ for(const r of [233,191,186,119]){c.beginPath();c.arc(0,0,r,0,2*pi);c.stroke()}
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#291915'
+ for(let j=0;j<60;j++){
+  const a=j*pi/30
+  c.save();c.rotate(a)
+  if(j%5===0)c.fillRect(-5,-229,10,32)
+  else c.fillRect(-1,-228,2,14)
+  c.restore()
+  if(j%5===0){
+   c.font='bold 52px Georgia';c.fillText(j/5||12,153*Math.sin(a),-153*Math.cos(a))
+  }
+ }
+ c.font='16px Georgia';c.fillText('İSTANBUL',0,78)
+ for(const [a,len,w] of [[hour*pi/6,129,11],[0,194,7]]){
+  c.save();c.rotate(a)
+  c.beginPath();c.moveTo(0,-len);c.lineTo(-w*1.38,-len*.63);c.lineTo(-w,0);c.lineTo(-w*.55,37);c.lineTo(w*.55,37);c.lineTo(w,0);c.lineTo(w*1.38,-len*.63);c.fill();c.restore()
+ }
+ c.beginPath();c.arc(0,0,16,0,2*pi);c.fill()
+}
+
 // B4'ün orta noktası yerel (0,0). Duvarlar içeriden bakıldığında +Z yönüne bakar.
 export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,half,pillar}){
  const [ox,oz]=local.at(0,0),origin=new T.Vector3(ox,0,oz)
@@ -92,6 +124,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   kit.accessories.sconce(1.37,1.65,2.05)
   torus(aged,-1.45,2,.073,.195,.006,0)
   torus(brass,-1.45,2,.073,.178,.003,0)
+  ball(brass,-1.45,2,.074,.008,.008,.005)
   for(const [x,y,z,dx,dy,dz,r] of [
    [-.54,2.61,.33,-.19,-.88,.02,.016],[-.56,2.49,.38,-1.11,-.23,.08,.012],
    [-3.37,2.48,.11,.56,-.48,.04,.014],[-3.21,2.41,.116,-.07,-1.7,.035,.014],
@@ -109,12 +142,18 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   vine(.96,2.49,.16,.13,-1.67,.008,.014)
  })
  // Geçitlerin eksenini boş tutan oturma alanı.
+ kit.windowCenter=origin.clone().add(new T.Vector3(-half+.1,1.68,0))
  furnishSalon(kit)
  const motes=windowBay(kit,scene,origin,half)
  // İnce pirinç askı, porselen duy, kıvrımlı cam reflektör ve görünür akkor ampul.
- const lightMat=new T.MeshBasicMaterial({color:new T.Color(5.7,3.5,1.58)})
- const milk=mat(0xffe7c0,.24,{side:T.DoubleSide,emissive:0xffc680,emissiveIntensity:.63})
- noShadow.add(milk)
+ const lightMat=new T.MeshBasicMaterial({color:new T.Color(3.2,1.96,.91)})
+ // Ampulün birkaç cm uzağındaki süt camına noktasal ışık uygulamak yüzeyi patlatır.
+ // Camdaki dağılımı reflektörün kendi UV koordinatlarında tut.
+ const milk=new T.MeshBasicMaterial({side:T.DoubleSide,map:kit.texture(128,256,c=>{
+  const ramp=c.createLinearGradient(0,256,0,0)
+  for(const [t,col] of [[0,'#9b6236'],[.23,'#ffe5b7'],[.58,'#ffedcd'],[.87,'#e1ae73'],[1,'#ad733b']])ramp.addColorStop(t,col)
+  c.fillStyle=ramp;c.fillRect(0,0,128,256)
+ })})
  lathe(cream,0,H,0,[[0,-.055],[.102,-.055],[.136,-.035],[.21,-.029],[.25,-.008],[.32,-.022],[.38,0]])
  for(const r of [.19,.275,.325,.394])torus(cream,0,H-.012,0,r,.012)
  box(iron,0,2.403,0,.009,.39,.009)
@@ -128,10 +167,11 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
  finish()
  function update(t,comfort){
   const power=comfort?1:1+.024*Math.sin(5.3*t)-.11*Math.pow(.5+.5*Math.sin(2.52*t+.62*Math.cos(t*1.4)),12)
-  lamp.intensity=5.4*power;milk.emissiveIntensity=.63*power
+  lamp.intensity=5.4*power;milk.color.setScalar(.82*power)
+  lightMat.color.setRGB(3.2*power,1.96*power,.91*power)
   motes.position.y=1.4+.05*Math.sin(.47*t)
  }
- return {update,entry:local.at(0,half-.41),window:local.at(-half+.1,0)}
+ return {update,shelves:kit.shelves,stationery:kit.stationery,entry:local.at(0,half-.41),window:local.at(-half+.1,0),bulb:origin.clone().setY(2.065)}
 }
 
 function windowBay(k,scene,origin,half){
