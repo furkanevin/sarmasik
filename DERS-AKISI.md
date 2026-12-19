@@ -16,7 +16,7 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 3 | Tamam, şimdi etkileşim sistemini kuralım. Şöyle düşün: oyuncu bir şeye baktığında ekranın ortasında küçücük bir ipucu çıksın, 'E · Aç', 'E · İncele' gibi. Her yere bakınca değil, yalnızca gerçekten bir şey yapabileceğimiz nesneye bakınca. E'ye basınca da o şey olsun.<br><br>Mesela cam kapı menteşesinden dönerek, antreye doğru açılsın. Açıkken kanatlar engel olsun, boşluktan geçelim. Kapı açılınca ışık da değişsin; camdan düşen o pencere deseni kaybolsun. Eşikte dururken de kapı kapanmasın, kafamıza kapanmasın yani.<br><br>Konsoldaki günlüğü E ile elimize alalım. İncelerken fareyle istediğimiz yöne çevirebilelim: ön kapağı, arkası, sırtı, hiçbir açıda takılmasın. Arka kapakta labirentin kuralını ima eden bir ipucu olsun, mesela 'Duvarlar gençleşiyorsa doğru yoldasın.' Elimizde bir şey varken yürüyemeyelim.<br><br>Çekmeceler ray üzerinde açılsın. Birinin içinde atıyorum eksiksiz aile fotoğrafı olsun, onu da çevirip arkasını okuyabilelim. Revirdeki dolabın kapağı açılsın; ileride katilden orada saklanacağız. Kilitli kapılar E'ye basınca yalnızca 'kilitli' demesin, neyin eksik olduğunu söylesin ki oyuncu ne araması gerektiğini anlasın. Her etkileşimin kendi küçük sesi olsun: mandal, gıcırtı, çekmece, sayfa. Bitince önce/sonra görüntüsünü ver. | Etiket `ders/03-etkilesim` (commit `7d25e4e`, dal `hazir/etkilesim`) | hazır |
 | 4 | Şimdi bulmacaları bağlayalım, ama bir şeye çok dikkat et: oyun hiçbir yerde soruyu yazıyla sormasın. 'Şu sırayla bas', 'önce şunu yap' diyen levhalar olmasın. Kilit biçimiyle sorsun, ev cevaplasın; oyuncu kendisi fark etsin.<br><br>Benim kafamdaki şöyle: dış kapıda üç boş pim olsun. Kilidin altından gergin bir çelik tel çıkıp döşemedeki pirinç bir halkadan aşağı insin. Her bulmaca bir pimi kaldırsın ve pim kalkınca evin her yerinden duyulan metalik bir tık gelsin ki oyuncu ilerlediğini hissetsin.<br><br>Birincisi saatler. Labirentteki her dönem odasında o on yılın duvar saati olsun ve hepsi başka bir saatte durmuş olsun. Atıyorum 50'lerin bakalit saati yedide, 70'lerin turuncusu ikide, 90'ların grisi dokuzda, 2010'ların beyazı üçte; ikiz odalarda aynı saat. Atölyedeki alet kutusunda hiç yazı olmasın, önünde dört kadran olsun ve her kadran o saat çerçeveleriyle aynı malzemeden. Oyuncu rengi eşleştirip şifreyi kendisi çıkarsın. Kutu tek kadran için ipucu vermesin ki tahminle açılmasın. İçinden budama makası çıksın.<br><br>İkincisi su. Cevabı en başta elimize aldığımız günlüğün son satırına koy: 'Bir sonraki denemede önce beslemeyi kes.' Pompa odasındaki levhada yalnızca boru şeması olsun, talimat olmasın. Atölyedeki çarkı ince bir dal tutsun; makasla keselim, beslemeyi kapatalım, sonra tahliyeyi açalım. Sırayı karıştırırsak su geri püskürsün ama ceza olmasın, vanayı kapatıp tekrar deneyelim.<br><br>Üçüncüsü kök. Antredeki o tel serada ana köke sarılı olsun, aynı pirinç halkayla; oyuncu bağı kimse söylemeden kursun. Basınç düşmeden kök kesilmesin. Düşünce keselim, tel boşalsın, kapının dibindeki kök de çekilsin.<br><br>Kesme işleri E'yi basılı tutarak olsun, erken bırakınca yarım kalsın; perdeyi de makasla kesebilelim. Gördüğümüz ipuçları bir kamera günlüğünde biriksin, J ile açalım. Takılırsak bir süre sonra günlük yön göstersin ama cevabı söylemesin. Bir de şunu kontrol et: E duvarın arkasındaki şeye uzanmasın. Üç pim kalkınca kapı açılsın, görüntü kararsın, kayıt süresi çıksın. Tasarım belgesini de buna göre güncelle, önce/sonra ver. | Etiket `ders/04-bulmacalar` (commit `c0f204f`, dal `hazir/bulmacalar`) | hazır |
 | 5 | Şimdi bir şeyi dürüstçe söyleyelim: elimizde aslında tek gerçek bulmaca var, o da saatler. Su adımında günlükte yazanı yapıyoruz, kökte de E'ye basılı tutup çıkıyoruz; bu bulmaca bile sayılmaz. Katili eklemeden önce üçüncü, gerçekten düşündüren bir bulmaca istiyorum. Ama iki kuralım var. Birincisi, hiçbir nesne soru sormasın; kasanın üstüne 'bunlar kim' yazmak da, yüzleri kazımak da soru sormaktır. Her şey oyunun hikâyesine yedirilmiş olsun. İkincisi, yeni bir sayı şifresi olmasın; olursa oyuncu saatlerden çıkan şifreyi orada da dener, ikisi birbirine karışır.<br><br>Benim kafamdaki şöyle: antredeki çekmecede zaten 1957'den kalma bir aile fotoğrafı var, arkasında 'Sera kurulurken' yazıyor. O fotoğrafa yeni dikilmiş bir fidan koy: pirinç halkalı bir saksıda duruyor, dibinde küçük bir teneke kutu var, yanında da demir kollu bir bank. Sonra labirentteki her dönem odasına aynı köşenin o on yılda yapılmış bir tablosunu as. Atıyorum 50'lerde fidan, 70'lerde ağaç büyümüş ve saksı çatlamış, 90'larda saksı kırılmış ve gövde banka dayanmış, 2010'larda gövde bankı yutmuş, sadece demir kolu dışarıda kalmış. Oyuncu labirentte gezerken ağacın büyüdüğünü kendi görsün, kimse 'bak' demesin.<br><br>Serada da birbirine benzeyen üç kalın kök olsun, her birinin gövdesine bir şey gömülü olsun ki 'farklı olanı seç' diye çözülmesin. Mesela birinde eski bir kova sapı, birinde sulama kabı ağzı, doğrusunda da bankın demir kolu ve dibinde saksının pirinç halkası. Basınç düşmeden kökler dikenli kalsın ki sıra bozulmasın. Yanlış kökü kesersek 'yanlış' diye bir yazı çıkmasın; kök inlesin, reçine taşsın, yeniden kapansın ve sesi bütün evde duyulsun. Katili eklediğimizde o ses onu çağıracak. Doğru kökü kesince gövde yarılsın, fotoğraftaki teneke kutu yuvarlansın, içinden kapının anahtarı çıksın.<br><br>Bu durumda antredeki tele gerek kalmıyor, çünkü hangi kökün doğru olduğunu o söylerdi; onu kaldır. Kilit de iki pim ve bir anahtar deliği olsun: saatler, su, anahtar. Takılırsak günlük 'Ağaçlar yer değiştirmez, yalnızca büyür' gibi yön göstersin ama cevabı söylemesin. Bir de anahtar evin en derin yerinde, serada çıksın ki oyuncu antreye kadar geri koşmak zorunda kalsın; katil gelince o dönüş yolu asıl gerilim olacak. Tablolar loş odalarda da seçilsin. Tasarım belgesini de buna göre güncelle, önce/sonra görsellerini ver. | Etiket `ders/05-fidan` (commit `dfe4b98`, dal `hazir/fidan`) | hazır |
-| 6 | Üçüncü bulmacanın gelişmiş halini getir. Fidanı bulunca oyuncu hemen anahtarı alıyordu. Şimdi doğru kökün içinden kilitli bir kutu çıksın. Çekmecedeki fotoğraf ve farklı yıllara ait tablolar bu kez kutunun nasıl açıldığını da anlatsın. Oyuncu kapaktaki dört halkayı çevirip reçineyi tohumdan mandala kadar taşısın. Birden çok yol mandala ulaşabilsin, yalnızca doğru aşılar kilidi açsın. Oyuncu eksik bir ipucunu aramak için kutuyu bırakırsa ayarları korunsun. | Etiket `ders/06-asi-kilidi` (commit `f05b6f1`, dal `hazir/asi-kilidi`) | hazır |
+| 6 | Üçüncü bulmacanın gelişmiş halini getir. Aşı kartları evin farklı yerlerinde saklı olsun. Oyuncu kartlardaki izleri karşılaştırıp kutunun pirinç pimlerini toplasın. Cevap kilidin yanında yazmasın. Birçok yol dış bileziğe ulaşsın ama yalnızca doğru aşı kutuyu açsın. | Etiket `ders/06-asi-kilidi-v2` (commit `1cf52e4`, dal `hazir/asi-kilidi`) | hazır |
 | 7 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
 
 Yeni bir parça hazırlandıkça tabloya eklenir. Bir adım derste gösterilince durumu `derste gösterildi` olur.
@@ -184,7 +184,7 @@ Ek olarak:
 **Hazırlık kaydı · 19 Aralık 2026**
 
 - Başlangıç `hazir/fidan` · `ders/05-fidan` · `dfe4b98`
-- Çıktı `hazir/asi-kilidi` · `ders/06-asi-kilidi` · `f05b6f1`
+- Güncel çıktı `hazir/asi-kilidi` · `ders/06-asi-kilidi-v2` · `1cf52e4`. Derste 5. adımdan sonra doğrudan bu etiketi getir.
 - Durum **hazır**. Oyun kodu derste birleştirilecek. Bahçıvan 7. adımda planlandı.
 
 **Hocanın verdiği ilk komut**
@@ -195,39 +195,48 @@ Ek olarak:
 
 > Bu arada hepsi yani ağaç fikri olmak zorunda değil, daha iyi bir fikrin varsa onu da uygulayabiliriz. Anahtar bulma cihazı için
 
-**Ne değişti ve neden?**
+**Aynı adım için gelen geri bildirim**
 
-Saatler malzemeyle zamanı eşleştirmeyi, su düzeni neden ve sonucu takip etmeyi öğretiyordu. Fidanı ise üç kökü sırayla keserek geçmek mümkündü. İlk iki bulmacayı koruduk. Fotoğraf hâlâ kutunun yerini anlatıyor. Kutuyu açmak için artık hem dönemleri yorumlamak hem de fiziksel olarak kesintisiz bir yol kurmak gerekiyor.
+> Şimdi bulmacanın yanında neyin hangi sırayla birleştiği net bir şekilde yazıyor. Bunu deneyerek çok kolay bulamaz mı sence? O yazmasa bile, yine tek bir gidiş yolu olduğu için, tek bir bağlantı yolu olduğu için deneyerek bulması kolay değil mi? Hani oyuncun odalarda gezip bir cevap aramasına gerek yok sanki gibi düşünüyorum. Ne diyorsun? Bu arada buna bir güncelleme yaparsak aynı branch'i güncelle. Yeni açma
 
-1. Antredeki fotoğrafın arkasında dört halka ve “İlk yıl, ağacın özünde.” yazısı var. Altı sarı odada dört farklı tarihli bitki örneği görülür. E ile incelenen örnekler kutunun yanında bulunma sırasıyla belirir. İkiz oda aynı örneği çoğaltmaz.
-2. Basınç sıfırken bank kolu ve pirinç halkayla tanınan kökü kesmek alt sürgüyü kurtarır. Kütüğün üzerinde kilitli teneke kutu kalır. Yanlış kök gürültüyle kapanır.
-3. Kapakta dört halka döner. Reçine merkezdeki tohumdan başlar, kanallar birleştiği sürece ilerler. Birleşen kanalın rengi doğru bitkiyi ele vermez. Kopuk yol ile mandala varan hatalı aşı farklı ses ve tepki üretir. Kutuyu bırakıp geri dönünce ayarlar korunur.
-4. Mandal açılınca kapak kalkar. Anahtarı ayrıca almak, antredeki kilide takmak ve kapıyı açmak gerekir. İki pim kuralı ve perde kestirmesi korunur.
+> Evim farklı yerlerinde olsun kartlar. Atıyorum biri çekmecede, biri bilmem ne odasında bir masada, biri farklı bir yerde, biri belki dolabın içinde. Böyle farklı farklı yerlerde olsun. Biri atıyorum dalda olabilir dediğin gibi ama hepsi farklı yerlerde olsun genel olarak
 
-**Gösterim (yaklaşık 12 dk)**
+**İlk çıktıda ne eksikti?**
 
-1. `output/Asi-kilidi-once-sonra.jpg` görselini aç. “Eski sürümde tabloları hiç görmeyen biri nasıl çıkabilirdi?” diye sor.
-2. Fotoğrafın arkasını çevir. B1, B2, B3 ve B4 tablolarını bu sırayla incele. “İlk gördüğümüz tablo en eski tablo mu?” diye sor.
-3. Önceki adımlardaki saatleri ve suyu çöz. Serada doğru kökü kes. Kapağı E ile incele. W/S halkayı seçer, A/D döndürür, Boşluk mandalı dener, E bırakır. J günlüğü açıp kapatır.
-4. Önce bağlantıyı kopar, sonra mandala ulaşan bir hatalı yolu dene. Kutuyu bırakıp yeniden incele. Hangi bilginin hâlâ eksik olduğunu sınıf açıklasın.
-5. Doğru yolu kurup mandalı aç. E ile anahtarı al ve antreye dön. `graft.js` içindeki `trace` işlevinde yolun mandala ulaşmasıyla açılma koşulunu ayrı ayrı göster.
+`f05b6f1` sürümünde dönem tablolarındaki tekil örnekler kilidin yanında gösteriliyordu. Tabloları incelemeden çözüm de mümkündü. 4.096 konumdan 28’i mandala ulaşıyor, bunlardan sadece ikisi dört ayrı işaret kullanıyordu. Dört bitkiyi birer kez kullanmayı düşünen oyuncu iki denemeyle çıkabiliyordu. Bu sürümün `ders/06-asi-kilidi` etiketi karşılaştırma için saklandı.
+
+**Güncel çıktı · Kayıp kartlar**
+
+1. Saatler, su düzeni, 1957 fotoğrafı ve dönem tablolarındaki büyüme öyküsü korunur. Kökün yerini fotoğraf ve tablolar anlatır. Kartlar dört ayrı fiziksel nesnedir. E ile herhangi bir sırada toplanır. Çekmece ve dolap kapalıyken içlerine uzanılamaz.
+2. Her kartın üzerinde iki iz ile bir pirinç pim var. Pimler kilidin köşelerindeki yuvalara oturur. Tek pim bile eksikse doğru dizilimle de kapak açılmaz. Bunlar dış kapının saat ve su pimlerinden ayrıdır.
+3. Fotoğrafın arkasında “İlk yıl özde. Tutan aşı bir sonraki kayıtta da iz bırakır.” yazılı. İlk kartı ikinciyle, ikinciyi üçüncüyle, üçüncüyü dördüncüyle karşılaştır. Son kartın karşılığı, doğru kök kesildiğinde kütükte beliren iki iz. J günlüğü yalnızca bulunmuş kayıtları gösterir. Kilidin yanında cevap kartları yoktur.
+4. Her halkada altı kanal ve on iki konum var. Reçineyi merkezden dış bileziğe taşıyan farklı yollar kurulabilir. Reçine yalnızca mandalı denerken görünür. Kopuk yol, eksik pim ve yanlış aşı farklı tepki verir. Oyun tek bir bitkinin doğru olup olmadığını söylemez. Oyuncu geri döndüğünde halka ayarları korunur.
+
+**Gösterim (yaklaşık 15 dk)**
+
+1. `output/Asi-kilidi-once-sonra.jpg` görselini aç. İlk kilitte neden bütün olasılıkları saymanın yanıltıcı olduğunu tartışın.
+2. Antrede sağ çekmecedeki fotoğrafı çevir. Sol çekmeceden ilk kartı al. Başka bir öğrenciye revir dolabını açtır. Kartları karşılaştırıp iki kayıtta da kalan izi bulmalarını iste.
+3. B4’te bakalit saatin yanındaki dala ve C’de makas kutusunun yanındaki tezgâha bak. Bir kartı bilerek bırak. Saatler ve suyu çöz. Serada bank kolu ile pirinç halkayı bulup kökü kes. Kütükteki izlerle son kartın ilişkisini sor.
+4. Kutuyu E ile incele. W/S halka seçer, A/D çevirir, Boşluk mandalı dener. Eksik pimi göster. E ile bırak, kartı al ve geri dön. Ayarlar korundu mu? J ile bulduğun kayıtları incele.
+5. Önce dış bileziğe ulaşan yanlış yolu, ardından doğru aşıyı göster. Kutudaki anahtarı ayrıca al, antrede kilide tak ve çık. `graft-cards.js` kartları yerleştirir. `graft.js` içindeki `trace` bağlantıyı, pimleri ve ortak izleri ayrı ayrı kontrol eder.
 
 **Öğretmen için çözüm**
 
-| İçten dışa | Örnek | Dönem odası |
-|---|---|---|
-| 1957 | Beş yapraklı çiçek | B4 |
-| 1974 | Dikenli dal | B3 veya B5 |
-| 1992 | Çift yaprak | B2 veya B6 |
-| 2011 | Üç meyve | B1 |
+| Kayıt | Bulunduğu yer | İki iz | Sonraki kayıtta kalan iz |
+|---|---|---|---|
+| 1957 | Antre konsolunun sol çekmecesi | Çiçek, eğrelti | Çiçek |
+| 1974 | Revir dolabının iç arka yüzü | Dikenli dal, çiçek | Dikenli dal |
+| 1992 | B4’te bakalit saatin sağındaki kuru dal | Dikenli dal, çift yaprak | Çift yaprak |
+| 2011 | Atölye tezgâhı, makas kutusunun yanı | Çift yaprak, üç meyve | Üç meyve |
+| Bugün | Seradaki kütük | Palamut, üç meyve | Son karşılaştırma |
 
-İlk açılışta iç halka seçilidir. Sadece sınıfta hızlı göstermek için, ayarlara henüz dokunulmadıysa `DD S DDD S DDD S DDDD` ve ardından Boşluk. Mandala ulaştığı halde açılmayan örneği göstermek için başlangıçtan `S DD SS DDDD` ve Boşluk. Bu hatalı konumdan `W DDD W D W DD` ve Boşluk doğru yolu kurar. Tuşları tek tek bas.
+Dört pimle, halkalara ilk kez dokunurken, içten dışa hızlı gösterim için `DDD S DDDD S AAA S AAA` ardından Boşluk. Son grupta yalnızca bir A ile durup Boşluk tuşuna basarsan yanlış bir aşı dış bileziğe bağlanır. İki A daha ve Boşluk ile düzelir.
 
-**Kontrol** · `npm run test:asi` tüm 4.096 konumu taradı. 28 yol mandala erişti ve yalnızca biri kutuyu açtı. Sabit kamera konumlarından etkileşim testi saatler, geri püskürme, yarım kesim, yanlış kök, iki hatalı yol, ayarların korunması, anahtar ve çıkış adımlarını geçti. `npm run portable` ile oluşturulan çevrimdışı oyun açıldı. `npm test` önceki adımla aynı dokuz eski referansta fark buldu. 5. ve 6. adımın kendi aralarındaki en yüksek fark %0,007’nin altındaydı. Referanslar korunuyor.
+**Kontrol** · `npm run test:asi` 20.736 konum taradı. 1.296 bağlantıdan 360’ı dört farklı işaret içeriyor. Dört pim takılıyken tek çözüm var. Test her pimi tek tek eksilterek o çözümün engellendiğini, kapalı saklama yerlerini, kartların tek sefer alınmasını, hatalı yolları, ayarların korunmasını ve saatlerden çıkışa kadar oyun zincirini doğruladı. `npm run portable` ile çevrimdışı oyun açıldı. `npm test` yine aynı dokuz eski antre referansında fark bildirdi. Referanslar değiştirilmedi.
 
-**Yerel materyaller** · Tasarım PDF’inin 05 ve 07. sayfaları güncellendi. Bu bilgisayarda `output/hazir/Asi-kilidi.html` dört örneği hazır gösteren bağımsız bir ders demosudur. R ile başa döner. PDF ve demo Git dışında tutulur.
+**Yerel materyaller** · Tasarım PDF’inin 05 ve 07. sayfaları güncel. Bu bilgisayarda `output/hazir/Asi-kilidi.html` sabit oyun görüntüleriyle kısa prova sunar. A/D yer değiştirir, E açar veya alır, J günlüğü gösterir, R başa döner. Tam oyun `output/Sarmasik-Antre.html` dosyasında. PDF ve çevrimdışı sürümler Git dışında tutulur.
 
-**Öğrencilere görev** · Yeni bir kanal tasarlayın. Tüm olasılıkları tarayarak ikinci bir çözüm oluşturup oluşturmadığınızı kontrol edin.
+**Öğrencilere görev** · Bir karttaki iki izden birini değiştirin. Değişikliğin iki komşu karşılaştırmayı nasıl etkilediğini ve tek çözümün korunup korunmadığını test edin.
 
 ---
 
