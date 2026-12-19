@@ -18,9 +18,9 @@ Derste sırası gelen parçalar önceden hazırlanır ve kendi etiketlerinde bek
 | 5 | Şimdi bir şeyi dürüstçe söyleyelim: elimizde aslında tek gerçek bulmaca var, o da saatler. Su adımında günlükte yazanı yapıyoruz, kökte de E'ye basılı tutup çıkıyoruz; bu bulmaca bile sayılmaz. Katili eklemeden önce üçüncü, gerçekten düşündüren bir bulmaca istiyorum. Ama iki kuralım var. Birincisi, hiçbir nesne soru sormasın; kasanın üstüne 'bunlar kim' yazmak da, yüzleri kazımak da soru sormaktır. Her şey oyunun hikâyesine yedirilmiş olsun. İkincisi, yeni bir sayı şifresi olmasın; olursa oyuncu saatlerden çıkan şifreyi orada da dener, ikisi birbirine karışır.<br><br>Benim kafamdaki şöyle: antredeki çekmecede zaten 1957'den kalma bir aile fotoğrafı var, arkasında 'Sera kurulurken' yazıyor. O fotoğrafa yeni dikilmiş bir fidan koy: pirinç halkalı bir saksıda duruyor, dibinde küçük bir teneke kutu var, yanında da demir kollu bir bank. Sonra labirentteki her dönem odasına aynı köşenin o on yılda yapılmış bir tablosunu as. Atıyorum 50'lerde fidan, 70'lerde ağaç büyümüş ve saksı çatlamış, 90'larda saksı kırılmış ve gövde banka dayanmış, 2010'larda gövde bankı yutmuş, sadece demir kolu dışarıda kalmış. Oyuncu labirentte gezerken ağacın büyüdüğünü kendi görsün, kimse 'bak' demesin.<br><br>Serada da birbirine benzeyen üç kalın kök olsun, her birinin gövdesine bir şey gömülü olsun ki 'farklı olanı seç' diye çözülmesin. Mesela birinde eski bir kova sapı, birinde sulama kabı ağzı, doğrusunda da bankın demir kolu ve dibinde saksının pirinç halkası. Basınç düşmeden kökler dikenli kalsın ki sıra bozulmasın. Yanlış kökü kesersek 'yanlış' diye bir yazı çıkmasın; kök inlesin, reçine taşsın, yeniden kapansın ve sesi bütün evde duyulsun. Katili eklediğimizde o ses onu çağıracak. Doğru kökü kesince gövde yarılsın, fotoğraftaki teneke kutu yuvarlansın, içinden kapının anahtarı çıksın.<br><br>Bu durumda antredeki tele gerek kalmıyor, çünkü hangi kökün doğru olduğunu o söylerdi; onu kaldır. Kilit de iki pim ve bir anahtar deliği olsun: saatler, su, anahtar. Takılırsak günlük 'Ağaçlar yer değiştirmez, yalnızca büyür' gibi yön göstersin ama cevabı söylemesin. Bir de anahtar evin en derin yerinde, serada çıksın ki oyuncu antreye kadar geri koşmak zorunda kalsın; katil gelince o dönüş yolu asıl gerilim olacak. Tablolar loş odalarda da seçilsin. Tasarım belgesini de buna göre güncelle, önce/sonra görsellerini ver. | Etiket `ders/05-fidan` (commit `dfe4b98`, dal `hazir/fidan`) | hazır |
 | 6 | Üçüncü bulmacanın gelişmiş halini getir. Aşı kartları evin farklı yerlerinde saklı olsun. Oyuncu kartlardaki izleri karşılaştırıp kutunun pirinç pimlerini toplasın. Cevap kilidin yanında yazmasın. Birçok yol dış bileziğe ulaşsın ama yalnızca doğru aşı kutuyu açsın. | Etiket `ders/06-asi-kilidi-v2` (commit `1cf52e4`, dal `hazir/asi-kilidi`) | hazır |
 | 7 | 1950’ler salonunu getir. Antreyi referans alarak B4’ü baştan döşeyelim. Kapılar ve dört kolon aynı yerde kalsın. Pencereden gelen soğuk ışıkla lambaların sıcak ışığı birbirinden ayrılsın. Yaklaşınca radyonun kadranı, fincanlar ve aile fotoğrafındaki eksik kişi seçilsin. Oyuncu saati, sera tablosunu ve daldaki aşı kartını eskisi gibi kullanabilsin. Lambayı yürüyerek kontrol edelim. Kartlar evde yıllardır duran yıpranmış kâğıtlar gibi görünsün. | Etiket `ders/07-salon-1950-v2` (commit `68143d0`, dal `hazir/salon-1950`) | hazır |
-| 8 | Kalan dönem salonlarını getir. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. İkiz odaların yön ipuçlarını koruyalım. Eşyalara yaklaşarak ve lambaların önünden yürüyerek görüntüyü kontrol edelim. | Etiket `ders/08-donem-salonlari` (commit `e6eecae`, dal `hazir/donem-salonlari`) | hazır |
-| 9 | Atölyeyi, reviri ve pompa odasını yaptıkları işe göre döşeyelim. Kullanılan aletler ve geçitler seçilebilsin. | C, D ve F | planlandı |
-| 10 | Serayı yenileyelim. Fidanın büyüme izlerini, bankın kolunu ve pirinç halkayı önceki odalarda gördüğümüz ipuçlarıyla eşleştirelim. | E | planlandı |
+| 8 | Kalan dönem salonlarını getir. B4’teki ayrıntı düzeyini koruyup 1970’ler, 1990’lar ve 2010’lara özgü eşyaları seçelim. İkiz odaların yön ipuçlarını koruyalım. Eşyalara yaklaşarak ve lambaların önünden yürüyerek görüntüyü kontrol edelim. | Etiket `ders/08-donem-salonlari-v2` (commit `f23050a`, dal `hazir/donem-salonlari`) | hazır |
+| 9 | Atölyeyi, reviri ve pompa odasını getir. Kadranları, kesilebilen bağı ve manometreyi yakından gösterelim. Dolap açıkken kartı alabilelim. | Etiket `ders/09-servis-odalari` (commit `20b95e5`, dal `hazir/servis-odalari`) | hazır |
+| 10 | Seranın yeni hâlini getir. Fidanın büyüme izlerini, bankın kolunu ve pirinç halkayı önceki odalarda gördüğümüz ipuçlarıyla eşleştirelim. | Etiket `ders/10-sera` (commit `e358d6c`, dal `hazir/sera`) | hazır |
 | 11 | Artık Bahçıvan'ı ekleyelim, ama önce belgenin 09 ve 10. sayfalarını oku, sayılar orada. Şöyle istiyorum: katil baştan evde olmasın, saat dolunca gelsin. Üç sayaç olsun. İlki antrede ilk adımla başlasın, dört dakika, makası alınca dursun. İkincisi makasla başlasın, beş dakika, basınç sıfıra inince bitsin. Üçüncüsü iki dakika; ya süre dolunca ya kök kesilince, hangisi önceyse, gelsin.<br><br>Gelişini önceden duyalım: son 30 saniyede saat zili ve servis lambası, sonra dışarıdan anahtar sesi, 6 saniye sonra kapı açılsın. Ve oyuncunun göremediği, en az iki oda uzaktaki girişten girsin, burnumuzun dibinden değil.<br><br>İçerideyken yalnızca açık geçitleri dolaşsın. Gürültü duyarsa kaynağına gitsin, bizi görürse 3,45 m/sn ile kovalasın. Atıyorum iki köşe döndük, izimizi kaybetsin, son gördüğü yerde 12 saniye arasın. Dolaba girdiğimizi gördüyse açsın; görmediyse yerimizi bilmesin, yani hile yapmasın.<br><br>Vurmadan önce omzunu 0,65 saniye geri çeksin ki kaçma şansımız olsun. İlk darbe yaralasın, ikincisi öldürsün; revirdeki iğneyle yaralıyken bir kez iyileşelim. Koşu bir enerji bütçesine bağlı olsun: 4,8 m/sn, tam depo 5 saniye. Halı sessiz, ahşap eşik gürültülü olsun. Yaklaştığında kamera görüntüsü bozulsun, ayak sesini duyalım. Yakalanırsak antreden yeniden başlayalım. Korkutucu ama adil olsun: hep bir kaçış yolu olsun. | Bahçıvan: sayaçlar, devriye, ses ve görüş, darbe ve iğne | planlandı |
 | 12 | Oyun boyunca sesleri, ışık geçişlerini ve performansı kontrol edelim. Baştan sona oynayıp kalan sorunları düzeltelim. | Son kontroller | planlandı |
 
@@ -257,7 +257,7 @@ Dört pimle, halkalara ilk kez dokunurken, içten dışa hızlı gösterim için
 
 - Dal `hazir/salon-1950`, başlangıç `hazir/asi-kilidi` (`1cf52e4`).
 - Güncel etiket `ders/07-salon-1950-v2`, commit `68143d0`. Durum **hazır**. Oyun kodu derste birleştirilecek. İlk sürüm `ders/07-salon-1950` (`47aa91f`) yalnızca karşılaştırma için saklandı.
-- İlk uygulama için B4 seçildi. 9. adım ve sonrası önerilen çalışma sırası.
+- B4, dönem salonları, atölye, revir, pompa ve sera hazır. 11. adım ve sonrası önerilen çalışma sırası.
 
 **Girilen istemler**
 
@@ -304,7 +304,7 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 
 ## 8 · Kalan dönem salonları
 
-**Hazır** · 19 Aralık 2026 · `hazir/donem-salonlari` · `ders/08-donem-salonlari` · `e6eecae`
+**Hazır** · 19 Aralık 2026 · `hazir/donem-salonlari` · `ders/08-donem-salonlari-v2` · `f23050a`
 **Önkoşul** · `ders/07-salon-1950-v2` · `68143d0`
 
 **Hocanın isteği**
@@ -332,6 +332,68 @@ Konsolun sağındaki aile fotoğrafında dördüncü kişi kesik. Sehpadaki iki 
 **Kontrol** · `npm run test:donem -- --video` 26 yakın plan ve beş kamera rotasında 320 kare üretti. Sabit pozlamada ardışık karelerin ortalama parlaklık farkı en fazla 2,10/255 oldu. Beyaza yaklaşan alan en fazla %0,08 ölçüldü. `npm run test:salon` ve `npm run test:asi` geçti. Altı salonun geçitlerine, saatlerine ve tablolarına erişim, dört kart, kilidin tek çözümü ve çıkış doğrulandı. `npm test` antrede önceden de fark veren dokuz açıyı bildirdi. Referanslar korunuyor.
 
 **Yerel materyaller** · `npm run portable` ile üretilen `output/hazir/Donem-Salonlari.html`, `output/hazir/Salon-1950.html` ve `output/Sarmasik-Antre.html` Chrome’da çevrimdışı açıldı. İlk dosyada altı oda kısayolu ve yürüyüş kontrol edildi. Çevrimdışı HTML dosyaları Git dışında tutulur.
+
+---
+
+### 8. adımın ikinci sürümü
+
+**Hocanın isteği**
+
+> Kapılar texture karıncalanıyor ayrıca her modele özen göstermemişsin sadece bazıları iyi bana bunları düzelttirme bir daha düzelt ve diğer odalara geç soru sorma sona kadar
+
+**Çıktı** · Kapıların içinde birbiriyle çakışan duvar ve kaplama yüzeyleri vardı. Her geçide tek kasa yerleştirildi. Gösterge ve tuşları olan bir VHS oynatıcı, ayrı sıvı ve cam yüzeyli ince belli bardak, desenli tabak, telefon kablosu, kumanda, fare ve arşiv kulpları aynı dalda yenilendi. İlk sürümün etiketi `ders/08-donem-salonlari` korunur. Derste doğrudan v2 çağrılır.
+
+**Gösterim** · `output/Odalar-duzeltme-once-sonra.jpg` içinde iki eşikteki desenleri karşılaştır. B1’den B2’ye yürürken kasanın iç yüzüne yandan bak. Sağ tıkla VHS panelini ve çayı göster.
+
+---
+
+## 9 · Atölye, revir ve pompa odası
+
+**Hazır** · `hazir/servis-odalari` · `ders/09-servis-odalari` · `20b95e5`
+
+**Önkoşul** · `ders/08-donem-salonlari-v2`
+
+**İstek** · Yukarıdaki düzeltme isteğinin “diğer odalara geç” bölümünün ilk üç odası. **Derste çağırma** · “Atölyeyi, reviri ve pompa odasını getir.”
+
+**Çıktı**
+
+- Atölyede askılı aletler, testere, mengene, ahşap tezgâh ve kadranlı kutu var. Besleme çarkının etrafındaki ince bağ kesilince çark serbest kalır.
+- Revirde eski fayans, yatak, serum askısı, radyatör, pansuman malzemeleri ve menteşeli dolap var. İğnenin yaralanma mekaniği 11. adımda ele alınacak.
+- Pompa odasında motor, depo, cam boru, 0–6 bar kadranı ve tahliye vanası var. Sulama şeması kapının solundaki duvara taşındı.
+
+**Gösterim (yaklaşık 6 dk)**
+
+1. `output/Odalar-servis-once-sonra.jpg` görselinde eski planı yeni odalarla karşılaştır.
+2. [Oda turunu](http://127.0.0.1:5386/#odalar) aç. 7 ile tezgâha, 8 ile revire, 9 ile pompa odasına geç. Aynı tuşlar `npm run portable` ile üretilen `output/hazir/Odalar.html` dosyasında da çalışır.
+3. Revire dön, E ile dolabı aç ve kartı al. Atölyede ikinci kartı bul. Kadranların malzemesini duvar saatleriyle eşleştir. Kutuyu aç, makası al ve çarkı tutan bağı kes.
+4. Önce beslemeyi kapatıp ardından tahliye vanasını aç. İbreyi ve cam boruyu izle. Şemanın işlem sırasını söylemeden bağlantıları nasıl gösterdiğini tartış.
+
+**Kontrol** · `npm run test:asi` yürünebilir alanı, iki oda halkasını, kadranları, su sırasını, dört kartı, tek çözümü ve çıkışı denetler. `npm run test:odalar` yakın planları ve kamera konumlarını kontrol eder.
+
+---
+
+## 10 · Sera
+
+**Hazır** · 19 Aralık 2026 · `hazir/sera` · `ders/10-sera` · `e358d6c`
+
+**Önkoşul** · `ders/09-servis-odalari`
+
+**İstek** · 8. adımın ikinci sürümünde tam metni kayıtlı olan “diğer odalara geç soru sorma sona kadar” isteğinin son odası. Ardından “Devam et” istendi.
+
+**Derste çağırma** · “Seranın yeni hâlini getir.” “Kalan odaların hepsini getir” dendiğinde eksik önkoşulları sırayla birleştirip bu adıma kadar gel.
+
+**Çıktı** · Çatıya demir kemerler, gökyüzü ve sarmaşıklar eklendi. Ekim tezgâhında fide kasası, saksılar ve el küreği var. Üç gövdenin diplerinde kökler uzanıyor. Gömülü kova sapı, sulama kabı ağzı ve bank kolu farklı uzaklıklardan görünüyor. Pirinç halka ve tahta kalıntıları tablolardaki bankla eşleşiyor. Doğru kesimden sonra gövdeyle birlikte ipuçları çekiliyor, kütük ve kilitli kutu kalıyor.
+
+**Gösterim (yaklaşık 5 dk)**
+
+1. `output/Odalar-sera-once-sonra.jpg` üzerinden camın iki tarafından serayı göster. `output/Odalar-yuruyus.mp4` kaydında önce kapı kasasına, sonra dört odada ışıkların hareketine bak.
+2. `npm run dev` ile [oda turunu](http://127.0.0.1:5386/#odalar) aç. Üst sıradaki 1–6 salonlar, 7 atölye, 8 revir, 9 pompa, 0 seradır. L oda adlarını açıp kapatır. Normal oyunu açmak için [antreden başla](http://127.0.0.1:5386/).
+3. 3 ile pikabın arkasındaki camdan bak. 0 ile seraya geç. Tezgâhın çevresinde dolaş, üç gövdeyi E ile incele. Öğrencilere sera tablolarında hangi ayrıntıların kaldığını sor. Oda kısayolları bulmacaları çözmez.
+4. Basınç düştüğünde doğru kökü kes. Dört kartla aşı kilidini çöz, anahtarı al ve antreye dön.
+
+**Kontrol** · `npm run test:odalar -- --video` 29 açı ve beş yürüyüşte 240 kare üretir. Son kayıtta ortalama parlaklığın en büyük kare farkı 2,50/255 oldu. Beyaza yaklaşan alan en fazla %0,36 ölçüldü. `npm run test:asi` tezgâhın çevresini, geçitleri, kartları, su hattını, kilidi ve çıkışı doğruladı. 1950’ler salonunun hareket testi geçti. `npm test` daha önce de farklı çıkan dokuz antre açısını bildirdi. Referanslar yenilenmedi.
+
+**Materyaller** · `output/Odalar-genel.jpg` ile `output/Odalar-yakin.jpg` hazır dalda saklanır. `npm run portable` sonrası `output/hazir/Odalar.html` ile çevrimdışı oda turu, `output/Sarmasik-Antre.html` ile normal oyun açılır. Chrome’da on oda kısayolu ve yürüyüş denendi.
 
 ---
 
