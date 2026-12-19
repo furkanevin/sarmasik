@@ -32,11 +32,12 @@ export async function stackBooks(scene,shelves){
  }
 }
 
-// Aynı cilt ve kâğıt dokularını paylaşan kitaplar iki çizim çağrısı kullanır.
+// Aynı cilt ve kâğıt dokularını paylaşan kitaplar her raf için birlikte çizilir.
 function fillShelves(scene,library,shelves){
- const groups=new Map(),tints=[0xb79781,0x788579,0xc59476,0xa77963,0x838ba1]
+ const materials=new Map(),tints=[0xb79781,0x788579,0xc59476,0xa77963,0x838ba1]
  let i=0
  for(const {matrix,width} of shelves){
+  const groups=new Map()
   let x=0
   while(x<width){
    const book=library.children[(i*7+3)%library.children.length]
@@ -59,11 +60,13 @@ function fillShelves(scene,library,shelves){
    })
    x+=w+.001;i++
   }
- }
- for(const [source,parts] of groups){
-  const material=source.clone();material.vertexColors=true
-  const m=new T.Mesh(mergeGeometries(parts),material)
-  m.castShadow=m.receiveShadow=true;scene.add(m)
+  for(const [source,parts] of groups){
+   if(!materials.has(source)){
+    const material=source.clone();material.vertexColors=true
+    materials.set(source,material)
+   }
+   const m=new T.Mesh(mergeGeometries(parts),materials.get(source))
+   m.castShadow=m.receiveShadow=true;scene.add(m)
+  }
  }
 }
-

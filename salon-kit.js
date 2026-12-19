@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from './batches.js'
 import {furnishings} from './furnishings.js'
 import {growIvy} from './ivy.js'
 
@@ -111,7 +111,7 @@ export function salonKit(scene,surfaces,origin,obstacles){
  function add(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0){
   g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);g.applyMatrix4(basis)
   if(!groups.has(m))groups.set(m,[])
-  groups.get(m).push(g.index?g.toNonIndexed():g)
+  groups.get(m).push(g)
  }
  function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){
   const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv,s=tiles.get(m)

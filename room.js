@@ -3,7 +3,7 @@ import {journal} from './journal.js'
 import {growIvy} from './ivy.js'
 import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries,batches} from './batches.js'
 import {familyPhoto,photoBack} from './photo.js'
 export function room(scene){
 let seed=453
@@ -33,7 +33,7 @@ function add(g,m,x,y,z,rx=0,ry=0,rz=0){
  g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);g.applyMatrix4(basis)
  const to=sink??groups
  if(!to.has(m))to.set(m,[])
- to.get(m).push(g.index?g.toNonIndexed():g)
+ to.get(m).push(g)
 }
 function into(map,fn){const prev=sink;sink=map;fn();sink=prev;return map}
 function box(m,x,y,z,w,h,d,rz=0,ry=0,rx=0){
@@ -306,7 +306,7 @@ const dust=new T.Points(motes,new T.PointsMaterial({size:.006,color:0xabc9a8,tra
 scene.add(dust)
 dust.onBeforeRender=()=>{const a=performance.now()*.00013;dust.position.set(.19*Math.sin(a),.1*Math.cos(a*2),.12*Math.cos(a))}
 
-for(const [m,gs] of groups){
+for(const [m,gs] of batches(groups)){
  const mesh=new T.Mesh(mergeGeometries(gs),m)
  mesh.castShadow=m!==glass&&m!==silk&&!noShadow.has(m);mesh.receiveShadow=true;scene.add(mesh)
 }

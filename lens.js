@@ -96,7 +96,8 @@ void main(){
  }
  float mist=0.,moon=0.;
  bool nearBay=distance(world[3].xz,bay)<10.;
- for(int i=0;i<16;i++){
+ // Outside the bay, every mist sample behind the glass plane has zero weight.
+ if(nearBay||max(world[3].z,world[3].z+ray.z*z)>=-5.01)for(int i=0;i<16;i++){
   vec3 s=world[3].xyz+ray*z*((float(i)+n)/16.);
   if(nearBay){
    float a=s.x-bay.x;
@@ -105,12 +106,13 @@ void main(){
    float aperture=(1.-smoothstep(.92,1.35,abs(pane.x)))*(1.-smoothstep(.64,.82,abs(pane.y)));
    moon+=step(0.,a)*exp(-.47*max(0.,a))*aperture*(.2+.8*smoothstep(.025,.17,min(grid.x,grid.y)));
   }
+  if(s.z< -5.)continue;
   vec3 l=s-vec3(-.48,2.55,-8.8);
   vec2 window=vec2(-.48,2.55)+l.xy*3.8/max(l.z,.01);
   vec2 bars=abs(fract(window/vec2(.54,.622)+vec2(.5,0.))-.5);
   // An open door lets the whole beam through: no glazing bars, no solid lower panels.
   float lit=mix(smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y),1.,door);
-  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
+  mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit);
  }
  color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
  color+=vec3(.012,.024,.04)*moon*z/16.;
@@ -243,6 +245,23 @@ function drawStamp(seconds){
 }
 
 return {
+async prepare(scene){
+ // Oda değiştirirken ilk kez görünen malzemelerin derlenmesini beklemeyelim.
+ renderer.setRenderTarget(target)
+ const ready=renderer.compileAsync(scene,cam)
+ renderer.setRenderTarget(null)
+ // Kapı eşiğinde yeni bir duvar veya tablo dokusunun yüklenmesini önle.
+ const maps=new Set()
+ scene.traverse(o=>{
+  const m=o.material
+  if(!m)return
+  for(const map of [m.map,m.normalMap,m.roughnessMap,m.alphaMap]){
+   if(map?.image)maps.add(map)
+  }
+ })
+ for(const map of maps)renderer.initTexture(map)
+ await ready
+},
 resize(w,h){
  target.setSize(w,h);stage.setSize(w,h);u.aspect.value=w/h
  e.texel.value.set(1/w,1/h)

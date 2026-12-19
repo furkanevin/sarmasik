@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "node regression.mjs",
+    "test:performans": "node tests/performans.mjs",
     "test:asi": "node tests/asi-kilidi.mjs",
     "test:salon": "node tests/salon.mjs",
     "test:donem": "node tests/donem.mjs",

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {prepareView} from './visibility.js'
 import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
@@ -117,14 +118,14 @@ function loop(){
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
- act.update(held.holding||!active||ended||puzzle.lock.active,dt)
+ act.update(held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
  layout.salon.update(time,comfort)
  puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
- if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
+ if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
  if(shadowsDirty){renderer.shadowMap.needsUpdate=true;shadowsDirty=false}
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
- fx.stamp(time,getComputedStyle(osd).display!=='none')
+ fx.stamp(time,!osd.hidden)
  fx.render(scene,t,comfort,exposure,shutter)
  requestAnimationFrame(loop)
 }
@@ -157,10 +158,9 @@ if(['#donemler','#odalar'].includes(location.hash)){
   if(!ev.repeat&&(all?/^Digit[0-9]$/:/^Digit[1-6]$/).test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended)visit(ev.code.at(-1))
  })
 }
-// Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri
-// (Işın tek yüzlü duvarı arkasından görmez; bu yüzden iki yüzlü, sahnede olmayan kopyalar.)
-const wallSide=new T.MeshBasicMaterial({side:T.DoubleSide})
-const walls=scene.children.filter(o=>o.isMesh&&!before.has(o)).map(o=>{const m=new T.Mesh(o.geometry,wallSide);o.updateMatrixWorld();m.matrixWorld.copy(o.matrixWorld);return m})
+// Sabit duvar, cam ve eşya gövdelerini başlangıç konumlarıyla kaydet.
+const walls=scene.children.filter(o=>o.isMesh&&!before.has(o))
+for(const wall of walls)wall.updateMatrixWorld()
 walk=walkable(layout)
 
 // Etkileşimler
@@ -237,6 +237,8 @@ function finish(){
 const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
-Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(()=>{
+Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(async()=>{
+ prepareView(scene)
+ await fx.prepare(scene)
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})
