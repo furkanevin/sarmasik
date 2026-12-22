@@ -1,13 +1,15 @@
 import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {scar,specimen} from './graft.js'
 
 // Kilit ve anahtar, kesilince açığa çıkan kütüğün üstünde kalır.
-export function makeTin(parent,face,mesh,mat,motion,moving){
+export function makeTin(parent,face,mesh,mat,motion,moving,kit){
  const tin=new T.Group()
  tin.position.set(0,.504,0);tin.rotation.y=-.58;tin.visible=false;parent.add(tin)
- const brass=mat(0xc9954f,.44,{metalness:.38,emissive:0x69461a})
- const steel=mat(0x6f8179,.6,{metalness:.3}),lining=mat(0x301917)
- const box=(w,h,d,m,x,y,z,p=tin)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p)
+ const brass=mat(0xb5823f,.44,{metalness:.42,emissive:0x2e1d09,...kit.patina,normalScale:new T.Vector2(.14,.14)})
+ const steel=mat(0xa3aa9c,.6,{metalness:.2,map:kit.enamel.map,bumpMap:kit.enamel.map,bumpScale:.006}),lining=mat(0x301917)
+ const box=(w,h,d,m,x,y,z,p=tin)=>mesh(new RoundedBoxGeometry(w,h,d,1,Math.min(.004,Math.min(w,h,d)*.4)),m,x,y,z,p)
+ const pin=(r,h,m,x,y,z,p,axis)=>{const g=new T.CylinderGeometry(r,r,h,14);if(axis==='x')g.rotateZ(Math.PI/2);if(axis==='z')g.rotateX(Math.PI/2);return mesh(g,m,x,y,z,p)}
  box(.5,.04,.5,steel,0,.02,0)
  box(.48,.065,.48,lining,0,.065,0)
  for(const k of [-1,1]){
@@ -22,7 +24,11 @@ export function makeTin(parent,face,mesh,mat,motion,moving){
  const lid=new T.Group()
  lid.position.set(0,.135,-.25);tin.add(lid)
  box(.52,.032,.52,steel,0,.016,.25,lid)
- box(.09,.07,.016,brass,0,0,.515,lid)
+ // Menteşe boruları, sarkan mandal ve kutudaki halkası.
+ for(const x of [-.16,.16]){pin(.009,.07,brass,x,0,-.006,lid,'x');box(.07,.004,.05,brass,x,.034,.022,lid)}
+ box(.07,.085,.006,brass,0,-.012,.514,lid);pin(.010,.05,brass,0,.030,.514,lid,'x')
+ for(const x of [-.022,.022])pin(.0045,.006,steel,x,.012,.518,lid,'z')
+ mesh(new T.TorusGeometry(.014,.0035,8,18),brass,0,.098,.262,tin)
  const map=new T.CanvasTexture(face)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
  mesh(new T.PlaneGeometry(.51,.51).rotateX(-Math.PI/2),mat(0xffffff,.6,{map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.38}),0,.033,.25,lid)
@@ -31,9 +37,10 @@ export function makeTin(parent,face,mesh,mat,motion,moving){
  const key=new T.Group();tin.add(key)
  key.position.y=.12;key.rotation.y=.52
  mesh(new T.TorusGeometry(.06,.014,10,32).rotateX(Math.PI/2),brass,-.119,0,0,key)
- box(.25,.026,.028,brass,.06,0,0,key)
- for(const x of [-.046,-.025,.116,.17])box(.012,.032,.044,brass,x,0,0,key)
- for(const x of [.13,.17])box(.024,.024,.063,brass,x,0,.033,key)
+ pin(.0115,.25,brass,.06,0,0,key,'x')
+ for(const [x,r] of [[-.052,.019],[-.036,.0155],[.182,.0135]])pin(r,.009,brass,x,0,0,key,'x')
+ // Dişli dil: iki diş, arası yivli.
+ box(.05,.011,.05,brass,.148,0,.032,key);for(const x of [.128,.168])box(.012,.014,.022,brass,x,0,.064,key)
  return {tin,key,hinge,map}
 }
 

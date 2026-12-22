@@ -1,5 +1,5 @@
 import {leak} from './water.js'
-import {trunkShape,rootDetail} from './greenhouse.js'
+import {trunkShape,trunkSurface,stumpShape,rootDetail,thornShape,sacShape} from './greenhouse.js'
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
 import {PAINTINGS} from './photo.js'
@@ -209,38 +209,27 @@ export function puzzles(g){
  const trunkMat=kit.trunk
  const lamp=new T.PointLight(0xffcb86,6.14,5.4,2)
  lamp.position.set(.12,2.12,-16.84);scene.add(lamp)
+ const spine=thornShape(),pouch=sacShape(),resin=pouch.skin(kit),spike=kit.steel(0x57452c,.8,.03)
+ const sepal=mat(0x8d8a55,.86,{side:T.DoubleSide,map:kit.surfaces.bark.map})
  const roots=ROOTS.map(([rx,rz],i)=>{
   const kind=KINDS[i],g=new T.Group();g.position.set(rx,0,rz);scene.add(g)
   const a=Math.atan2(-16.3-rz,.6-rx),dx=Math.cos(a),dz=Math.sin(a)  // seranın ortasına bakan yüz
   const trunk=mesh(trunkShape(i),trunkMat,0,2.1,0,g)
   const thorns=[],sacs=[],embed=[rootDetail(kit,g,i,trunkMat,a)]
-  const r=y=>.606-.286*y/4.2
-  const pod=canvas(256,256,(c,w,h)=>{
-   c.fillStyle='#9c852f';c.fillRect(0,0,w,h)
-   for(let j=0;j<800;j++){
-    c.fillStyle=j%2?'#d6aa4166':'#2d320e55'
-    c.beginPath();c.arc((j*47)%257,(j*103)%251,1+j%4,0,7);c.fill()
-   }
-   for(let j=-1;j<11;j++){
-    c.strokeStyle='#4a3c11';c.lineWidth=4;c.beginPath()
-    for(let y=0;y<260;y++)c.lineTo(j*25.6+7*Math.sin(y*.043)+3*Math.sin(y*.153+j),y)
-    c.stroke()
-   }
-  })
-  const resin=mat(0xdfb466,.48,{map:pod,bumpMap:pod,bumpScale:.003,emissive:0x74500f,emissiveMap:pod})
-  const spike=kit.steel(0xb59b63,.64,.03)
   for(let k=0;k<26;k++){
-   const b=k*2.4+i,y=.4+(k*.137%1)*3.4,rr=r(y)
-   const lean=Math.max(y-1.17,0),sx=.162*lean*Math.sin(i*2+y*1.6),sz=.122*lean*Math.sin(i+y*1.84)
-   const t=mesh(new T.ConeGeometry(.032,.196,8),spike,Math.cos(b)*rr+sx,y,Math.sin(b)*rr+sz,g)
-   t.lookAt(rx+Math.cos(b)*9,y,rz+Math.sin(b)*9);t.rotateX(Math.PI/2);thorns.push(t)
+   const b=k*2.4+i,turn=Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))
+   let y=.4+(k*.137%1)*3.4
+   // Gövdeye gömülü ipucunun önü boş kalsın.
+   if(turn<.6&&y>.7&&y<1.45)y+=.8
+   const [u,v]=trunkSurface(i,b,y)
+   // Diken kabuğun içinden başlar. Basınç düşünce yerine çekilir.
+   const t=mesh(spine,spike,u-.012*Math.cos(b),y,v-.012*Math.sin(b),g)
+   t.rotation.set(0,-b,.42*Math.sin(k*1.7));thorns.push(t)
    if(k%3===0){
-    const sac=mesh(new T.SphereGeometry(.091,24,16).scale(.91,1.44,.95),resin,Math.cos(b)*(rr+.037)+sx,y+.115,Math.sin(b)*(rr+.037)+sz,g)
-    sac.rotation.z=.51*Math.sin(b)
-    for(const side of [-1,1]){
-     mesh(new T.ConeGeometry(.027,.108,8),vineMat,.033*side,-.097,0,sac).rotation.z=-.43*side
-     mesh(new T.ConeGeometry(.017,.102,8),spike,.021*side,.13,0,sac).rotation.z=-.31*side
-    }
+    const [u,v]=trunkSurface(i,b,y+.115)
+    const sac=mesh(pouch.body,resin,u+.092*Math.cos(b),y+.115,v+.092*Math.sin(b),g)
+    sac.rotation.y=-b
+    mesh(pouch.calyx,sepal,0,0,0,sac)
     sacs.push(sac)
    }
   }
@@ -249,9 +238,9 @@ export function puzzles(g){
  })
  const tree=roots.find(r=>r.kind==='fidan')
  const cut=mat(0xffffff,.92,{map:canvas(512,512,growth)})
- const stump=mesh(new T.CylinderGeometry(.55,.62,.5,48),[trunkMat,cut,rootMat],0,.25,0,tree.g)
+ const stump=mesh(stumpShape(1),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
- const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving)
+ const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving,kit)
  const updateDrawerCard=placeCards(g,graft,{mesh,mat,canvas,progress,onChange(){lidFace.needsUpdate=true}})
  let inspectingLock=false
  let hissAt=0
