@@ -126,6 +126,6 @@ export function serviceKit(salon,surfaces){
   }
  }
  const trunk=surfaces.bark.clone();trunk.color.setHex(0xaf8862)
- return {...k,trunk,mat,paint,brick,enamel,copper,iron,nickel,gold,red,ivory,dark,wood,trim,grout,
+ return {...k,surfaces,trunk,mat,paint,brick,enamel,copper,iron,nickel,gold,red,ivory,dark,wood,trim,grout,
   warm,cold,floors,walls,scales,start,flush,cyl,panel,sign,poster,shade,flue,jar,pipe,feet,steel,surface,prints}
 }
