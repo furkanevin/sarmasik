@@ -1,0 +1,337 @@
+import * as T from 'three'
+import {BONES,FAMILY,PARENT,body} from './ghost-bodies.js'
+
+// Yankı salonunda peşe düşen altı kişi: 1957 fotoğrafındaki aile. Gövdeler
+// eklemli hacimlerdir; `ruh-*.jpg` sayfalarındaki ön, yan ve arka görünüşler
+// bağlanma duruşundaki konuma göre bu hacme yansıtılır.
+const LAYERS=6
+const vertex=`
+#include <skinning_pars_vertex>
+attribute vec3 trait;
+#ifdef TRAIL
+attribute float layer;
+#endif
+uniform vec3 flow;uniform float clock,seed,calm;
+varying vec3 vBind,vBn,vWorld,vNormal,vTrait;varying float vLayer;
+invariant gl_Position;
+void main(){
+ vec3 transformed=position,objectNormal=normal;
+ #include <skinbase_vertex>
+ #include <skinnormal_vertex>
+ #include <skinning_vertex>
+ vec3 p=(modelMatrix*vec4(transformed,1.)).xyz,n=normalize(mat3(modelMatrix)*objectNormal);
+ float l=trait.x,k=0.;
+ #ifdef TRAIL
+ k=layer/${LAYERS}.;
+ #endif
+ // Kumaş gövdenin gerisinde kalır; iz katmanları daha da geriden gelir.
+ float swell=sin(clock*1.3+p.y*5.+seed)+.6*sin(clock*2.1-p.y*8.3+position.x*9.+seed*2.);
+ p+=l*(flow*.34+n*.012*swell*calm);
+ float drift=.5+.5*sin(p.y*13.+seed*3.+clock*.9)*sin(p.y*5.1-clock*.6);
+ p+=k*(flow*(.55+.75*drift)*(.45+.75*l)+n*(.018+.055*drift*(.4+l))+vec3(0.,.05*k*drift,0.));
+ vBind=position;vBn=normal;vWorld=p;vNormal=n;vTrait=trait;vLayer=k;
+ gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ #ifdef TRAIL
+ // İz yalnız gövdenin dış çizgisinden taşar, önüne geçmez.
+ vec4 back=projectionMatrix*viewMatrix*vec4(p+normalize(p-cameraPosition)*.14,1.);
+ gl_Position.z=back.z/back.w*gl_Position.w;
+ #endif
+}`
+const fragment=`
+uniform sampler2D sheet;
+uniform vec3 flow,torch,beam,tone,haze,ambient,eye;
+uniform vec2 cone,span;
+uniform float clock,seed,power,fog,chin,shade,reveal;
+varying vec3 vBind,vBn,vWorld,vNormal,vTrait;varying float vLayer;
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+// Sayfanın üstte 1344×756 gövde, altta 672×378 iki baş hücresi var.
+float at(vec2 q,float s,vec2 o){
+ vec2 c=vec2(s/1344.,s/1134.);
+ return textureGrad(sheet,o+q*c,dFdx(q)*c,dFdy(q)*c).r;
+}
+void main(){
+ vec3 b=normalize(vBn),N=normalize(vNormal),V=cameraPosition-vWorld;
+ float far=length(V);V/=far;
+ if(dot(N,V)<0.)N=-N;
+ // Üç görünüşün ağırlığı yüzeyin baktığı yöne göre.
+ float s=756./span.x,w=s*.31*span.x*16./9./1344.,base=378./1134.+.03*756./1134.;
+ vec2 q=vBind.xy,z=vec2(-vBind.z,vBind.y);
+ float side=pow(abs(b.x),2.5)*vTrait.y,face=pow(abs(b.z),1.6)+.02;
+ float f=b.z>0.?at(q,s,vec2(.5-w,base)):at(vec2(-q.x,q.y),s,vec2(.5+w,base));
+ float t=(f*face+at(z,s,vec2(.5,base))*side)/(face+side);
+ if(vTrait.z>.0){
+  float r=1050.;vec2 o=vec2(0.,-chin+.065);
+  float hs=at(z+o,r,vec2(.75,0.)),hf=b.z>0.?at(q+o,r,vec2(.25,0.)):f;
+  t=mix(t,(hf*face+hs*side*1.25)/(face+side*1.25),vTrait.z);
+ }
+ // Işık: elde tutulan fener ile salonun çok kısık dolaylı ışığı.
+ vec3 L=torch-vWorld;float d=length(L);L/=d;
+ float lit=smoothstep(cone.x,cone.y,dot(-L,beam))*power/(1.+.16*d*d);
+ float seen=clamp(lit*1.3,0.,1.);
+ float wrap=.42+.58*max(0.,dot(N,L));
+ // Solmuş baskı: siyahlar kahverengiye açılır, beyazlar kemik rengine iner.
+ float v=mix(.17,.9,smoothstep(.02,.98,t));
+ vec3 col=v*v*vec3(1.,.835,.625)*mix(vec3(1.),vec3(1.02,.96,.88),1.-v);
+ // Göz çukurları karanlıkta boştur. Fener yüzü bulunca gözler belirir.
+ vec2 e=vec2((abs(vBind.x)-eye.x)/(eye.x*.66),(vBind.y-eye.y)/(eye.x*.5));
+ float hollow=exp(-dot(e,e)*.8)*step(0.,b.z)*step(.5,vTrait.z);
+ col*=1.-hollow*mix(.97,.3,max(seen,reveal));
+ float facing=abs(dot(N,V));
+ vec2 grain=vBind.xy*vec2(31.,17.)+vec2(seed*7.+vBind.z*23.,-clock*.35);
+ float torn=noise(grain)*.6+noise(grain*2.7)*.4;
+ float low=smoothstep(.02,.62,vBind.y/span.y);
+ float alpha;
+ #ifdef TRAIL
+ // Uzun pozlama izi: akış yönünde uzayan, birbirine paralel ince teller.
+ vec2 fdir=normalize(flow.xz+vec2(.001));
+ float across=dot(vWorld.xz,vec2(-fdir.y,fdir.x));
+ float strand=noise(vec2(vWorld.y*46.+4.*noise(vec2(across*7.,vWorld.y*3.)),across*5.+seed));
+ strand=smoothstep(.42,.95,strand)*.85+.15*torn;
+ alpha=strand*pow(1.-vLayer,1.4)*(.10+.30*vTrait.x)*smoothstep(.02,.5,facing);
+ col=mix(col,vec3(.52,.42,.31),.45);
+ #else
+ float edge=mix(.62,.4,vTrait.z);
+ alpha=mix(.76,.93,vTrait.z)*smoothstep(-.02,edge,facing);
+ alpha*=mix(1.,smoothstep(.12,.62,torn+low*.62+facing*.25),clamp(vTrait.x*1.3,0.,1.));
+ alpha*=mix(.3,1.,low);
+ // Işıkta beden incelir, yüz kalır.
+ alpha*=1.-seen*mix(.42,.02,vTrait.z);
+ #endif
+ col*=ambient*(.72+.28*N.y+.25*facing)+tone*lit*wrap;
+ col*=1.-shade;
+ float air=exp(-fog*far);
+ gl_FragColor=vec4(mix(haze*(1.-shade),col,air),alpha*mix(.25,1.,air));
+}`
+
+// Solan kenar derinlik yazmaz; arkasındaki iz oradan görünür.
+const solid=`varying vec3 vWorld,vNormal;
+void main(){if(abs(dot(normalize(vNormal),normalize(cameraPosition-vWorld)))<.24)discard;gl_FragColor=vec4(0.);}`
+
+// Duruşlar: [kemik, x, y, z]. Fotoğraftaki duruş ve kovalarken aldıkları.
+const REST=[['armL',.04,0,-.19],['armR',.04,0,.19],['foreL',-.1,0,0],['foreR',-.1,0,0],['footL',.42,0,0],['footR',.42,0,0]]
+const HANG=[['legL',-.1,0,0],['legR',.1,0,0],['shinL',.26,0,0],['shinR',.4,0,0],['footL',.62,0,0],['footR',.74,0,0]]
+const CHASE=[
+ // dede: tek eli uzanmış, öbürü geride kalmış
+ [['hips',.12,0,0],['chest',.12,-.14,.03],['head',-.12,0,.13],['armR',-.98,-.1,.1],['foreR',-.42,-.5,0],['handR',.12,0,0],['armL',.28,0,-.12],['foreL',-.35,0,0]],
+ // abla: kolları iki yana açık, başı yana düşmüş
+ [['hips',.1,0,0],['chest',.08,.16,-.05],['head',-.05,0,-.27],['armL',-.55,0,.12],['foreL',-.5,.4,0],['handL',.2,0,0],['armR',-.28,0,-.2],['foreR',-.34,-.3,0]],
+ // amca: kolları ölü gibi, alnının altından bakıyor
+ [['hips',.2,0,0],['chest',.1,0,0],['head',.1,0,.04],['armL',-.2,0,-.2],['armR',-.24,0,.2],['foreL',-.08,0,0],['foreR',-.08,0,0]],
+ // anne: elini oyuncuya doğru uzatıyor
+ [['hips',.13,0,0],['chest',.13,-.2,0],['head',-.12,.05,.07],['armR',-1.32,.12,.24],['foreR',-.2,-.9,0],['handR',-.16,0,0],['armL',-.35,0,-.1],['foreL',-.62,.3,0]],
+ // oğlan: başı omzuna yatmış, kolları iki yanında
+ [['hips',.08,0,0],['chest',.1,0,.06],['head',-.04,0,.38],['armL',-.1,0,-.2],['armR',-.16,0,.19],['foreL',-.16,0,0],['foreR',-.12,0,0]],
+ // kız: kucağa alınmak ister gibi
+ [['hips',.06,0,0],['chest',.06,0,0],['head',-.16,0,-.1],['armL',-.86,0,-.05],['armR',-.94,0,.05],['foreL',-.35,.5,0],['foreR',-.3,-.5,0],['handL',-.2,0,0],['handR',-.2,0,0]]
+]
+const PORTRAIT=[[],[],[],[['armL',-.32,0,-.26],['foreL',-1.0,-.9,0],['armR',-.32,0,.26],['foreR',-1.0,.9,0]],[],[]]
+const HOVER=[.09,.1,.14,.07,.08,.12]
+// Fotoğraftaki sıra. Ortadaki boşluk oyuncuya ayrılmış.
+const ROW=[-1.62,-1.08,-.54,.54,1.02,1.5]
+// Öncünün gerisindeki yerler: [geri, yana, oyuncuya en yakın durduğu yer]
+const SLOTS=[[2.7,2.9,2.7],[3.1,-3.0,2.9],[5.6,1.3,3.7],[4.9,-4.3,3.4],[6.6,4.4,4.1]]
+const LEAD=[3,1,5,0,2,4]
+const START=[[0,0],[2.35,.1],[-2.5,0],[4.9,-.2],[-5.3,.1],[-3.9,-2.6]]
+const table=list=>{
+ const a=new Float32Array(BONES.length*3)
+ for(const [n,x,y,z] of list)a.set([x,y,z],BONES.indexOf(n)*3)
+ return a
+}
+
+export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
+ const group=new T.Group(),clock={value:0}
+ group.visible=false
+ // Fener ve sis dışarıdan bağlanır: aynı adla verilen uniform nesnesi
+ // varsayılanın yerine geçer ve salonun duvarlarıyla ortak kullanılır.
+ const light={
+  torch:{value:new T.Vector3()},beam:{value:new T.Vector3(0,0,-1)},
+  cone:{value:new T.Vector2(.86,.965)},power:{value:0},tone:{value:new T.Color(1.5,1.36,1.12)},
+  ambient:{value:new T.Color(.105,.105,.095)},fog:{value:.07},haze:{value:new T.Color(.011,.014,.009)},...given
+ }
+ const loader=new T.TextureLoader()
+ const ghosts=FAMILY.map((o,i)=>{
+  const id=['dede','abla','amca','anne','oglan','kiz'][i],file='ruh-'+id+'.jpg'
+  const sheet=loader.load(window.embedded?.[file]||'/'+file)
+  sheet.anisotropy=8
+  const {geometry,joints}=body(o),thin=body(o,.42).geometry
+  const bones=BONES.map((n,k)=>{
+   const b=new T.Bone(),p=joints[k],q=PARENT[k]<0?[0,0,0]:joints[PARENT[k]]
+   b.position.set(p[0]-q[0],p[1]-q[1],p[2]-q[2]);return b
+  })
+  bones.forEach((b,k)=>{if(k)bones[PARENT[k]].add(b)})
+  const node=new T.Group();node.add(bones[0]);node.updateMatrixWorld()
+  const skeleton=new T.Skeleton(bones),span=[1.8,1.72,1.9,1.68,1.58,1.42][i],k=o.head/.225
+  const uniforms={...light,clock,shade:hush,sheet:{value:sheet},flow:{value:new T.Vector3(0,0,.01)},seed:{value:i*1.7+.4},calm:{value:1},
+   span:{value:new T.Vector2(span,o.chin+o.head)},chin:{value:o.chin},eye:{value:new T.Vector3(.031*k*(o.full||1),o.chin+.1155*k,0)},reveal:{value:0}}
+  const look=(more)=>new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,side:T.DoubleSide,...more})
+  const trail=new T.InstancedBufferGeometry()
+  trail.index=thin.index;Object.assign(trail.attributes,thin.attributes)
+  trail.setAttribute('layer',new T.InstancedBufferAttribute(Float32Array.from({length:LAYERS-1},(_,j)=>LAYERS-1-j),1))
+  trail.instanceCount=LAYERS-1
+  // Önce yalnız derinlik: kolun arkasındaki ceket, elbisenin içindeki bacak
+  // üst üste binip parlamaz, beden tek kat saydam görünür.
+  const passes=[
+   [geometry,look({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,fragmentShader:solid})],
+   [geometry,look({depthWrite:false})],
+   [trail,look({depthWrite:false,defines:{TRAIL:1}})]
+  ].map(([g,m])=>{
+   const mesh=new T.SkinnedMesh(g,m)
+   m.map=sheet // fx.prepare dokuyu buradan bulur
+   mesh.bind(skeleton,new T.Matrix4());mesh.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.7)
+   node.add(mesh);return mesh
+  })
+  group.add(node)
+  return {o,i,node,bones,passes,uniforms,flow:uniforms.flow.value,x:0,y:0,z:0,yaw:0,vx:0,vz:0,tx:0,tz:0,think:0,stare:0,mix:1,near:0,turn:0,nod:0,
+   chase:table([...HANG,...CHASE[i]]),rest:table([...REST,...PORTRAIT[i]])}
+ })
+ let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,voice=0,soft=false,cloth=0
+
+ function enter(z){
+  const first=LEAD[turn++%6]
+  order=[ghosts[first],...LEAD.filter(i=>i!==first).map(i=>ghosts[i])]
+  order.forEach((g,n)=>{
+   const [x,b]=START[n]
+   g.x=g.tx=x;g.z=g.tz=z+b;g.vx=g.vz=0;g.yaw=PI2(Math.atan2(-x,origin-g.z));g.think=n*.04;g.stare=0;g.mix=1;g.uniforms.reveal.value=0
+   g.flow.set(0,.02,.05)
+  })
+  time=still=caught=cloth=0;voice=1.1;hush.value=0;group.visible=true
+  for(const g of ghosts)place(g,0,0,origin)
+ }
+ const PI2=a=>Math.atan2(Math.sin(a),Math.cos(a))
+
+ // Duruşu, bakışı ve kumaşın gecikmesini uygula.
+ function place(g,dt,x,z){
+  const {node,bones,chase,rest,i}=g,t=clock.value,s=g.uniforms.seed.value,sway=soft?.5:1
+  node.position.set(g.x,HOVER[i]+.028*sway*Math.sin(t*.9+s*2),g.z)
+  node.rotation.y=g.yaw
+  const m=g.mix
+  for(let k=0;k<BONES.length;k++){
+   const a=k*3,w=.022*sway*Math.sin(t*(.7+.13*(k%5))+s+k*1.9)
+   bones[k].rotation.set(rest[a]+(chase[a]-rest[a])*m+w,rest[a+1]+(chase[a+1]-rest[a+1])*m+w*.6,rest[a+2]+(chase[a+2]-rest[a+2])*m+w*.5)
+  }
+  // Baş gövdeden önce döner: önce yüzleri sizi bulur.
+  const goal=T.MathUtils.clamp(PI2(Math.atan2(x-g.x,z-g.z)-g.yaw),-1.25,1.25)
+  const high=g.o.chin+.1+HOVER[i],dist=Math.max(.6,Math.hypot(x-g.x,z-g.z))
+  g.turn=dt?T.MathUtils.damp(g.turn,goal,2.6,dt):goal
+  g.nod=T.MathUtils.clamp(Math.atan2(high-1.5,dist),-.42,.3)
+  bones[3].rotation.y+=g.turn*.72;bones[2].rotation.y+=g.turn*.28
+  bones[3].rotation.x+=g.nod-(bones[0].rotation.x+bones[1].rotation.x)*.85
+  g.uniforms.calm.value=sway
+ }
+ // Uzaktan yakına çizim sırası: her beden kendi derinliğiyle bir bütün kalır.
+ function sort(x,z){
+  for(const g of ghosts)g.near=Math.hypot(x-g.x,z-g.z)
+  for(const g of ghosts){
+   let rank=0;for(const b of ghosts)if(b.near>g.near)rank++
+   g.passes.forEach((mesh,j)=>{mesh.renderOrder=10+rank*3+j})
+  }
+ }
+ function pull(g,dt,fx,fz){
+  const cap=soft?.2:.42
+  g.flow.x=T.MathUtils.damp(g.flow.x,T.MathUtils.clamp(fx,-cap,cap),3,dt)
+  g.flow.z=T.MathUtils.damp(g.flow.z,T.MathUtils.clamp(fz,-cap,cap),3,dt)
+ }
+
+ // Yakalanma: ışık çekilir, geri geldiğinde altısı fotoğraftaki sırayla
+ // karşınızdadır ve aralarında bir kişilik yer vardır.
+ function gather(x,z,yaw){
+  // Bakışın önünde, kolonlara girmeden sığdıkları en geniş sıra.
+  let best=-9,A=yaw,D=1.95,W=1
+  for(const o of [0,.25,-.25,.5,-.5])for(const d of [1.95,1.6,2.4])for(const w of [1,.82,.66]){
+   const a=yaw+o,fx=-Math.sin(a),fz=-Math.cos(a)
+   let k=-1.5*Math.abs(o)-1.5*(1-w)-.4*Math.abs(d-1.95)
+   for(const s of ROW)if(line(x,z,x+fx*d-fz*s*w,z+fz*d+fx*s*w))k++
+   if(k>best){best=k;A=a;D=d;W=w}
+  }
+  const fx=-Math.sin(A),fz=-Math.cos(A)
+  ghosts.forEach((g,i)=>{
+   const s=ROW[i]*W,d=D-.09*s*s
+   g.x=x+fx*d-fz*s;g.z=z+fz*d+fx*s
+   g.yaw=Math.atan2(-fx,-fz);g.vx=g.vz=0;g.flow.set(0,.02,0);g.mix=0;g.turn=0
+  })
+ }
+
+ // true dönerse yankı bitmiştir.
+ function update(dt,x,z,yaw=0,comfort=false,looking=true){
+  time+=dt;clock.value+=dt;soft=comfort
+  if(caught){
+   const then=caught;caught+=dt
+   const down=comfort?.9:.5,back=1.05
+   if(then<down&&caught>=down)gather(x,z,yaw)
+   hush.value=caught<down?T.MathUtils.smoothstep(caught,0,down)*.985:
+    comfort?.985-.4*T.MathUtils.smoothstep(caught,down,down+back):.985-.72*T.MathUtils.smoothstep(caught,down+.12,down+back)
+   for(const g of ghosts){
+    if(caught>=down)g.uniforms.reveal.value=T.MathUtils.smoothstep(caught,down+.5,down+1.3)*.6
+    place(g,dt,x,z)
+   }
+   sort(x,z)
+   return caught>down+(comfort?1.4:1.7)
+  }
+  const speed=Math.hypot(x-lastX,z-lastZ)/Math.max(dt,.001);lastX=x;lastZ=z
+  still=speed<.35?still+dt:Math.max(0,still-dt*3)
+  const lead=order[0],vx=-Math.sin(yaw),vz=-Math.cos(yaw)
+  let dx=lead.x-x,dz=lead.z-z,len=Math.hypot(dx,dz)||1
+  dx/=len;dz/=len
+  let touch=false
+  order.forEach((g,n)=>{
+   const gx=g.x-x,gz=g.z-z,away=Math.hypot(gx,gz)
+   const open=away<14&&line(g.x,g.z,x,z)
+   // Bakılan ruh ağırlaşır. Uzun bakış işe yaramaz: hakkı dört saniyede biter,
+   // gözden kaçınca yavaşça geri gelir.
+   const watched=looking&&open&&(gx*vx+gz*vz)/Math.max(.01,away)>.74
+   g.stare=T.MathUtils.clamp(g.stare+(watched?dt/4:-dt/6),0,1)
+   const held=watched?1-.5*(1-g.stare):1
+   g.think-=dt
+   if(g.think<=0){
+    g.think+=.2
+    let u=x,w=z
+    if(n&&still<2.4){
+     // Yanlardan ve kolonların arasından; oyuncunun önünü kesmezler.
+     const [b,s]=SLOTS[n-1]
+     for(const k of [1,.62,.3]){
+      const px=x+dx*b-dz*s*k,pz=z+dz*b+dx*s*k
+      if(line(x+dx*.2,z+dz*.2,px,pz)||(k===1&&line(g.x,g.z,px,pz))){u=px;w=pz;break}
+     }
+    }
+    const to=aim(g,u,w);g.tx=to.x;g.tz=to.z
+   }
+   let pace=Math.min(2.58,1.72+time*.035)*held
+   // Görülmeyen ve geride kalan arayı kapatır, yaklaşınca öncünün hızına iner.
+   if(!watched&&away>(n?5:9))pace=n?3.3:3
+   if(n){
+    const hold=still>2.4?1.15+.12*n:SLOTS[n-1][2]
+    if(open)pace*=T.MathUtils.clamp((away-hold)/.8,0,1)
+   }
+   const ex=g.tx-g.x,ez=g.tz-g.z,left=Math.hypot(ex,ez)
+   if(time<1.7)pace=0
+   const step=Math.min(dt*pace,left)/Math.max(.001,left)
+   const mx=ex*step,mz=ez*step
+   if(line(g.x,g.z,g.x+mx,g.z+mz)){g.x+=mx;g.z+=mz}else g.think=0
+   g.vx=T.MathUtils.damp(g.vx,mx/dt,5,dt);g.vz=T.MathUtils.damp(g.vz,mz/dt,5,dt)
+   const go=Math.hypot(g.vx,g.vz)
+   const want=away<5||go<.2?Math.atan2(-gx,-gz):Math.atan2(g.vx,g.vz)
+   g.yaw+=T.MathUtils.clamp(PI2(want-g.yaw),-1.7*dt,1.7*dt)
+   // Bakınca kolları iner, fotoğraftaki gibi durur; gözden çıkınca uzanır.
+   g.mix=T.MathUtils.damp(g.mix,watched&&g.stare<.8?.32:1,watched?1.5:3.2,dt)
+   pull(g,dt,-g.vx*.17,-g.vz*.17)
+   place(g,dt,x,z)
+   if(open&&Math.hypot(x-g.x,z-g.z)<.78)touch=true
+  })
+  sort(x,z)
+  let close=99
+  for(const g of ghosts)close=Math.min(close,g.near)
+  voice-=dt;cloth-=dt
+  if(voice<0){sfx(close<4.5?'breath':'whisper');voice=T.MathUtils.clamp(close*.24,.9,3.2)}
+  if(cloth<0){sfx('linen');cloth=T.MathUtils.clamp(close*.2,.7,2.6)}
+  if(touch){caught=.0001;sfx('gather')}
+  return false
+ }
+ return {group,light,hush,enter,update,ghosts,place,sort,
+  get lead(){return order[0]},
+  get holding(){return caught>0},
+  hide(){group.visible=false;hush.value=0;caught=0}}
+}

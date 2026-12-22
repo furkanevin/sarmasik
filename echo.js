@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
+import {ghostFamily} from './ghosts.js'
 
 // Pikabın B yüzü. Cam arkasındaki salonun 3,6 m aralığı, kendi
 // koordinatlarında. Ana evde dolaşırken bu sahne hiç çizilmez.
@@ -8,14 +9,14 @@ const zAt=j=>origin-j*pitch
 export function echoHall(surfaces,{say,note,sfx,move}){
  const scene=new T.Scene(),parts=new Map(),obstacles=[]
  scene.background=new T.Color(.009,.011,.008)
- const threat={value:new T.Vector3()}
+ const threat={value:new T.Vector3()},hush={value:0} // hush: yakalanırken çekilen ışık
  function wallMat(texture,tint,scale){
   return new T.ShaderMaterial({
-   uniforms:{map:{value:texture},tint:{value:new T.Color(tint)},size:{value:scale},root:threat},
+   uniforms:{map:{value:texture},tint:{value:new T.Color(tint)},size:{value:scale},root:threat,hush},
    vertexShader:`varying vec3 wp,N;
     void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=mat3(modelMatrix)*normal;
      gl_Position=projectionMatrix*viewMatrix*p;}`,
-   fragmentShader:`varying vec3 wp,N;uniform sampler2D map;uniform vec3 tint,root;uniform float size;
+   fragmentShader:`varying vec3 wp,N;uniform sampler2D map;uniform vec3 tint,root;uniform float size,hush;
     void main(){
      vec3 n=normalize(N);
      vec2 uv=abs(n.y)>.5?wp.xz:vec2(abs(n.x)>.5?wp.z:wp.x,wp.y);
@@ -37,16 +38,16 @@ export function echoHall(surfaces,{say,note,sfx,move}){
      }
      col*=1.-.88*exp(-.44*length(wp.xz-root.xz));
      float mist=smoothstep(4.,28.,distance(cameraPosition,wp));
-     gl_FragColor=vec4(mix(col,vec3(.011,.014,.009),mist),1.);
+     gl_FragColor=vec4(mix(col,vec3(.011,.014,.009),mist)*(1.-hush),1.);
     }`})
  }
  const paper=wallMat(surfaces.wall.map,0xeabd6e,2.58),floor=wallMat(surfaces.floor.map,0xa0845f,3.1)
  const ceiling=wallMat(surfaces.ceil.map,0xb6b4a3,2.63),rail=wallMat(surfaces.trim.map,0x80634a,1.4)
  const skirt=wallMat(surfaces.oak.map,0x54614c,1.7)
  function glow(r,g,b){
-  return new T.ShaderMaterial({uniforms:{tone:{value:new T.Vector3(r,g,b)}},
+  return new T.ShaderMaterial({uniforms:{tone:{value:new T.Vector3(r,g,b)},hush},
    vertexShader:`varying float far;void main(){vec4 p=modelViewMatrix*vec4(position,1.);far=length(p.xyz);gl_Position=projectionMatrix*p;}`,
-   fragmentShader:`varying float far;uniform vec3 tone;void main(){gl_FragColor=vec4(mix(tone,vec3(.011,.014,.009),smoothstep(10.,28.,far)),1.);}`})
+   fragmentShader:`varying float far;uniform vec3 tone;uniform float hush;void main(){gl_FragColor=vec4(mix(tone,vec3(.011,.014,.009),smoothstep(10.,28.,far))*(1.-hush),1.);}`})
  }
  const lamp=glow(1.87,1.63,1.08),cold=glow(1.,1.49,1.47),green=glow(.13,2.37,1.61)
  const put=(g,m)=>{if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g)}
@@ -95,49 +96,6 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   put(new T.SphereGeometry(.052,14,10).translate(exit+s*.116,1.14,end+.208),rail)
  }
  for(const [mat,gs] of parts)scene.add(new T.Mesh(mergeGeometries(gs),mat))
- // Sütunların arasından gelen hareket, dışarıdaki katilden ayrı bir kök dalgası.
- const root=new T.Group(),arms=[]
- scene.add(root)
- const bark=new T.MeshBasicMaterial({map:surfaces.bark.map,color:0x796153})
- const bud=new T.MeshBasicMaterial({color:new T.Color(.39,.065,.022)})
- const spore=new T.SphereGeometry(1,10,8)
- function vine(path,width){
-  const curve=new T.CatmullRomCurve3(path),steps=path.length*4
-  const g=new T.TubeGeometry(curve,steps,width,6)
-  const p=g.attributes.position,center=new T.Vector3(),v=new T.Vector3()
-  for(let j=0;j<=steps;j++){
-   const t=j/steps
-   curve.getPointAt(t,center)
-   for(let i=0;i<=6;i++){
-    const a=j*7+i
-    v.fromBufferAttribute(p,a).sub(center).multiplyScalar((1-t*t)*(.9+.12*Math.sin(j))).add(center)
-    p.setXYZ(a,v.x,v.y,v.z)
-   }
-  }
-  return g
- }
- for(let i=0;i<18;i++){
-  const pieces=[]
-  for(let j=0;j<3;j++){
-   const pts=[]
-   for(let h=0;h<=9;h++){
-    const a=i*2.4+h*.56+j*.75,r=.18+.046*h+.09*Math.sin(h*1.78+i)
-    const y=j===2?.045+Math.abs(Math.sin(h*.85+i))*.13:h*(.29-.014*(i%5))+.12*Math.cos(i+h*1.81)
-    const reach=j===2?.21*h:r
-    pts.push(new T.Vector3(Math.cos(a)*reach,y,Math.sin(a)*reach))
-   }
-   pieces.push(vine(pts,j===2?.047:.099))
-   const p=pts[5]
-   pieces.push(vine([p,pts[6],p.clone().multiplyScalar(1.54),pts[7].clone().multiplyScalar(1.38)],.028))
-  }
-  const arm=new T.Mesh(mergeGeometries(pieces),bark)
-  if(i%3===0){
-   const seed=new T.Mesh(spore,bud)
-   seed.position.set(.35,1.19+i*.034,.12);seed.scale.set(.024,.065,.033)
-   arm.add(seed)
-  }
-  root.add(arm);arms.push(arm)
- }
  function clear(x,z){
   return !obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  }
@@ -158,7 +116,8 @@ export function echoHall(surfaces,{say,note,sfx,move}){
  }
  function aim(r,x,z){
   if(line(r.x,r.z,x,z))return {x,z}
-  const nearest=(u,v)=>grid.find(a=>Math.round(u/pitch)===Math.round(a.x/pitch)&&Math.round((v-origin)/pitch)===Math.round((a.z-origin)/pitch))
+  const near=(a,b,c)=>T.MathUtils.clamp(Math.round(a/pitch),b,c)
+  const nearest=(u,v)=>grid[(near(u,-5,5)+5)*13+near(origin-v,-2,10)+2]
   const from=nearest(r.x,r.z),to=nearest(x,z),path=new Map([[to,null]]),pending=[to]
   for(const a of pending){
    if(a===from)break
@@ -172,42 +131,34 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   }
   return target
  }
- let active=false,elapsed=0,pulse=0,saved,escaped=false
+ // Peşe düşen, 1957 fotoğrafındaki aile. Oyuncuyla aynı kutulara çarpar.
+ const family=ghostFamily({line,aim,sfx,origin,hush})
+ scene.add(family.group)
+ let active=false,saved,escaped=false
  function enter(home){
   if(active)return
-  saved=home;active=true;elapsed=pulse=0
-  root.position.set(0,0,zAt(-2));threat.value.copy(root.position)
+  saved=home;active=true
+  family.enter(zAt(-2));threat.value.copy(family.lead)
   move({x:0,z:origin,yaw:0,pitch:0})
   sfx('wire');say('İğne takıldı. Cam kapıyı bul.',2600)
  }
  function leave(ok){
   if(!active)return
-  active=false;move(saved);saved=null
+  active=false;family.hide();move(saved);saved=null
   if(ok){
    escaped=true;sfx('pin')
    say('Telefonun öbür ucundaki ses benimmiş.',3600)
    note('Plak · Camın ardındaki koridordan döndüm. Telefondaki ses bana aitti.')
   }else{
-   sfx('tear');say('Plak başa sardı. Tekrar deneyebilirim.',3000)
+   say('Fotoğrafta bana da yer ayırmışlar. Plak başa sardı.',3600)
   }
  }
- function update(dt,x,z){
+ function update(dt,x,z,yaw,comfort){
   if(!active||!dt)return
-  elapsed+=dt
-  const r=root.position
-  const target=aim(r,x,z)
-  const dx=target.x-r.x,dz=target.z-r.z,length=Math.hypot(dx,dz)
-  const step=Math.min(dt*Math.min(2.58,1.72+elapsed*.035),length)/Math.max(.001,length)
-  if(elapsed>1.7){
-   r.x+=dx*step;r.z+=dz*step
-  }
-  threat.value.copy(r)
-  arms.forEach((a,i)=>{a.rotation.y=elapsed*(i%2?1:-1)*.77+i;a.scale.y=.925+.095*Math.sin(elapsed*4.3+i)})
-  const distance=Math.hypot(x-r.x,z-r.z)
-  pulse-=dt
-  if(pulse<0){sfx(distance<5?'tear':'rustle');pulse=T.MathUtils.clamp(distance*.09,.32,1.61)}
-  if(z<end+1.1&&Math.abs(x-exit)<1.24)leave(true)
-  else if(distance<.78&&line(r.x,r.z,x,z))leave(false)
+  const taken=family.update(dt,x,z,yaw,comfort)
+  threat.value.copy(family.lead)
+  if(taken)leave(false)
+  else if(!family.holding&&z<end+1.1&&Math.abs(x-exit)<1.24)leave(true)
  }
- return {scene,enter,clear,update,get active(){return active},get escaped(){return escaped}}
+ return {scene,family,enter,update,clear:(x,z)=>!family.holding&&clear(x,z),get active(){return active},get escaped(){return escaped}}
 }

@@ -83,6 +83,11 @@ export function sfx(name){
  if(name==='spray'){burst(3000,.6,.7,1.4,0,.7,'highpass');burst(600,1,.4,1.2,.1)}
  if(name==='drain'){burst(400,.8,.5,3.5,0,.5,'lowpass');burst(1500,1,.15,3,.2,.6)}
  if(name==='hiss'){burst(6000,.7,.18,.9,0,.8,'highpass')}
+ // Yankı salonundaki aile: anlaşılmayan fısıltı, etek hışırtısı, içe çekilen nefes.
+ if(name==='whisper'){for(let i=0;i<9;i++)burst([1250,2300,3100,1800][i%4]+Math.random()*700,4,.07+.07*Math.random(),.08+.09*Math.random(),i*.12+Math.random()*.05,.86);burst(5600,.8,.03,1.1,0,.9,'highpass')}
+ if(name==='linen'){for(let i=0;i<4;i++)burst(2100+Math.random()*900,.7,.05,.26,i*.15+Math.random()*.05,.6)}
+ if(name==='breath'){for(let i=0;i<9;i++)burst(620+i*75,1.1,.11*Math.sin(Math.PI*(i+1)/10),.3,i*.1,1.2)}
+ if(name==='gather'){for(let i=0;i<14;i++)burst(900+i*90,1.4,.012*i,.3,i*.05,1.1);tone(61,.2,1.9,.55,54,'sine')}
  if(name==='wire'){tone(420,.3,1.4,0,90,'sawtooth');burst(3500,8,.3,.06)}
  if(name==='fall'){burst(140,1,1,.7);for(let i=0;i<6;i++)burst(2000+Math.random()*2000,1.2,.2,.14,.05+i*.07)}
  if(name==='pin'){burst(4200,10,.3,.05);tone(1500,.08,.1,.01,1700)}

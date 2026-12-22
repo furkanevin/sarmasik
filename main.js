@@ -113,7 +113,7 @@ function loop(){
  bob=damp(bob,vel/2,12,dt)
  }
  extras.update(active&&!ended?dt:0,x,z)
- if(active)echo.update(dt,x,z)
+ if(active)echo.update(dt,x,z,yaw,comfort)
  const targetFov=inspecting?44:79
  if(Math.abs(cam.fov-targetFov)>.01){
   cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
