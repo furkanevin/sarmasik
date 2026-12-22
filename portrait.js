@@ -130,7 +130,7 @@ const follow=(g,k=1)=>({ex:g.ex,ey:g.ey,yaw:g.ex*1.25*k,sway:g.ex*.95*k})
 // yaklaşılan hedef. Oyuncu gözünü kaçırmadan yeni sahneye geçilmez.
 const SCENES=[
  // Özgün resim. İlk saniyede gözleri, sonra başı ve omuzları seni bulur.
- {from:()=>({}),play:(d,g)=>d<.7?{breath:.5}:d<1.3?{breath:1,ex:g.ex,ey:g.ey}:{breath:1,...follow(g),tilt:.2,near:.2,nod:.2},sound:1.2},
+ {from:()=>({}),play:(d,g)=>d<.7?{breath:.5}:d<1.3?{breath:1,ex:g.ex,ey:g.ey}:{breath:1,...follow(g),tilt:.22,near:.32,nod:.2},sound:1.2},
  // Çoktan merdivendeki kapıya dönmüş. Ağır ağır sana döner ve gülümser.
  {from:()=>({...DOOR,hand:-.09}),
   play:(d,g)=>d<1.7?{breath:1,hand:-.09,...DOOR}:{breath:1,hand:.07,curl:.9,...follow(g),tilt:.15,near:.3,nod:.15,smile:d>4.5?1:0},sound:1.7},

@@ -128,6 +128,7 @@ try{
  }
  await looks('portre',5,p)
  // Kadraj dışındayken duruş ilerlemez, süre de.
+ await wait(1700)
  const idle=await p.evaluate(()=>game.parts.portrait.state.dwell);await wait(700)
  assert.equal(await p.evaluate(()=>game.parts.portrait.state.dwell),idle)
  // Konfor modu: aynı sıra, küçülmüş duruşlar.
