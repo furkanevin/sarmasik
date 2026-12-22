@@ -6,6 +6,7 @@ import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
 import {room} from './room.js'
+import {lockedDoor} from './landing.js'
 import {lens} from './lens.js'
 import {house,walkable,ROOMS} from './layout.js'
 import {interactions,proxy,motion,inspector} from './interact.js'
@@ -85,7 +86,8 @@ function clear(a,b){
  return inBlocker(x,z)||!inBlocker(a,b)
 }
 function antre(a,b){
- return !(a< -2.65&&b>2.48&&b<4.45)&&Math.abs(a)<3.43&&b>-4.42&&b<4.33&&!(a< -1.51&&b< -1.23)&&
+ // Merdiven kolu sahanlığa dek açık; korkuluk şeridi iki yandan da geçit vermez.
+ return !(a< -2.65&&b>2.48&&b<4.45)&&Math.abs(a)<3.43&&b>-4.42&&b<4.33&&!(a< -3.27&&b<1.2)&&
  !(a>2.68&&b>-2.37&&b<.3)&&Math.hypot(a-3.16,b-2.78)>.76&&
  !(a< -1.52&&a> -2.16&&b<1.76)
 }
@@ -119,9 +121,11 @@ function loop(){
   cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
   cam.updateProjectionMatrix()
  }
- const height=!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,1.72):0
+ const height=!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
+ if(active)upper.update(dt)
+ if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,sfx})
  held.update(dt)
  act.update(echo.active||held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
  layout.salon.update(time,comfort)
@@ -196,11 +200,15 @@ const leafHits=parts.door.map((leaf,i)=>{
  leaf.add(target);leaf.updateMatrixWorld()
  return target
 })
-act.add({targets:leafHits,label:()=>glassDoor.open?'Kapat':'Aç',
+act.add({targets:leafHits,enabled:()=>!upstairs(),label:()=>glassDoor.open?'Kapat':'Aç',
  use(){
   if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
   glassDoor.toggle()
  }})
+// Sahanlıktaki kapı. Aralarında döşeme varken alt ve üst kattaki kapılar birbirini hedeflemez.
+function upstairs(){return !echo.active&&x< -2.15&&z< -1.6}
+const upper=lockedDoor(parts.upper,{say,sfx})
+act.add({targets:[proxy(scene,parts.upper.box)],enabled:()=>upstairs()&&!upper.busy,label:()=>'Aç',use:upper.use})
 // Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
 act.add({targets:[parts.journal],label:()=>'İncele',
  use(){held.pick(parts.journal,{base:reading,distance:.5,

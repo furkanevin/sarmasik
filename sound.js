@@ -91,6 +91,11 @@ export function sfx(name){
  if(name==='creak'){for(let i=0;i<5;i++)burst(380+i*35,18,.16,.32,.1+i*.24,1.35);burst(140,2,.25,.5,1.2)}
  if(name==='shut'){burst(120,1.5,.9,.35);burst(1800,5,.35,.05,.02)}
  if(name==='locked'){burst(700,3,.5,.12);burst(500,3,.45,.12,.16);for(let i=0;i<3;i++)burst(3200,9,.28,.04,.45+i*.22)}
+ // Kilitli üst kapının arkası ve konsoldaki portre: alçak, kısa, yönü belirsiz sesler
+ if(name==='arkasi'){burst(96,1.4,.6,.2,0,.8,'lowpass');burst(330,9,.1,.42,.16,.82);burst(230,14,.07,.36,.42,1.3)}
+ if(name==='kol'){for(let i=0;i<4;i++)burst(620+i*70,16,.08,.4,i*.42,1.16);burst(2100,8,.09,.04,1.76)}
+ if(name==='portre'){tone(61,.2,3.4,0,58,'sine');tone(64.5,.15,3.1,.2,59,'sine');burst(420,.7,.045,2.6,.3,.55)}
+ if(name==='tirnak'){burst(1500,5,.13,.03);burst(420,4,.16,.06,.004)}
  if(name==='drawer'){burst(260,1.2,.35,.42,0,1.4,'lowpass');burst(1300,4,.12,.38,.02,.8)}
  if(name==='page'){burst(5200,.8,.14,.22,0,.6,'highpass');burst(3000,1,.08,.18,.12)}
 }
