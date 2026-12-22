@@ -4,7 +4,7 @@ import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
 import {room} from './room.js'
 import {lens} from './lens.js'
-import {house,walkable} from './layout.js'
+import {house,walkable,ROOMS} from './layout.js'
 import {interactions,proxy,motion,inspector} from './interact.js'
 import {puzzles} from './puzzles.js'
 
@@ -136,6 +136,22 @@ fx.salon(layout.salon)
 if(location.hash==='#salon-1950'){
  [x,z]=layout.salon.entry
  yaw=0;layout.labels.visible=false
+}
+// Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
+if(location.hash==='#donemler'){
+ layout.labels.visible=false
+ panel.querySelector('p').append(document.createElement('br'),'1 · 2010    2 · 1990    3 · 1970    4 · 1950    5 · 1970    6 · 1990')
+ const visit=n=>{
+  const room=ROOMS['B'+n]
+  yaw=room.rot+(room.era===1990?Math.PI/2:0)
+  x=(room.x[0]+room.x[1])/2+3.1*Math.sin(yaw)
+  z=(room.z[0]+room.z[1])/2+3.1*Math.cos(yaw)
+  vx=vz=bob=0;pitch=-.052
+ }
+ visit(1)
+ window.addEventListener('keydown',ev=>{
+  if(!ev.repeat&&/^Digit[1-6]$/.test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended)visit(ev.code.at(-1))
+ })
 }
 // Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri
 // (Işın tek yüzlü duvarı arkasından görmez; bu yüzden iki yüzlü, sahnede olmayan kopyalar.)

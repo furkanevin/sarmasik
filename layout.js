@@ -1,7 +1,7 @@
 import {salon1950,clockFace} from './salon1950.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {familyPhoto,painting,PAINTINGS} from './photo.js'
+import {periods} from './period-rooms.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
 // çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
@@ -87,38 +87,12 @@ export function house(scene,surfaces){
   if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
   return t
  }
- const speckle=(c,w,h,n,a,b)=>{for(let i=0;i<n;i++){c.fillStyle=rnd()<.5?a:b;c.fillRect(rnd()*w,rnd()*h,2,2)}}
-
- // On yıllara göre yüzeyler. Hepsi sarı ailesinde kalır: antre yeşil, labirent sarı.
- const tex=(draw,rough=.95,size=256)=>solid(0xffffff,rough,{map:canvasMap(size,size,draw)})
- const ERA={
-  2010:{
-   wall:tex((c,w,h)=>{c.fillStyle='#c9b768';c.fillRect(0,0,w,h);c.strokeStyle='#b29f52';c.lineWidth=3
-    for(let x=0;x<w;x+=32){c.beginPath();for(let y=0;y<=h;y+=32)c.lineTo(x+(y/32%2?16:0),y);c.stroke()}}),
-   floor:tex((c,w,h)=>{c.fillStyle='#857233';c.fillRect(0,0,w,h);speckle(c,w,h,1500,'#6f5e2618','#a08a4418')},.55,128),
-   tiles:true,light:[0xfff0c8,4.2]},
-  1990:{
-   wall:tex((c,w,h)=>{c.fillStyle='#c4bd6c';c.fillRect(0,0,w,h)
-    for(let x=0;x<w;x+=32){c.fillStyle='#b3ab5c';c.fillRect(x,0,10,h);c.fillStyle='#d2cb7c';c.fillRect(x+14,0,3,h)}}),
-   lower:{y:1.0,m:tex((c,w,h)=>{c.fillStyle='#a9a05c';c.fillRect(0,0,w,h);c.fillStyle='#8f864a';c.fillRect(0,0,w,26)})},
-   floor:tex((c,w,h)=>{c.fillStyle='#6b4f33';c.fillRect(0,0,w,h);c.strokeStyle='#7d5f3e';c.lineWidth=3
-    for(let i=-h;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i+h,h);c.moveTo(i+h,0);c.lineTo(i,h);c.stroke()}
-    speckle(c,w,h,900,'#5a412818','#86684418')},.8),
-   tiles:true,light:[0xfff3d6,3.8]},
-  1970:{
-   wall:tex((c,w,h)=>{c.fillStyle='#c99a3a';c.fillRect(0,0,w,h)
-    for(let y=0;y<h;y+=64)for(let x=0;x<w;x+=64){c.fillStyle='#b07f2a';c.beginPath();c.arc(x+32,y+32,26,0,7);c.fill()
-     c.fillStyle='#dcb257';c.beginPath();c.arc(x+32,y+32,14,0,7);c.fill()}}),
-   lower:{y:1.05,m:tex((c,w,h)=>{c.fillStyle='#5e3f22';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=22){c.fillStyle='#4a301a';c.fillRect(x,0,3,h)}},.7)},
-   floor:tex((c,w,h)=>{c.fillStyle='#93561f';c.fillRect(0,0,w,h);speckle(c,w,h,5000,'#7a441630','#b06a2a30')},1,128),
-   ceil:solid(0xd8cfb8),pendant:true,light:[0xffc27a,3.4]},
-  1950:{floor:surfaces.floor.clone()},
- }
- const tiles=tex((c,w,h)=>{c.fillStyle='#d8cfa2';c.fillRect(0,0,w,h);c.strokeStyle='#8f8660';c.lineWidth=5;c.strokeRect(0,0,w,h)},.9,128)
+ const tiles=solid(0x574c37)
+ const beyond={wall:solid(0x96753c),floor:solid(0x58402c)}
  const plenum=solid(0x0d0c09,1)
  const tones={C:solid(0x7d8a8f),D:solid(0x8c9488),E:solid(0x4f6346),F:solid(0x6c6c66)}
  const floors={C:solid(0x4d4b47),D:solid(0x9aa39a),E:solid(0x3a3328),F:solid(0x55534e,.6)}
- const lamp=new T.MeshBasicMaterial({color:0xfff2c4}),warmGlow=new T.MeshBasicMaterial({color:0xffd9a0})
+ const lamp=new T.MeshBasicMaterial({color:0xfff2c4})
  const frame=solid(0x2b2b27,.5,{metalness:.5})
  // Cam: kir lekeleri ve dikey akıntılar onu görünür yapar; çıplak bir saydam düzlem
  // oyuncuya gidilebilir bir yer gibi görünüyordu.
@@ -158,43 +132,38 @@ export function house(scene,surfaces){
   if(!skip.includes('n'))wall(wallMat,'z',z0,x0,x1,H,-1,lower)
   if(!skip.includes('s'))wall(wallMat,'z',z1,x0,x1,H,1,lower)
  }
- // Asma tavan: 60 cm karolar; shift ızgarayı yarım karo kaydırır (B6, B2'nin kopyası).
- function dropCeiling(x0,x1,z0,z1,y,shift=0){
-  const g=new T.BoxGeometry(x1-x0,.04,z1-z0),uv=g.attributes.uv
-  for(let i=0;i<24;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/.6+shift,uv.getY(i)*(z1-z0)/.6+shift)
-  add(g,tiles,(x0+x1)/2,y+.02,(z0+z1)/2)
-  box(plenum,x0-.1,x1+.1,y+.04,y+.1,z0-.1,z1+.1)
- }
-
  const obstacles=[],pillars=[],clocks=[],paintings=[]
  const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
  const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
   mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
- // Her kopyada aynı aile fotoğrafı; altı kişiden başka biri kesilip çıkarılmış.
- const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:familyPhoto(cut)}))
-
  // Duvar saati: on yılın malzemesinden çerçeve, tam bir saatte durmuş akrep, 12'de yelkovan.
  const clockMats={}
  for(const [era,c] of Object.entries(CLOCKS)){
-  const face=era==='1950'?canvasMap(512,512,x=>clockFace(x,c.hour),false):canvasMap(256,256,(x,w,h)=>{
-   x.fillStyle=era==='1970'?'#f1e6cf':'#f4f4f0';x.beginPath();x.arc(128,128,124,0,7);x.fill()
-   x.strokeStyle='#1d1b18';x.fillStyle='#1d1b18';x.textAlign='center';x.textBaseline='middle'
-   x.font=era==='1970'?'bold 32px Arial':'28px Arial'
+  const face=era==='1950'?canvasMap(512,512,x=>clockFace(x,c.hour),false):canvasMap(512,512,x=>{
+   x.scale(2,2)
+   const old=era==='1970',grey=era==='1990'
+   const porcelain=x.createRadialGradient(128,134,58,128,128,129)
+   porcelain.addColorStop(0,old?'#f8d691':grey?'#d6ddd3':'#f2f1e8')
+   porcelain.addColorStop(.83,old?'#eaba73':grey?'#afc4c4':'#e5e2db')
+   porcelain.addColorStop(1,'#544c39')
+   x.fillStyle=porcelain;x.fillRect(0,0,256,256)
+   x.strokeStyle=old?'#561e0a':'#172023';x.fillStyle=x.strokeStyle;x.textAlign='center';x.textBaseline='middle'
+   for(let i=0;i<60;i++){
+    x.save();x.translate(128,128);x.rotate(i*Math.PI/30)
+    x.fillRect(-.8,-117,1.6,7);x.restore()
+   }
+   x.font=old?'bold 24px Georgia':grey?'bold 23px Arial':'25px Arial'
    for(let k=1;k<=12;k++){const a=k/12*Math.PI*2-Math.PI/2
     x.lineWidth=k%3?3:7;x.beginPath();x.moveTo(128+Math.cos(a)*112,128+Math.sin(a)*112);x.lineTo(128+Math.cos(a)*(k%3?100:92),128+Math.sin(a)*(k%3?100:92));x.stroke()
-    if(k%3===0)x.fillText(String(k),128+Math.cos(a)*74,128+Math.sin(a)*74)}
+    if(old||grey||k%3===0)x.fillText(String(k),128+Math.cos(a)*78,128+Math.sin(a)*78)}
+   x.font='10px Arial';x.fillText(old?'GÜNEŞ':grey?'QUARTZ':'',128,163)
    const hand=(a,len,wid)=>{x.lineWidth=wid;x.lineCap='round';x.beginPath();x.moveTo(128-Math.cos(a)*14,128-Math.sin(a)*14);x.lineTo(128+Math.cos(a)*len,128+Math.sin(a)*len);x.stroke()}
    hand(c.hour/12*Math.PI*2-Math.PI/2,58,10);hand(-Math.PI/2,92,6)
+   x.strokeStyle='#8b2111';hand(-Math.PI/2,109,1.6)
    x.beginPath();x.arc(128,128,9,0,7);x.fill()
   },false)
   clockMats[era]={rim:solid(c.rim,c.rough,{metalness:c.metal}),face:solid(0xffffff,.5,{map:face})}
  }
- // Dönem tabloları: seranın aynı köşesi, o on yılın üslubunda (photo.js). Fidan bulmacası.
- const paintMats={}
- for(const [era,p] of Object.entries(PAINTINGS)){const map=painting(era);paintMats[era]={frame:solid(p.frame,.45,{metalness:p.metal}),
-  // Hafif öz ışık: loş odada da tablodaki fidan seçilsin (resim ışığı gibi).
-  canvas:solid(0xffffff,.85,{map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35})}}
-
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
  // döndürüldüğünde kapılarına göre aynı görünür.
  function local(r){
@@ -208,16 +177,6 @@ export function house(scene,surfaces){
     add(new T.CylinderGeometry(.2,.2,.06,32).rotateX(Math.PI/2).rotateY(r.rot),m.rim,x,y,z)
     const [fx,fz]=at(u,-HALF+.0705);add(new T.CircleGeometry(.175,32).rotateY(r.rot),m.face,fx,y,fz)
    },
-   // Yerel kutu: köşeleri dönüştürüp dünya kutusuna çevirir (dönüşler 90°'nin katı).
-   box(m,u0,u1,y0,y1,v0,v1,solidFoot=true){
-    const [ax,az]=at(u0,v0),[bx,bz]=at(u1,v1)
-    const args=[m,Math.min(ax,bx),Math.max(ax,bx),y0,y1,Math.min(az,bz),Math.max(az,bz)]
-    solidFoot?block(...args):box(...args)
-   },
-   // Yerel kuzey (−v) duvarına asılan düz nesne; yüzü yerel +v yönüne bakar.
-   onNorth(m,u,y,w,h,off=.03){
-    const g=new T.PlaneGeometry(w,h).rotateY(r.rot),[x,z]=at(u,-HALF+off);add(g,m,x,y,z)
-   }
   }
  }
 
@@ -225,44 +184,40 @@ export function house(scene,surfaces){
  let salon
  for(const [key,r] of Object.entries(ROOMS)){
   if(!r.era)continue
-  const era=ERA[r.era],L=local(r),[x0,x1]=r.x,[z0,z1]=r.z
+  const L=local(r)
   if(r.era===1950){
    salon=salon1950({scene,surfaces,local:L,room:r,doors:DOORS,obstacles,pillars,half:HALF,pillar:PILLAR})
-   L.clock(r.era,-1.45,2);clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.1),stand:L.at(-1.45,-HALF+.93)})
-   paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.11),stand:L.at(-2.65,-HALF+1.5)})
-   continue
+  }else{
+   for(const u of [-1.8,1.8])for(const v of [-1.8,1.8])pillars.push(L.at(u,v))
   }
-  shell(key,era.wall,era.floor,era.ceil,era.lower)
-  if(era.tiles)dropCeiling(x0,x1,z0,z1,r.h,r.shift?.5:0)
-  // Dört kolon, 3,6 m aralık: her kopyada aynı.
-  for(const u of [-1.8,1.8])for(const v of [-1.8,1.8]){
-   const [x,z]=L.at(u,v);pillars.push([x,z])
-   box(era.wall,x-PILLAR/2,x+PILLAR/2,0,r.h,z-PILLAR/2,z+PILLAR/2,.5)
-  }
-  L.onNorth(frame,2.2,1.55,.7,.52,.02)
-  L.clock(r.era,-1.45,2.0);clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.06),stand:L.at(-1.45,-HALF+1.4)})
-  // Saatin solunda, kuzey duvarında: aynı on yılın tablosu
-  L.onNorth(paintMats[r.era].frame,-2.65,1.45,.96,.75,.02);L.onNorth(paintMats[r.era].canvas,-2.65,1.45,.84,.63,.03)
-  paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.06),stand:L.at(-2.65,-HALF+1.5)})
-  L.onNorth(photos[r.cut],2.2,1.55,.62,.44,.03)
-  const [lx,lz]=L.at(0,0)
-  if(era.tiles)for(const v of [-2.7,0,2.7])L.box(lamp,-.78,-.18,r.h-.01,r.h+.005,v-.6,v+.6,false)
-  if(era.pendant){add(new T.SphereGeometry(.2,16,12),warmGlow,lx,r.h-.55,lz);box(dark,lx-.01,lx+.01,r.h-.35,r.h,lz-.01,lz+.01)}
-  // B1'in lambası kuzeye kaydırıldı: gölgesiz ışık antrenin döşemesine ulaşmasın.
-  const l=new T.PointLight(era.light[0],era.light[1],5.6,2);l.position.set(lx,r.h-.3,lz-(key==='B1'?1:0));scene.add(l)
-  // On yıla özgü eşyalar (yer tutucu). Yerel batı ve güney duvarları kapısızdır.
-  const cloth=solid(r.era===1970?0xb8642a:r.era===1990?0x51606e:0x6f5a3e,.95)
-  if(r.era===1990){
-   L.box(prop,-3.6,-3.05,0,.5,.5,2.1);L.box(dark,-3.5,-3.1,.5,.98,.9,1.7,false)
-   L.box(cloth,-1.2,1.2,0,.45,2.7,3.6);L.box(cloth,-1.2,1.2,.45,.85,3.35,3.6,false)
-  }
-  if(r.era===1970){
-   // Seranın camına dönük kanepe
-   L.box(cloth,1.95,2.8,0,.42,-1.2,1.2);L.box(cloth,1.95,2.15,.42,.82,-1.2,1.2,false)
-   const [tx,tz]=L.at(-1.0,.2);add(new T.CylinderGeometry(.45,.45,.4,20),prop,tx,.2,tz);obstacles.push([tx-.45,tx+.45,tz-.45,tz+.45])
-  }
+  L.clock(r.era,-1.45,2)
+  clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.1),stand:L.at(-1.45,-HALF+.93)})
+  paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.11),stand:L.at(-2.65,-HALF+(key==='B1'?.82:1.5))})
  }
- // B1'in saati antrenin kapısından bakınca görünür: saat motifi ilk dakikada kurulur.
+ const periodFloors=periods({scene,surfaces,salon,obstacles,rooms:ROOMS,local})
+ // Ortak açıklığın tek iç kasası. Duvarın kesiti ve iki pervazdan önde biter.
+ const jamb=surfaces.oak.clone()
+ jamb.color.setHex(0xb8906c)
+ const stop=surfaces.trim.clone()
+ stop.color.setHex(0x835b3c)
+ for(const d of DOORS){
+  if(d.id==='A-B1')continue
+  const depth=d.id==='A-D'?.36:.2,mid=d.id==='A-D'?3.93:d.at
+  const strip=(m,u,v,low,high,w,l=0)=>{
+   const a=mid+l-w/2,b=a+w
+   if(d.axis==='x')box(m,a,b,low,high,d.c+u,d.c+v,1.15)
+   else box(m,d.c+u,d.c+v,low,high,a,b,1.15)
+  }
+  const h=d.top,gap=d.w/2
+  for(const side of [-1,1]){
+   const x=side*gap
+   strip(jamb,x-.016,x+.016,0,h-.018,depth+.032)
+   strip(stop,x-.029,x+.029,0,h-.031,.041,.016)
+   strip(stop,x-.023,x+.023,.009,.171,depth+.052)
+  }
+  strip(jamb,-gap-.018,gap+.018,h-.018,h+.027,depth+.032)
+  strip(stop,-gap-.031,gap+.031,h-.031,h+.028,.041,.016)
+ }
 
  // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
@@ -278,7 +233,7 @@ export function house(scene,surfaces){
   if(g.upper)g.axis==='x'?box(tones.E,g.at-.1,g.at+.1,H,g.upper,g.from,g.to):box(tones.E,g.from,g.to,H,g.upper,g.at-.1,g.at+.1)
   if(g.beyond){
    // Camın ardında süren salon: geçilemez; yalnızca kolonlar, tavan ışıkları ve karanlık.
-   const era=ERA[2010],D=22,a0=g.from-7.4,a1=g.to+7.4,far=g.at+g.beyond*D
+   const era=beyond,D=22,a0=g.from-7.4,a1=g.to+7.4,far=g.at+g.beyond*D
    const R=(u0,u1,y0,y1,w0,w1,m)=>g.axis==='x'?box(m,Math.min(w0,w1),Math.max(w0,w1),y0,y1,u0,u1):box(m,u0,u1,y0,y1,Math.min(w0,w1),Math.max(w0,w1))
    R(a0,a1,-.13,0,g.at,far,era.floor);R(a0,a1,H,H+.04,g.at,far,tiles);R(a0,a1,0,H,far,far+g.beyond*.1,plenum)
    R(a0-.1,a0,0,H,g.at,far,era.wall);R(a1,a1+.1,0,H,g.at,far,era.wall)
@@ -323,7 +278,7 @@ export function house(scene,surfaces){
  box(solid(0x241a12,.7),10.98,11.02,0,2.1,-17.6,-16.6)
 
  // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
- const floorOf=k=>ROOMS[k].era?ERA[ROOMS[k].era].floor:floors[k]
+ const floorOf=k=>ROOMS[k].era?periodFloors[ROOMS[k].era]:floors[k]
  for(const d of DOORS){
   const [a,b]=[d.c-d.w/2,d.c+d.w/2],k=d.id.split('-')[1]
   const r=d.id==='A-B1'?[-5.27,-5.09]:d.id==='A-D'?[3.8,4.1]:[d.at-.11,d.at+.11]
@@ -342,6 +297,13 @@ export function house(scene,surfaces){
  },false)
  const vineMat=solid(0xffffff,.85,{map:weave,alphaTest:.5,side:T.DoubleSide})
  const curtain=new T.Group()
+ const kit=salon.kit
+ kit.place(-kit.origin.x,z1+.134-kit.origin.z,0,()=>{
+  for(let j=-5;j<=5;j++){
+   kit.vine(j*.174,2.248,0,.144*Math.cos(j),-2.21,.041,.019)
+  }
+ })
+ for(const mesh of kit.finish())curtain.add(mesh)
  for(const [z,flip] of [[z1+.06,1],[z1-.06,-1]]){
   const m=new T.Mesh(new T.PlaneGeometry(2.0,2.25),vineMat);m.scale.x=flip;m.position.set(0,1.12,z);m.castShadow=true;curtain.add(m)
  }
@@ -349,7 +311,7 @@ export function house(scene,surfaces){
 
  for(const [m,gs] of groups){
   const mesh=new T.Mesh(mergeGeometries(gs),m)
-  mesh.castShadow=m!==tiles&&m!==lamp&&m!==plenum&&m!==warmGlow&&!m.transparent;mesh.receiveShadow=true
+  mesh.castShadow=m!==tiles&&m!==lamp&&m!==plenum&&!m.transparent;mesh.receiveShadow=true
   scene.add(mesh)
  }
  // İşlevli odalarda tek bir loş lamba. Gölgesizler: mesafe sınırı kısa tutuldu.
@@ -362,7 +324,7 @@ export function house(scene,surfaces){
  // Oda etiketleri: kaba yerleşimde hangi odada olunduğu okunsun (L tuşu).
  const labels=new T.Group()
  for(const [k,r] of Object.entries(ROOMS)){
-  if(k==='A'||k==='B4')continue
+  if(k==='A'||r.era)continue
   const map=canvasMap(512,96,(c,w,h)=>{c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#ffffffd8';c.strokeStyle='#000a';c.lineWidth=8;c.strokeText(r.name,w/2,66);c.fillText(r.name,w/2,66)},false)
   const s=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));s.scale.set(2.2,.41,1)
   s.position.set((r.x[0]+r.x[1])/2,Math.min(r.h,2.65)-.45,(r.z[0]+r.z[1])/2);labels.add(s)

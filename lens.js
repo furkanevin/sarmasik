@@ -71,7 +71,8 @@ void main(){
  // Dumanın içindeki yumuşak ışığı görüş ışını boyunca, ilk yüzeye kadar hesapla.
  vec3 toLight=bulb-world[3].xyz;
  float local=1.-smoothstep(4.9,7.4,length(toLight));
- if(local>0.){
+ float soft=max(local,smoothstep(5.,6.6,-world[3].z));
+ if(soft>0.){
   vec3 dir3=normalize(ray);
   float along=dot(toLight,dir3);
   vec3 offset=toLight-dir3*along;
@@ -87,11 +88,11 @@ void main(){
    float a=float(j)*.785398;
    blur+=min(vec3(2.),textureLod(frame,p+scale*vec2(cos(a),sin(a)),3.).rgb);
   }
-  color+=local*blur*.004;
+  color+=soft*blur*.004;
  }
- if(local<1.){
+ if(soft<1.){
   vec3 bloom=textureLod(frame,p,4.).rgb*.03+textureLod(frame,p,5.8).rgb*.045+textureLod(frame,p,7.).rgb*.022;
-  color+=(1.-local)*bloom;
+  color+=(1.-soft)*bloom;
  }
  float mist=0.,moon=0.;
  bool nearBay=distance(world[3].xz,bay)<10.;

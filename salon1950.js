@@ -75,14 +75,12 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
    box(oak,k*(gap+.066),top/2,.032,.131,top,.11)
    box(trim,k*(gap+.112),top/2,.095,.033,top,.035)
    box(aged,k*(gap+.031),top/2,.089,.007,top,.007)
-   box(oak,k*(gap+.006),top/2,-.105,.015,top,.21)
    box(trim,k*(gap+.07),.142,.065,.154,.284,.082)
   }
   box(paper,0,(top+H)/2,-.05,door.w,H-top,.1)
   box(oak,0,top+.065,.022,door.w+.26,.13,.13)
   box(trim,0,top+.14,.052,door.w+.32,.041,.12)
   box(trim,0,top+.18,.041,door.w+.38,.037,.16)
-  box(oak,0,top,-.1,door.w,.018,.21)
   box(trim,0,.009,-.095,door.w,.017,.24)
   box(cream,0,H-.055,.064,door.w,.11,.128)
  }
@@ -171,7 +169,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   lightMat.color.setRGB(3.2*power,1.96*power,.91*power)
   motes.position.y=1.4+.05*Math.sin(.47*t)
  }
- return {update,shelves:kit.shelves,stationery:kit.stationery,entry:local.at(0,half-.41),window:local.at(-half+.1,0),bulb:origin.clone().setY(2.065)}
+ return {kit,update,shelves:kit.shelves,stationery:kit.stationery,entry:local.at(0,half-.41),window:local.at(-half+.1,0),bulb:origin.clone().setY(2.065)}
 }
 
 function windowBay(k,scene,origin,half){
