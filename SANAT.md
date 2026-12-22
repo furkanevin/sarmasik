@@ -29,3 +29,11 @@ Mobilyalar, ayaklı lambalar, bilgisayar, tüplü televizyon, pikap ve telefon T
 `npm run test:salon` radyoyu, vitrini, kartı, çay takımını ve mektubu yakından görüntüler. Sabit pozlamada kamerayı lambanın önünden geçirirken 17 kare boyunca beyaza yaklaşan piksel sayısını ve ani değişimleri denetler. Görüntüler `tmp/salon` altına yazılır.
 
 `npm test` yerel bir sunucuda Chrome ile on sabit kamera açısından görüntü üretir. Karşılaştırma için `tests/antre` klasöründeki referanslar kullanılır. Sonuçlar `tmp/after` altındadır. Bilinçli bir değişiklikten sonra görselleri inceleyip `npm test -- --update` komutuyla referansları yenileyebilirsin.
+
+# Servis odaları ve geçitler
+
+Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yalnız kendi pervazlarını ekler. `output/Odalar-duzeltme-once-sonra.jpg` iki farklı eşikteki çakışmayı, VHS oynatıcıyı, bardağı ve dolapları gösterir.
+
+`service-kit.js` ve `service-rooms.js` atölye, revir ve pompanın malzemelerini ve nesnelerini oluşturur. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
+
+`#odalar` önizlemesinde 7 atölyeye, 8 revire, 9 pompa odasına götürür. `npm run test:odalar` yakın planları ve yerleşimi kontrol eder. `npm run test:asi` geçitlerden bulmacalara yürünebildiğini ve oyunun tamamlanabildiğini sınar.

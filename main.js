@@ -138,19 +138,23 @@ if(location.hash==='#salon-1950'){
  yaw=0;layout.labels.visible=false
 }
 // Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
-if(location.hash==='#donemler'){
+if(['#donemler','#odalar'].includes(location.hash)){
+ const all=location.hash==='#odalar'
+ const entries={7:[4.38,-8.85,-1.505],8:[4.5,1.58,-.78],9:[7.4,-13.09,0]}
  layout.labels.visible=false
  panel.querySelector('p').append(document.createElement('br'),'1 · 2010    2 · 1990    3 · 1970    4 · 1950    5 · 1970    6 · 1990')
+ if(all)panel.querySelector('p').append(document.createElement('br'),'7 · Atölye    8 · Revir    9 · Pompa')
  const visit=n=>{
+  vx=vz=bob=0;pitch=-.052
+  if(entries[n]){[x,z,yaw]=entries[n];return}
   const room=ROOMS['B'+n]
   yaw=room.rot+(room.era===1990?Math.PI/2:0)
   x=(room.x[0]+room.x[1])/2+3.1*Math.sin(yaw)
   z=(room.z[0]+room.z[1])/2+3.1*Math.cos(yaw)
-  vx=vz=bob=0;pitch=-.052
  }
- visit(1)
+ visit(all?7:1)
  window.addEventListener('keydown',ev=>{
-  if(!ev.repeat&&/^Digit[1-6]$/.test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended)visit(ev.code.at(-1))
+  if(!ev.repeat&&(all?/^Digit[1-9]$/:/^Digit[1-6]$/).test(ev.code)&&!puzzle.lock.active&&!held.holding&&!ended)visit(ev.code.at(-1))
  })
 }
 // Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri

@@ -52,12 +52,29 @@ export function puzzles(g){
   }})
  }
  // Atölyedeki alet kutusu: üzerinde yazı yok, önünde dört kadran.
+ const kit=layout.service
+ Object.assign(olive,{map:kit.paint.map,normalMap:kit.patina.normalMap,normalScale:new T.Vector2(.14,.14)})
+ olive.color.setHex(0x968553)
  const box=new T.Group();box.position.set(10.45,.9,-8.9);scene.add(box)
  for(const [w,h,d,x,y,z] of [[.5,.012,.6,0,.006,0],[.012,.2,.6,-.244,.1,0],[.012,.2,.6,.244,.1,0],[.5,.2,.012,0,.1,-.294],[.5,.2,.012,0,.1,.294]])mesh(new T.BoxGeometry(w,h,d),olive,x,y,z,box)
  const lid=new T.Group();lid.position.set(.25,.2,0);box.add(lid)
  const stencil=canvas(256,320,(c,w,h)=>{c.fillStyle='#3f4a2c';c.fillRect(0,0,w,h);c.fillStyle='#b9b291';c.textAlign='center';c.font='bold 34px Arial';c.fillText('BAHÇE',w/2,150);c.fillText('BAKIM',w/2,192)})
  stencil.center.set(.5,.5);stencil.rotation=-Math.PI/2
  const lidMesh=mesh(new T.BoxGeometry(.52,.025,.62),[olive,olive,mat(0xffffff,.6,{map:stencil}),olive,olive,olive],-.25,.012,0,lid)
+ const cap=(w,h,d,x,y,z,m,parent=box)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent)
+ for(const s of [-1,1]){
+  cap(.514,.019,.032,0,.02,s*.29,kit.iron)
+  cap(.516,.014,.028,-.25,.024,s*.293,kit.gold,lid)
+  cap(.032,.012,.618,-.25+s*.234,.027,0,kit.gold,lid)
+  for(const t of [-1,1]){
+   cap(.033,.193,.031,s*.241,.102,t*.288,kit.iron)
+   for(const y of [.04,.166])mesh(new T.SphereGeometry(.007,10,8),kit.gold,s*.259,y,t*.288,box)
+  }
+  cap(.047,.013,.051,-.106,.032,s*.114,kit.iron,lid)
+ }
+ lid.add(tube([[-.105,.032,-.114],[-.105,.081,-.1],[-.105,.081,.1],[-.105,.032,.114]],.013,kit.nickel))
+ cap(.018,.022,.558,-.255,.178,0,kit.gold)
+ cap(.018,.021,.558,-.255,.022,0,kit.gold)
  const shears=new T.Group();shears.position.set(0,.07,0);shears.rotation.y=.4;box.add(shears)
  for(const k of [-1,1]){
   mesh(new T.BoxGeometry(.24,.012,.022),metal,.08,0,k*.012,shears).rotation.y=k*.12
@@ -75,6 +92,11 @@ export function puzzles(g){
   const drum=mesh(new T.CylinderGeometry(.045,.045,.085,10).rotateX(Math.PI/2),mat(c.rim,c.rough,{metalness:c.metal}),-.275,.1,z,box)
   for(const k of [-1,1])mesh(new T.BoxGeometry(.03,.11,.008),mat(c.rim,c.rough,{metalness:c.metal}),-.262,.1,z+k*.049,box)
   const win=mesh(new T.PlaneGeometry(.042,.052).rotateY(-Math.PI/2),new T.MeshStandardMaterial({map:digits[0],roughness:.5}),-.322,.1,z,box)
+  for(const s of [-1,1]){
+   cap(.008,.067,.005,-.322,.1,z+s*.026,kit.iron)
+   cap(.008,.006,.048,-.322,.1+s*.031,z,kit.gold)
+   for(let j=-3;j<=3;j++)cap(.003,.002,.019,-.32+Math.abs(j)*.002,.1+j*.008,z+s*.034,kit.iron)
+  }
   win.castShadow=false;drums.push(drum)
   act.add({targets:[drum,win],enabled:()=>!state.pins,label:()=>'Çevir',use(){
    state.code[i]=(state.code[i]+1)%10;win.material.map=digits[state.code[i]];drum.userData.turn=(drum.userData.turn||0)+1;sfx('button')
@@ -90,14 +112,22 @@ export function puzzles(g){
  // ── Pim 2 · Su ─────────────────────────────────────────────────────────────────
  // C: besleme çarkı ve onu tutan ince bağ
  const wheel=new T.Group();wheel.position.set(10.9,1.4,-11.5);scene.add(wheel)
- mesh(new T.TorusGeometry(.22,.03,8,28).rotateY(Math.PI/2),metal,0,0,0,wheel)
- for(let i=0;i<3;i++)mesh(new T.BoxGeometry(.02,.42,.025),metal,0,0,0,wheel).rotation.x=i*Math.PI/3
+ mesh(new T.TorusGeometry(.22,.028,12,48).rotateY(Math.PI/2),kit.red,0,0,0,wheel)
+ for(let i=0;i<3;i++)cap(.029,.422,.026,0,0,0,kit.red,wheel).rotation.x=i*Math.PI/3
+ mesh(new T.CylinderGeometry(.056,.056,.091,8).rotateZ(Math.PI/2),kit.gold,0,0,0,wheel)
+ mesh(new T.CylinderGeometry(.022,.022,.021,6).rotateZ(Math.PI/2),kit.iron,-.052,0,0,wheel)
  const tie=new T.Group();scene.add(tie)
- for(let i=0;i<5;i++){
-  const a=i*1.3,c=new T.Mesh(new T.TorusGeometry(.06+i*.012,.012,6,14),vineMat)
-  c.position.set(10.86,1.4+Math.sin(a)*.17,-11.5+Math.cos(a)*.17);c.rotation.set(a,Math.PI/2,0);tie.add(c)
+ const fiber=kit.steel(0xaea362,.91,0)
+ for(let i=0;i<3;i++){
+  const pts=Array.from({length:57},(_,j)=>{
+   const t=j/56,a=t*18.84+i*2.094
+   return [10.9+.054*Math.sin(a),1.4+.22*Math.cos(t*2.35-.94)+.05*Math.cos(a),-11.5+.218*Math.sin(t*2.35-.94)]
+  })
+  tie.add(tube(pts,i?.005:.011,i?fiber:vineMat))
  }
- tie.add(tube([[10.97,.0,-11.2],[10.95,.6,-11.3],[10.9,1.1,-11.4],[10.88,1.5,-11.62],[10.92,1.9,-11.5],[10.97,2.3,-11.3]],.014,vineMat))
+ tie.add(tube([[10.93,0,-11.2],[10.86,.56,-11.47],[10.89,1.1,-11.72],[10.837,1.46,-11.64],[10.83,1.65,-11.434],[10.91,1.846,-11.51],[10.938,2.3,-11.33]],.017,vineMat))
+ kit.start(()=>kit.vine(10.884,2.13,-11.349,-.085,-1.305,-.428,.012))
+ kit.flush('Kesilen bağ',tie)
  // Teker ortası boş: ışın kaçmasın diye görünmez bir disk hedef olur.
  const disc=(r,parent,rot)=>{const d=new T.Mesh(new T.CircleGeometry(r,16),new T.MeshBasicMaterial({side:T.DoubleSide}));d.visible=false;if(rot)d.rotation.y=rot;parent.add(d);return d}
  const feed=motion({speed:.9,move:e=>{wheel.rotation.x=-e*Math.PI*2.5}})
@@ -123,20 +153,34 @@ export function puzzles(g){
   c.strokeStyle='#7fa59a';c.beginPath();c.moveTo(130,140);c.lineTo(350,140);c.moveTo(240,140);c.lineTo(240,230);c.stroke()
   node(76,140,'BESLEME');node(404,140,'SERA');node(240,250,'TAHLİYE')
   c.fillStyle='#7fa59a';for(const x of [170,300]){c.beginPath();c.moveTo(x,130);c.lineTo(x+16,140);c.lineTo(x,150);c.fill()}
- })}),6.6,1.55,-19.83)
+ })}),5.902,1.55,-19.83)
  plate.castShadow=false
  const gauge=new T.Group();gauge.position.set(8.2,1.55,-19.82);scene.add(gauge)
  mesh(new T.CylinderGeometry(.16,.16,.05,28).rotateX(Math.PI/2),brass,0,0,0,gauge)
- mesh(new T.CircleGeometry(.14,28),mat(0xffffff,.5,{map:canvas(128,128,(c)=>{
-  c.fillStyle='#e8e2cf';c.fillRect(0,0,128,128);c.strokeStyle='#222';c.lineWidth=3
-  for(let i=0;i<=10;i++){const a=Math.PI*(.75+i*.15);c.beginPath();c.moveTo(64+Math.cos(a)*44,64+Math.sin(a)*44);c.lineTo(64+Math.cos(a)*54,64+Math.sin(a)*54);c.stroke()}
-  c.fillStyle='#a33';c.font='bold 14px Arial';c.fillText('0',22,104);c.fillText('BAR',50,98)
+ mesh(new T.CircleGeometry(.14,28),mat(0xffffff,.5,{map:canvas(512,512,c=>{
+  c.translate(256,256)
+  const gradient=c.createRadialGradient(0,0,118,0,0,255)
+  gradient.addColorStop(0,'#e3d6b3');gradient.addColorStop(1,'#92774e')
+  c.fillStyle=gradient;c.fillRect(-256,-256,512,512)
+  c.textAlign='center';c.textBaseline='middle';c.font='bold 38px Georgia'
+  for(let i=0;i<=60;i++){
+   const a=Math.PI*(.75+i*.025)
+   c.fillStyle=i>=50?'#881e10':'#251d13'
+   if(i%10===0)c.fillText(i/10,151*Math.cos(a),151*Math.sin(a))
+   c.save();c.rotate(a);c.fillRect(i%5?197:181,-3,i%5?17:33,i%5?4:7);c.restore()
+  }
+  c.font='bold 27px Georgia';c.fillText('BAR',0,128)
+  c.font='16px Georgia';c.fillText('İ S T A N B U L',0,168)
  })}),0,0,.027,gauge)
+ mesh(new T.TorusGeometry(.144,.009,12,52),kit.nickel,0,0,.031,gauge)
+ mesh(new T.CylinderGeometry(.015,.015,.018,16).rotateX(Math.PI/2),kit.iron,0,0,.04,gauge)
  const needle=mesh(new T.BoxGeometry(.11,.008,.004).translate(.045,0,0),mat(0x9a1c14,.5),0,0,.032,gauge)
  const water=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d');x.fillStyle='#5d8f96';x.fillRect(0,0,16,64);x.fillStyle='#bfe3e6';for(let i=0;i<64;i+=16)x.fillRect(0,i,16,6);return c})())
  water.wrapS=water.wrapT=T.RepeatWrapping;water.repeat.set(1,10)
  mesh(new T.CylinderGeometry(.045,.045,4.5,10).rotateX(Math.PI/2),mat(0xffffff,.2,{map:water,transparent:true,opacity:.75}),10.85,2.4,-16.3).castShadow=false
- const drainWheel=mesh(new T.TorusGeometry(.16,.03,8,24),metal,9.2,1.5,-19.8)
+ const drainWheel=mesh(new T.TorusGeometry(.16,.023,12,48),layout.service.red,9.2,1.5,-19.715)
+ for(let i=0;i<3;i++)mesh(new T.BoxGeometry(.307,.021,.023),layout.service.red,0,0,0,drainWheel).rotation.z=i*Math.PI/3
+ mesh(new T.CylinderGeometry(.042,.042,.12,8).rotateX(Math.PI/2),brass,0,0,-.015,drainWheel)
  const spray=new T.Mesh(new T.ConeGeometry(.16,.55,14,1,true).rotateX(-Math.PI/2).translate(0,0,.3),new T.MeshBasicMaterial({color:0xcfe6ea,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}))
  spray.position.set(9.2,1.5,-19.8);scene.add(spray)
  const drain=motion({speed:1.1,move:e=>{drainWheel.rotation.z=e*Math.PI*2}})

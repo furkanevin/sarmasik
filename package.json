@@ -8,6 +8,7 @@
     "test:asi": "node tests/asi-kilidi.mjs",
     "test:salon": "node tests/salon.mjs",
     "test:donem": "node tests/donem.mjs",
+    "test:odalar": "node tests/odalar.mjs",
     "dev": "vite --host 127.0.0.1 --port 5386",
     "build": "vite build",
     "portable": "vite build && node portable.mjs"
