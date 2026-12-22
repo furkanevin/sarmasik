@@ -1,3 +1,5 @@
+import {distanceToStrike} from './basibos-gait.js'
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createBasibos} from './basibos.js'
@@ -9,6 +11,12 @@ renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color(0x141c1e)
 scene.fog=new T.FogExp2(0x141c1e,.086)
+const environment=new RoomEnvironment()
+const pmrem=new T.PMREMGenerator(renderer)
+scene.environment=pmrem.fromScene(environment,.04).texture
+scene.environmentIntensity=.34
+environment.dispose()
+pmrem.dispose()
 const controls=new OrbitControls(camera,renderer.domElement)
 controls.minDistance=.22
 controls.maxDistance=7
@@ -49,11 +57,6 @@ scene.add(actor.root)
 const head=actor.root.getObjectByName('Head')
 const approach=1.1,duration=approach+2
 let slow=false
-function distanceToStrike(t){
- // Koşudan son adıma geçişte ileri hızı yumuşak biçimde sıfırla.
- const u=T.MathUtils.clamp((t-.31)/.33,0,1)
- return 3.45*(Math.max(0,.31-t)+.33*(.5-u+u**3-.5*u**4))
-}
 let chase=null
 // Yakın temas gölgesi, ayak havadayken sönümlenir.
 const pads=actor.feet.map(()=>{
@@ -120,9 +123,9 @@ renderer.setAnimationLoop(now=>{
  keyLight.position.z=z+3
  keyLight.target.position.z=z
  for(const [i,pad] of pads.entries()){
-  const p=actor.feet[i].position
-  pad.position.set(p.x*.00185,.001,z+(p.z+38)*.00185)
-  pad.material.uniforms.strength.value=.72*Math.exp(-(p.y-74)*.025)
+  const {position:p,air,shadowZ}=actor.feet[i]
+  pad.position.set(p.x*.00185,.001,z+shadowZ*.00185)
+  pad.material.uniforms.strength.value=.72*Math.exp(-air*.025)
  }
  last=now
  controls.update()

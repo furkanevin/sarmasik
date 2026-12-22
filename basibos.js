@@ -22,14 +22,17 @@ export async function createBasibos(){
  atlas.colorSpace=T.SRGBColorSpace
  atlas.anisotropy=8
  // Silindirik malzeme katmanı, ön/arka izdüşümün yanlarda uzamasını önler.
- const details=[],tints=[]
+ const details=[],tints=[],finish=[]
+ let shirt=false
  for(const material of materials){
   material.onBeforeCompile=shader=>{
    shader.uniforms.fabric={value:atlas}
-   shader.vertexShader='attribute vec3 detail, tint; varying vec3 vDetail, vTint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-    '#include <begin_vertex>\n vDetail=detail; vTint=tint;')
-   shader.fragmentShader='uniform sampler2D fabric; varying vec3 vDetail, vTint;\n'+shader.fragmentShader.replace('#include <map_fragment>',
-    '#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(fabric,vDetail.xy).rgb*vTint,vDetail.z);')
+   shader.vertexShader='attribute vec3 detail, tint; attribute float grain; varying float surfaceGrain; varying vec3 vDetail, vTint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n vDetail=detail; vTint=tint;surfaceGrain=grain;')
+   shader.fragmentShader='uniform sampler2D fabric; varying float surfaceGrain; varying vec3 vDetail, vTint;\n'+shader.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n if(surfaceGrain>1.5 && vMapUv.x>455./1536. && vMapUv.x<506./1536. && vMapUv.y<1.-228./1024. && vMapUv.y>1.-270./1024.) diffuseColor.rgb=texture2D(map,vec2(826./1536.-vMapUv.x,vMapUv.y)).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(fabric,vDetail.xy).rgb*vTint,vDetail.z);')
+    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      roughnessFactor=fract(surfaceGrain)>.81 ? .9 : clamp(fract(surfaceGrain)+(0.11-diffuseColor.g)*.24,.26,.94);`)
   }
  }
  const root=new T.Group(), rig=new T.Group(), bones=[]
@@ -56,14 +59,15 @@ export async function createBasibos(){
  function surface(n,m,fn,material=0){
   const start=indices.length,base=pos.length/3
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-   const [x,y,z,u,v,a,b=a,w=0,c=a,q=0]=fn(i/n,j/m)
+   const [x,y,z,u,v,a,b=a,w=0,c=a,q=0,d=a,l=0]=fn(i/n,j/m)
    const [tile=0,amount=0,texY=0,tint=[1,1,1],texX=i/n]=layer?.(x,y,z,i/n,j/m)||[]
    details.push((tile%3+.035+.93*clamp(texX))/3,1-(Math.floor(tile/3)+.035+.93*clamp(texY))/3,clamp(amount))
+   finish.push(shirt?1.85:material===1?.61:[.88,.9,.36,.62,.63,.54,.57][tile]??.78)
    tints.push(...tint)
    pos.push(x,1010-y,z)
    uv.push(u/(material?1254:1536),1-v/(material?1254:1024))
-   skin.push(a.userData.index,b.userData.index,c.userData.index,0)
-   weights.push(1-w-q,w,q,0)
+   skin.push(a.userData.index,b.userData.index,c.userData.index,d.userData.index)
+   weights.push(1-w-q-l,w,q,l)
    const k=base+j*(n+1)+i
    if(i&&j)indices.push(k-n-2,k-1,k,k-n-2,k,k-n-1)
   }
@@ -101,6 +105,7 @@ export async function createBasibos(){
  const tone=(r,g=r,b=r)=>[r,g,b]
  const torso=y=>y<274?[chest,neck,smooth((183-y)/52)]:y<378?
   [chest,spine,smooth((y-274)/88)]:[spine,hips,smooth((y-378)/80)]
+ shirt=true
  shell([[92,2,3,0,20],[110,35,40,0,16],[134,40,46,0,14],[143,39,45,0,12],[151,48,49,0,6],
   [167,97,66,0,3],[188,124,71,0,0],[217,127,79,0,3],[252,117,84,0,6],
   [288,106,80,0,6],[312,103,77,0,6],[347,108,84,0,5],[359,104,83,0,3],
@@ -113,15 +118,34 @@ export async function createBasibos(){
  },40,3,false,(x,y,z,c)=>{
   if(y<149)return [4,1,(y-95)/64,tone(.52,.44,.39)]
   const edge=max(sideFade(c),smooth((abs(x)-27)/20)*smooth((196-y)/33))
-  return [0,max(edge,smooth((y-488)/17)),(y-150)/365,tone(1.45,1.13,.97)]
+  return [0,max(edge,smooth((y-488)/17)),(y-150)/365,tone(1.23,.96,.82)]
  })
+ shirt=false
  // Kalın, kalkık iş ceketi yakası.
  shell([[123,42,48,0,10],[125,48,53,0,10],[137,51,55,0,9],[154,62,58,0,6],[163,69,62,0,6]],
   (x,y,z,h,c,r,dir)=>{
-   const v=y+max(0,c)**2*44
-   return [x,v,z-max(c,0)**3*22,dir>0?413+x:1119-x,dir>0?v:y,...torso(v)]
+   const v=y+max(0,c)**2*49
+   return [x*1.09,v,z-max(c,0)**3*17,dir>0?413+x:1119-x,dir>0?v:y,...torso(v)]
   },40,3,false,(x,y,z,c,t)=>[0,.94,t,tone(1.15,.95,.85)])
 
+ // Yakanın öne katlanan iki kanadı.
+ for(const side of [-1,1]){
+  layer=(x,y,z,u,t)=>[0,.67,t,tone(1.32,1.1,.97),u]
+  surface(12,14,(u,t)=>{
+   const w=side===1?u:1-u
+   const y=149+t*(38+15*w)
+   const x=side*(33+19*w+t*(1+21*w))
+   const z=46+30*t-15*w+7*sin(PI*w)+5*sin(PI*t)
+   return [x,y,z,413+x,153+43*t,...torso(y)]
+  })
+  layer=null
+ }
+ // Fotoğraf üst kenarı göğüsten ayrılır, alt kenar cebin altında biter.
+ surface(14,10,(u,t)=>{
+  const x=40+58*u-2*t,y=224+41*t+4*u
+  const z=6+84*sqrt(1-(x/118)**2)+7*(1-t)+1.6*sin(PI*u)+.5
+  return [x,y,z,457+47*u,230+36*t+3*u,chest]
+ })
  // Yüz kesitleri ve kaş, göz çukuru, elmacık, burun, dudak kabartıları.
  const skull=[[9,.2,1,0,20],[12,20,24,0,20],[18,33,40,0,18],[27,42,53,0,18],
   [39,48,61,0,17],[55,51,65,0,17],[69,50,66,0,17],[80,48,65,0,17],
@@ -137,10 +161,10 @@ export async function createBasibos(){
   if(dir<0)return [x,y,z,1119-x*.97,min(125,y+1),head]
   return [x,y,z+relief(x,y)*smooth(c*2),627+x*7.35,13+(y-9)*8.03,head]
  },80,8,true,(x,y,z,c,t)=>{
-  const scalp=smooth((95-y)/26)*smooth((.45-c)/.5)
+  const scalp=max(smooth((46-y)/20),smooth((111-y)/28)*smooth((.72-c)/.52))
   const beard=smooth((y-93)/24)
-  const value=.76-.64*scalp-.48*beard
-  return [4,c<0?max(sideFade(c),smooth((y-103)/21)):sideFade(c),t,tone(value,value*.86,value*.75)]
+  const value=(.76-.48*beard)*(1-.91*scalp)
+  return [4,c<0?1:max(sideFade(c),scalp),t,tone(value,value*.86,value*.75)]
  })
  for(const s of [-1,1]){
   shell([[66,1,1,49,17],[69,10,6,53,18],[76,12,8,53,19],[89,11,8,51,19],
@@ -154,9 +178,11 @@ export async function createBasibos(){
   const side=s<0?'R':'L'
   const thigh=joint(hips,'Thigh.'+side,55*s,479),shin=joint(thigh,'Shin.'+side,55*s,706,0)
   const ankle=joint(shin,'Foot.'+side,55*s,936)
-  const arm=joint(chest,'Arm.'+side,119*s,211),elbow=joint(arm,'Forearm.'+side,119*s,368)
+  const toe=joint(ankle,'Toe.'+side,55*s,1010,66)
+  const clavicle=joint(chest,'Clavicle.'+side,49*s,191)
+  const arm=joint(clavicle,'Arm.'+side,119*s,211),elbow=joint(arm,'Forearm.'+side,119*s,368)
   const hand=joint(elbow,'Hand.'+side,119*s,512)
-  limbs.push({s,thigh,shin,ankle,arm,elbow,hand})
+  limbs.push({s,thigh,shin,ankle,toe,clavicle,arm,elbow,hand})
   shell([[430,8,10],[453,45,57],[487,55,66],[523,56,66],[590,54,64],
    [630,49,55],[667,47,51],[690,51,56],[702,49,55],[714,45,48],
    [731,50,52],[739,45,47],[755,51,54],[765,52,52],[778,46,46],[786,32,37],[793,1,2]],
@@ -171,7 +197,10 @@ export async function createBasibos(){
    [985,38,83,0,39],[994,38,83,0,39],[996,40,85,0,39],[1007,40,85,0,39],
    [1010,37,82,0,39],[1010,1,1,0,39]],(x,y,z,h,c,r,dir)=>{
     const center=87+clamp((y-783)/206)*(dir>0?18:12)
-    return [s*55+x,y,z,(dir>0?413:1119)+dir*(s*center+h*r*.73),max(784,min(1005,y)),shin,ankle,smooth((y-904)/54)]
+    const shrink=smooth((y-910)/74)
+    const depth=z*(1-.14*shrink)
+    const tip=depth>66?toe:ankle
+    return [s*55+x*(1-.1*shrink),y,depth,(dir>0?413:1119)+dir*(s*center+h*r*.73),max(784,min(1005,y)),shin,tip,smooth((y-904)/54)]
    },32,3,false,(x,y,z,c,t)=>[2,max(sideFade(c),.33),t,tone(.8)])
   // Kollar aşağıda bağlanır, atlas üzerindeki A duruşuna geri yansıtılır.
   shell([[176,0,0],[178,16,19],[184,27,31],[199,39,44],[224,42,50],[255,38,45],[282,36,40],
@@ -182,11 +211,11 @@ export async function createBasibos(){
     const v=207+d*.818-s*h*r*.41
     const center=v<330?106+(v-207)*.59:179+(v-330)*.64
     const u=(dir>0?413:1119)+dir*s*(center+s*h*r*.66)
-    return [119*s+x-8*s*(1-smooth((y-171)/49)),y,z,y>328&&y<362?588+24*h:u,y>328&&y<362?343-h*15-(y-346)*.44:v,...(y<250?[chest,arm,smooth((y-166)/66)]:
-     y<462?[arm,elbow,smooth((y-337)/59)]:[elbow,hand,smooth((y-487)/32)])]
+    return [119*s+x-8*s*(1-smooth((y-171)/49)),y-9*smooth((y-310)/20)*(1-smooth((y-361)/26)),z,y>328&&y<362?588+24*h:u,y>328&&y<362?343-h*15-(y-346)*.44:v,...(y<250?[clavicle,arm,smooth((y-184)/62)]:
+     y<462?[arm,elbow,smooth((y-357)/38)]:[elbow,hand,smooth((y-487)/32)])]
    },32,3,false,(x,y,z,c,t,u,dir)=>{
     if(y>328&&y<362)return [6,.62,(y-328)/34,tone(1.3,1.75,2.4)]
-    if(y<=328)return [0,max(sideFade(c),.36),(y-170)/190,tone(1.37,1.04,.87)]
+    if(y<=328)return [0,max(sideFade(c),.36),(y-170)/190,tone(1.16,.88,.74)]
     return [3,1,(y-361)/160,tone(.86,.8,.72),.5*u+(s===dir?0:.5)]
    })
   if(s<0)shell([[474,22,24],[476,24,26],[480,24,26],[482,22,24],[500,21,22],[508,19,21],[514,18,19]],
@@ -198,15 +227,18 @@ export async function createBasibos(){
 
 
  const flaps=limbs.map(({s})=>joint(hips,'Apron'+s,s*55,470,25))
+ const hems=flaps.map((p,i)=>joint(p,'Hem.'+i,i?55:-55,512,99))
  function cloth(h,t){
-  const swing=smooth(t/.52),right=smooth(.5+h*.86)
+  const swing=smooth(t/.52),right=smooth(.5+h*.7)
+  const fold=smooth((t-.53)/.36)
+  if(fold>0)return [flaps[0],flaps[1],right*(1-fold),hems[0],(1-right)*fold,hems[1],right*fold]
   return [hips,flaps[0],swing*(1-right),flaps[1],swing*right]
  }
  function apron(h,t){
   const wrap=smooth(t/.41)
   const width=99+33*wrap+12*t
   const z=(81+25*wrap+21*t)*sqrt(max(0,1-h*h))+
-    t*(5*sin(h*16)+4*cos(21*h))-wrap*abs(h)**12*35
+    t*(7*sin(h*16+t)+5*cos(21*h)+3*cos(36*h+t))-wrap*abs(h)**12*35
   return [width*h,z]
  }
  layer=(x,y,z,u,t)=>[6,.24+.65*smooth((abs(u-.5)-.33)/.17),t,tone(.55,.65,.75),u]
@@ -226,6 +258,7 @@ export async function createBasibos(){
    return [x,y,z,462+s*3,237+t*12,...cloth(h,f)]
   })
  }
+ geometry.setAttribute('grain',new T.Float32BufferAttribute(finish,1))
  geometry.setAttribute('detail',new T.Float32BufferAttribute(details,3))
  geometry.setAttribute('tint',new T.Float32BufferAttribute(tints,3))
  geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
@@ -267,7 +300,7 @@ export async function createBasibos(){
   return new T.MeshStandardMaterial({map,color:tint,metalness,roughness})
  }
  const leather=swatch(5,0xffffff),skinMat=swatch(4,0xe6d9d0),wood=swatch(8,0xffffff)
- const steel=swatch(7,0xdce3e4,.42,.43),brass=mat(0xb07a3d,.63,.39)
+ const steel=swatch(7,0xf6f5ed,.58,.33),brass=mat(0xb07a3d,.63,.39)
  const nail=mat(0x986547,.03,.53)
  function piece(parent,geo,material,x=0,y=0,z=0){
   const obj=new T.Mesh(geo,material)
@@ -301,11 +334,20 @@ export async function createBasibos(){
    plate.scale.set(1,r*.83,r*.57)
   }
  }
- for(const {s,hand} of limbs){
+ for(const limb of limbs){
+  const {s,hand}=limb
+  limb.digits=[]
   const glove=s<0
   for(let i=0;i<4;i++){
    const z=19-i*12.6,l=[43,48,43,34][i],spread=(1.4-i)*6
-   digit(hand,glove?[[-9,-29,z],[-14,-49,z],[-8,-62,z],[8,-64,z],[19,-55,z],[19,-43,z]]:
+   const knuckle=new T.Group()
+   knuckle.position.set(glove?-9:6,-29,z)
+   hand.add(knuckle)
+   limb.digits.push(knuckle)
+   const mount=new T.Group()
+   mount.position.copy(knuckle.position).negate()
+   knuckle.add(mount)
+   digit(mount,glove?[[-9,-29,z],[-14,-49,z],[-8,-62,z],[8,-64,z],[19,-55,z],[19,-43,z]]:
     [[6,-28,z],[9,-43,z],[8,-36-l*.54,z+spread*.6],
      [3,-36-l*.82,z+spread],[-6,-34-l,z+spread*1.14]],7.3-i*.36,glove)
   }
@@ -328,9 +370,19 @@ export async function createBasibos(){
  const hook=piece(weapon,blade,steel,1)
  hook.name='Billhook'
  hook.rotation.y=-PI/2
+ // Bileme izi, ana çelik yüzeyden daha dar ve parlaktır.
+ const bevel=new T.Shape()
+ bevel.moveTo(81,-10)
+ bevel.bezierCurveTo(125,4,190,-4,219,-74)
+ bevel.bezierCurveTo(191,2,125,9,81,-7)
+ const bevelGeo=new T.ShapeGeometry(bevel,30)
+ const groundSteel=mat(0xc1cdd0,.58,.23)
+ groundSteel.side=T.DoubleSide
+ groundSteel.emissive.setHex(0x292b2b)
+ for(const z of [-1.24,3.24])piece(hook,bevelGeo,groundSteel,0,0,z)
  const keys=new T.Group()
- hips.add(keys);keys.position.set(78,73,69)
- const strap=new T.CatmullRomCurve3([V(68,92,52),V(72,90,66),V(75,84,73),V(78,80,65)])
+ hips.add(keys);keys.name="Keys";keys.position.set(111,80,68)
+ const strap=new T.CatmullRomCurve3([V(68,92,52),V(92,94,64),V(108,89,75),V(111,80,65)])
  piece(hips,new T.TubeGeometry(strap,12,4,10),leather)
  piece(keys,new T.TorusGeometry(15,2,8,24),brass)
  for(let i=-1;i<=1;i++){
@@ -342,18 +394,37 @@ export async function createBasibos(){
  }
  // İnce saç tutamları kafatası yüzeyini izler.
  const strands=[]
- for(let i=0;i<460;i++){
+ for(let i=0;i<1080;i++){
   const side=i%2===0?1:-1
-  const az=i<174?.22+1.76*sin(i*52)**2:1.48+.36*sin(i*43)
-  const end=22+56*smooth((az-.22)/1.25)+6*sin(i*73)
+  const az=i>=460?1.5+1.65*((i*.618034)%1):i<174?.22+1.76*sin(i*52)**2:1.48+.36*sin(i*43)
+  const end=i>=460?88+20*(-cos(az))+9*sin(i*73):22+56*smooth((az-.22)/1.25)+6*sin(i*73)
   let last
   for(let j=0;j<=27;j++){
    const t=j/27,y=10+(end-10)*t
    const k=skull.findIndex(row=>row[0]>=y)
    const [,r,d,,center]=section(skull,(k-1+(y-skull[k-1][0])/(skull[k][0]-skull[k-1][0]))/(skull.length-1))
-   const angle=i>=174?side*(az+.1*cos(5*t)+.47*(1-t)):side*az*(.48+.52*t)+(.34+.37*sin(i*43))*(1-t)+.19*sin(6*t)
+   const angle=i>=460?side*(az+.11*sin(t*5+i*.03)+.38*(1-t)):i>=174?side*(az+.1*cos(5*t)+.47*(1-t)):side*az*(.48+.52*t)+(.34+.37*sin(i*43))*(1-t)+.19*sin(6*t)
    const extra=.22+1.48*sin(t*PI)*(1+.54*sin(i))
    const point=[(r+extra)*sin(angle),118-y,center-28+(d+extra)*cos(angle)]
+   if(last)strands.push(...last,...point)
+   last=point
+  }
+ }
+ // Tepeyi tek noktada toplanmayan, şakaktan şakağa taranan tellerle kapat.
+ for(let i=0;i<315;i++){
+  const rand=sin(i*17.312)*.5+.5
+  const arc=-.7+1.3*((i*.61803399)%1)
+  let last
+  for(let j=0;j<=42;j++){
+   const t=j/42
+   const a=.91+.32*rand-t*(2.27+.29*rand+.13*cos(i))
+   const b=arc+.16*sin(PI*t)+.042*cos(8*t+i*.7)
+   const y=9+58*(1-cos(a)*cos(b))
+   const k=max(1,skull.findIndex(row=>row[0]>=y))
+   const [,r,d,,center]=section(skull,(k-1+(y-skull[k-1][0])/(skull[k][0]-skull[k-1][0]))/(skull.length-1))
+   const angle= Math.atan2(sin(a),cos(a)*sin(b))
+   const lift=sin(PI*t)*(.8+1.25*rand)
+   const point=[(r+lift)*sin(angle),118-y+lift,center-28+(d+lift)*cos(angle)]
    if(last)strands.push(...last,...point)
    last=point
   }
@@ -362,7 +433,7 @@ export async function createBasibos(){
  hair.setAttribute('position',new T.Float32BufferAttribute(strands,3))
  head.add(new T.LineSegments(hair,new T.LineBasicMaterial({color:0x20130d,transparent:true,opacity:.54})))
 
- const gait=locomotion({hips,spine,chest,neck,head,limbs,flaps,keys})
+ const gait=locomotion({hips,spine,chest,neck,head,limbs,flaps,hems,keys,weapon})
  function dispose(){
   const resources=new Set([body.skeleton,atlas])
   rig.traverse(obj=>{
