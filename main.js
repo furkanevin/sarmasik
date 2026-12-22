@@ -112,7 +112,7 @@ function loop(){
  if(impact)foot(vel,x< -2.15&&z<1.65&&z>-4.6,lastStep%2?1:-1)
  bob=damp(bob,vel/2,12,dt)
  }
- extras.update(active&&!ended?dt:0,x,z)
+ extras.update(active&&!ended?dt:0,x,z,comfort)
  if(active)echo.update(dt,x,z)
  const targetFov=inspecting?44:79
  if(Math.abs(cam.fov-targetFov)>.01){

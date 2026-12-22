@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {telephone} from './calls.js'
 import {ROOMS} from './layout.js'
+import {tape} from './tape.js'
 
 export function houseExtras({scene,act,proxy,layout,note,say,sfx,echo,enter}){
  const albums=[]
@@ -39,19 +40,22 @@ export function houseExtras({scene,act,proxy,layout,note,say,sfx,echo,enter}){
   if(tuned)tell('Makaradaki aynı beş nota. Sonunda biri “B yüzü” diye fısıldıyor.','tape')
   else sfx('button')
  })
- for(const id of ['B2','B6']){
-  const {tv,snow,archive}=devices[id],noise=tv.map
-  let channel=0
-  function play(){
-   channel=(channel+1)%3
-   tv.map=tv.emissiveMap=[noise,snow,archive][channel]
-   tv.emissiveIntensity=channel?.68:.98
-   tell(['Kaset bitti.','Karlı sokak. Pencerede tek bir ışık yanıyor.','Seranın eski kaydı. Bank hâlâ yerinde.'][channel],channel?'step':'line')
+ // Tek kaset iki ikiz odada da aynı görüntüyü verir; hangisinde durulduğunu konum söyler.
+ const kaset=tape({scene,layout,note,sfx,calls}),glow=devices.B2.glow,base=glow.clone()
+ function watch(dt,x,z,comfort){
+  let inside=false,u=0,v=0
+  for(const id of ['B2','B6']){
+   const r=ROOMS[id],a=x-(r.x[0]+r.x[1])/2,b=z-(r.z[0]+r.z[1])/2,c=Math.round(Math.cos(r.rot))
+   if(Math.abs(a)<4.6&&Math.abs(b)<4.2){inside=true;u=a*c;v=b*c}
   }
-  const label=()=>['Kaseti oynat','Kaydı ileri sar','Kaseti çıkar'][channel]
-  register(id,-2.945,.31,.24,.258,.207,.69,label,play)
-  register(id,-2.92,1.067,.24,.269,.64,.93,label,play)
-  register(id,-.437,.492,1.509,.193,.104,.305,label,play)
+  kaset.update(dt,inside,u,v,comfort)
+  glow.copy(base).multiplyScalar(kaset.glow)
+ }
+ for(const id of ['B2','B6']){
+  const {archive}=devices[id]
+  register(id,-2.945,.31,.24,.258,.207,.69,kaset.label,kaset.toggle)
+  register(id,-2.92,1.067,.24,.269,.64,.93,kaset.label,kaset.toggle)
+  register(id,-.437,.492,1.509,.193,.104,.305,kaset.remote,kaset.skip)
   const r=ROOMS[id],pivot=new T.Group(),book=new T.Group()
   book.rotation.y=r.rot-.276
   const center=new T.Vector3(.473,.495,1.474).applyAxisAngle(new T.Vector3(0,1,0),r.rot)
@@ -90,8 +94,8 @@ export function houseExtras({scene,act,proxy,layout,note,say,sfx,echo,enter}){
  register('D',-1.43,.888,-3.16,.613,.16,.354,'Şırıngayı kontrol et',()=>tell('Koruyucu kapak yerinde. Yaralanırsam geri gelmeliyim.','pick'))
  register('C',-1.38,1.616,3.55,1.51,1.05,.16,'Bakım afişini incele',()=>tell('Pompayı boşaltmadan önce atölyedeki beslemeyi kes.'))
  register('F',-1.6,1.02,-1.14,1.215,1.62,1.19,'Pompayı dinle',()=>tell('Borudaki ses duvarın arkasından, seradan geliyor.','drain'))
- return {calls,update(dt,x,z){
-  calls.update(dt)
+ return {calls,kaset,update(dt,x,z,comfort){
+  calls.update(dt);watch(dt,x,z,comfort)
   for(const a of albums){
    a.t=T.MathUtils.clamp(a.t+(a.open?dt:-dt)*1.63,0,1)
    a.pivot.rotation.z=2.96*a.t*a.t*(3-2*a.t)
