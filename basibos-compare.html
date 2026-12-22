@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Başıboş · Karşılaştırma</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101617;color:#eee4d1;font:14px system-ui;display:grid;height:100dvh;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{padding:15px 3vw;justify-content:space-between}
+header{border-bottom:1px solid #405053}footer{border-top:1px solid #405053}
+h1{font:27px Georgia;margin:0 15px 0 0}span{color:#d6b782}
+button{color:inherit;background:#1b2426;border:1px solid #495052;padding:8px 14px;border-radius:5px;font:inherit;cursor:pointer}
+button:hover,button.on{background:#dfbe86;color:#141715}
+main{position:relative;min-height:0;overflow:hidden}canvas{display:block}
+strong{position:absolute;top:15px;left:2vw;font-weight:500;pointer-events:none;letter-spacing:1px}
+strong+strong{left:52vw}
+main:after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #586261;pointer-events:none}
+input{accent-color:#dcbd84;flex:1;min-width:100px}small{color:#c0c7c3}output{font-variant-numeric:tabular-nums;min-width:56px}
+@media(max-width:800px){small{display:none}button{padding:6px 9px}header,footer{padding:8px}h1{font-size:21px}}
+</style>
+<header><h1><span>Sarmaşık</span> / Başıboş</h1>
+<nav id="modes"><button>Bekle</button><button class="on">Yürü</button><button>Koş</button><button>Hamle</button></nav>
+<nav id="views"><button class="on">Ön</button><button>Yan</button><button>Arka</button><button>Yüz</button></nav></header>
+<main><strong>01　Codex</strong><strong>02　Gemini Neon High</strong></main>
+<footer><button id="pause">Duraklat</button><button id="slow">Yavaş çekim</button><input aria-label="Hareketin zamanı" type="range" min="0" max="1000" value="0"><output>0,00 sn</output><small>Sürükle · Döndür　Tekerlek · Yaklaş</small></footer>
+<!--bundle--></html>
