@@ -4,6 +4,62 @@ const pi=Math.PI
 export function services(k,scene){
  const {start,flush,place,box,add,tube,round,cyl,torus,ball,block,lathe,contact,pipe,feet,shade,flue,poster,jar,sign,vine,point,
   iron,nickel,gold,red,ivory,dark,wood,trim,enamel,copper,cold,warm}=k
+ // Kalıntılar kapı eksenini kesmez. İki arabanın alt rafı ve kilitli tekerleri ortak.
+ function cart(x,z,angle,medical){
+  start(()=>place(x,z,angle,()=>{
+   const paint=medical?ivory:iron
+   block(0,0,1.02,.692);contact(0,0,1.58,1.12)
+   for(const a of [-1,1])for(const b of [-1,1]){
+    const u=a*.405,v=b*.231
+    cyl(nickel,u,.523,v,.017,.846)
+    ball(paint,u,.947,v,.02)
+    round(nickel,u,.12,v,.05,.078,.032,.008)
+    cyl(dark,u,.058,v,.055,.048,0,Math.PI/2)
+    cyl(nickel,u,.058,v,.021,.053,0,Math.PI/2)
+   }
+   for(const y of [.228,.829]){
+    round(paint,0,y,0,.864,.04,.524,.011)
+    for(const b of [-1,1]){
+     box(paint,0,y+.042,b*.249,.851,.05,.018)
+     box(paint,b*.42,y+.042,0,.016,.05,.513)
+    }
+   }
+   for(const s of [-1,1]){
+    tube(nickel,[[s*.402,.915,.229],[s*.469,1.021,.219],[s*.488,1.022,0],[s*.469,1.021,-.219],[s*.402,.915,-.229]],.013,24)
+    round(wood,.19*s,.329,-.02,.34,.15,.381,.011)
+    box(trim,.19*s,.393,-.02,.351,.039,.39)
+    box(ivory,.19*s,.331,.177,.124,.055,.006)
+   }
+   if(medical){
+    for(let j=0;j<4;j++)jar(-.31+j*.135,.85,-.139,.77+j*.06)
+    round(nickel,.224,.869,.018,.276,.027,.325,.011)
+    for(let i=0;i<3;i++){
+     cyl(ivory,.183+i*.043,.926,.016,.037,.121,0,pi/2)
+     torus(trim,.183+i*.043,.963,.016,.014,.002)
+    }
+    for(const s of [-1,1])tube(nickel,[[-.064,.872,.178],[-.135,.879,.153+s*.01],[-.32,.867,.075+s*.022]],.004)
+   }else{
+    // Taşınabilir kayıt cihazı, makaralar ve kadran.
+    round(wood,-.076,.912,-.023,.568,.124,.366,.012)
+    round(iron,-.076,.977,-.023,.539,.015,.352,.007)
+    for(const u of [-.21,.047]){
+     cyl(dark,u,.998,-.053,.11,.023)
+     cyl(nickel,u,1.013,-.053,.114,.008)
+     cyl(gold,u,1.022,-.053,.019,.026)
+     for(let j=0;j<3;j++){
+      const a=j*2*pi/3
+      cyl(iron,u+.066*Math.cos(a),1.018,-.053+.066*Math.sin(a),.03,.003)
+     }
+    }
+    for(let i=0;i<6;i++)round(i?ivory:red,-.264+i*.051,.995,.108,.044,.018,.061,.004)
+    cyl(gold,.134,.998,.111,.024,.042)
+    for(let i=0;i<5;i++)box(i===2?red:trim,.265+i*.022,.966,-.012,.019,.232,.19)
+   }
+  }))
+  flush(medical?'Pansuman arabası':'Kayıt arabası')
+ }
+ cart(-1.24,-8.37,-.18,false)
+ cart(6.43,-1.44,.32,true)
  const leaf=new T.Group()
  leaf.position.set(8.785,0,0);scene.add(leaf)
  // Atölyede el aletleri ve gölgeleri duvardaki gerçek askılarda.

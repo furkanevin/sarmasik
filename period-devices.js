@@ -145,7 +145,8 @@ export function television(k){
   p.setXYZ(i,u*.35*(1-.066*v**6),v*.255*(1-.077*u**6),.054*(1-.53*u*u-.42*v*v))
  }
  g.computeVertexNormals()
- add(g,k.mat(0x67869b,.29,{map:signal,emissiveMap:signal,emissive:0x96d4ff,emissiveIntensity:.98,envMap:k.patina.envMap,envMapIntensity:.56}),0,1.07,.267)
+ k.tv=k.mat(0x67869b,.29,{map:signal,emissiveMap:signal,emissive:0x96d4ff,emissiveIntensity:.98,envMap:k.patina.envMap,envMapIntensity:.56})
+ add(g,k.tv,0,1.07,.267)
  for(const s of [-1,1]){
   for(let i=0;i<50;i++)box(dark,s*.409,.899+.0068*i,.241,.043,.003,.004)
   tube(dark,[[.035*s,1.37,0],[.36*s,1.81,-.149]],.003)
@@ -236,7 +237,7 @@ export function workstation(k,{archive}){
  round(wood,0,.751,0,2.36,.058,.763,.013)
  box(steel,0,.755,.382,2.355,.015,.005)
  // Kayıt ekranında aynı seranın arşiv görüntüsü.
- const screen=art(archive,.62);screen.emissive.setHex(0xa1f4ed)
+ const screen=k.screen=art(archive,.62);screen.emissive.setHex(0xa1f4ed)
  const pixels=texture(512,512,c=>{
   c.clearRect(0,0,512,512)
   c.fillStyle='#00152758';for(let i=0;i<512;i+=4)c.fillRect(0,i,512,1)
@@ -244,7 +245,7 @@ export function workstation(k,{archive}){
   c.fillStyle='#cceadf';c.font='bold 22px monospace';c.fillText('KAMERA 03    /    SERA',23,488)
   c.fillStyle='#f27642';c.fillRect(476,470,15,15)
  })
- const overlay=new T.MeshBasicMaterial({map:pixels,transparent:true,depthWrite:false})
+ const overlay=k.overlay=new T.MeshBasicMaterial({map:pixels,transparent:true,depthWrite:false})
  for(let i=0;i<2;i++){
   place(i?.253:-.409,-.163,i?-.261:.208,()=>{
    round(black,0,.798,0,.24,.029,.193,.013)
@@ -294,11 +295,42 @@ export function workstation(k,{archive}){
  tube(dark,[[.385,.813,.178],[.426,.842,.193],[.469,.813,.178]],.0014)
  for(let i=0;i<3;i++)box(steel,.394,.832,.213+.006*i,.007,.001,.002)
  tube(black,[[.427,.813,.142],[.512,.792,-.024],[.758,.79,-.234],[.605,.786,-.396],[.639,.089,-.42],[.803,.047,-.225]],.003)
+ // Kauçuk kılıfın içinde çizik cam, krom çerçeve ve ayrı yan tuşlar.
  place(-.679,.214,.345,()=>{
-  round(steel,0,.79,0,.087,.014,.166,.006)
-  box(black,0,.798,0,.083,.003,.162)
-  box(accent,0,.8,-.001,.076,.002,.132)
-  torus(steel,0,.801,.072,.006,.0012)
+  contact(0,0,.147,.244,.781)
+  round(black,0,.788,0,.096,.015,.179,.0074)
+  round(steel,0,.793,0,.092,.008,.175,.0036)
+  round(dark,0,.796,0,.089,.006,.172,.003)
+  for(const z of [-.043,-.019])box(steel,-.048,.79,z,.002,.005,.019)
+  box(steel,.048,.79,-.035,.002,.005,.025)
+  for(let j=-4;j<=4;j++)ball(black,j*.0022,.7995,-.077,.00074)
+  ball(steel,.026,.799,-.077,.0031,.00054,.0031)
+  ball(black,.026,.7996,-.077,.0023,.00042,.0023)
+  torus(steel,0,.799,.076,.0068,.00066)
+  const incoming=texture(512,864,(c,w,h)=>{
+   const g=c.createLinearGradient(0,0,w,h)
+   g.addColorStop(0,'#123335');g.addColorStop(.65,'#0b1821');g.addColorStop(1,'#314741')
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+   c.fillStyle='#e6eee7';c.textAlign='center';c.font='25px Arial'
+   c.fillText('SERVİS YOK                              03:07',256,43)
+   c.font='28px Arial';c.fillText('GELEN ARAMA',256,161)
+   c.font='bold 73px Georgia';c.fillText('Ev',256,258)
+   c.font='31px Arial';c.fillText('Dahili   1957',256,316)
+   for(const s of [-1,1]){
+    c.save();c.translate(256+s*118,727);c.fillStyle=s>0?'#438956':'#973e33'
+    c.beginPath();c.arc(0,0,57,0,7);c.fill()
+    c.rotate(s>0?-.76:0);c.strokeStyle='#f0ebcf';c.lineCap='round';c.lineWidth=12
+    c.beginPath();c.moveTo(-26,8);c.quadraticCurveTo(0,-13,26,8);c.stroke()
+    for(const a of [-1,1]){c.beginPath();c.moveTo(a*25,6);c.lineTo(a*24,15);c.stroke()}
+    c.restore()
+   }
+   c.strokeStyle='#adc5bc75';c.lineWidth=1.2
+   for(let j=0;j<13;j++){
+    c.beginPath();c.moveTo(484,5);c.lineTo(456-j*6,18+j*7);c.lineTo(495-j*j*1.4,23+j*12);c.stroke()
+   }
+  })
+  k.phone=new T.MeshBasicMaterial({map:incoming})
+  add(new T.PlaneGeometry(.081,.137),k.phone,0,.7995,0,-pi/2)
  })
  for(let j=0;j<2;j++){
   round(dark,.84,.826+j*.074,-.082,.306,.072,.213,.013)
@@ -322,21 +354,50 @@ export function workstation(k,{archive}){
   add(new T.PlaneGeometry(.243,.196),face,x,y+.005,-.381+i*.005,0,0,.156*Math.sin(i))
   ball(accent,x,y+.104,-.371+i*.005,.012)
  }
- // Tekerlekli okuma koltuğu dışarı çekilmiş, orta geçiş açık.
- place(.972,.891,-.617,()=>{
-  contact(0,0,1.08,1.01)
+ // Döner koltuk. Eğri sırt kabuğu, çift dikişli döşeme ve amortisör.
+ place(.751,1.047,-.51,()=>{
+  block(0,0,.778,.76);contact(0,0,1.26,1.24)
+  const hide=k.fabric.clone(),seam=k.enamel(0x94725a,.05,.74)
+  hide.color.setHex(0x887268);hide.normalScale.set(.54,.54)
   for(let i=0;i<5;i++)place(0,0,i*2*pi/5,()=>{
-   tube(dark,[[0,.153,0],[0,.12,.183],[0,.079,.315]],.026)
-   ball(black,0,.05,.317,.035,.048,.047)
+   tube(steel,[[0,.166,0],[0,.139,.147],[0,.107,.292],[0,.088,.342]],.024)
+   tube(black,[[0,.167,0],[0,.14,.145],[0,.117,.311]],.016)
+   for(const a of [-1,1]){
+    add(new T.CylinderGeometry(.039,.039,.02,24),black,a*.016,.042,.35,0,0,pi/2)
+    add(new T.CylinderGeometry(.017,.017,.002,24),steel,a*.027,.042,.35,0,0,pi/2)
+   }
+   round(dark,0,.085,.337,.071,.029,.058,.012)
   })
-  k.lathe(steel,0,0,0,[[.041,.082],[.051,.202],[.026,.221],[.025,.409]])
-  round(black,0,.458,0,.557,.124,.498,.06)
-  round(accent,0,.79,.231,.535,.677,.123,.061,.153)
-  for(let j=-4;j<=4;j++)box(dark,.053*j,.808,.309,.014,.501,.013,0,0,.153)
-  for(const s of [-1,1]){
-   box(dark,s*.285,.546,0,.037,.31,.078)
-   round(black,s*.285,.706,0,.067,.054,.352,.02)
+  k.lathe(steel,0,0,0,[[.041,.083],[.054,.164],[.043,.184],[.043,.221],[.025,.222],[.025,.39]])
+  for(let i=0;i<7;i++)k.lathe(black,0,.219+.014*i,0,[[.042,0],[.049,.008],[.041,.014]])
+  round(black,0,.388,0,.531,.074,.475,.034)
+  tube(steel,[[0,.37,0],[.194,.362,0],[.297,.345,-.07]],.009)
+  round(dark,.302,.346,-.077,.076,.026,.056,.011)
+  round(hide,0,.468,-.012,.569,.146,.528,.072)
+  for(const a of [-1,1]){
+   tube(black,[[a*.155,.397,0],[a*.293,.431,0],[a*.325,.552,.031],[a*.309,.69,.032]],.024)
+   round(hide,a*.309,.709,-.011,.079,.068,.409,.032)
+   tube(seam,[[a*.278,.464,.143],[a*.272,.464,-.218],[a*.199,.464,-.272],[0,.464,-.272]],.0024,28)
+   tube(steel,[[a*.16,.374,.148],[a*.19,.446,.253],[a*.188,.668,.345],[a*.147,.968,.385]],.018,24)
   }
+  function back(x,y,z){return [x,y,z+.273+.168*(y-.56)-.94*x*x+.024*Math.sin(y*12)]}
+  const panel=new T.BoxGeometry(.585,.679,.093,30,28,3),p=panel.attributes.position
+  for(let i=0;i<p.count;i++){
+   const y=p.getY(i)+.868,x=p.getX(i)*(1-.15*Math.pow(Math.abs(p.getY(i))/.34,6))
+   p.setXYZ(i,...back(x,y,p.getZ(i)+.003*Math.cos(x*57)))
+  }
+  panel.computeVertexNormals();add(panel,hide)
+  for(const s of [-1,1]){
+   const path=Array.from({length:24},(_,i)=>back(s*.29*(1-.15*((i-11.5)/11.5)**6),.534+.67*i/23,0))
+   tube(hide,path,.019,36)
+   tube(seam,path.map(([x,y,z])=>[x*.977,y,z+.046]),.0027,36)
+   for(const y of [.69,.94])ball(steel,s*.184,y,back(.184,y,.056)[2],.012,.012,.014)
+  }
+  for(const y of [.54,.754,.984,1.201]){
+   const w=y<.55||y>1.19?.25:.282
+   for(const s of [-1,1])tube(seam,Array.from({length:13},(_,j)=>back(w*(j-6)/6,y,s*.048)),.002,22)
+  }
+  round(black,0,.879,.394,.122,.368,.038,.019,.16)
+  round(steel,0,.93,.418,.074,.041,.009,.004)
  })
- block(.972,.891,.643,.664)
 }
