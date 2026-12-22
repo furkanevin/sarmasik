@@ -113,8 +113,12 @@ export function serviceKit(salon,surfaces){
   cyl(m,x,y,z,r,len,a,b)
   for(const s of [-1,1]){
    const p=s*(len/2-.057)
-   cyl(iron,x+(b?p:0),y+(a||b?0:p),z+(a?p:0),r*1.25,.058,a,b)
-   cyl(gold,x+(b?p:0),y+(a||b?0:p),z+(a?p:0),r*1.27,.01,a,b)
+   // Geçme manşon: aynı döküm, iki ucunda yuvarlak dudak
+   cyl(iron,x+(b?p:0),y+(a||b?0:p),z+(a?p:0),r*1.2,.062,a,b)
+   for(const t of [-1,1]){
+    const q=p+t*.028
+    add(new T.TorusGeometry(r*1.18,.0062,8,32),iron,x+(b?q:0),y+(a||b?0:q),z+(a?q:0),a||b?0:pi/2,b?pi/2:0)
+   }
   }
  }
  function feet(x,z,w,d,h,m=wood){
