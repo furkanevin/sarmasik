@@ -1,8 +1,5 @@
 # Sarmaşık dersleri
 
-Türkçe yanıt ver. Proje akışı için `CLAUDE.md` ve `DERS-AKISI.md` dosyalarını oku. Başka bir dalda bu dosyalar yoksa `git show main:DERS-AKISI.md` ile güncel ders kaydına bak.
+Türkçe yanıt ver. Proje bilgisi için `CLAUDE.md` dosyasını oku.
 
-- Ders sırasında hocanın doğal geliştirme tarifini anlamına göre hazır adımla eşleştir. Hoca ilk kez yapılıyormuş gibi anlatır. Belirli bir komut sözcüğü bekleme. Örneğin “üçüncü bulmacanın gelişmiş halini getir”, “anahtar bulma cihazı” ve “aşı kilidi” 6. adımdır. Fidanın ilk sürümü 5. adımdır. “1950’ler salonunu getir”, “B4’ün yeni hâlini getir” veya “radyolu salon” 7. adımdır. “Şimdi kalan dönem odalarına geçelim” 8. adımdır. Kapı kasasının ilk düzeltmesi, çay bardağı ve VHS bu adımın v2 etiketindedir. Atölye, revir ve pompa odasını tasarlamak 9. adım, serayı ve fidanın izlerini modellemek 10. adımdır. Bahçıvan öncesinde görüntü kalitesini koruyarak Three.js performansını iyileştirmek 11. adımdır. Ana cam kapının iki yüzü, kolonların seyrelmesi, suyun zeminde birikmesi, telefon konuşması veya pikapla kolonların içine geçiş 12. adıma karşılık gelir. Bahçıvan 13. adımda planlandı.
-- Hazır parçayı yeniden yazma. Ders akışındaki birleştirme adımlarını izle, eksik önkoşulları sırayla getir ve çakışmada dur. Birden fazla adım makul görünüyorsa önce sor.
-- Ders dışı hazırlıkta son hazır sürümden yeni bir `hazir/<konu>` dalı aç ve yeni bir `ders/NN-<konu>` etiketi ver. Özgün isteği, çıktıyı, hocanın derste geliştirmeyi ilk kez yaptırıyormuş gibi söyleyeceği metni ve gösterim planını `main` dalındaki ders kaydına ekle. Oyun kodunu derse kadar hazır dalda tut.
 - Oda hazırlarken giriş görünümünün yanında oyuncunun yaklaşacağı nesneleri sağ tık yakınlığında ve ışık kaynaklarını yürüyerek kontrol et. Malzeme, gölge, parlama veya okunabilirlik sorunlarını kullanıcıdan tek tek işaretlemesini beklemeden düzelt.
