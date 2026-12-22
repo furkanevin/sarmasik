@@ -22,6 +22,12 @@ Mobilyalar, bilgisayar, tüplü televizyon ve telefon Three.js geometrisidir. Ay
 
 `npm run portable` ile oluşan `output/hazir/Donem-Salonlari.html` dosyasında veya `#donemler` önizlemesinde üst sıradaki 1–6 tuşları B1–B6 salonlarına götürür. Normal oyunda bu kısayollar kapalıdır.
 
+# “KASIM 94” kaseti
+
+`kaset.jpg` içindeki oda kareleri ve derinlikleri oyunun kendi motorundan, `node kaset-atlas.mjs` ile her ışık için ayrı ayrı çıkarılır. Kişilerin önden görünüşleri aile portresinden yola çıkılarak görsel üretim aracıyla hazırlandı, arkadan görünüşleri aynı karelerden boyanarak türetildi; hepsi kurgusaldır.
+
+Hikâyenin sahneleri `tape-scenes.js`, çizimi `tape.js`, sesi `tape-sound.js` içindedir. 1990’lar salonunun modelleri değişirse atlası yeniden üretmek yeterlidir, kişiler eski atlastan alınır. `npm run test:kaset` kaseti baştan sona oynatır ve kareleri `tmp/kaset/serit` altına yazar.
+
 # Görsel kontrol
 
 `npm run test:donem` beş salonun saatlerini, tablolarını, aile fotoğraflarını ve eşyalarını yakından görüntüler. Kamera konumlarının yürünebilir olduğunu kontrol eder. Her salonda sabit pozlamayla 17 karede ortalama parlaklık değişimini ve beyaza yaklaşan alanı ölçer. `npm run test:donem -- --video` ile salon başına 64 kare alınır. Dosyalar `tmp/donem` altındadır.

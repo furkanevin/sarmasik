@@ -90,7 +90,7 @@ function palette(k,era,surfaces,maps){
  const lit=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)})
  const art=(map,strength=.13)=>mat(0xdcd4c5,.78,{...worn,map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:strength})
  return {...k,mat,era,vintage,nineties,wall,wood,trim,cloth,floor,rug:cloth(flooring),fabric,paint,ceiling,
-  enamel,dark,steel,brass,ivory,accent,lit,art}
+  enamel,dark,steel,brass,ivory,accent,lit,art,glow:colors[0]}
 }
 
 function shell(k,columns){
@@ -269,7 +269,7 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
   salon.devices??={}
   const batch=k.finish(),blocks=obstacles.splice(start),books=k.shelves.splice(bookStart)
   keys.forEach((id,i)=>{
-   const devices=salon.devices[id]={archive,night:k.night,snow,phone:k.phone,screen:k.screen,overlay:k.overlay}
+   const devices=salon.devices[id]={archive,night:k.night,phone:k.phone,screen:k.screen,overlay:k.overlay,glow:k.glow}
    const r=rooms[id],L=local(r),[ox,oz]=L.at(0,0)
    const pose=new T.Matrix4().makeRotationY(r.rot).setPosition(ox,0,oz)
    for(const [x0,x1,z0,z1] of blocks){

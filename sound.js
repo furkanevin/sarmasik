@@ -1,4 +1,5 @@
 // Short filtered noise transients and resonances for timber, cloth and room tone.
+import {reel} from './tape-sound.js'
 let ctx,master,noise,reverb
 export function audio(active){
  if(!ctx){
@@ -72,6 +73,9 @@ export function sfx(name){
   for(const [i,n] of [220,329.63,311.13,196,164.8].entries())tone(n,.21,1.28,i*.43,n*.984,'sine')
  }
  if(name==='line'){burst(2200,.56,.26,.28);tone(421,.14,.45,0,416,'sine')}
+ if(name==='kaset')return reel(ctx,master,noise,reverb)
+ if(name==='kaset-tak'){burst(700,2,.5,.09);burst(300,1.5,.55,.22,.16,.8,'lowpass');burst(1700,5,.4,.05,.52);burst(2600,1.2,.12,.9,.6,.7)}
+ if(name==='kaset-sar'){burst(1500,3,.3,.85,0,2.2);tone(310,.1,.8,0,620,'sawtooth');burst(900,4,.4,.05,.82)}
  if(name==='button'){burst(3000,5,.3,.03);tone(820,.12,.06)}
  if(name==='step'){burst(2600,6,.35,.04);tone(1240,.1,.12,.03,1300)}
  if(name==='reject'){burst(160,1.5,.5,.18);tone(110,.18,.25,0,80,'sawtooth')}
