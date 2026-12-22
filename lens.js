@@ -22,14 +22,16 @@ const hudCanvas=document.createElement('canvas'),hudCtx=hudCanvas.getContext('2d
 const hudTex=new T.CanvasTexture(hudCanvas);hudTex.minFilter=hudTex.magFilter=T.NearestFilter;hudTex.generateMipmaps=false
 const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6},door:{value:0}}
+u.bay={value:new T.Vector2()}
+u.bulb={value:new T.Vector3()}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
 varying vec2 v;
 uniform sampler2D frame,depthTex,hud;
 uniform mat4 inv,world;
 uniform float door;
-uniform vec2 motion;
-uniform vec3 wb;
+uniform vec2 motion,bay;
+uniform vec3 wb,bulb;
 uniform float clock,strength,expScale,hudOn,aspect;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
 float noise(vec2 p){
@@ -65,12 +67,43 @@ void main(){
   ao+=smoothstep(.01,.062,d)*(1.-smoothstep(.06,.48,d));
  }
  color*=exp(-ao*.15);
- // Wide light scattering from the brightest patches of the image
- vec3 bloom=textureLod(frame,p,4.).rgb*.03+textureLod(frame,p,5.8).rgb*.045+textureLod(frame,p,7.).rgb*.022;
- color+=bloom;
- float mist=0.;
+ // Salonda iri mip hücreleri, ampulün parlaklığını piksel ızgarasına kilitliyordu.
+ // Dumanın içindeki yumuşak ışığı görüş ışını boyunca, ilk yüzeye kadar hesapla.
+ vec3 toLight=bulb-world[3].xyz;
+ float local=1.-smoothstep(4.9,7.4,length(toLight));
+ if(local>0.){
+  vec3 dir3=normalize(ray);
+  float along=dot(toLight,dir3);
+  vec3 offset=toLight-dir3*along;
+  float radius2=dot(offset,offset);
+  float endZ=z*length(ray)-along;
+  float veil=exp(-radius2*8.)*smoothstep(-.49,.49,endZ);
+  float core=exp(-radius2*53.)*smoothstep(-.17,.17,endZ);
+  color+=local*step(0.,along)*vec3(1.,.58,.22)*(.036*veil+.084*core);
+  // Küçük, simetrik optik saçılma. Parlak metalde tek bir örnek tüm kareyi yakmasın.
+  vec2 scale=vec2(1./aspect,1.)*.009;
+  vec3 blur=vec3(0.);
+  for(int j=0;j<8;j++){
+   float a=float(j)*.785398;
+   blur+=min(vec3(2.),textureLod(frame,p+scale*vec2(cos(a),sin(a)),3.).rgb);
+  }
+  color+=local*blur*.004;
+ }
+ if(local<1.){
+  vec3 bloom=textureLod(frame,p,4.).rgb*.03+textureLod(frame,p,5.8).rgb*.045+textureLod(frame,p,7.).rgb*.022;
+  color+=(1.-local)*bloom;
+ }
+ float mist=0.,moon=0.;
+ bool nearBay=distance(world[3].xz,bay)<10.;
  for(int i=0;i<16;i++){
   vec3 s=world[3].xyz+ray*z*((float(i)+n)/16.);
+  if(nearBay){
+   float a=s.x-bay.x;
+   vec2 pane=vec2(s.z-bay.y-.15*a,s.y-1.68+.4*a);
+   vec2 grid=abs(fract(pane/vec2(.475,.54)+vec2(.5,0.))-.5);
+   float aperture=(1.-smoothstep(.92,1.35,abs(pane.x)))*(1.-smoothstep(.64,.82,abs(pane.y)));
+   moon+=step(0.,a)*exp(-.47*max(0.,a))*aperture*(.2+.8*smoothstep(.025,.17,min(grid.x,grid.y)));
+  }
   vec3 l=s-vec3(-.48,2.55,-8.8);
   vec2 window=vec2(-.48,2.55)+l.xy*3.8/max(l.z,.01);
   vec2 bars=abs(fract(window/vec2(.54,.622)+vec2(.5,0.))-.5);
@@ -79,6 +112,7 @@ void main(){
   mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit)*step(-5.,s.z);
  }
  color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
+ color+=vec3(.012,.024,.04)*moon*z/16.;
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
  // corners sink to roughly a quarter of the centre and the edges dim gently.
  color*=1.-.78*pow(smoothstep(.12,1.,r2),1.35);
@@ -237,6 +271,7 @@ render(scene,t,comfort,exposure,shutter){
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 },
 door(open){u.door.value=open},
+salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},
 // Exposed for calibration in the console.
 get metering(){return {reading,exposure:2**ev,wb:wb.toArray()}}
 }

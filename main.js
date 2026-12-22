@@ -118,6 +118,7 @@ function loop(){
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
  act.update(held.holding||!active||ended||puzzle.lock.active,dt)
+ layout.salon.update(time,comfort)
  puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
  if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
@@ -130,7 +131,12 @@ function loop(){
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
 const parts=room(scene)
 const before=new Set(scene.children)
-const layout=house(scene)
+const layout=house(scene,parts.surfaces)
+fx.salon(layout.salon)
+if(location.hash==='#salon-1950'){
+ [x,z]=layout.salon.entry
+ yaw=0;layout.labels.visible=false
+}
 // Etkileşim ışınını kesen duvarlar: labirentin birleşik duvar, cam ve eşya gövdeleri
 // (Işın tek yüzlü duvarı arkasından görmez; bu yüzden iki yüzlü, sahnede olmayan kopyalar.)
 const wallSide=new T.MeshBasicMaterial({side:T.DoubleSide})
@@ -211,6 +217,6 @@ function finish(){
 const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
-Promise.all([loaded,stackBooks(scene)]).then(()=>{
+Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(()=>{
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

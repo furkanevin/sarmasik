@@ -10,3 +10,6 @@ const html=read('dist/index.html','utf8').replace(/<script type="module" crossor
 })
 mkdirSync('output',{recursive:true})
 writeFileSync('output/Sarmasik-Antre.html',html)
+mkdirSync('output/hazir',{recursive:true})
+writeFileSync('output/hazir/Salon-1950.html',html.replace('<title>Sarmaşık — Antre</title>',
+ '<title>Sarmaşık — 1950’ler salonu</title><script>location.hash="salon-1950"</script>'))

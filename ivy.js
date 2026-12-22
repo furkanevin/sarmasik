@@ -83,5 +83,5 @@ export function growIvy({rand,add,surface}){
   }
   stalk(pts,r)
  }
-return {vine:trail,ivyMap:leaf.map.image}
+return {vine:trail,ivyMap:leaf.map.image,bark}
 }

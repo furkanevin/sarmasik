@@ -3,6 +3,7 @@ dist/
 tmp/
 # Generated single-file build
 output/Sarmasik-Antre.html
+output/hazir/Salon-1950.html
 # Design document: contains watermarked stock reference images, kept private
 output/pdf/
 /Sarmasik.pdf
