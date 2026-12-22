@@ -110,11 +110,23 @@ export function stairway({scene,add,box,ball,into,part,place,surfaces:{oak,trim,
  for(let j=0;j<12;j++)baluster(-3.3-j*.138,2.914,3.712)
  box(oak,-1.87,3.41,-4.962,.13,1.02,.076)
  for(const y of [3.925,3.944])rounded(trim,-1.87,y,-4.955,.13+(y-3.925)*2,.022,.1+(y-3.925)*2,.006)
- // Merdiven altı, tavana dek giden dar lambri tahtaları
- for(let j=0;j<49;j++){
-  const z=1.22-j*.1275,h=z<-3.1?2.6:nosing(z)-.27
-  if(h<.05)continue
-  box(oak,-1.836,h/2,z,.032,h,.1225)
+ // Merdiven altı lambrisi. Gerçek aralıklar uzaktan bir pikselin altına inip kesik
+ // çizgilere bölünüyordu: tahtalar bitişik, derz ise pikselin kapladığı alana göre
+ // süzülerek boyanıyor. Yakında V kanal, uzakta yumuşakça kaybolan bir gölge.
+ const siding=oak.clone(),bare=oak.onBeforeCompile,PLANK=.168
+ siding.onBeforeCompile=sh=>{
+  bare.call(siding,sh)
+  sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   float run=vRoom.z/${PLANK},foot=max(fwidth(vRoom.z),.0006);
+   float off=abs(fract(run+.5)-.5)*${PLANK};
+   vec2 wide=vec2(.0034,.0125);
+   vec2 cover=clamp((wide+foot*.5-off)/foot,0.,1.)*min(vec2(1.),2.*wide/foot);
+   diffuseColor.rgb*=(1.-.72*cover.x)*(1.-.2*cover.y);`)
+ }
+ siding.customProgramCacheKey=()=>'lambri'
+ for(let j=0;j<37;j++){
+  const z=1.176-(j+.5)*PLANK,h=z<-3.1?2.6:nosing(z)-.25
+  if(h>.05)box(siding,-1.836,h/2,z,.032,h,PLANK)
  }
  box(trim,-1.812,.085,-1.98,.03,.17,6.04);rounded(trim,-1.808,.178,-1.98,.026,.022,6.04,.006)
 

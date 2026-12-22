@@ -94,27 +94,47 @@ try{
  const down=await walk('KeyW',q=>q.z>2.1)
  console.log('İniş',down.end,'tavan',range(down.t,3),'zemin',range(down.t,4))
  assert.ok(down.ok&&down.end.y<1.6,'Aşağı inilemedi')
- // Portre: beş bakış, her birinde başta ve sonda kare. Göz kaçırınca duruş değişir.
- const states=[]
- for(let n=0;n<5;n++){
-  await p.evaluate(()=>game.at(1.75,-1.2,-Math.PI/2-.02,.335,true));await wait(420)
-  const a=await p.evaluate(()=>({...game.parts.portrait.now,...game.parts.portrait.state}))
-  await p.screenshot({path:`${dir}/portre${n}-a.jpg`,quality:95})
-  if(n===3)for(const k of [0,1]){await wait(k?500:1330);await p.screenshot({path:`${dir}/portre${n}-t${k}.jpg`,quality:95})}
-  await p.waitForFunction(s=>game.parts.portrait.state.dwell>=s,n===4?11.5:9,{timeout:60000})
-  const c=await p.evaluate(()=>({...game.parts.portrait.now,...game.parts.portrait.state}))
-  await p.screenshot({path:`${dir}/portre${n}-b.jpg`,quality:95})
-  states.push([a,c])
-  await p.evaluate(()=>game.at(1.75,-1.2,Math.PI/2,0))
-  await p.waitForFunction(k=>game.parts.portrait.state.step>k,n,{timeout:20000})
+ // Portre: beş bakış, 3 ve 2 metreden, yakınlaştırmadan. Göz kaçırınca duruş değişir.
+ const PARTS=['ex','lid','yaw','tilt','near','sway','smile','gone']
+ async function looks(tag,count,pg){
+  const states=[],see=(d,z=-1.05,zoom=false)=>pg.evaluate(([d,z,zoom])=>game.at(3.745-d,z,-Math.PI/2+Math.atan2(z+1.05,d),d>2.5?.17:.24,zoom),[d,z,zoom])
+  const read=()=>pg.evaluate(()=>({...game.parts.portrait.now,...game.parts.portrait.state}))
+  const snap=async n=>pg.screenshot({path:`${dir}/${n}.jpg`,quality:95})
+  const until=s=>pg.waitForFunction(s=>game.parts.portrait.state.dwell>=s,s,{timeout:90000})
+  for(let n=0;n<count;n++){
+   await see(3);await pg.waitForFunction(()=>game.parts.portrait.state.dwell>.05,null,{timeout:20000})
+   const a=await read();await snap(`${tag}${n}-3m-a`)
+   await see(2);await pg.waitForTimeout(90);await snap(`${tag}${n}-2m-a`)
+   if(n===0||n===2)for(const s of n?[4,6,8]:[2,3,4]){await until(s);await snap(`${tag}${n}-${s}s`)}
+   await until(n===2?10.5:n===3?4:6.5)
+   const c=await read();await snap(`${tag}${n}-2m-b`)
+   await see(3);await pg.waitForTimeout(120);await snap(`${tag}${n}-3m-b`)
+   await see(2,-1.05,true);await pg.waitForTimeout(700);await snap(`${tag}${n}-yakin`)
+   if(n===0)for(const [k,z] of [['sol',-3.1],['sag',.9]]){
+    await see(2.4,z);await pg.waitForTimeout(3200);const q=await read();await snap(`${tag}0-${k}`)
+    assert.ok(k==='sol'?q.yaw< -.3&&q.sway< -.2:q.yaw>.3&&q.sway>.2,'Yürüyen oyuncu izlenmiyor '+k+' '+q.yaw)
+   }
+   states.push([a,c])
+   await pg.evaluate(()=>game.at(1.75,-1.05,Math.PI/2,0))
+   if(n<count-1)await pg.waitForFunction(k=>game.parts.portrait.state.step>k,n,{timeout:20000})
+  }
+  for(const [a,c] of states)console.log(tag,a.step,a.scene,c.dwell.toFixed(1)+' sn',PARTS.map(k=>k+' '+a[k].toFixed(2)+'→'+c[k].toFixed(2)).join('  '))
+  assert.deepEqual(states.map(v=>v[0].scene),[0,1,2,3,4].slice(0,count))
+  assert.ok(['ex','lid','yaw','tilt','near','sway','gone'].every(k=>Math.abs(states[0][0][k])<.02),'İlk bakışta özgün resim görünmeli')
+  assert.ok(states[0][1].tilt>.17&&states[0][1].near>.17)
+  assert.ok(states[2][0].lid>.9&&states[2][1].lid<.05&&states[2][1].near>.9,'Doruk tamamlanmadı')
+  if(count>3)assert.ok(states[3][0].gone===1&&states[3][1].gone===1)
+  return states
  }
- for(const [a,c] of states)console.log(a.step,a.scene,a.dwell.toFixed(1)+' → '+c.dwell.toFixed(1),['ex','ey','lid','yaw','tilt','lean','smile','curl'].map(k=>k+' '+a[k].toFixed(2)+'→'+c[k].toFixed(2)).join('  '))
- assert.deepEqual(states.map(v=>v[0].step),[0,1,2,3,4])
- assert.ok(states[0][0].yaw===0&&states[0][0].ex===0,'İlk bakışta özgün resim görünmeli')
- assert.ok(states[2][0].lid>.9&&states[2][1].lid<.05)
+ await looks('portre',5,p)
  // Kadraj dışındayken duruş ilerlemez, süre de.
  const idle=await p.evaluate(()=>game.parts.portrait.state.dwell);await wait(700)
  assert.equal(await p.evaluate(()=>game.parts.portrait.state.dwell),idle)
+ // Konfor modu: aynı sıra, küçülmüş duruşlar.
+ await p.reload();await p.waitForFunction(()=>window.game,null,{timeout:160000})
+ await p.click('#panel button');await p.waitForFunction(()=>game.p.active,null,{timeout:9000})
+ await p.keyboard.press('KeyC')
+ await looks('konfor',3,p)
  assert.deepEqual(errors,[])
  console.log('Merdiven, kapı ve portre sınandı')
 }finally{await b.close();await s.close()}
