@@ -30,7 +30,7 @@ function palette(k,era,surfaces,maps){
  const vintage=era===1970,nineties=era===1990
  const [paper,flooring,upholstery]=maps.slice((era-1970)/20*3)
  const glow=vintage?
-  [[2.8,1.95,-.9,.16,.42,.39],[-2.75,1.43,1.62,.85,.34,.1]]:
+  [[2.8,1.95,-.9,.16,.42,.39],[-2.853,1.64,.741,.8,.34,.1]]:
   nineties?[[-2.8,1.06,.25,.16,.36,.62],[1.88,1.38,2.75,1.2,.49,.2],[2.53,2.1,1.88,.33,.32,.29]]:
   [[2.7,1.28,-1.83,.12,.36,.48],[-2.76,1.5,1.78,.54,.24,.058],[2.37,1.88,1.88,.35,.42,.38]]
  const lights=glow.map(row=>new T.Vector3(...row.slice(0,3)))
@@ -128,12 +128,12 @@ function shell(k,columns){
    for(const s of [-1,1]){
     panel(s*(3.6+gap)/2,3.6-gap)
     box(trim,s*(gap+.061),h/2,.021,.106,h,.102)
-    box(rail,s*(gap+.083),h/2,.072,.017,h,.02)
+    box(rail,s*(gap+.098),(h+.1)/2,.072,.017,h+.1,.02)
    }
    if(h<H){
     box(wall,0,(H+h)/2,-.05,gap*2,H-h,.1)
     box(trim,0,h+.062,.01,gap*2+.24,.124,.105)
-    box(rail,0,h+.088,.07,gap*2+.245,.023,.023)
+    box(rail,0,h+.0915,.0725,gap*2+.213,.017,.02)
    }
   }
   box(trim,0,2.6,.033,7.2,.092,.081)
@@ -191,18 +191,42 @@ function ceilingLights(k,shift){
    k.add(new T.CylinderGeometry(.022,.022,1.051,14),i===2&&n!==1?old:tube,u,2.534,z,pi/2)
    for(const s of [-1,1])box(steel,u,2.54,z+s*.534,.081,.063,.039)
   }
-  for(let n=-4;n<=4;n++)box(steel,x,2.511,z+n*.121,.551,.015,.008)
+  // Petek, armatürün içine oturan çerçeveye bağlı. Kanatlar açıkta bitmez.
+  for(const s of [-1,1]){
+   box(steel,x+s*.281,2.545,z,.012,.082,1.176)
+   box(steel,x,2.545,z+s*.582,.574,.082,.012)
+   box(steel,x+s*.081,2.514,z,.006,.02,1.154)
+  }
+  for(let n=-4;n<=4;n++)box(steel,x,2.512,z+n*.121,.55,.02,.006)
  }
 }
 
-function frame(k,x,y,w,h,map,mat){
- const {box,add,trim,brass}=k
- box(trim,x,y,.019,w,h,.04)
- add(new T.PlaneGeometry(w-.092,h-.092),map,x,y,.046)
- for(const s of [-1,1])for(const [m,b,d,p] of [[mat,.045,.054,.023],[brass,.006,.072,.043],[mat,.012,.066,.005]]){
-  box(m,x+s*(w/2-p),y,d,b,h,.018)
-  box(m,x,y+s*(h/2-p),d,w,b,.018)
+// Çerçeve çıtaları köşede 45 derece birleşir. Kesit, dış kenardan içeri
+// [kenardan uzaklık, duvardan yükseklik] çiftleriyle verilir.
+function moulding(k,x,y,w,h,m,section){
+ const pos=[],uv=[]
+ const corner=([e,d],i)=>[(i===1||i===2?1:-1)*(w/2-e),(i<2?1:-1)*(h/2-e),d]
+ let across=0
+ for(let n=1;n<section.length;n++){
+  const p=section[n-1],q=section[n],step=Math.hypot(q[0]-p[0],q[1]-p[1])
+  for(let i=0;i<4;i++){
+   const j=(i+1)%4,along=i%2?1:0
+   const at=(s,c,v)=>{const a=corner(s,c);pos.push(...a);uv.push((across+v)*1.9+i*.21,a[along]*.86+i*.37)}
+   at(p,i,0);at(q,i,step);at(q,j,step);at(p,i,0);at(q,j,step);at(p,j,0)
+  }
+  across+=step
  }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.computeVertexNormals();k.add(g,m,x,y,0)
+}
+function frame(k,x,y,w,h,map,mat){
+ const {add,brass,ivory}=k
+ moulding(k,x,y,w,h,mat,[[0,0],[0,.035],[.003,.041],[.01,.045],[.016,.045],[.019,.041],[.025,.04],[.032,.037],[.036,.031],[.037,.024]])
+ moulding(k,x,y,w,h,brass,[[.036,.02],[.036,.034],[.0375,.037],[.0405,.038],[.0435,.036],[.0445,.03],[.0445,.02]])
+ moulding(k,x,y,w,h,ivory,[[.044,.029],[.051,.027],[.053,.02]])
+ add(new T.PlaneGeometry(w-.1,h-.1),map,x,y,.0215)
 }
 
 export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
@@ -241,6 +265,7 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
    if(vintage)ceilingLights(k,0)
    furnish(k,{album,back,snow,archive,ferry})
   })
+  kit.reseed({1970:1474591889,1990:1318484853,2010:2618972490}[year])
   salon.devices??={}
   const batch=k.finish(),blocks=obstacles.splice(start),books=k.shelves.splice(bookStart)
   keys.forEach((id,i)=>{

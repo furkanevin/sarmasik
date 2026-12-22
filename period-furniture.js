@@ -1,37 +1,21 @@
 import * as T from 'three'
+import {arcLamp,floorLamp} from './period-lamps.js'
+import {dracaena,sheers,puddle} from './period-decor.js'
 import {stereo,rotaryPhone,television,workstation} from './period-devices.js'
 
 const pi=Math.PI
 
 // İki ikiz salonun yerleşimi ve küçük dekoru ortak yerel koordinatlarda kurulur.
 export function furnish(k,images){
- const {box,add,round,tube,torus,ball,block,place,contact,lathe,art,frame,mat,lit,vine,
+ const {box,add,round,tube,torus,ball,block,place,contact,lathe,art,frame,mat,vine,
         steel,dark,wood,trim,paint,brass,ivory,accent,fabric,rug,vintage,nineties}=k
  const modern=!vintage&&!nineties
  const pillow=k.cloth(vintage?k.flowerMap:k.velvet.map,vintage?0xa98961:0x9d6f58)
  const fabricEdge=vintage?trim:nineties?accent:dark
- const shade=lit(1.04,.542,.197)
- const green=mat(0x455225,.72,{map:k.plaster.map,side:T.DoubleSide})
 
  function foot(x,z,h,r=.034){
-  lathe(wood,x,0,z,[[r*.65,0],[r*.77,.019],[r*.72,.04],[r,h-.02],[r*1.1,h]],0,12)
-  torus(brass,x,.021,z,r*.74,.003)
- }
- function plant(x,z,h){
-  block(x,z,.4,.4);contact(x,z,.87,.86)
-  lathe(accent,x,0,z,[[.11,0],[.122,.02],[.182,.298],[.195,.3],[.196,.337],[.17,.337],[.168,.31],[0,.3]])
-  for(const y of [.047,.265,.322])torus(brass,x,y,z,y<.1?.129:y<.3?.177:.195,.004)
-  add(new T.CircleGeometry(.169,24),trim,x,.312,z,-pi/2)
-  for(let i=0;i<22;i++){
-   const a=i*2.4,b=.16+.25*i/22,len=h*(1-.59*i/22),g=new T.PlaneGeometry(1,1,4,15),p=g.attributes.position
-   const get=(t,u)=>[x+Math.cos(a)*b*t*t+Math.sin(a)*u,.309+len*(t-.47*t*t*t)-Math.abs(u)*.48,z+Math.sin(a)*b*t*t-Math.cos(a)*u]
-   for(let j=0;j<p.count;j++){
-    const t=.5+p.getY(j),u=p.getX(j)*.135*Math.pow(Math.max(0,Math.sin(pi*t)),.74)
-    p.setXYZ(j,...get(t,u))
-   }
-   g.computeVertexNormals();add(g,green)
-   tube(green,[get(0,0),get(.45,0),get(.85,0)],.0027,8)
-  }
+  lathe(wood,x,0,z,[[r*.65,0],[r*.77,.019],[r*.72,.04],[r,h-.02],[r*1.1,h]],0,20)
+  lathe(brass,x,0,z,[[0,.001],[r*.68,.001],[r*.74,.004],[r*.83,.019],[r*.81,.04],[r*.76,.044]],0,20)
  }
  function seat(w){
   block(0,0,w,.889);contact(0,0,w*1.32,1.6)
@@ -96,30 +80,6 @@ export function furnish(k,images){
    round(pillow,(x-.276)*s,.691,.044,.421,.421,.168,.074,-.31,.18*s,-.217*s)
   }
  }
- function standingLamp(x,z){
-  block(x,z,.432,.432);contact(x,z,.82,.79)
-  lathe(trim,x,0,z,[[0,0],[.22,.015],[.21,.043],[.15,.064],[.049,.082],[.038,.138],[.018,.216],[.016,1.38]])
-  for(const h of [.15,1.083,1.21])ball(brass,x,h,z,.046,.067,.046)
-  if(vintage){
-   ball(shade,x,1.457,z,.177,.177,.177)
-   lathe(accent,x,1.49,z,[[.23,-.015],[.227,.023],[.216,.083],[.173,.145],[.113,.183],[.05,.208],[0,.21]])
-   torus(brass,x,1.475,z,.228,.006)
-  }else{
-   const r=modern?.23:.294
-   const g=new T.CylinderGeometry(.162,r,.395,144,1,true),p=g.attributes.position
-   for(let i=0;i<p.count;i++){
-    const m=1+.021*Math.cos(36*Math.atan2(p.getX(i),p.getZ(i)))
-    p.setXYZ(i,p.getX(i)*m,p.getY(i),p.getZ(i)*m)
-   }
-   g.computeVertexNormals()
-   const silk=mat(0xa0734d,.91,{map:k.plaster.map,side:T.DoubleSide,emissive:0xffab54,emissiveMap:k.plaster.map,emissiveIntensity:1.32})
-   add(g,silk,x,1.457,z)
-   for(const s of [-1,1])torus(brass,x,1.457+s*.197,z,s<0?r:.162,.006)
-   tube(brass,[[x+.08,1.39,z],[x+.08,1.147,z]],.002)
-   ball(brass,x+.08,1.132,z,.009,.018,.009)
-  }
-  tube(dark,[[x,.006,z],[x+.31,.007,z+.04],[x+.21,.007,z-.28],[x-.37,.008,z-.34]],.006)
- }
  function table(w,d,h){
   block(0,0,w,d);contact(0,0,w*1.4,d*1.63,.024)
   for(const x of [-1,1])for(const z of [-1,1])foot(x*(w/2-.09),z*(d/2-.09),h)
@@ -143,14 +103,14 @@ export function furnish(k,images){
    box(wood,s*.356,h/2+.053,0,.037,h-.17,.5)
    box(wood,x,h/2+.059,.219,b,h-.26,.057)
    if(vintage)for(let i=-6;i<=6;i++)box(trim,x+b*i/14,h/2+.059,.251,.009,h-.291,.011)
-   ball(brass,x,h/2+.061,.267,.025,.018,.019)
+   lathe(brass,x,h/2+.061,vintage?.256:.247,[[.021,0],[.021,.003],[.016,.005],[.008,.008],[.007,.018],[.013,.024],[.0175,.031],[.016,.037],[.008,.04],[0,.0405]],pi/2,28)
   }
   box(brass,0,h-.016,.27,w-.03,.005,.005)
  }
 
  if(vintage){
   place(-2.863,0,pi/2,()=>seat(2.373))
-  standingLamp(-2.938,1.741)
+  arcLamp(k,-2.938,1.741)
   place(3.166,0,-pi/2,()=>{
    mediaStand(2.32,.756)
    stereo(k,images)
@@ -172,34 +132,26 @@ export function furnish(k,images){
   })
   place(-1.295,.09,0,()=>{
    block(0,0,.824,.824);contact(0,0,1.29,1.29)
-   lathe(wood,0,0,0,[[0,0],[.301,.01],[.293,.037],[.19,.054],[.075,.109],[.061,.319],[.164,.4],[.425,.417],[.429,.461],[0,.463]],0,64)
-   torus(brass,0,.444,0,.428,.004)
+   lathe(wood,0,0,0,[[0,0],[.301,.01],[.293,.037],[.19,.054],[.075,.109],[.061,.319],[.164,.4],[.4,.415],[.423,.421]],0,72)
+   // Tablanın kaplaması tek yönde akar, kenarı masif çıtayla döner.
+   const top=new T.CircleGeometry(.412,72),uv=top.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.71+.13,uv.getY(i)*.71+.08)
+   add(top,wood,0,.463,0,-pi/2)
+   lathe(trim,0,0,0,[[.423,.421],[.43,.426],[.431,.455],[.427,.462],[.419,.465],[.412,.463]],0,96)
+   lathe(brass,0,0,0,[[.43,.437],[.4335,.439],[.4335,.445],[.43,.447]],0,96)
    rotaryPhone(k)
   })
   place(0,3.6,pi,()=>frame(-2.207,1.63,1.44,.876,art(images.ferry),wood))
   place(0,3.6,pi,()=>frame(2.09,1.617,.803,.804,art(images.back),trim))
-  plant(2.91,2.825,2.02)
-  plant(-3.04,-1.42,1.61)
+  dracaena(k,2.91,2.825,2.02,1)
+  dracaena(k,-3.04,-1.42,1.61,2)
   place(-1.8,-1.8,0,()=>vine(-.254,2.54,.373,.16,-1.32,.026,.018))
-  for(const s of [-1,1]){
-   place(s*3.596,0,-s*pi/2,()=>{
-    box(brass,0,2.48,.143,7.17,.02,.021)
-    for(let j=-3;j<=3;j++){
-     vine(1.08*j,2.62,.145,.2,.43*Math.sin(j)-.73,.03,.011)
-    }
-    // Dar, yanlara toplanmış tül panolar seraya görüşü kesmez.
-    const sheer=mat(0xb2a079,.8,{map:k.plaster.map,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false})
-    for(const u of [-2.92,2.92]){
-     const g=new T.PlaneGeometry(1,1,60,22),a=g.attributes.position
-     for(let i=0;i<a.count;i++){
-      const t=a.getX(i),v=a.getY(i),f=Math.sin(t*51+v*1.5)
-      a.setXYZ(i,u+t*(1.12-.4*Math.cos(v*6)),1.33+2.29*v+.011*f,.209+.053*f)
-     }
-     g.computeVertexNormals();add(g,sheer)
-     box(brass,u,1.2,.272,.764,.052,.022)
-    }
-   })
-  }
+  for(const s of [-1,1])place(s*3.596,0,-s*pi/2,()=>{
+   for(let j=-3;j<=3;j++){
+    vine(1.08*j,2.62,.145,.2,.43*Math.sin(j)-.73,.03,.011)
+   }
+   sheers(k,3.53)
+  })
  }else if(nineties){
   add(new T.PlaneGeometry(2.78,4.096),rug,.01,.014,0,-pi/2,-.02)
   for(let i=0;i<128;i++)for(const s of [-1,1])box(ivory,-1.34+i*.021-s*.04,.01,s*2.072+.02*(-1.34+i*.021),.012,.004,.068+.021*k.rnd())
@@ -208,7 +160,7 @@ export function furnish(k,images){
    television(k)
   })
   place(.02,2.897,pi,()=>seat(2.37))
-  standingLamp(1.973,2.86)
+  floorLamp(k,1.973,2.86,[2.34,3.6,pi])
   place(0,3.6,pi,()=>frame(0,1.818,1.646,1.021,art(images.snow,.2),brass))
   place(.03,1.44,-.076,()=>{
    table(1.481,.708,.44);lace(-.14,0,.54,.446)
@@ -274,7 +226,7 @@ export function furnish(k,images){
    vine(2.39,2.554,.124,-1.542,-.461,.034,.018)
    vine(2.226,2.53,.14,-.291,-1.362,.037,.021)
   })
-  plant(-2.992,2.278,2.05)
+  dracaena(k,-2.992,2.278,2.05,3)
   place(3.132,1.934,-pi/2,()=>{
    mediaStand(1.804,1.026)
    k.books(-.299,.181,.137,.474)
@@ -287,8 +239,8 @@ export function furnish(k,images){
   place(3.102,-1.933,-pi/2,()=>workstation(k,images))
   place(2.91,1.992,-pi/2,()=>seat(1.965))
   place(3.6,0,-pi/2,()=>frame(1.992,1.74,1.364,.73,art(k.night,.21),steel))
-  place(-2.932,1.81,0,()=>standingLamp(0,0))
-  plant(-2.942,2.893,1.753)
+  floorLamp(k,-2.932,1.81,[-3.6,2.28,pi/2])
+  dracaena(k,-2.942,2.893,1.753,4)
   place(-3.6,0,pi/2,()=>{
    frame(-1.99,1.617,1.252,.889,art(images.archive),dark)
    const archiveLabels=art(k.texture(256,640,c=>{
@@ -323,15 +275,7 @@ export function furnish(k,images){
    vine(2.49,2.526,.198,-.875,-1.14,.67,.028)
   })
   // Sızan su ve halıya saçılmış arşiv baskıları.
-  const puddle=mat(0x1d241e,.22,{transparent:true,opacity:.71,envMap:k.patina.envMap,envMapIntensity:.77,depthWrite:false})
-  for(const [x,z,r] of [[-.67,-1.498,.466],[-.882,-.927,.253],[-.395,-1.941,.241]]){
-   const g=new T.CircleGeometry(r,80),p=g.attributes.position
-   for(let i=1;i<p.count;i++){
-    const a=pi*2*(i-1)/80,f=1+.138*Math.cos(7*a)+.024*Math.sin(22*a)+.16*Math.sin(3*a)
-    p.setXY(i,p.getX(i)*f,p.getY(i)*1.382*f)
-   }
-   add(g,puddle,x,.007,z,-pi/2)
-  }
+  puddle(k,-.67,-1.4,1.42,1.9,k.plaster.normalMap)
   const print=art(images.archive,.064)
   for(let i=0;i<5;i++)place(-2.284+.53*Math.sin(4*i),-.613-.5*Math.cos(i),i*1.174,()=>{
    box(ivory,0,.007+i*.002,0,.178,.002,.148)
