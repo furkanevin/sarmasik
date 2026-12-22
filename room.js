@@ -1,6 +1,8 @@
 import {furnishings} from './furnishings.js'
 import {journal} from './journal.js'
 import {growIvy} from './ivy.js'
+import {stairway,wellLit,WELL} from './landing.js'
+import {portrait} from './portrait.js'
 import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import {mergeGeometries,batches} from './batches.js'
@@ -23,12 +25,30 @@ const solid=(color,metalness=0,roughness=.76)=>new T.MeshStandardMaterial({color
 const brass=solid(0xb58a4b,.48,.36),black=solid(0x181715,.25),paper=solid(0xaf9d71),root=solid(0x34251a)
 const groups=new Map()
 let basis=new T.Matrix4()
-function place(x,z,rot,fn){
- const prev=basis;basis=new T.Matrix4().makeRotationY(rot).setPosition(x,0,z);fn();basis=prev
+function place(x,z,rot,fn,y=0){
+ const prev=basis;basis=new T.Matrix4().makeRotationY(rot).setPosition(x,y,z);fn();basis=prev
 }
 // Parts that move (door leaves, drawers, the journal) are collected into their own map
 // while sink is set; everything else is merged into the room per material.
 let sink=null
+// Yere dağılmış fişler için üç ayrı sayfa
+let slipSheet
+function slips(){
+ if(slipSheet)return slipSheet
+ const cv=document.createElement('canvas');cv.width=768;cv.height=384
+ const c=cv.getContext('2d');c.fillStyle='#b9a87c';c.fillRect(0,0,768,384)
+ for(let i=0;i<900;i++){c.fillStyle=i%3?'#8c774c14':'#e4d9b41c';c.beginPath();c.arc(i*137.5%768,i*61.8%384,3+i%19,0,7);c.fill()}
+ const lines=[['SULAMA KAYDI','12 Ağustos 1957','Sera · besleme açık','Basınç olağan.','Kökler kapıya vardı.','','İmza  B.'],['BAKIM FİŞİ','Antre · alt sürgü','Kök temizlendi.','Üç gün sonra yine','aynı yerde.','',''],['TESLİM','1 bavul','1 bavul','1 aile fotoğrafı','','Sahibi dönmedi.','']]
+ lines.forEach((t,i)=>{
+  const x=i*256
+  c.strokeStyle='#6d5a3a66';c.lineWidth=1
+  for(let y=96;y<360;y+=36){c.beginPath();c.moveTo(x+22,y+8);c.lineTo(x+234,y+8);c.stroke()}
+  c.fillStyle='#3b2f22';c.font='bold 21px Georgia';c.fillText(t[0],x+24,52);c.fillRect(x+24,64,208,2)
+  c.fillStyle='#2c3344';c.font='italic 21px Georgia';t.slice(1).forEach((s,k)=>c.fillText(s,x+26,99+k*36))
+ })
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ return slipSheet=new T.MeshStandardMaterial({map,roughness:.86,side:T.DoubleSide})
+}
 function add(g,m,x,y,z,rx=0,ry=0,rz=0){
  g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);g.applyMatrix4(basis)
  const to=sink??groups
@@ -71,22 +91,50 @@ for(const m of [wall,floor,oak,trim]){
    float mottled=1.-smoothstep(.03,.29,dirt*damp*3.);
    diffuseColor.rgb*=1.-.31*mottled;
    diffuseColor.rgb*=mix(vec3(1.),vec3(.39,.42,.34),base*sea);
-   diffuseColor.rgb*=1.-.37*smoothstep(3.68,4.28,vRoom.y+damp*.3);
+   // Merdiven boşluğunda is lekesi yukarıdaki tavana taşınır.
+   float well=vRoom.x<-1.5?smoothstep(-1.2,-2.2,vRoom.z)*step(-5.3,vRoom.z):0.;
+   diffuseColor.rgb*=1.-.37*smoothstep(3.68,4.28,vRoom.y-1.12*well+damp*.3);
   `)
  }
+ wellLit(m)
 }
 const leather=surface("brown_leather",0xa48d78,.92)
-const {knob,sconce,chandelier,plate,vase,tableLamp,luggage,noShadow}=furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,load})
+const fittings=furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,load})
+const {knob,sconce,chandelier,plate,vase,tableLamp,luggage,noShadow,steady,letterbox}=fittings
+for(const m of [fittings.brassWorn,fittings.bronze,fittings.gilt,...fittings.lampMetal])wellLit(m)
 const H=4.4
 box(floor,0,-.065,0,7.8,.13,10.2)
-box(ceil,0,H+.08,0,7.8,.16,10.2)
-function side(len,center=0){
- box(wall,center,2.2,-.08,len,H,.16)
- for(let [y,h,d] of [[.09,.18,.12],[.2,.04,.09],[1.04,.1,.11],[1.13,.05,.14],[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,center,y,d/2,len,h,d)
- let count=Math.round(len/.78),dx=len/count
- for(let i=0;i<count;i++)panel(oak,center-len/2+(i+.5)*dx,.6,.028,dx-.012,.79)
+// Parçalara bölünen duvar ve tavan, tek parça hâllerindeki doku yerini korur.
+function slab(m,x0,x1,y0,y1,z0,z1,uv){
+ const g=new T.BoxGeometry(x1-x0,y1-y0,z1-z0).translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),a=g.attributes.position
+ for(let i=0;i<24;i++)g.attributes.uv.setXY(i,...uv(a.getX(i),a.getY(i),a.getZ(i)))
+ add(g,m,0,0,0)
 }
-place(-3.8,0,pi/2,()=>side(10))
+{
+ const o=rand(),uv=(x,y,z)=>[(x+3.9)/4+o,(z+5.1)/4+o]
+ slab(ceil,WELL.x+.1,3.9,H,H+.16,-5.1,5.1,uv)
+ slab(ceil,-3.9,WELL.x+.1,H,H+.16,WELL.z+.1,5.1,uv)
+ slab(wellLit(ceil.clone()),-3.9,WELL.x+.1,WELL.top,WELL.top+.1,-5.1,WELL.z+.1,uv)
+}
+// low/crown: lambrinin ve kornişin bu duvarda kapladığı aralık. Çizilmeyen parça da
+// rastgele kaydırmasını harcar, böylece sonraki yüzeylerin dokusu yerinde kalır.
+function side(len,center=0,{low,crown,open}={}){
+ const a=center-len/2,b=center+len/2,[l0,l1]=low??[a,b],[c0,c1]=crown??[a,b]
+ if(open)open(rand());else box(wall,center,2.2,-.08,len,H,.16)
+ for(let [y,h,d] of [[.09,.18,.12],[.2,.04,.09],[1.04,.1,.11],[1.13,.05,.14]])box(trim,(l0+l1)/2,y,d/2,l1-l0,h,d)
+ for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,(c0+c1)/2,y,d/2,c1-c0,h,d)
+ let count=Math.round(len/.78),dx=len/count
+ for(let i=0;i<count;i++){
+  const p0=Math.max(l0,a+i*dx),p1=Math.min(l1,a+(i+1)*dx)
+  if(p1-p0<.2){for(let j=0;j<5;j++)rand();continue}
+  panel(oak,(p0+p1)/2,.6,.028,p1-p0-.012,.79)
+ }
+}
+place(-3.8,0,pi/2,()=>side(10,0,{low:[-5,-1.55],crown:[-5,-WELL.z-.12],
+ open:o=>{
+  const uv=(x,y)=>[(x+5)/2.9+o,y/2.9]
+  slab(wall,-5,5,0,H,-.16,0,uv);slab(wall,-WELL.z-.2,5.16,H,WELL.top,-.16,0,uv)
+ }}))
 // East wall with the doorway to D (Revir); along this wall local x is world z.
 // The single side(10) it replaces drew 73 random offsets: replay them so the texture
 // offsets of every later wall stay exactly as they were.
@@ -102,7 +150,14 @@ place(3.8,0,-pi/2,()=>{
 seed=wallSeed;for(let i=0;i<73;i++)rand()
 place(0,5,pi,()=>side(7.6))
 place(0,-5,0,()=>{
- box(trim,0,3.475,0,2.28,.099,.29);for(let k of [-1,1]) side(2.7,k*2.45)
+ box(trim,0,3.475,0,2.28,.099,.29);
+ side(2.7,-2.45,{crown:[WELL.x+.2,-1.1],open:o=>{
+  // Üst kapının boşluğu bu duvarda açılır.
+  const uv=(x,y)=>[(x+3.8)/2.9+o,y/2.9],[a,b,c]=[-3.3,-2.38,4.905]
+  slab(wall,-3.8,a,0,WELL.top,-.16,0,uv);slab(wall,b,WELL.x+.2,0,WELL.top,-.16,0,uv)
+  slab(wall,WELL.x+.2,-1.1,0,H,-.16,0,uv);slab(wall,a,b,0,2.83,-.16,0,uv);slab(wall,a,b,c,WELL.top,-.16,0,uv)
+ }})
+ side(2.7,2.45)
  box(wall,0,3.94,-.08,2.2,.92,.16)
  for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,0,y,d/2,2.2,h,d)
 })
@@ -189,30 +244,12 @@ place(0,4.84,pi,()=>{
  for(let k of [-1,1])for(let [y,h] of [[.54,.75],[1.86,1.62],[2.83,.19]])panel(oak,k*.375,y,.1,.64,h,.065)
  box(oak,.724,1.504,.119,.17,2.974,.097)
  knob(.72,1.16,.1675)
- box(brass,0,1.6,.18,.35,.076,.05);box(black,0,1.6,.21,.316,.038,.02)
+ add(new T.BoxGeometry(.13,.13,.09),oak,0,1.6,.121);steady(()=>letterbox(0,1.6,.166));rand();rand()
  })
 })
-// Stairs and landing in a sealed recess
-for(let i=0;i<16;i++){
- let z=1.35-i*.3,h=(i+1)*.175
- box(oak,-2.79,h/2,z,1.9,h,.301)
- box(trim,-2.77,h,z,1.98,.054,.342)
- box(trim,-2.77,h-.052,z+.157,1.98,.038,.041)
- for(let k of [-.08,.07]){
- lathe(oak,-1.87,h,z+k,[[.033,0],[.033,.12],[.022,.14],[.021,.29],[.037,.34],[.035,.39],[.014,.53],[.025,.63],[.032,.66],[.018,.69],[.018,.8],[.03,.82],[.03,.93]])
- }}
-box(oak,-2.79,1.4,-4.06,1.9,2.8,1.94)
-for(let [y,w,h] of [[1.44,.11,.23],[2.39,.124,.11],[2.45,.145,.04]])
- box(trim,-1.87,y,-.9,w,h,5.56,0,0,Math.atan(.175/.3))
-for(let i of [0,8,15]){
- let z=1.35-i*.3,h=(i+1)*.175
- box(oak,-1.87,h+.47,z,.17,1.16,.17)
- for(let y of [.08,.25,.91,1.04])box(trim,-1.87,h+y,z,.21,.055,.21)
- ball(oak,-1.87,h+1.16,z,.103,.13,.103)
-}
-place(-1.84,-4.07,pi/2,()=>{for(let j=0;j<3;j++)panel(oak,(j-1)*.59,1.38,0,.58,2.58)})
-
-for(let [h,r] of [[2.21,.22],[2.65,-.33],[2.99,.09]])box(trim,-2.82,h,-1.88,1.99,.19,.075,r)
+// Merdiven ve üst sahanlık landing.js içinde kurulur. Eski modelin 85 kaydırması
+// burada harcanır ki geri kalan ahşabın dokusu yerinden oynamasın.
+const stairSeed=seed;for(let i=0;i<85;i++)rand()
 function point(col,power,x,y,z,d=8){
  let l=new T.PointLight(col,power,d,2);l.position.copy(new V(x,y,z).applyMatrix4(basis));scene.add(l)
  if(x===.45||x===-2.54||x===.1||x===-.16){
@@ -223,13 +260,14 @@ place(-3.8,0,pi/2,()=>{sconce(.1,2.66);sconce(-3.6,2.22)})
 place(3.8,0,-pi/2,()=>{sconce(-2.54,2.04);sconce(.45,2.04)})
 place(0,5,pi,()=>sconce(1.55,2.2))
 chandelier()
+let princess,leblanc
 place(-3.8,0,pi/2,()=>{
- plate(-2.46,1.9,.77,.98,436703,0)
+ leblanc=plate(-2.46,1.9,.77,.98,436703,0)
  plate(-1.48,2.06,.82,1.06,435975,1)
  plate(1.11,3.28,1.09,.89,441933,2)
 })
 place(3.8,0,-pi/2,()=>{
- plate(-1.05,2.12,1.18,1.53,459106,3)
+ princess=plate(-1.05,2.12,1.18,1.53,459106,3)
  plate(2.94,2.12,.72,.95,437148,4)
  for(let k of [-1,1]){
  let x=-1+k*.85
@@ -285,33 +323,70 @@ for(let j=0;j<13;j++)vine(3.4,.014,-4.78,-rand()*3.22,.01,rand()*3.44,.013+rand(
 for(let j=0;j<680;j++){
  let x=rand()*7-3.5,z=rand()*9.8-4.9,s=rand()**3*.062+.007
  if(Math.abs(x)<1.7&&rand()>.28)continue
- add(new T.OctahedronGeometry(1).scale(s,.003+s*.15,s*.57),[trim,root,ceil,black][j%4],x,.009,z,0,rand()*pi)
+ // Kırık sıva ve ahşap kıymığı: kenarı düzensiz, alt yüzü yere oturan yassı parça.
+ const n=5+j%3,wood=j%4<2,g=new T.CylinderGeometry(.82,1,1,n,1),a=g.attributes.position,t=.004+s*.13
+ for(let i=0;i<a.count;i++){
+  const u=a.getX(i),v=a.getZ(i),r=.78+.34*Math.sin(Math.round(Math.atan2(v,u)/(2*pi)*n)*2.3+j)
+  a.setXYZ(i,u*s*r,(a.getY(i)+.5)*t*(1+.3*u),v*s*r*(wood?.27:.72))
+ }
+ g.computeVertexNormals();if(x>-3.74||z>1.6)add(g,[trim,root,ceil,black][j%4],x,.001,z,0,rand()*pi)
 }
-for(let j=0;j<9;j++)box(paper,2+rand()*.79,.006+j*.001,-1.6+rand()*1.53,.18,.003,.27,0,rand()*2)
+for(let j=0;j<9;j++){
+ const x=2+rand()*.79,z=-1.6+rand()*1.53,g=new T.PlaneGeometry(.19,.27,6,8),a=g.attributes.position,uv=g.attributes.uv
+ // Nemden bir köşesi kalkmış bakım fişleri
+ for(let i=0;i<a.count;i++){
+  const u=a.getX(i)/.19,v=a.getY(i)/.27,k=Math.max(0,(j%2?u:-u)+(j%3?v:-v)-.42)
+  a.setZ(i,.0015+.055*k*k+.0012*Math.sin(u*5+j)*Math.sin(v*7))
+  uv.setXY(i,(uv.getX(i)+j%3)/3,uv.getY(i))
+ }
+ g.computeVertexNormals();rand();add(g.rotateX(-pi/2),slips(),x,.002+j*.0016,z,0,rand()*2)
+}
 // Stacked travel cases by the entrance
 place(-3.29,3.48,pi/2+.12,luggage)
+let upper
+{
+ const keep=seed;seed=stairSeed
+ steady(()=>{upper=stairway({scene,add,box,ball,into,part,place,surfaces:{oak,trim,floor},brass:fittings.brassWorn,black,fittings})})
+ // Boşluğun tavandaki kasası ve çevresini dönen kirişi
+ const {x:wx,z:wz,top}=WELL,cx=(wx-3.8)/2,uv=(x,y,z)=>[(x+z)/2.9,y/2.9]
+ slab(wall,-3.8,wx+.2,4.37,top,wz,wz+.16,uv);slab(wall,wx,wx+.16,4.37,top,-5,wz,uv)
+ for(const [y,h,w] of [[4.255,.23,.2],[4.155,.03,.23],[4.36,.04,.25]]){
+  box(trim,cx+.1,y,wz+.1,wx+3.8+.2+(w-.2)/2,h,w);box(trim,wx+.1,y,(wz-5)/2,w,h,wz+5)
+ }
+ for(const [h,d] of [[.09,.035],[.035,.075]]){
+  const y=top-(d>.05?.018:.07)
+  box(trim,-3.8+d/2,y,(wz-5)/2,d,h,5+wz);box(trim,wx-d/2,y,(wz-5)/2,d,h,5+wz)
+  box(trim,cx,y,-5+d/2,wx+3.8,h,d);box(trim,cx,y,wz-d/2,wx+3.8,h,d)
+ }
+ seed=keep
+}
 seed=1276714273
 // Loose strands across upper corners
 const silk=new T.MeshBasicMaterial({color:0xaba796,transparent:true,opacity:.21,depthWrite:false,side:T.DoubleSide})
-function web(x,y,z,k){
- const strands=[]
+// Ağ köşeden yayılır; uç ipi a ile b arasında gerilir, hiçbir tel boşlukta bitmez.
+function web(p,a,b){
+ const strands=[],P=new V(...p),A=new V(...a),B=new V(...b),end=new V(),q=new V()
  for(let j=0;j<=12;j++){
- const a=j*pi/24,r=.78+rand()*.57
+ const t=j/12
+ end.lerpVectors(A,B,t).lerp(P,.24*Math.sin(t*pi)+(j%12?.05*rand():0))
  let points=[]
  for(let i=0;i<=9;i++){
  let f=i/9
- points.push([x+k*f*r*Math.cos(a),y-f*r*Math.sin(a)-Math.sin(f*pi)*.067,z+.21*Math.sin(a)*f+.05*f])
+ q.lerpVectors(P,end,f);q.y-=Math.sin(f*pi)*.035*(j%12?1:0)
+ points.push(q.toArray())
  }
- tube(silk,points,.0023)
+ tube(silk,points,.0021)
  strands.push(points)
  }
+ tube(silk,strands.map(s=>s[9]),.0023,40)
  for(let j=0;j<12;j++)for(let i=2;i<9;i++){
  if(rand()<.29)continue
  let a=strands[j][i],b=strands[j+1][i]
  tube(silk,[a,[(a[0]+b[0])/2,(a[1]+b[1])/2-.028,(a[2]+b[2])/2],b],.0019,5)
  }
 }
-web(-3.59,4.13,.43,1);web(3.61,4.14,-2.51,-1);web(-1.27,3.63,-4.67,1)
+web([-3.545,4.165,.43],[-2.6,4.396,.62],[-3.797,3.2,.52]);web([3.545,4.165,-2.51],[2.62,4.396,-2.68],[3.797,3.25,-2.42])
+web([-1.5,4.15,-4.71],[-1.5,4.15,-3.9],[-.72,3.75,-4.63]);web([-3.71,5.48,-4.91],[-3.02,5.44,-4.93],[-3.77,5.1,-4.2])
 const motes=new T.BufferGeometry(),positions=[]
 for(let i=0;i<325;i++)positions.push(rand()*5-2.5,rand()*4.2,rand()*7-4.6)
 motes.setAttribute('position',new T.Float32BufferAttribute(positions,3))
@@ -386,5 +461,5 @@ light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)
-return {door,drawer,journal:journalPart,photo,front:frontDoor,surfaces:{wall,ceil,floor,oak,trim,leather,bark}}
+return {door,drawer,journal:journalPart,photo,front:frontDoor,upper,portrait:portrait(princess,leblanc),surfaces:{wall,ceil,floor,oak,trim,leather,bark}}
 }

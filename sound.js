@@ -50,7 +50,8 @@ export function foot(speed,stairs,side){
 let ringId=0
 export function sfx(name){
  if(!ctx)return
- if(name.startsWith('kaset')||name==='behind')return tapeCue(name)
+ // Kaydı olmayan efektler sentezlenir.
+ if(!urls['./fx/'+name+'.mp3'])return synth(name)
  if(name==='pick'||name==='phone'){ringId++;ring?.stop();ring=null}
  const id=ringId
  function start(){
@@ -68,12 +69,12 @@ export function sfx(name){
 }
 
 // Claude'un kaset ve kapı arkası efektleri kendi seviye ve yankı ayarlarını kullanır.
-let tapeBus,noise,reverb
-function tapeCue(name){
- if(!tapeBus){
-  tapeBus=ctx.createGain()
-  tapeBus.gain.value=.025
-  tapeBus.connect(master)
+let bus,noise,reverb
+function synth(name){
+ if(!bus){
+  bus=ctx.createGain()
+  bus.gain.value=.025
+  bus.connect(master)
  noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
  const samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
@@ -83,7 +84,7 @@ function tapeCue(name){
  const data=impulse.getChannelData(c)
  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-7*i/data.length)
  }
- reverb.buffer=impulse;const wet=ctx.createGain();wet.gain.value=.32;reverb.connect(wet).connect(tapeBus)
+ reverb.buffer=impulse;const wet=ctx.createGain();wet.gain.value=.32;reverb.connect(wet).connect(bus)
  }
  const now=ctx.currentTime
  function burst(f,q,amp,len,delay=0,sweep=1,type='bandpass'){
@@ -91,17 +92,22 @@ function tapeCue(name){
   src.buffer=noise;filt.type=type;filt.Q.value=q
   filt.frequency.setValueAtTime(f,t);filt.frequency.exponentialRampToValueAtTime(f*sweep,t+len)
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  src.connect(filt).connect(g);g.connect(tapeBus);g.connect(reverb)
+  src.connect(filt).connect(g);g.connect(bus);g.connect(reverb)
   src.start(t,Math.random());src.stop(t+len)
  }
  function tone(f,amp,len,delay=0,to=f,type='triangle'){
   const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len)
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  o.connect(g);g.connect(tapeBus);g.connect(reverb);o.start(t);o.stop(t+len)
+  o.connect(g);g.connect(bus);g.connect(reverb);o.start(t);o.stop(t+len)
  }
- if(name==='kaset')return reel(ctx,tapeBus,noise,reverb)
+ if(name==='kaset')return reel(ctx,bus,noise,reverb)
  if(name==='kaset-tak'){burst(700,2,.5,.09);burst(300,1.5,.55,.22,.16,.8,'lowpass');burst(1700,5,.4,.05,.52);burst(2600,1.2,.12,.9,.6,.7)}
  if(name==='kaset-sar'){burst(1500,3,.3,.85,0,2.2);tone(310,.1,.8,0,620,'sawtooth');burst(900,4,.4,.05,.82)}
  if(name==='behind')for(let j=0;j<2;j++){tone(218,.13,.5,j*.56,214,'sine');tone(436,.045,.44,j*.56,431,'sine');burst(310,3,.05,.42,j*.56)}
+ // Kilitli üst kapının arkası ve konsoldaki portre: alçak, kısa, yönü belirsiz sesler
+ if(name==='arkasi'){burst(96,1.4,.6,.2,0,.8,'lowpass');burst(330,9,.1,.42,.16,.82);burst(230,14,.07,.36,.42,1.3)}
+ if(name==='kol'){for(let i=0;i<4;i++)burst(620+i*70,16,.08,.4,i*.42,1.16);burst(2100,8,.09,.04,1.76)}
+ if(name==='portre'){tone(61,.2,3.4,0,58,'sine');tone(64.5,.15,3.1,.2,59,'sine');burst(420,.7,.045,2.6,.3,.55)}
+ if(name==='tirnak'){burst(1500,5,.13,.03);burst(420,4,.16,.06,.004)}
 }

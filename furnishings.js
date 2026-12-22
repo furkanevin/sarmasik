@@ -51,7 +51,9 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   ball(brass,x,y,z,.005*k,.005*k,.0024*k)
   rounded(recess,x,y,z+.0022*k,.007*k,.001*k,.0006*k,.0002,rand()*pi)
  }
- function knob(x,y,z){
+ // Sonradan eklenen parçalar bu rastgele diziyi ilerletirse vazonun dalları değişir.
+ function steady(fn){const keep=state;fn();state=keep}
+ function escutcheon(x,y,z){
   // Plate back coincides with the stile, all depths measured from this face.
   rounded(bronze,x,y-.028,z+.004,.101,.265,.009,.004)
   rounded(brass,x,y-.028,z+.010,.092,.256,.008)
@@ -67,12 +69,48 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   bead(bronze,x,y-.084,z+.015,.017,.003,0,1.38)
   ball(recess,x,y-.08,z+.015,.0085,.0085,.002)
   rounded(recess,x,y-.09,z+.016,.009,.019,.003,.001)
+ }
+ function knob(x,y,z){
+  escutcheon(x,y,z)
   turned(brass,x,y,z+.013,[[0,0],[.045,0],[.045,.005],[.038,.008],[.034,.014],[.025,.017],[.018,.023],[.014,.033],[.015,.055],[.022,.06]],pi/2)
   for(const [r,f] of [[.041,.019],[.03,.027],[.017,.049],[.02,.064]])bead(gilt,x,y,z+f,r,.0022,0)
   turned(brass,x,y,z+.067,[[.018,0],[.029,.004],[.04,.012],[.045,.022],[.045,.033],[.039,.044],[.029,.052],[.021,.055],[.013,.054],[0,.058]],pi/2,80,20,.021)
   bead(gilt,x,y,z+.095,.045,.002,0)
   bead(bronze,x,y,z+.122,.018,.002,0)
   ball(gilt,x,y,z+.124,.009,.009,.003)
+ }
+ // Dönen kol: rozet, boyun ve ucu kıvrılan dökme pirinç sap. Orijini milin ekseninde.
+ function lever(x,y,z){
+  turned(brass,x,y,z+.013,[[0,0],[.024,0],[.024,.006],[.018,.012],[.013,.02],[.0125,.04],[.0165,.046],[.0165,.058],[.012,.064],[0,.066]],pi/2,40)
+  bead(gilt,x,y,z+.018,.0235,.0016,0)
+  const c=new T.CatmullRomCurve3([[.004,.001],[-.03,.004],[-.066,-.002],[-.098,-.009],[-.116,-.006],[-.122,.004],[-.115,.011],[-.107,.007]].map(([a,b])=>new T.Vector3(a,b,0)))
+  const n=40,k=14,g=new T.TubeGeometry(c,n,1,k),a=g.attributes.position,q=new T.Vector3()
+  for(let i=0;i<=n;i++){
+   const f=i/n;c.getPointAt(f,q)
+   // Avuç içinde kalınlaşır, kıvrımda incelir; önden arkaya hafif yassı.
+   const w=.0068+.0032*Math.sin(Math.min(1,f*1.35)*pi)-.0022*T.MathUtils.smoothstep(f,.72,1)
+   for(let j=0;j<=k;j++){
+    const m=i*(k+1)+j
+    a.setXYZ(m,q.x+(a.getX(m)-q.x)*w,q.y+(a.getY(m)-q.y)*w,(a.getZ(m)-q.z)*w*.82)
+   }
+  }
+  g.computeVertexNormals()
+  add(g,brass,x,y,z+.065)
+  ball(brass,x-.107,y+.007,z+.065,.0062,.0062,.0052)
+ }
+ // Mektup ağzı: çerçeve, menteşeli kapak ve iki vida
+ function letterbox(x,y,z){
+  rounded(bronze,x,y,z+.003,.352,.098,.008,.003)
+  rounded(brass,x,y,z+.007,.34,.086,.008,.0035)
+  rounded(recess,x,y-.002,z+.0106,.268,.054,.002,.0008)
+  rounded(brass,x,y-.004,z+.0128,.26,.045,.005,.0022)
+  for(const k of [-1,1]){
+   rounded(bronze,x,y-.004+k*.017,z+.0155,.236,.0016,.0012,.0004)
+   rounded(bronze,x+k*.118,y-.004,z+.0155,.0016,.034,.0012,.0004)
+   ball(brass,x+k*.135,y+.021,z+.0138,.005,.005,.005)
+   screw(x+k*.154,y,z+.0114,1.15)
+  }
+  tube(brass,[[x-.134,y+.021,z+.0138],[x,y+.021,z+.0138],[x+.134,y+.021,z+.0138]],.0032,2)
  }
  // Opal glass has a hot core, an ivory edge, and cast vertical ribs.
  const opal=fixture(new T.ShaderMaterial({side:T.DoubleSide,vertexShader:`
@@ -101,7 +139,7 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   turned(old,x,y,.335,[[.046,.267],[.058,.27],[.059,.28],[.041,.284],[.029,.3],[.011,.307],[0,.31]])
   bead(gold,x,y+.277,.335,.058,.003)
   ball(old,x,y+.318,.335,.013,.024,.013)
-  point(0xffbd85,power,x,y+.17,.359,5.4)
+  if(power)point(0xffbd85,power,x,y+.17,.359,5.4)
  }
 
  function tableLamp(x,z){
@@ -109,8 +147,18 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   turned(oak,x,0,z,[[0,.007],[.18,.007],[.186,.036],[.15,.064],[.101,.088],[.092,.12],[.071,.144],[.065,.198],[.093,.251],[.087,.29],[.052,.33],[.039,.46],[.064,.533],[.057,.59],[.113,.632],[.26,.655],[.359,.681],[.411,.69],[.44,.71],[.447,.743],[.441,.759],[0,.762]],0,88)
   for(const a of [0,2.094,4.189]){
    const p=(r,h)=>[x+Math.sin(a)*r,h,z+Math.cos(a)*r]
-   tube(oak,[p(.055,.21),p(.138,.151),p(.259,.093),p(.319,.065),p(.327,.034)],.033,22)
-   ball(bronze,...p(.327,.024),.039,.023,.039)
+   const c=new T.CatmullRomCurve3([p(.045,.232),p(.12,.196),p(.214,.112),p(.293,.052),p(.349,.031)].map(v=>new T.Vector3(...v)))
+   const n=26,k=16,g=new T.TubeGeometry(c,n,1,k),q=g.attributes.position,o=new T.Vector3(),v=new T.Vector3()
+   for(let i=0;i<=n;i++){
+    const f=i/n,w=T.MathUtils.lerp(.041,.021,Math.pow(f,.8))+.012*T.MathUtils.smoothstep(f,.8,1)
+    c.getPointAt(f,o)
+    for(let j=0;j<=k;j++){v.fromBufferAttribute(q,i*(k+1)+j).sub(o).multiplyScalar(w).add(o);v.y=Math.max(.006,v.y);q.setXYZ(i*(k+1)+j,v.x,v.y,v.z)}
+   }
+   // Damar ayağın boyunca aksın
+   const st=g.attributes.uv;for(let i=0;i<st.count;i++)st.setXY(i,st.getY(i)*.13+a,st.getX(i)*.26)
+   g.computeVertexNormals();add(g,oak,0,0,0)
+   ball(oak,...p(.352,.028),.032,.021,.032)
+   turned(bronze,...p(.352,0),[[0,.003],[.024,.003],[.026,.006],[.024,.011]],0,24)
   }
   for(const [r,h] of [[.445,.728],[.109,.629],[.078,.313],[.09,.151]])bead(brass,x,h,z,r,.006)
   // End grain on the tabletop is projected from above.
@@ -280,8 +328,10 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
     ball(bronze,u,v,.105,.011,.011,.006)
    }
   }
+  return canvas
  }
- return {sconce,knob,tableLamp,chandelier,vase,luggage,plate,noShadow,envMap}
+ return {sconce,knob,tableLamp,chandelier,vase,luggage,plate,noShadow,envMap,
+  steady,escutcheon,lever,letterbox,rounded,turned,bead,screw,bronze,iron,recess,brassWorn:brass,gilt,lampMetal:[gold,old,dark,patina]}
 }
 
 
