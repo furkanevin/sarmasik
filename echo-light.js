@@ -207,8 +207,18 @@ export function atmosphere(scene,{list,solids,trail,threat}){
     vec3 s=eyeP+ray*end*a*b;
     float mass=smoke(s)*smoothstep(.1,.9,end*a*b);
     vec3 t=torchP-s;
-    vec3 l=AMB*.5+lamps(s.xz)*.3*smoothstep(-1.2,2.6,s.y)+WARM*torchI*.0078*torchAt(s,.0004)/(dot(t,t)*.5+3.);
-    float gone=exp(-mass*thick*(1.+.11*end*a*b)*end*b*len/float(STEPS));
+    // Dumandaki huzme yüzeydekinden yumuşak ve kenarsız; ışık fenerin ağzında toplanıp
+    // uzaklaştıkça sönüyor. Bakılan yerde top gibi birikip arkasını örtmesin.
+    float d2=dot(t,t),cone=0.;
+    vec4 c=torchVP*vec4(s,1.);
+    if(c.w>.03){
+     vec3 q=c.xyz/c.w;float r2=dot(q.xy,q.xy);
+     if(r2<.4)cone=(.75*exp(-r2*30.)+.25*exp(-r2*9.))*texture(torchMap,q*.5+.5-vec3(0.,0.,.0004/c.w));
+    }
+    vec3 l=AMB*.5+lamps(s.xz)*.3*smoothstep(-1.2,2.6,s.y)+WARM*torchI*.0033*cone*exp(-.1*sqrt(d2))/(d2*1.2+.42);
+    // Sekiz metreye kadar yer yer seyrek, ötesi hızla kapanıyor: kapı uzaktan seçilmesin.
+    float away=end*a*b,wall=max(0.,away-7.5);
+    float gone=exp(-mass*thick*(1.+.11*away+.26*wall*wall)*end*b*len/float(STEPS));
     sum+=seen*(1.-gone)*l*dread(s);
     seen*=gone;
    }
