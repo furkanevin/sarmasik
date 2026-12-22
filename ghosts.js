@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {LIGHT} from './echo-light.js'
 import {BONES,FAMILY,PARENT,body} from './ghost-bodies.js'
 
 // Yankı salonunda peşe düşen altı kişi: 1957 fotoğrafındaki aile. Gövdeler
@@ -44,11 +45,10 @@ float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract(
 bool gone(float facing){return hash(gl_FragCoord.xy+vec2(fract(clock*7.13)*311.,fract(clock*5.37)*173.))>smoothstep(.02,.44,facing);}`
 const fragment=`
 uniform sampler2D sheet;
-uniform vec3 flow,torch,beam,tone,haze,ambient,eye;
-uniform vec2 cone,span;
-uniform float clock,seed,power,fog,chin,shade,reveal;
+uniform vec3 flow,eye;uniform vec2 span;
+uniform float clock,seed,chin,shade,reveal;
 varying vec3 vBind,vBn,vWorld,vNormal,vTrait;varying float vLayer;
-${dust}
+${LIGHT}${dust}
 float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
@@ -73,18 +73,20 @@ void main(){
   float hs=at(z+o,r,vec2(.75,0.)),hf=b.z>0.?at(q+o,r,vec2(.25,0.)):f;
   t=mix(t,(hf*face+hs*side*1.25)/(face+side*1.25),vTrait.z);
  }
- // Işık: elde tutulan fener ile salonun çok kısık dolaylı ışığı.
- vec3 L=torch-vWorld;float d=length(L);L/=d;
- float lit=smoothstep(cone.x,cone.y,dot(-L,beam))*power/(1.+.16*d*d);
- float seen=clamp(lit*1.3,0.,1.);
- float wrap=.42+.58*max(0.,dot(N,L));
+ // Işık salonun kendi parçasından: aynı huzme, aynı kolon gölgesi, aynı lambalar.
+ vec3 L=torchP-vWorld;float d2=dot(L,L);L*=inversesqrt(d2);
+ float lit=torchAt(vWorld,.0009)*torchI/(d2+9.);
+ float seen=smoothstep(.03,.55,lit);
+ // Yakında huzmenin göbeği yanmasın; giysiye vuran ışık yüze de dönsün.
+ lit=1.2*lit/(1.+.6*lit)+.0028*torchI*exp(-.55*d2);
+ float wrap=.45+.55*max(0.,dot(N,L));
  // Solmuş baskı: siyahlar kahverengiye açılır, beyazlar kemik rengine iner.
  float v=mix(.17,.9,smoothstep(.02,.98,t));
  vec3 col=v*v*vec3(1.,.835,.625)*mix(vec3(1.),vec3(1.02,.96,.88),1.-v);
  // Göz çukurları karanlıkta boştur. Fener yüzü bulunca gözler belirir.
  vec2 e=vec2((abs(vBind.x)-eye.x)/(eye.x*.66),(vBind.y-eye.y)/(eye.x*.5));
- float hollow=exp(-dot(e,e)*.8)*step(0.,b.z)*step(.5,vTrait.z);
- col*=1.-hollow*mix(.97,.3,max(seen,reveal));
+ float hollow=exp(-dot(e,e)*1.15)*step(0.,b.z)*step(.5,vTrait.z);
+ col*=1.-hollow*mix(.84,.25,max(seen,reveal));
  float facing=abs(dot(N,V));
  #ifndef TRAIL
  if(gone(facing))discard;
@@ -109,10 +111,10 @@ void main(){
  // Işıkta beden incelir, yüz kalır.
  alpha*=1.-seen*mix(.42,.02,vTrait.z);
  #endif
- col*=ambient*(.72+.28*N.y+.25*facing)+tone*lit*wrap;
- col*=1.-shade;
- float air=exp(-fog*far);
- gl_FragColor=vec4(mix(haze*(1.-shade),col,air),alpha*mix(.25,1.,air));
+ // Kendi solgunluğu: fenerin dışında ancak sezilen bir silüet.
+ vec3 glow=vec3(.042,.041,.035)*(.75+.25*N.y+.3*facing)+lamps(vWorld.xz)*.35;
+ col*=glow*(1.-shade)+WARM*lit*wrap*.62;
+ gl_FragColor=vec4(col,alpha);
 }`
 
 const solid=`uniform float clock;varying vec3 vWorld,vNormal;${dust}
@@ -149,16 +151,9 @@ const table=list=>{
  return a
 }
 
-export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
- const group=new T.Group(),clock={value:0}
+export function ghostFamily({air,line,clear,aim,sfx,origin}){
+ const group=new T.Group(),chaser=new T.Object3D(),hush={value:0},clock={value:0}
  group.visible=false
- // Fener ve sis dışarıdan bağlanır: aynı adla verilen uniform nesnesi
- // varsayılanın yerine geçer ve salonun duvarlarıyla ortak kullanılır.
- const light={
-  torch:{value:new T.Vector3()},beam:{value:new T.Vector3(0,0,-1)},
-  cone:{value:new T.Vector2(.86,.965)},power:{value:0},tone:{value:new T.Color(1.5,1.36,1.12)},
-  ambient:{value:new T.Color(.13,.128,.115)},fog:{value:.07},haze:{value:new T.Color(.011,.014,.009)},...given
- }
  const loader=new T.TextureLoader()
  const ghosts=FAMILY.map((o,i)=>{
   const id=['dede','abla','amca','anne','oglan','kiz'][i],file='ruh-'+id+'.jpg'
@@ -172,7 +167,7 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
   bones.forEach((b,k)=>{if(k)bones[PARENT[k]].add(b)})
   const node=new T.Group();node.add(bones[0]);node.updateMatrixWorld()
   const skeleton=new T.Skeleton(bones),span=[1.8,1.72,1.9,1.68,1.58,1.42][i],k=o.head/.225
-  const uniforms={...light,clock,shade:hush,sheet:{value:sheet},flow:{value:new T.Vector3(0,0,.01)},seed:{value:i*1.7+.4},calm:{value:1},
+  const uniforms={...air.uniforms,clock,shade:hush,sheet:{value:sheet},flow:{value:new T.Vector3(0,0,.01)},seed:{value:i*1.7+.4},calm:{value:1},
    span:{value:new T.Vector2(span,o.chin+o.head)},chin:{value:o.chin},eye:{value:new T.Vector3(.031*k*(o.full||1),o.chin+.1155*k,0)},reveal:{value:0}}
   const look=(more)=>new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,...more})
   const trail=new T.InstancedBufferGeometry()
@@ -195,7 +190,7 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
   return {o,i,node,bones,passes,uniforms,flow:uniforms.flow.value,x:0,y:0,z:0,yaw:0,vx:0,vz:0,tx:0,tz:0,think:0,stare:0,mix:1,near:0,turn:0,nod:0,
    chase:table([...HANG,...CHASE[i]]),rest:table([...REST,...PORTRAIT[i]])}
  })
- let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,voice=0,soft=false,cloth=0
+ let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,voice=0,soft=false,cloth=0,dared=0,near=9
 
  function enter(z){
   const first=LEAD[turn++%6]
@@ -205,7 +200,8 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
    g.x=g.tx=x;g.z=g.tz=z+b;g.vx=g.vz=0;g.yaw=PI2(Math.atan2(-x,origin-g.z));g.think=n*.04;g.stare=0;g.mix=1;g.uniforms.reveal.value=0
    g.flow.set(0,.02,.05)
   })
-  time=still=caught=cloth=0;voice=1.1;hush.value=0;group.visible=true
+  time=still=caught=cloth=dared=0;voice=2.4;hush.value=0;group.visible=true
+  chaser.position.set(order[0].x,0,order[0].z)
   for(const g of ghosts)place(g,0,0,origin)
  }
  const PI2=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -263,7 +259,9 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
  }
 
  // true dönerse yankı bitmiştir.
- function update(dt,x,z,yaw=0,comfort=false,looking=true){
+ // speed ve awake kovalamanın echo.js'teki ayarından gelir.
+ function update(dt,x,z,{speed:lope,awake,yaw,comfort=false}){
+  const looking=yaw!==undefined;yaw??=0
   time+=dt;clock.value+=dt;soft=comfort
   if(caught){
    const then=caught;caught+=dt
@@ -275,23 +273,32 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
     if(caught>=down)g.uniforms.reveal.value=T.MathUtils.smoothstep(caught,down+.5,down+1.3)*.6
     place(g,dt,x,z)
    }
+   chaser.position.set(order[0].x,0,order[0].z)
    sort(x,z)
    return caught>down+(comfort?1.4:1.7)
   }
+  // Öncü dışarıdan taşındıysa (testler) ailenin kalanı da onunla gelir.
+  const lead=order[0],mx=chaser.position.x-lead.x,mz=chaser.position.z-lead.z
+  if(mx*mx+mz*mz>1e-6)for(const g of order){
+   g.x+=mx;g.z+=mz;g.think=0
+   if(g!==lead&&!clear(g.x,g.z)){g.x=lead.x;g.z=lead.z}
+  }
   const speed=Math.hypot(x-lastX,z-lastZ)/Math.max(dt,.001);lastX=x;lastZ=z
   still=speed<.35?still+dt:Math.max(0,still-dt*3)
-  const lead=order[0],vx=-Math.sin(yaw),vz=-Math.cos(yaw)
+  const vx=-Math.sin(yaw),vz=-Math.cos(yaw)
+  let faced=false
   let dx=lead.x-x,dz=lead.z-z,len=Math.hypot(dx,dz)||1
   dx/=len;dz/=len
   let touch=false
   order.forEach((g,n)=>{
    const gx=g.x-x,gz=g.z-z,away=Math.hypot(gx,gz)
    const open=away<14&&line(g.x,g.z,x,z)
-   // Bakılan ruh ağırlaşır. Uzun bakış işe yaramaz: hakkı dört saniyede biter,
-   // gözden kaçınca yavaşça geri gelir.
+   // Bakılan ruh fotoğraftaki gibi durur; hakkı dört saniyede biter. Öncü
+   // durmaz ve her bakış ötekileri biraz daha yakına çağırır: arkanı dönme.
    const watched=looking&&open&&(gx*vx+gz*vz)/Math.max(.01,away)>.74
+   if(watched)faced=true
    g.stare=T.MathUtils.clamp(g.stare+(watched?dt/4:-dt/6),0,1)
-   const held=watched?1-.5*(1-g.stare):1
+   const held=n&&watched?.15+.85*g.stare:1
    g.think-=dt
    if(g.think<=0){
     g.think+=.2
@@ -306,15 +313,15 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
     }
     const to=aim(g,u,w);g.tx=to.x;g.tz=to.z
    }
-   let pace=Math.min(2.58,1.72+time*.035)*held
-   // Görülmeyen ve geride kalan arayı kapatır, yaklaşınca öncünün hızına iner.
-   if(!watched&&away>(n?5:9))pace=n?3.3:3
+   let pace=lope*held
    if(n){
-    const hold=still>2.4?1.15+.12*n:SLOTS[n-1][2]
+    // Görülmeyen arayı kapatır, yerine varınca öncünün hızına iner.
+    if(!watched&&away>5)pace=3
+    const hold=still>2.4?1.15+.12*n:SLOTS[n-1][2]*(1-.3*dared)
     if(open)pace*=T.MathUtils.clamp((away-hold)/.8,0,1)
    }
+   if(!awake)pace=0
    const ex=g.tx-g.x,ez=g.tz-g.z,left=Math.hypot(ex,ez)
-   if(time<1.7)pace=0
    const step=Math.min(dt*pace,left)/Math.max(.001,left)
    const mx=ex*step,mz=ez*step
    if(line(g.x,g.z,g.x+mx,g.z+mz)){g.x+=mx;g.z+=mz}else g.think=0
@@ -328,17 +335,21 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
    place(g,dt,x,z)
    if(open&&Math.hypot(x-g.x,z-g.z)<.78)touch=true
   })
+  if(faced)dared=Math.min(1,dared+dt/8)
+  chaser.position.set(lead.x,0,lead.z)
   sort(x,z)
   let close=99
   for(const g of ghosts)close=Math.min(close,g.near)
+  near=close
   voice-=dt;cloth-=dt
   if(voice<0){sfx(close<4.5?'breath':'whisper');voice=T.MathUtils.clamp(close*.24,.9,3.2)}
   if(cloth<0){sfx('linen');cloth=T.MathUtils.clamp(close*.2,.7,2.6)}
   if(touch){caught=.0001;sfx('gather')}
   return false
  }
- return {group,light,hush,enter,update,ghosts,place,sort,
-  get lead(){return order[0]},
+ return {group,chaser,hush,enter,update,ghosts,place,sort,
+  away:(x,z)=>Math.hypot(x-chaser.position.x,z-chaser.position.z),
+  get near(){return near},
   get holding(){return caught>0},
   hide(){group.visible=false;hush.value=0;caught=0}}
 }

@@ -59,22 +59,46 @@ try{
  await shot('esik',-.51,-4.71,.94,1.18,-4.23,71)
  await shot('yan',-2.97,-8.51,-4.08,1.34,-9,74)
  if(!before){
-  for(const [n,x,z,u,v] of [['salon',0,-48,0,-59],['gecit',-6,-53,-7.2,-58],['son',-3.5,-80,-3.65,-85],['tehdit',0,-44,0,-40]]){
-   await p.evaluate(([x,z,u,v])=>{
-    const {cam,fx,echo,T}=game
-    cam.position.set(x,1.45,z);cam.lookAt(u,1.39,v);cam.fov=76;cam.updateProjectionMatrix()
+  // Ad: konum, bakış, kovalayanın yeri, görüş açısı ve o karede oyunun kendi seçtiği pozlama. El feneri her açıda oturmuş hâliyle.
+  const views=[['salon',0,-48,0,-59],['fener-sol',0,-48,-7,-53.4],['fener-sag',0,-48,7,-53.8],['gecit',-6,-53,-7.2,-58],
+   ['iz',-6.4,-55,-6.9,-58,.1],['duman',-7,-61.4,0,-63.8],['tehdit',0,-52,0,-44],['tehdit-yakin',0,-51,.2,-47.6,1.2,[.3,-47.8]],
+   ['kapi-8m',-3.6,-77.8,-3.6,-85.8],['kapi-4m',-3.6,-81.8,-3.6,-85.8],['son',-3.4,-84.2,-3.65,-85.8,1.3],['kapi-kol',-3.55,-84.4,-3.6,-85.8,1.03,[0,-60],36,1.44]]
+  for(const [n,x,z,u,v,y=1.39,foe=n==='tehdit'?[0,-44]:[0,-60],fov=79,gain=2.4] of views){
+   const light=await p.evaluate(([x,z,u,v,y,[a,b],fov,gain])=>{
+    const {cam,fx,echo,T,renderer}=game
+    cam.position.set(x,1.45,z);cam.rotation.set(Math.atan2(y-1.45,Math.hypot(u-x,v-z)),Math.atan2(x-u,z-v),0,'YXZ');cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()
     if(!echo.active)echo.enter({x:0,z:-7,yaw:0,pitch:0})
-    echo.update(.02,0,-48)
-    fx.render(echo.scene,2,false,1.4,new T.Vector2())
-   },[x,z,u,v])
+    echo.chaser.position.set(a,0,b)
+    echo.update(.001,x,z);echo.look(9,cam,{phase:1,bob:0,comfort:false})
+    fx.render(echo.scene,2,false,gain,new T.Vector2())
+    // Kare simsiyah da aydınlık da olmamalı.
+    const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,d=new Uint8Array(w*h*4)
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,d)
+    let sum=0,dark=0,hot=0
+    for(let i=0;i<d.length;i+=4){const l=d[i]*.21+d[i+1]*.72+d[i+2]*.07;sum+=l;dark+=l<4;hot+=l>240}
+    return [sum,dark,hot].map(a=>+(a/w/h).toFixed(3))
+   },[x,z,u,v,y,foe,fov,gain])
    if(n==='salon')await p.waitForTimeout(930)
    await p.screenshot({path:dir+'/'+n+'.jpg',quality:96})
+   console.log(n,'ortalama/siyah/yanık',...light)
+   assert.ok(light[0]>8&&light[0]<90&&light[1]<.35&&light[2]<.06,n+' pozlaması')
   }
+  // El, sabit hızla dönen bakışı yaklaşık 80 ms geriden izliyor; konforda daha yakından.
+  const lag=await p.evaluate(()=>[false,true].map(comfort=>{
+   const {cam,echo}=game
+   cam.rotation.set(0,0,0,'YXZ');cam.updateMatrixWorld();echo.look(9,cam,{comfort})
+   for(let i=1;i<=60;i++){cam.rotation.y=i/60*1.6;cam.updateMatrixWorld();echo.look(1/60,cam,{comfort})}
+   return (cam.rotation.y-echo.torch.lag)/1.6*1000
+  }))
+  console.log('Fener gecikmesi, ms',lag.map(Math.round))
+  assert.ok(Math.abs(lag[0]-80)<12&&lag[1]<60)
  }
  if(!before){
   const result=await p.evaluate(()=>{
    const {act,extras,echo,shot,walk,layout,puzzle}=game
-   for(let j=0;j<600&&echo.active;j++)echo.update(.02,0,-48)
+   echo.chaser.position.set(0,0,-40.8)
+   // Son iki saniye yakalanma anı: ışık söner, aile fotoğraftaki sırayla dizilir.
+   for(let j=0;j<760&&echo.active;j++)echo.update(.02,0,-48)
    if(echo.active||echo.escaped)throw Error('Beklerken yakalanmadı')
    const hits={}
    for(const [id,x,z,u,y,v] of [

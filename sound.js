@@ -89,6 +89,8 @@ export function sfx(name){
  if(name==='breath'){for(let i=0;i<9;i++)burst(620+i*75,1.1,.11*Math.sin(Math.PI*(i+1)/10),.3,i*.1,1.2)}
  if(name==='gather'){for(let i=0;i<14;i++)burst(900+i*90,1.4,.012*i,.3,i*.05,1.1);tone(61,.2,1.9,.55,54,'sine')}
  if(name==='wire'){tone(420,.3,1.4,0,90,'sawtooth');burst(3500,8,.3,.06)}
+ // Kapının arkasında, duvardan süzülmüş telefon zili.
+ if(name==='behind')for(let j=0;j<2;j++){tone(218,.13,.5,j*.56,214,'sine');tone(436,.045,.44,j*.56,431,'sine');burst(310,3,.05,.42,j*.56)}
  if(name==='fall'){burst(140,1,1,.7);for(let i=0;i<6;i++)burst(2000+Math.random()*2000,1.2,.2,.14,.05+i*.07)}
  if(name==='pin'){burst(4200,10,.3,.05);tone(1500,.08,.1,.01,1700)}
  if(name==='pick'){burst(1400,2,.3,.1);burst(300,2,.25,.12,.05)}

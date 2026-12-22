@@ -121,6 +121,7 @@ function loop(){
  }
  const height=!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,1.72):0
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
  act.update(echo.active||held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
