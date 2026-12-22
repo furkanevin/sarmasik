@@ -18,7 +18,7 @@ Kumaş kıvrımları, mobilyalar, porselenler ve aydınlatma elemanları Three.j
 
 Bu beş salon için görsel üretim aracıyla üç doku sayfası hazırlandı. `donem-dokular.jpg` duvar, döşeme, tavan ve kumaş örneklerini içerir. `donem-tablolar.jpg` sera köşesinin üç çağını ve vapur tablosunu, `donem-baskilar.jpg` iki plak kapağını, kar manzarasını ve seranın arşiv görüntüsünü içerir. Fotoğraflarda 1950’ler salonundaki aile portresinin aynı baskısı kullanılır. Eksik kişi her oda için ayrı kesilir.
 
-Mobilyalar, ayaklı lambalar, bilgisayar, tüplü televizyon, pikap ve telefon Three.js geometrisidir. Klavyenin Türkçe tuşları, kaset sırtları ve arşiv etiketleri Canvas ile çizilir. İkiz salonlarda aynı model, ışıklar ve çarpışma alanları birlikte döner. B6'nın tavan dizisi 30 cm kayar.
+Mobilyalar, bilgisayar, tüplü televizyon ve telefon Three.js geometrisidir. Ayaklı lambalar `period-lamps.js`, pikap ve hoparlörler `period-stereo.js`, bitkiler, tüller ve su birikintisi `period-decor.js` içindedir. 1950’ler salonundaki bavullar antredeki `luggage()` modelidir. Klavyenin Türkçe tuşları, kaset sırtları ve arşiv etiketleri Canvas ile çizilir. İkiz salonlarda aynı model, ışıklar ve çarpışma alanları birlikte döner. B6'nın tavan dizisi 30 cm kayar.
 
 `npm run portable` ile oluşan `output/hazir/Donem-Salonlari.html` dosyasında veya `#donemler` önizlemesinde üst sıradaki 1–6 tuşları B1–B6 salonlarına götürür. Normal oyunda bu kısayollar kapalıdır.
 

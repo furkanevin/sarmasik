@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {turntable,driver} from './period-stereo.js'
 const pi=Math.PI
 function dial(k,x,y,z,r,m){
  k.add(new T.CylinderGeometry(r,r,.028,32),m,x,y,z,pi/2)
@@ -14,8 +15,7 @@ function label(k,words,ink='#edd391',paper='#1e1d1a'){
 }
 
 export function stereo(k,{album,back}){
- const {add,box,round,place,mat,torus,ball,tube,contact,dark,ivory,steel,brass,wood,trim,lit,art}=k
- const led=lit(1.56,.42,.048)
+ const {add,box,round,place,mat,tube,contact,dark,steel,brass,wood,trim,art}=k
  const mesh=mat(0x564434,.94,{map:k.texture(256,256,c=>{
   c.fillStyle='#d8c5b0';c.fillRect(0,0,256,256)
   c.fillStyle='#211e16'
@@ -25,14 +25,15 @@ export function stereo(k,{album,back}){
   const x=s*.949
   contact(x,0,.57,.623,.76)
   round(wood,x,1.112,-.024,.354,.706,.416,.008)
-  box(mesh,x,1.112,.188,.318,.67,.02)
-  for(const [h,r] of [[1.00,.134],[1.294,.073]]){
-   add(new T.CylinderGeometry(r,r,.021,48),dark,x,h,.204,pi/2)
-   torus(steel,x,h,.218,r,.004,0)
-   torus(trim,x,h,.218,r*.87,.007,0)
-   ball(dark,x,h,.219,r*.39,r*.39,.031)
-   for(let i=0;i<6;i++)ball(steel,x+r*.93*Math.cos(i*pi/3),h+r*.93*Math.sin(i*pi/3),.221,.004)
-  }
+  // Kumaş kapağın ortası hoparlörlere açık. Koniler panelin gerisinde durur.
+  box(dark,x,1.112,.176,.33,.682,.016)
+  const cloth=new T.Shape([[-.159,-.335],[.159,-.335],[.159,.335],[-.159,.335]].map(p=>new T.Vector2(...p)))
+  for(const [h,r] of [[-.112,.143],[.182,.079]])cloth.holes.push(new T.Path().absarc(0,h,r,0,2*pi,true))
+  const cover=new T.ExtrudeGeometry(cloth,{depth:.011,bevelEnabled:false,curveSegments:40}),uv=cover.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*3.2,uv.getY(i)*3.2)
+  add(cover,mesh,x,1.112,.186)
+  for(const [h,r] of [[1.00,.134],[1.294,.073]])driver(k,x,h,.2,r)
+  round(brass,x+.112,.802,.1985,.062,.014,.004,.0015)
  }
  // Analog alıcı, ibreli göstergeler, çevirmeli ton kontrolleri.
  round(wood,0,.349,0,.628,.249,.447,.018)
@@ -55,31 +56,18 @@ export function stereo(k,{album,back}){
  add(new T.PlaneGeometry(.552,.103),art(gauge,.61),0,.392,.237)
  for(let i=-3;i<=3;i++)dial(k,i*.078,.286,.246,Math.abs(i)===3?.032:.019,dark)
  for(let n=0;n<10;n++)box(n%2?trim:dark,-.21+n*.043,.567,.113,.029,.18,.209)
- // Plak, yivler, mil, kol ve ağırlık.
- place(-.035,0,0,()=>{
-  round(wood,0,.819,0,.684,.116,.483,.009)
-  round(steel,0,.873,0,.654,.025,.464,.007)
-  const disc=mat(0x171619,.27,{metalness:.46,envMap:k.patina.envMap})
-  for(const [y,r,m] of [[.901,.199,steel],[.912,.197,dark],[.919,.19,disc]]){
-   add(new T.CylinderGeometry(r,r,.012,80),m,-.067,y,0)
-  }
-  for(let i=0;i<22;i++)torus(dark,-.067,.925,0,.075+i*.005,.00067)
-  add(new T.CircleGeometry(.064,48),art(album),-.067,.927,0,-pi/2)
-  ball(steel,-.067,.936,0,.006,.018,.006)
-  add(new T.CylinderGeometry(.038,.043,.074,28),dark,.224,.92,-.141)
-  tube(steel,[[.25,.976,-.196],[.224,.977,-.141],[.127,.971,.027],[.065,.952,.065]],.006)
-  round(dark,.068,.948,.073,.031,.021,.054,.004,0,-.83)
-  box(brass,.054,.933,.085,.002,.012,.003)
-  for(let i=0;i<3;i++)box(i===0?led:dark,.166+i*.045,.893,.178,.03,.014,.048)
-  box(dark,.236,.892,.028,.028,.014,.161)
-  box(steel,.236,.907,.016,.043,.017,.031)
-  for(let n=-2;n<=2;n++)box(dark,n*.034,.818,.244,.023,.016,.012)
- },0)
+ turntable(k,album)
  for(const [i,x] of [-.563,.583].entries()){
   place(x,-.116,i?-.27:.18,()=>{
-   box(trim,0,.954,0,.376,.393,.031,0,0,-.188)
-   add(new T.PlaneGeometry(.373,.383),art(i?back:album,.218),0,.958,.018,-.188)
-   box(brass,0,.768,.055,.316,.022,.041)
+   // Karton kapak, içindeki plak zarfı ve pirinç telden sehpa.
+   box(k.ivory,0,.956,0,.376,.386,.005,0,0,-.188)
+   box(k.ivory,.006,.958,-.0045,.37,.38,.002,0,0,-.188)
+   add(new T.PlaneGeometry(.374,.384),art(i?back:album,.218),0,.9565,.0028,-.188)
+   for(const s of [-1,1]){
+    tube(brass,[[s*.12,.79,.056],[s*.12,.766,.055],[s*.12,.7605,.043],[s*.12,.7605,-.02],[s*.12,.7605,-.1],[s*.112,.775,-.103],[s*.1,.88,-.045],[s*.094,1.02,-.024]],.0027,40)
+   }
+   tube(brass,[[-.094,1.02,-.024],[0,1.024,-.0245],[.094,1.02,-.024]],.0027,6)
+   tube(brass,[[-.12,.7605,-.1],[0,.7605,-.1],[.12,.7605,-.1]],.0027,4)
   })
  }
 }
@@ -103,11 +91,17 @@ export function rotaryPhone(k){
    c.font='bold 27px Georgia';c.fillText('PTT',192,194)
   })
   add(new T.CircleGeometry(.084,64),k.art(d),0,.584,.036,-pi/2+.152)
-  for(const r of [.041,.083])torus(brass,0,.585,.036,r,.003,pi/2+.152)
+  const chrome=k.mat(0xcac3b5,.24,{metalness:.9,envMap:k.patina.envMap,envMapIntensity:.8})
+  const wheel=new T.Shape().absarc(0,0,.0775,0,2*pi,false)
+  wheel.holes.push(new T.Path().absarc(0,0,.0385,0,2*pi,true))
+  for(const r of [.0385,.083])torus(brass,0,.585,.036,r,.003,pi/2+.152)
   for(let j=0;j<10;j++){
    const a=.16+j*.534
-   torus(dark,.061*Math.cos(a),.586+.009*Math.sin(a),.036-.06*Math.sin(a),.012,.0024,pi/2+.152)
+   wheel.holes.push(new T.Path().absarc(.0605*Math.cos(a),.0605*Math.sin(a),.0118,0,2*pi,true))
   }
+  add(new T.ExtrudeGeometry(wheel,{depth:.0022,bevelThickness:.0009,bevelSize:.0008,bevelOffset:-.0008,bevelSegments:2,curveSegments:28}),chrome,0,.5862,.0357,-pi/2+.152)
+  // Çevirmenin parmağı durdurduğu kıvrık dil.
+  tube(chrome,[[.084,.582,.062],[.082,.5905,.0605],[.07,.5915,.0565],[.057,.5905,.0525]],.0022,14)
   const coil=Array.from({length:161},(_,i)=>[-.17-i*.00061+.008*Math.cos(i*.84),.622-.142*Math.sin(i*.01)+.008*Math.sin(i*.84),-.071+i*.00126])
   tube(dark,coil,.0024,220)
   tube(dark,[coil.at(-1),[-.238,.472,.166],[-.135,.482,.035]],.003)
@@ -345,14 +339,26 @@ export function workstation(k,{archive}){
  }
 
  // Mantar panoya asılı sera baskıları.
- box(trim,0,1.913,-.444,1.74,.854,.051)
- box(wood,0,1.913,-.408,1.695,.817,.021)
+ const cork=k.mat(0xb58b5e,.97,{map:texture(1024,512,(c,w,h)=>{
+  c.fillStyle='#b58c5c';c.fillRect(0,0,w,h)
+  let n=83
+  const r=()=>(n=Math.imul(n,48271)>>>0)/4294967296
+  for(let i=0;i<9000;i++){
+   c.fillStyle=['#7c5631a0','#d3ab78a0','#96693da0','#4f341c90','#c29a68a0'][Math.floor(r()*5)]
+   c.beginPath();c.ellipse(r()*w,r()*h,1+r()*4.5,1+r()*3,r()*3,0,7);c.fill()
+  }
+ })})
+ box(cork,0,1.913,-.42,1.7,.815,.016)
+ for(const s of [-1,1]){
+  round(wood,0,1.913+s*.418,-.415,1.756,.036,.05,.006)
+  round(wood,s*.86,1.913,-.415,.036,.8,.05,.006)
+ }
  for(let i=0;i<6;i++){
   const x=-.643+i*.249,y=1.871+.141*Math.sin(i*4)
   box(ivory,x,y,-.387+i*.005,.27,.267,.005,.156*Math.sin(i))
   const face=art([archive,k.night,archive,k.tree,k.city,archive][i])
   add(new T.PlaneGeometry(.243,.196),face,x,y+.005,-.381+i*.005,0,0,.156*Math.sin(i))
-  ball(accent,x,y+.104,-.371+i*.005,.012)
+  k.lathe([accent,k.brass,ivory][i%3],x,y+.112,-.386+i*.005,[[.0012,0],[.0012,.006],[.006,.007],[.0055,.01],[.0038,.013],[.0042,.018],[.0072,.021],[.007,.024],[0,.025]],pi/2,18)
  }
  // Döner koltuk. Eğri sırt kabuğu, çift dikişli döşeme ve amortisör.
  place(.751,1.047,-.51,()=>{
@@ -361,7 +367,7 @@ export function workstation(k,{archive}){
   hide.color.setHex(0x887268);hide.normalScale.set(.54,.54)
   for(let i=0;i<5;i++)place(0,0,i*2*pi/5,()=>{
    tube(steel,[[0,.166,0],[0,.139,.147],[0,.107,.292],[0,.088,.342]],.024)
-   tube(black,[[0,.167,0],[0,.14,.145],[0,.117,.311]],.016)
+   tube(black,[[0,.186,.03],[0,.162,.147],[0,.131,.292]],.006)
    for(const a of [-1,1]){
     add(new T.CylinderGeometry(.039,.039,.02,24),black,a*.016,.042,.35,0,0,pi/2)
     add(new T.CylinderGeometry(.017,.017,.002,24),steel,a*.027,.042,.35,0,0,pi/2)

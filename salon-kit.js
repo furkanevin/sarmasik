@@ -35,6 +35,8 @@ export function salonKit(scene,surfaces,origin,obstacles){
  const groups=new Map(),noShadow=new Set(),tiles=new Map(),shelves=[]
  let seed=1957
  const rnd=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
+ // Bir odaya eklenen kutu, sonraki odaların sarmaşık ve doku dizisini kaydırmasın.
+ const reseed=n=>{seed=n}
  let ready,original
  const portrait=new Promise(resolve=>{original=resolve})
  const stationery=new Promise(resolve=>{ready=resolve})
@@ -141,7 +143,10 @@ export function salonKit(scene,surfaces,origin,obstacles){
   const a=new V(x-w/2,0,z-d/2).applyMatrix4(basis),b=new V(x+w/2,0,z+d/2).applyMatrix4(basis)
   obstacles.push([Math.min(a.x,b.x),Math.max(a.x,b.x),Math.min(a.z,b.z),Math.max(a.z,b.z)])
  }
- const accessories=furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,load:new T.TextureLoader()})
+ // Bavullar lambanın ve pencerenin uzağında. Deri, dokusundan gelen sıcak bir payla okunur.
+ const hide=leather.clone()
+ hide.emissive.setHex(0x9a5d38);hide.emissiveMap=hide.map;hide.emissiveIntensity=.31
+ const accessories=furnishings({add,box,tube,ball,oak,trim,leather:hide,wall,ceil,point,load:new T.TextureLoader()})
  const {vine}=growIvy({rand:rnd,add,surface:()=>surfaces.bark})
  const patina={envMap:accessories.envMap,normalMap:ceil.normalMap,roughnessMap:wall.roughnessMap}
  for(const m of [brass,aged,iron,ebony,china,blue]){
@@ -167,7 +172,7 @@ export function salonKit(scene,surfaces,origin,obstacles){
   groups.clear()
   return batch
  }
- return {add,box,round,ball,tube,lathe,torus,point,block,place,mat,texture,rnd,contact,vine,accessories,noShadow,finish,
+ return {add,box,round,ball,tube,lathe,torus,point,block,place,mat,texture,rnd,reseed,contact,vine,accessories,noShadow,finish,
   portrait,origin,tiles,
   stationery,plateMap,flowerMap,laceMap,patina,books,shelves,
   oak,trim,plaster,floor,cream,paper,cloth,velvet,rug,brass,iron,china,blue,ebony,aged,tree,family,city,night}
