@@ -8,6 +8,8 @@ The Metropolitan Museum of Art, Open Access. Müze API'sinde her beş kayıt da 
 - Konsol — Ingres, [Princesse de Broglie](https://www.metmuseum.org/art/collection/search/459106)
 - Abajur — Monticelli, [Flowers in a Blue Vase](https://www.metmuseum.org/art/collection/search/437148)
 
+Konsoldaki portre `portrait.js` içinde canlanır: yeni bir görsel yoktur, aynı resmin boyası gölgelendiricide bölgesel olarak kaydırılır. Duruşlar yalnız oyuncu bakarken ilerler, sıradaki duruş göz kaçırılınca kurulur. `landing.js` merdiveni, üst sahanlığı ve kilitli kapıyı kurar. `npm run test:merdiven` oyunun kendi klavyesiyle merdiveni çıkıp iner, kapıyı dener ve portrenin beş bakışını `tmp/merdiven` altına kaydeder.
+
 # 1950’ler salonu
 
 Bu oda için görsel üretim aracıyla üç özgün doku sayfası hazırlandı. `salon-1950-dokular.jpg` halı, duvar kâğıdı, döşeme ve perde kumaşını içerir. `salon-1950-resimler.jpg` sera ipucunu, aile portresini, Boğaz resmini ve pencereden görünen ağaçları içerir. `salon-1950-detay.jpg` eski kâğıt, porselen desenleri ve danteli içerir. Dördüncü kişinin kesik izi oyun yüklenirken portreye işlenir. Yan duvarlarda yukarıdaki müze koleksiyonundan üç eser tekrar kullanılır.
