@@ -170,7 +170,7 @@ parts.drawer.forEach((d,k)=>{
 act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,label:()=>'İncele',
  use(){held.pick(parts.photo,{base:reading,distance:.3,
   home:()=>({pos:new T.Vector3(photoHome.x+parts.drawer[1].position.x,photoHome.y,photoHome.z),quat:photoQ}),
-  onStart:()=>sfx('page'),onEnd:()=>sfx('page')})}})
+  onStart(){sfx('page');note('Fotoğraf: Ağustos 1957, sera kurulurken. Önde pirinç halkalı bir saksıda fidan, dibinde teneke bir kutu; sağda demir kollu bir bank.')},onEnd:()=>sfx('page')})}})
 // Revirdeki dolap: saklanma yeri, şimdilik yalnızca açılır.
 const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
 moving.push(cabinet)

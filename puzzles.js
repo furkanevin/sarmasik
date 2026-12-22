@@ -1,25 +1,31 @@
 import * as T from 'three'
-import {CLOCKS} from './layout.js'
+import {CLOCKS,ROOTS} from './layout.js'
+import {PAINTINGS} from './photo.js'
 
-// Üç pim, üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde üç boş pim var;
-// her çözüm birini kaldırır. Oyun hiçbir yerde "şunu yap" demez: kilit biçimiyle sorar,
-// ev cevaplar.
+// Üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde iki boş pim ve bir anahtar
+// deliği var. Oyun hiçbir yerde "şunu yap" demez: kilit biçimiyle sorar, ev cevaplar.
 //  Pim 1 · Durmuş saatler  labirent → C : her on yılın saati başka bir saatte durmuş.
-//          Kutunun dört kadranı o on yılların malzemesinden; rakamı saat verir.
+//          Kutunun dört kadranı o on yılların malzemesinden; rakamı saat verir. Ödül makas.
 //  Pim 2 · Su              C → F → E : cevap ilk dakikada okunan günlükte ("önce beslemeyi kes").
 //          Makasla çarktaki dal kesilir, besleme kapanır, tahliye açılır, basınç düşer.
-//  Pim 3 · Kök             E : antredeki kilit telinin öbür ucu köke sarılı. Kök kesilince tel boşalır.
+//  Anahtar · Fidan         A → B'ler → E : 1957 fotoğrafında pirinç halkalı saksıda bir fidan,
+//          dibinde teneke kutu, yanında demir kollu bank. Dönem tabloları aynı köşede fidanın
+//          büyüyüp bankı yuttuğunu gösterir. Serada birbirine benzeyen üç kök var; doğrusu
+//          bankın demir koluyla ve pirinç halkayla tanınır. Yanlış kök gürültüyle yeniden kapanır.
 // Perde (E–B1) makasla iki boğumda kesilir: isteğe bağlı kestirme.
 export function puzzles(g){
  const {scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,dirty}=g
- const state={code:[0,0,0,0],shears:false,vine:false,feed:true,drain:false,sprayed:false,pressure:1,root:false,pins:0,curtain:0}
+ const state={code:[0,0,0,0],shears:false,vine:false,feed:true,drain:false,sprayed:false,pressure:1,root:false,wrong:0,key:false,turned:false,pins:0,curtain:0}
  const mat=(color,rough=.7,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,...extra})
  const metal=mat(0x5c6266,.45,{metalness:.6}),brass=mat(0xb08d48,.35,{metalness:.8}),olive=mat(0x3f4a2c,.6,{metalness:.3})
- const steel=mat(0xc8ccd0,.25,{metalness:.9}),vineMat=mat(0x3a4a22,.9),rootMat=mat(0x3b2a1a,.95)
+ const iron=mat(0x24221f,.5,{metalness:.6}),rust=mat(0x6e3a1e,.75,{metalness:.35}),zinc=mat(0x8d9290,.4,{metalness:.7}),vineMat=mat(0x3a4a22,.9),rootMat=mat(0x3b2a1a,.95)
  const mesh=(geo,m,x,y,z,parent=scene)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
  const tube=(points,r,m)=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),64,r,6),m)
+ // Duvardaki ince hedef: yalnız duvarın önünde; arkadan bakan biri duvara çarpar.
+ const onWall=(c,w,y0,y1)=>{const [x,z]=c.at,nx=Math.sign(Math.round(c.stand[0]-x)),nz=Math.sign(Math.round(c.stand[1]-z))
+  const span=(v,n)=>n?[Math.min(v,v+n*.1),Math.max(v,v+n*.1)]:[v-w,v+w];return proxy(scene,[...span(x,nx),y0,y1,...span(z,nz)])}
  const progress=()=>{state.last=performance.now()}
  progress()
 
@@ -28,16 +34,14 @@ export function puzzles(g){
  function raisePin(){
   pins[state.pins].position.y=.155;state.pins++;progress()
   sfx('pin');setTimeout(()=>sfx('latch'),260)
-  setTimeout(()=>say(state.pins<3?'Antre tarafından metalik bir tık sesi geldi.':'Antreden üçüncü tık sesi geldi. Kilit boşaldı.',3000),3300)
+  setTimeout(()=>say(state.pins<2?'Antre tarafından metalik bir tık sesi geldi.':'Antreden ikinci tık sesi geldi.',3000),3300)
  }
 
  // ── Pim 1 · Durmuş saatler ──────────────────────────────────────────────────────
  const HOUR={7:'yedide',2:'ikide',9:'dokuzda',3:'üçte'}
  for(const c of layout.clocks){
-  const info=CLOCKS[c.era],[x,z]=c.at,nx=Math.sign(Math.round(c.stand[0]-x)),nz=Math.sign(Math.round(c.stand[1]-z))
-  // İnce hedef: yalnız duvarın önünde; arkadan bakan biri duvara çarpar.
-  const span=(v,n)=>n?[Math.min(v,v+n*.1),Math.max(v,v+n*.1)]:[v-.25,v+.25]
-  act.add({targets:[proxy(scene,[...span(x,nx),1.75,2.25,...span(z,nz)])],label:()=>'İncele',use(){
+  const info=CLOCKS[c.era]
+  act.add({targets:[onWall(c,.25,1.75,2.25)],label:()=>'İncele',use(){
    const text=`${info.name[0].toUpperCase()+info.name.slice(1)} çerçeveli duvar saati. Tam ${HOUR[info.hour]} durmuş.`
    say(text,3000);note(text)
   }})
@@ -141,61 +145,103 @@ export function puzzles(g){
   if(state.drain&&!state.feed&&!state.sprayed){sfx('drain');say('Su boşalıyor. İbre iniyor.',2400)}
  }})
 
- // ── Pim 3 · Kök ────────────────────────────────────────────────────────────────
- // Zehirli ana kök: basınç varken dikenler açık. Köke antredeki kilidin teli sarılı.
- const root=new T.Group();root.position.set(-2,0,-18.6);scene.add(root)
- const trunk=mesh(new T.CylinderGeometry(.35,.6,4.2,10),rootMat,0,2.1,0,root)
- const stump=mesh(new T.CylinderGeometry(.5,.62,.5,10),rootMat,-2,.25,-18.6);stump.visible=false
- const thorns=[],sacs=[]
- for(let i=0;i<26;i++){
-  const a=i*2.4,y=.4+(i*.137%1)*3.4,r=.6-.25*y/4.2
-  const t=mesh(new T.ConeGeometry(.035,.22,6),mat(0x5a4632,.8),Math.cos(a)*r,y,Math.sin(a)*r,root)
-  t.lookAt(-2+Math.cos(a)*9,y,-18.6+Math.sin(a)*9);t.rotateX(Math.PI/2);thorns.push(t)
-  if(i%3===0)sacs.push(mesh(new T.SphereGeometry(.12,12,8),mat(0x6d7a3a,.4),Math.cos(a+1)*(r+.05),y+.2,Math.sin(a+1)*(r+.05),root))
- }
- // Tel: köke sarılı, döşemedeki pirinç halkadan aşağı iner. Antredeki kilitte aynı halka var.
- const coil=[];for(let k=0;k<=60;k++){const a=k*.42,y=.25+k*.022,r=.6-.25*y/4.2+.02;coil.push([-2+Math.cos(a)*r,y,-18.6+Math.sin(a)*r])}
- coil.unshift([-1.3,.01,-18.3],[-1.38,.05,-18.4])
- const rootWire=tube(coil,.008,steel);scene.add(rootWire)
- const grommet=(x,z)=>mesh(new T.TorusGeometry(.04,.012,8,20).rotateX(Math.PI/2),brass,x,.006,z)
- grommet(-1.3,-18.3)
+ // ── Anahtar · Fidan ─────────────────────────────────────────────────────────────
+ // Dönem tabloları: aynı köşe, fidan on yıllar boyunca büyür.
+ for(const c of layout.paintings)act.add({targets:[onWall(c,.5,1.05,1.85)],label:()=>'İncele',use(){
+  const t=PAINTINGS[c.era].text;say(t,5200);note(c.key+' · '+t)}})
+ // Serada üç kök. Her birinin gövdesine bir şey gömülü; tablolar hangisinin 1957'nin fidanı olduğunu söyler.
+ const KINDS=['kova','fidan','kova ağzı']
+ const roots=ROOTS.map(([rx,rz],i)=>{
+  const kind=KINDS[i],g=new T.Group();g.position.set(rx,0,rz);scene.add(g)
+  const a=Math.atan2(-16.3-rz,.6-rx),dx=Math.cos(a),dz=Math.sin(a)  // seranın ortasına bakan yüz
+  const trunk=mesh(new T.CylinderGeometry(.35,.6,4.2,10),rootMat,0,2.1,0,g)
+  const r=y=>.6-.25*y/4.2
+  const thorns=[],sacs=[],embed=[]
+  for(let k=0;k<26;k++){
+   const b=k*2.4+i,y=.4+(k*.137%1)*3.4,rr=r(y)
+   const t=mesh(new T.ConeGeometry(.035,.22,6),mat(0x5a4632,.8),Math.cos(b)*rr,y,Math.sin(b)*rr,g)
+   t.lookAt(rx+Math.cos(b)*9,y,rz+Math.sin(b)*9);t.rotateX(Math.PI/2);thorns.push(t)
+   if(k%3===0)sacs.push(mesh(new T.SphereGeometry(.12,12,8),mat(0x6d7a3a,.4),Math.cos(b+1)*(rr+.05),y+.2,Math.sin(b+1)*(rr+.05),g))
+  }
+  const out=(d,y,parent=g)=>{const o=new T.Group();o.position.set(dx*d,y,dz*d);o.rotation.y=-a;parent.add(o);return o}
+  let text
+  if(kind==='fidan'){
+   // Bankın demir kolu: gövdeden çıkan yatay bar, dikme ve üstte kıvrım; yanında iki tahta kalıntısı
+   const arm=out(0,0)
+   mesh(new T.BoxGeometry(.45,.035,.035),rust,.62,.6,0,arm)
+   mesh(new T.BoxGeometry(.035,.6,.035),rust,.84,.3,0,arm)
+   mesh(new T.TorusGeometry(.07,.017,6,14,Math.PI*1.4).rotateZ(-.3),rust,.84,.67,0,arm)
+   for(const k of [-1,1])mesh(new T.BoxGeometry(.28,.025,.07),mat(0x8a6a44,.9),.68,.42,k*.06,arm)
+   embed.push(arm)
+   const ring=mesh(new T.TorusGeometry(.66,.03,8,32).rotateX(Math.PI/2),brass,0,.05,0,g);ring.castShadow=false
+   text='Gövdeden paslı, kıvrık bir demir kol çıkıyor; yanında iki çürük tahta. Dipte toprağa gömülü pirinç bir halka.'
+  }else if(kind==='kova'){
+   const h=out(.5,1.15);mesh(new T.TorusGeometry(.16,.018,6,16,Math.PI),zinc,.0,0,0,h);mesh(new T.CylinderGeometry(.14,.14,.09,14,1,true,0,Math.PI).rotateZ(Math.PI/2),zinc,-.03,-.1,0,h)
+   embed.push(h);text='Gövdeye eski bir kova sapı gömülmüş.'
+  }else{
+   const s2=out(.45,.85);const sp=mesh(new T.CylinderGeometry(.016,.03,.45,8),zinc,.18,.1,0,s2);sp.rotation.z=-1.0
+   mesh(new T.CylinderGeometry(.06,.05,.04,12),zinc,.38,.24,0,s2).rotation.z=-1.0
+   embed.push(s2);text='Gövdeden paslı bir sulama kabı ağzı çıkıyor.'
+  }
+  const stump=mesh(new T.CylinderGeometry(.5,.62,.5,10),rootMat,0,.25,0,g);stump.visible=false
+  const tin=mesh(new T.BoxGeometry(.18,.07,.12),zinc,dx*.85,.035,dz*.85,g);tin.rotation.y=-a+.4;tin.visible=false
+  return {kind,g,trunk,thorns,sacs,embed,stump,tin,text,x:rx,z:rz}
+ })
  let hissAt=0
- act.add({targets:[trunk,rootWire],enabled:()=>!state.root,label:()=>state.pressure>0?'İncele':'Kes',
-  hold:()=>state.pressure<=0&&state.shears?2:0,
-  start(){sfx('rustle')},
-  release(){say('Kesik yarım kaldı.',1400)},
-  use(){
-   if(state.pressure>0){sfx('hiss');say('Keseler şişkin, dikenler açık. Köke gergin bir çelik tel sarılmış; tel döşemedeki pirinç bir halkadan aşağı iniyor.',5200);note('E · Köke gergin bir çelik tel sarılı; döşemedeki pirinç halkadan aşağı iniyor.');return}
-   if(!state.shears){say('Dikenler inmiş ama kök elle kopmuyor.');return}
-   state.root=true;sfx('wire');sfx('fall')
-   trunk.visible=false;thorns.forEach(t=>t.visible=false);sacs.forEach(s=>s.visible=false);rootWire.visible=false;stump.visible=true;dirty()
-   frontRoot.userData.retract=true;frontWire.visible=false
-   say('Kök koptu. Tel boşaldı ve döşemenin altına doğru hızla çekildi.',4200);note('E · Kök kesildi, tel boşaldı.')
-   raisePin()
-  }})
- // Saksılar: dekor
- for(const x of [1.2,2.0,2.8]){
-  mesh(new T.CylinderGeometry(.18,.13,.34,16),mat(0x9a5a3a,.85),x,.17,-19.45)
-  mesh(new T.CylinderGeometry(.16,.16,.02,16),mat(0x3a2a1c,1),x,.33,-19.45)
+ for(const R of roots){
+  act.add({targets:[R.trunk,...R.embed],enabled:()=>!state.root,label:()=>state.pressure>0||!state.shears?'İncele':'Kes',
+   hold:()=>state.pressure<=0&&state.shears?2:0,
+   start(){sfx('rustle')},
+   // Kısa basış da incelemedir: kesmeye başlamadan gövdedekini anlatır.
+   release(){say('Kesik yarım kaldı. '+R.text,3600);note('E · '+R.text)},
+   use(){
+    if(state.pressure>0){sfx('hiss');say('Keseler şişkin, dikenler açık. '+R.text,5200);note('E · '+R.text);return}
+    if(!state.shears){say('Dikenler inmiş ama kök elle kopmuyor. '+R.text,4200);return}
+    progress()
+    if(R.kind!=='fidan'){
+     // Yanlış kök: inler, reçine taşar, kabuk yeniden kapanır. Ses bütün evde duyulur.
+     state.wrong++;sfx('tear');sfx('fall');sfx('hiss')
+     R.sacs.forEach(o=>o.userData.pulse=1.2)
+     say('Kök inledi. Kesikten koyu bir reçine taştı ve kabuk yeniden kapandı. Ses bütün evde yankılandı.',4600)
+     note('E · Kestiğim kök yeniden kapandı: '+R.text);return
+    }
+    state.root=true;sfx('wire');sfx('fall')
+    R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
+    R.stump.visible=true;R.tin.visible=true;dirty()
+    frontRoot.userData.retract=true
+    say('Gövde yarıldı. İçinden paslı bir teneke kutu yuvarlandı. Antre tarafından bir şey hızla çekildi.',4600)
+    note('E · 1957 fidanının kökü kesildi; içinden teneke kutu çıktı.')
+   }})
+  act.add({targets:[R.tin],enabled:()=>R.tin.visible&&!state.key,label:()=>'Al',use(){
+   state.key=true;R.tin.visible=false;sfx('pick');progress()
+   say('Fotoğraftaki teneke kutu. İçinde ağır, paslı bir anahtar.',4200);note('Anahtar alındı: 1957 fidanının dibindeki teneke kutudan.')}})
  }
 
  // ── Antre: dış kapının kilidi ───────────────────────────────────────────────────
- // Üç pim yuvası. Levhanın altından gergin bir tel çıkıp döşemedeki pirinç halkaya iner.
+ // İki pim yuvası, altında eski bir anahtar deliği.
  const lock=new T.Group();lock.position.set(1.32,1.45,4.9);lock.rotation.y=Math.PI;scene.add(lock)
  mesh(new T.BoxGeometry(.26,.34,.04),brass,0,0,0,lock)
  const face=mesh(new T.PlaneGeometry(.24,.32),mat(0xffffff,.45,{metalness:.5,map:canvas(150,200,(c,w,h)=>{
   c.fillStyle='#8a6d3a';c.fillRect(0,0,w,h);c.strokeStyle='#5a4524';c.lineWidth=4;c.strokeRect(6,6,w-12,h-12)
-  for(let i=0;i<3;i++){c.fillStyle='#2a2016';c.fillRect(38+i*37-11,34,22,80)}
-  c.fillStyle='#d9c79a';c.font='bold 15px Georgia';c.textAlign='center';c.fillText('BAKIM',w/2,170)
+  for(const x of [57,93]){c.fillStyle='#2a2016';c.fillRect(x-11,30,22,80)}
+  c.fillStyle='#1a140d';c.beginPath();c.arc(75,138,10,0,7);c.fill();c.beginPath();c.moveTo(69,142);c.lineTo(81,142);c.lineTo(85,166);c.lineTo(65,166);c.fill()
+  c.fillStyle='#d9c79a';c.font='bold 15px Georgia';c.textAlign='center';c.fillText('BAKIM',w/2,188)
  })}),0,0,.021,lock)
  face.castShadow=false
- for(let i=0;i<3;i++)pins.push(mesh(new T.BoxGeometry(.018,.05,.01),mat(0xd8d2c0,.3,{metalness:.8}),(i-1)*.074,.055,.024,lock))
- const frontWire=tube([[1.32,1.28,4.875],[1.32,.7,4.885],[1.31,.12,4.86],[1.26,.02,4.75]],.008,steel);scene.add(frontWire)
- grommet(1.26,4.75)
- act.add({targets:[face,frontWire],enabled:()=>state.pins<3,label:()=>'İncele',use(){
-  const t='Bakım levhası: üç pim yuvası. Levhanın altından gergin bir çelik tel çıkıp döşemedeki pirinç bir halkadan aşağı iniyor.'
-  say(`${t} ${state.pins?`${state.pins} pim kalkmış.`:''}`,5200);note('A · '+t)}})
- // Alt sürgüyü tutan kök: ana kök kesilince geri çekilir.
+ for(const x of [-.0288,.0288])pins.push(mesh(new T.BoxGeometry(.018,.05,.01),mat(0xd8d2c0,.3,{metalness:.8}),x,.055,.024,lock))
+ const keyBow=mesh(new T.TorusGeometry(.022,.007,6,14),iron,0,-.06,.05,lock);keyBow.visible=false
+ const keyStem=mesh(new T.BoxGeometry(.008,.008,.04),iron,0,-.074,.03,lock);keyStem.visible=false
+ act.add({targets:[face],enabled:()=>!state.turned,label:()=>state.key?'Anahtarı tak':'İncele',use(){
+  if(!state.key){
+   const t='Bakım levhası: iki pim yuvası ve altında eski bir anahtar deliği.'
+   say(`${t}${state.pins?` ${state.pins} pim kalkmış.`:''}`,4200);note('A · '+t);return
+  }
+  keyBow.visible=keyStem.visible=true
+  if(state.pins<2){sfx('locked');say('Anahtar girdi ama dönmüyor. Pimler hâlâ boş.',2600);return}
+  state.turned=true;keyBow.rotation.z=Math.PI/2;sfx('latch');progress()
+  say('Anahtar zorlanarak döndü. Kilit boşaldı.',3000)
+ }})
+ // Alt sürgüyü tutan kök: 1957 fidanının kökü kesilince geri çekilir.
  const frontRoot=tube([[-1.6,0,4.3],[-1.2,.05,4.55],[-.85,.1,4.74],[-.55,.13,4.8]],.065,rootMat)
  // Kökün duvar dibindeki ucuna göre ölçeklensin: geri çekilirken yerinden kaymasın.
  frontRoot.geometry.translate(1.6,0,-4.3);frontRoot.position.set(-1.6,0,4.3)
@@ -218,10 +264,10 @@ export function puzzles(g){
  const exit=motion({speed:.5,move:e=>{parts.front.rotation.y=-1.2*e}})
  moving.push(exit)
  act.add({targets:[parts.front],enabled:()=>!exit.open,label:()=>'Aç',use(){
-  if(state.pins<3){
+  if(!state.turned||!state.root){
    sfx('locked')
-   say(state.pins?`Kilitli. ${3-state.pins} pim hâlâ boş.${state.root?'':' Alt sürgüyü bir kök tutuyor.'}`:'Kilitli. Alt sürgüyü kalın bir kök tutuyor, kilitten üç boş pim sesi geliyor.')
-   return
+   const why=[!state.root&&'Alt sürgüyü kalın bir kök tutuyor.',state.pins<2&&`Kilitten ${state.pins?'bir':'iki'} boş pim sesi geliyor.`,state.pins===2&&state.root&&'Anahtar deliği boş.']
+   say('Kilitli. '+why.filter(Boolean).join(' '));return
   }
   sfx('latch');sfx('creak');exit.toggle();g.finish()
  }})
@@ -231,7 +277,8 @@ export function puzzles(g){
   if(!state.pins)return 'Bütün saatler aynı gece durmuş olamaz.'
   if(!state.vine)return 'Çarkı tutan şey de bir bitki.'
   if(state.pressure>0)return state.sprayed?'İlk sayfada bunu zaten yazmışım.':'Su bir yerden geliyor, bir yere gidiyor.'
-  if(!state.root)return 'Kapıdaki tel nereye iniyordu?'
+  if(!state.root)return state.wrong?'Ağaçlar yer değiştirmez, yalnızca büyür.':'Fotoğraftaki fidan hâlâ bu evde olmalı.'
+  if(!state.key)return 'Kutuyu fotoğrafta görmüştüm.'
   return 'Kapı.'
  }
 
@@ -243,17 +290,20 @@ export function puzzles(g){
    }
    needle.rotation.z=Math.PI*(1.25-1.5*state.pressure)
    const p=state.pressure
-   thorns.forEach(o=>o.scale.setScalar(.15+.85*p));sacs.forEach((o,i)=>o.scale.setScalar(.5+.5*p+.04*Math.sin(t*3+i)*p))
+   for(const R of roots){
+    R.thorns.forEach(o=>o.scale.setScalar(.15+.85*p))
+    R.sacs.forEach((o,i)=>{const q=o.userData.pulse||0;if(q)o.userData.pulse=Math.max(0,q-dt);o.scale.setScalar(.5+.5*p+.04*Math.sin(t*3+i)*p+.5*q)})
+   }
    water.offset.y-=dt*(state.feed?1.6:state.drain&&!state.sprayed&&p>0?-1:0)
    spray.material.opacity=state.sprayed?.22+.08*Math.sin(t*30):0
    for(const d of drums){const goal=-(d.userData.turn||0)*Math.PI/5;if(d.rotation.z!==goal)d.rotation.z+=Math.max(-dt*6,goal-d.rotation.z)}
-   if(p>0&&!state.root&&t>hissAt&&Math.hypot(player.x+2,player.z+18.6)<4.5){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
+   if(p>0&&t>hissAt&&roots.some(R=>Math.hypot(player.x-R.x,player.z-R.z)<4)){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
    if(frontRoot.userData.retract&&frontRoot.scale.x>.01){frontRoot.scale.setScalar(Math.max(.01,frontRoot.scale.x-dt*.6));dirty()}
    if(layout.curtain.userData.fall!==undefined){
     const c=layout.curtain,f=c.userData.fall+=dt
     c.scale.y=Math.max(.05,1-1.6*f*f);dirty()
     if(c.scale.y===.05)delete c.userData.fall
    }
-   if(state.pins<3&&performance.now()-state.last>100000){progress();say('Günlük: '+hint(),5200)}
+   if(!state.turned&&performance.now()-state.last>100000){progress();say('Günlük: '+hint(),5200)}
   }}
 }

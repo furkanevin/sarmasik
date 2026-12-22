@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {familyPhoto} from './photo.js'
+import {familyPhoto,painting,PAINTINGS} from './photo.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
 // çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
@@ -53,6 +53,8 @@ const GLASS=[
  {axis:'z',at:row(2)-HALF-.05,from:-HALF,to:HALF,beyond:-1},
 ]
 const SKIP={B3:['w','e'],B5:['n','s'],E:['w','n']}
+// Seradaki üç kök [x,z]: kova sapı gömülü, 1957'nin fidanı (bank kolu ve pirinç halka), sulama kabı ağzı gömülü.
+export const ROOTS=[[-2,-18.6],[2.2,-18.7],[-2.5,-14.2]]
 // 1. bulmaca: her on yılın saati başka bir saatte durmuş. Çerçevenin malzemesi, atölyedeki
 // kutunun kadranlarıyla aynı; oyuncu kadranı malzemesinden tanır, rakamı saatten okur.
 // İkiz hücreler aynı on yıldan olduğu için saatleri de aynı.
@@ -169,7 +171,7 @@ export function house(scene){
   box(plenum,x0-.1,x1+.1,y+.04,y+.1,z0-.1,z1+.1)
  }
 
- const obstacles=[],pillars=[],clocks=[]
+ const obstacles=[],pillars=[],clocks=[],paintings=[]
  const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
  const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
   mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
@@ -192,6 +194,11 @@ export function house(scene){
   },false)
   clockMats[era]={rim:solid(c.rim,c.rough,{metalness:c.metal}),face:solid(0xffffff,.5,{map:face})}
  }
+ // Dönem tabloları: seranın aynı köşesi, o on yılın üslubunda (photo.js). Fidan bulmacası.
+ const paintMats={}
+ for(const [era,p] of Object.entries(PAINTINGS)){const map=painting(era);paintMats[era]={frame:solid(p.frame,.45,{metalness:p.metal}),
+  // Hafif öz ışık: loş odada da tablodaki fidan seçilsin (resim ışığı gibi).
+  canvas:solid(0xffffff,.85,{map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.35})}}
 
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
  // döndürüldüğünde kapılarına göre aynı görünür.
@@ -232,6 +239,9 @@ export function house(scene){
   }
   L.onNorth(frame,2.2,1.55,.7,.52,.02)
   L.clock(r.era,-1.45,2.0);clocks.push({key,era:r.era,at:L.at(-1.45,-HALF+.06),stand:L.at(-1.45,-HALF+1.4)})
+  // Saatin solunda, kuzey duvarında: aynı on yılın tablosu
+  L.onNorth(paintMats[r.era].frame,-2.65,1.45,.96,.75,.02);L.onNorth(paintMats[r.era].canvas,-2.65,1.45,.84,.63,.03)
+  paintings.push({key,era:r.era,at:L.at(-2.65,-HALF+.06),stand:L.at(-2.65,-HALF+1.5)})
   L.onNorth(photos[r.cut],2.2,1.55,.62,.44,.03)
   const [lx,lz]=L.at(0,0)
   if(era.tiles)for(const v of [-2.7,0,2.7])L.box(lamp,-.78,-.18,r.h-.01,r.h+.005,v-.6,v+.6,false)
@@ -303,10 +313,10 @@ export function house(scene){
  const leafMesh=new T.Mesh(new T.BoxGeometry(.03,2.06,1).translate(0,1.05,-.5),prop);leafMesh.castShadow=leafMesh.receiveShadow=true
  const pull=new T.Mesh(new T.BoxGeometry(.03,.14,.03).translate(-.03,1.05,-.88),metal);leaf.add(leafMesh,pull);scene.add(leaf)
  block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
- // E: etrafı dolaşılabilen tezgâh, zehirli ana kök, kuzey camının önünde üç saksı
+ // E: etrafı dolaşılabilen tezgâh ve birbirine benzeyen üç kalın kök (puzzles.js).
+ // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
  block(prop,-.4,2.4,0,.9,-16.8,-15.8)
- // Ana kök ve saksılar puzzles.js'te: kök kesilir, saksılar elde çevrilir.
- obstacles.push([-2.6,-1.4,-19.2,-18.0])
+ for(const [x,z] of ROOTS)obstacles.push([x-.6,x+.6,z-.6,z+.6])
  // F: pompa, depo, cam boru, tahliye vanası, katilin servis kapısı (doğu dış duvarı)
  add(new T.CylinderGeometry(.5,.5,1.2,16),metal,5.8,.6,-17.4);obstacles.push([5.3,6.3,-17.9,-16.9])
  add(new T.CylinderGeometry(.9,.9,2.4,20),metal,9.6,1.2,-14.2);obstacles.push([8.7,10.5,-15.1,-13.3])
@@ -361,7 +371,7 @@ export function house(scene){
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,
+ return {labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }
