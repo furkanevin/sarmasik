@@ -1,105 +1,122 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
+import {atmosphere,surface} from './echo-light.js'
+import {flashlight} from './echo-torch.js'
+import {exitDoor,DOOR} from './echo-door.js'
 
 // Pikabın B yüzü. Cam arkasındaki salonun 3,6 m aralığı, kendi
 // koordinatlarında. Ana evde dolaşırken bu sahne hiç çizilmez.
 const pitch=3.6,origin=-48,exit=-pitch*1,rows=[2,5,8],gaps=[-2,2,-1]
 const zAt=j=>origin-j*pitch
+// Kovalamanın bütün ayarı. Uzaktayken arayı kapatır, ensedeyken yürüyüşten (1,86 m/sn)
+// biraz yavaş kalır; duraklayan ya da çıkmaza giren yakalanır. Her denemede pay artar.
+export const CHASE={wait:5,retry:1.5,close:1.48,far:2.02,near:4,reach:16,start:.76,ramp:.004}
+function pace(away,elapsed,tries){
+ const c=CHASE,wait=c.wait+Math.min(4,c.retry*(tries-1))
+ const speed=T.MathUtils.lerp(c.close,c.far,T.MathUtils.smoothstep(away,c.near,c.reach))*Math.min(1,c.start+(elapsed-wait)*c.ramp)
+ return {wait,speed}
+}
 export function echoHall(surfaces,{say,note,sfx,move}){
  const scene=new T.Scene(),parts=new Map(),obstacles=[]
- scene.background=new T.Color(.009,.011,.008)
+ scene.background=new T.Color(.002,.0025,.002)
  const threat={value:new T.Vector3()}
- function wallMat(texture,tint,scale){
-  return new T.ShaderMaterial({
-   uniforms:{map:{value:texture},tint:{value:new T.Color(tint)},size:{value:scale},root:threat},
-   vertexShader:`varying vec3 wp,N;
-    void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;N=mat3(modelMatrix)*normal;
-     gl_Position=projectionMatrix*viewMatrix*p;}`,
-   fragmentShader:`varying vec3 wp,N;uniform sampler2D map;uniform vec3 tint,root;uniform float size;
-    void main(){
-     vec3 n=normalize(N);
-     vec2 uv=abs(n.y)>.5?wp.xz:vec2(abs(n.x)>.5?wp.z:wp.x,wp.y);
-     vec3 base=texture2D(map,uv/size).rgb*tint;
-     vec2 p=wp.xz+vec2(0.,48.);
-     vec2 cell=floor(p/3.6+.5),d=cell*3.6-p;
-     float on=step(.21,fract(dot(cell,vec2(.3423,.6713))+.6));
-     float warm=step(.57,fract(dot(cell,vec2(.818,.327))));
-     vec3 l=vec3(d.x,2.68-wp.y,d.y);
-     vec3 bulb=mix(vec3(1.,.84,.5),vec3(.64,.87,.81),warm);
-     float direct=(.18+.82*max(0.,dot(n,normalize(l))))/(1.+.92*dot(l,l));
-     float bounce=.095+.118*on+.16*exp(-.5*length(d));
-     float seam=smoothstep(.0,.57,min(wp.y,2.9-wp.y));
-     float under=smoothstep(.36,1.16,length(1.8-abs(d)));
-     vec3 col=base*(bounce+bulb*direct*on*3.2)*mix(.34,1.,abs(n.y)>.5?under:seam);
-     for(int j=0;j<3;j++){
-      vec2 gate=vec2(j==1?7.2:j==2?-3.6:-7.2,-(2.5+float(j)*3.)*3.6);
-      col+=base*vec3(.1,1.18,.97)*exp(-.54*distance(p,gate));
-     }
-     col*=1.-.88*exp(-.44*length(wp.xz-root.xz));
-     float mist=smoothstep(4.,28.,distance(cameraPosition,wp));
-     gl_FragColor=vec4(mix(col,vec3(.011,.014,.009),mist),1.);
-    }`})
- }
- const paper=wallMat(surfaces.wall.map,0xeabd6e,2.58),floor=wallMat(surfaces.floor.map,0xa0845f,3.1)
- const ceiling=wallMat(surfaces.ceil.map,0xb6b4a3,2.63),rail=wallMat(surfaces.trim.map,0x80634a,1.4)
- const skirt=wallMat(surfaces.oak.map,0x54614c,1.7)
- function glow(r,g,b){
-  return new T.ShaderMaterial({uniforms:{tone:{value:new T.Vector3(r,g,b)}},
-   vertexShader:`varying float far;void main(){vec4 p=modelViewMatrix*vec4(position,1.);far=length(p.xyz);gl_Position=projectionMatrix*p;}`,
-   fragmentShader:`varying float far;uniform vec3 tone;void main(){gl_FragColor=vec4(mix(tone,vec3(.011,.014,.009),smoothstep(10.,28.,far)),1.);}`})
- }
- const lamp=glow(1.87,1.63,1.08),cold=glow(1.,1.49,1.47),green=glow(.13,2.37,1.61)
- const put=(g,m)=>{if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g)}
- function box(m,x,y,z,w,h,d){put(new T.BoxGeometry(w,h,d).translate(x,y,z),m)}
- function panel(x,z,w,d){
-  box(paper,x,1.935,z,w,1.93,d)
-  box(skirt,x,.48,z,w+.012,.96,d+.012)
-  for(const [y,h,e,m] of [[.067,.132,.079,rail],[.94,.084,.068,rail],[1.003,.036,.093,skirt],[2.79,.074,.095,rail],[2.856,.064,.152,skirt]]){
-   box(m,x,y,z,w+e,h,d+e)
-  }
+ // Kapıya sürüklenmiş demir bankın izlediği yol. Koridorlar boş, sütunlar iki yanda.
+ const trail=[[-1.1,-50.1],[-3.7,-51.5],[-6.5,-53],[-7.25,-56.4],[-6.6,-60.6],[-3.4,-62.5],[1.6,-62.2],[5.8,-63],[7.2,-66.6],[6.7,-71.2],[3.4,-73.3],[-1.2,-73],[-3.5,-75.2],[-3.7,-80],[-3.55,-85.6]]
+ // Yanan son lambalar. Geçitlerin yanına değil, çoğu ters yöne düşüyor.
+ const warm=[1,.74,.4],cold=[.6,.86,.72]
+ const live=[[3,1,1.3,warm],[-4,-1,.8,cold],[-3,4,1.1,cold],[4,3,.6,warm],[4,7,1.2,warm],[-5,7,.7,cold],[3,10,1,cold],[0,-2,.5,warm],[1,4,1,cold,true],[-4,10,.6,cold,true]]
+ const solids=[]
+ // Çarpışma .39 m pay bırakır; ışık ve gölge gerçek yüzeyi kullanır.
+ const layout=[]
+ function panel(x,z,w,d,trim=[x-w/2,x+w/2]){
+  layout.push([x,z,w,d,trim])
+  solids.push([x-w/2,x+w/2,z-d/2,z+d/2])
   obstacles.push([x-w/2-.39,x+w/2+.39,z-d/2-.39,z+d/2+.39])
  }
- box(floor,0,-.06,zAt(4),39.6,.12,46.8)
- box(ceiling,0,2.96,zAt(4),39.6,.12,46.8)
  for(const s of [-1,1])panel(19.9*s,zAt(4),.2,46.8)
- for(const j of [-2.53,10.53])panel(0,zAt(j),39.6,.22)
- for(let i=-5;i<=5;i++)for(let j=-2;j<=10;j++){
-  const x=i*pitch,z=zAt(j)
-  if(i<5&&j<10)panel(x+1.8,z-1.8,.63,.63)
-  if(T.MathUtils.euclideanModulo(.3423*i-.6713*j+.6,1)<.21)continue
-  const light=T.MathUtils.euclideanModulo(i*.818-j*.327,1)>.57?cold:lamp
-  box(skirt,x,2.846,z,.524,.088,1.387)
-  for(const s of [-1,1])box(light,x+s*.108,2.792,z,.083,.027,1.22)
-  for(let k=-3;k<=3;k++)box(rail,x,2.773,z+k*.19,.492,.014,.012)
+ panel(0,zAt(-2.53),39.6,.22)
+ // Kapının boşluğu: arka duvar iki parça.
+ const back=zAt(10.53),face=back+.11,hole=DOOR.w/2+.04
+ for(const [a,b] of [[-19.8,exit-hole],[exit+hole,19.8]]){
+  // Süpürgelik ve orta çıta pervazın dış kenarında bitiyor.
+  const edge=DOOR.w/2+.155
+  panel((a+b)/2,back,b-a,.22,a<exit?[a,exit-edge]:[exit+edge,b])
  }
- for(let i=-16;i<=16;i++)box(skirt,i*1.2,2.887,zAt(4),.025,.025,46.8)
- for(let j=-7;j<=31;j++)box(skirt,0,2.884,zAt(j/3),39.6,.019,.024)
+ solids.push([exit-hole,exit+hole,back-.11,back+.02]);obstacles.push([exit-hole,exit+hole,back-.5,face+.39])
+ for(let i=-5;i<5;i++)for(let j=-2;j<10;j++)panel(i*pitch+1.8,zAt(j)-1.8,.63,.63)
  for(const [n,row] of rows.entries()){
   const x=gaps[n]*pitch,z=zAt(row+.5)
   for(const s of [-1,1]){
    const a=x+1.47*s,b=s*19.8
    panel((a+b)/2,z,Math.abs(a-b),.235)
-   box(green,x+1.445*s,1.68,z+.346,.049,.621,.036)
-   box(rail,x+1.445*s,1.68,z+.314,.124,.743,.053)
   }
-  box(skirt,x,2.713,z,2.94,.368,.317)
-  for(let j=0;j<=n;j++)box(green,x+(j-n/2)*.17,2.678,z+.163,.075,.18,.021)
  }
- const end=zAt(10.43)
- box(rail,exit,1.28,end,2.38,2.56,.16)
- for(const s of [-1,1]){
-  box(green,exit+s*.536,1.57,end+.09,1.008,1.644,.04)
-  for(const y of [.788,1.324,1.86,2.393])box(skirt,exit+s*.54,y,end+.137,1.07,.051,.064)
-  box(skirt,exit+s*.54,1.57,end+.14,.046,1.625,.049)
-  box(skirt,exit+s*.54,.394,end+.097,1.014,.625,.081)
-  put(new T.SphereGeometry(.052,14,10).translate(exit+s*.116,1.14,end+.208),rail)
+ const air=atmosphere(scene,{solids,trail,threat,list:live.map(([i,j,power,tone,blink])=>({x:i*pitch,z:zAt(j),power,tone,blink}))})
+ const mat=(m,tint,size,o)=>surface(air,{map:m.map,normal:m.normalMap,grime:surfaces.ceil.map,tint,size,...o})
+ // Sütun diplerinde ve başlıklarda ışık sıkışıyor.
+ const contact='vec2 near=abs(fract((wp.xz-vec2(1.8,-49.8))/3.6+.5)-.5)*3.6;base*=mix(.3,1.,smoothstep(0.,.62,length(max(near-.315,0.))));'
+ const paper=mat(surfaces.wall,0xd0be96,2.58,{gain:1.35,gloss:12,spec:.02,relief:.8,kind:{WALL:1}})
+ const floor=mat(surfaces.floor,0xa0907c,3.1,{sat:.62,gain:2.1,gloss:30,spec:.05,relief:.9,kind:{FLOOR:1},main:contact})
+ const ceiling=mat(surfaces.ceil,0xb5b3a4,2.63,{gain:1.1,gloss:8,spec:.008,kind:{CEILING:1},main:contact})
+ const rail=mat(surfaces.trim,0x7a6656,1.4,{sat:.35,gain:1.1,gloss:24,spec:.05,kind:{WALL:1}}),skirt=mat(surfaces.oak,0x5b6650,1.7,{sat:.45,gain:1.3,gloss:20,spec:.04,kind:{WALL:1}})
+ const iron=mat(surfaces.trim,0x6a6c6c,1.4,{sat:.1,gain:1.2,gloss:18,spec:.05,relief:.3})
+ const milk=mat(surfaces.ceil,0xb9b8a8,.6,{gloss:60,spec:.18,relief:.05,main:'base=vec3(.3,.3,.265)*(.6+.5*base);'})
+ function glow([r,g,b],blink){
+  return new T.ShaderMaterial({uniforms:{tone:{value:new T.Vector3(r,g,b)},blink:blink?air.uniforms.blink:{value:1}},
+   vertexShader:`varying vec3 q;void main(){q=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec3 q;uniform vec3 tone;uniform float blink;void main(){
+    float along=abs(fract((q.z+48.)/3.6+.5)-.5)*3.6;
+    gl_FragColor=vec4(tone*blink*.62*mix(1.,.12,smoothstep(.42,.58,along)),1.);}`})
  }
+ const tubes=new Map([[warm,glow(warm)],[cold,glow(cold)],[true,glow(cold,true)]])
+ const put=(g,m)=>{if(!parts.has(m))parts.set(m,[]);parts.get(m).push(g)}
+ function box(m,x,y,z,w,h,d,turn){
+  const g=new T.BoxGeometry(w,h,d).translate(x,y,z)
+  put(turn?g.applyMatrix4(turn):g,m)
+ }
+ box(floor,0,-.06,zAt(4),39.6,.12,46.8)
+ box(ceiling,0,2.96,zAt(4),39.6,.12,46.8)
+ for(const [x,z,w,d,[from,to]] of layout){
+  box(paper,x,1.935,z,w,1.93,d)
+  box(skirt,x,.48,z,w+.012,.96,d+.012)
+  for(const [y,h,e,m] of [[.067,.132,.079,rail],[.94,.084,.068,rail],[1.003,.036,.093,skirt],[2.79,.074,.095,rail],[2.856,.064,.152,skirt]]){
+   const cut=to-from<w-.01&&y<2
+   box(m,cut?(from+to)/2:x,y,z,cut?to-from:w+e,h,d+e)
+  }
+ }
+ box(paper,exit,2.642,back,2*hole,.516,.22)
+ box(rail,exit,2.79,back,2*hole,.074,.315);box(skirt,exit,2.856,back,2*hole,.064,.372)
+ const mod=T.MathUtils.euclideanModulo
+ for(let i=-5;i<=5;i++)for(let j=-2;j<=10;j++){
+  const x=i*pitch,z=zAt(j),on=live.find(l=>l[0]===i&&l[1]===j),h=mod(i*.6181+j*.3237+.11,1)
+  if(!on&&mod(.3423*i-.6713*j+.6,1)<.21)continue
+  // Ölü armatürlerin bazıları tek askıda kalmış.
+  const turn=!on&&h<.17?new T.Matrix4().makeTranslation(x,2.89,z+.69).multiply(new T.Matrix4().makeRotationX(.24+h)).multiply(new T.Matrix4().makeTranslation(-x,-2.89,-z-.69)):null
+  if(turn)for(const s of [-1,1])put(new T.CylinderGeometry(.004,.004,.37,5).rotateZ(s*.12).translate(x+s*.12,2.72,z-.58),iron)
+  box(iron,x,2.872,z,.524,.036,1.387,turn)
+  for(const s of [-1,1]){
+   box(iron,x+s*.254,2.826,z,.016,.128,1.387,turn);box(iron,x,2.826,z+s*.685,.492,.128,.016,turn)
+   for(const e of [-1,1])box(iron,x+s*.108,2.822,z+e*.622,.042,.05,.03,turn)
+   if(!on&&h>.52&&(s<0||h>.8))continue
+   const g=new T.CylinderGeometry(.0165,.0165,1.215,12).rotateX(Math.PI/2).translate(x+s*.108,2.818,z)
+   if(on&&s<0&&!on[4])put(g,milk)
+   else put(turn?g.applyMatrix4(turn):g,on?tubes.get(on[4]||on[3]):milk)
+  }
+  if(on||h<.7)for(let k=-3;k<=3;k++)box(iron,x,2.775,z+k*.19,.492,.03,.006,turn)
+ }
+ for(let i=-16;i<=16;i++)box(skirt,i*1.2,2.893,zAt(4),.025,.018,46.8)
+ for(let j=-7;j<=31;j++)box(skirt,0,2.892,zAt(j/3),39.6,.014,.024)
+ for(const [n,row] of rows.entries())box(skirt,gaps[n]*pitch,2.713,zAt(row+.5),2.94,.368,.317)
+ const end=zAt(10.43),door=exitDoor(air,surfaces,exit,face)
+ scene.add(door.group)
  for(const [mat,gs] of parts)scene.add(new T.Mesh(mergeGeometries(gs),mat))
+ const torch=flashlight(air,surfaces)
+ scene.add(torch.group);air.hidden.push(torch.group)
  // Sütunların arasından gelen hareket, dışarıdaki katilden ayrı bir kök dalgası.
  const root=new T.Group(),arms=[]
  scene.add(root)
- const bark=new T.MeshBasicMaterial({map:surfaces.bark.map,color:0x796153})
- const bud=new T.MeshBasicMaterial({color:new T.Color(.39,.065,.022)})
+ const bark=mat(surfaces.bark,0x8a7160,1,{gloss:16,spec:.045,relief:.5,kind:{OWNUV:1}})
+ const bud=new T.MeshBasicMaterial({color:new T.Color(.16,.02,.007)})
  const spore=new T.SphereGeometry(1,10,8)
  function vine(path,width){
   const curve=new T.CatmullRomCurve3(path),steps=path.length*4
@@ -172,13 +189,13 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   }
   return target
  }
- let active=false,elapsed=0,pulse=0,saved,escaped=false
+ let active=false,elapsed=0,pulse=0,saved,escaped=false,tries=0,told=0,ring=0,on=0,gap=9
  function enter(home){
   if(active)return
-  saved=home;active=true;elapsed=pulse=0
+  saved=home;active=true;elapsed=pulse=told=on=0;ring=3;tries++
   root.position.set(0,0,zAt(-2));threat.value.copy(root.position)
-  move({x:0,z:origin,yaw:0,pitch:0})
-  sfx('wire');say('İğne takıldı. Cam kapıyı bul.',2600)
+  move({x:0,z:origin,yaw:0,pitch:0});torch.reset()
+  sfx('wire');say('İğne takıldı. Bir yerde camlı bir kapı olmalı.',3200)
  }
  function leave(ok){
   if(!active)return
@@ -188,7 +205,7 @@ export function echoHall(surfaces,{say,note,sfx,move}){
    say('Telefonun öbür ucundaki ses benimmiş.',3600)
    note('Plak · Camın ardındaki koridordan döndüm. Telefondaki ses bana aitti.')
   }else{
-   sfx('tear');say('Plak başa sardı. Tekrar deneyebilirim.',3000)
+   sfx('tear');say('Plak başa sardı. Zeminde sürtünme izleri vardı.',3600)
   }
  }
  function update(dt,x,z){
@@ -197,17 +214,34 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   const r=root.position
   const target=aim(r,x,z)
   const dx=target.x-r.x,dz=target.z-r.z,length=Math.hypot(dx,dz)
-  const step=Math.min(dt*Math.min(2.58,1.72+elapsed*.035),length)/Math.max(.001,length)
-  if(elapsed>1.7){
+  const {wait,speed}=pace(Math.hypot(x-r.x,z-r.z),elapsed,tries)
+  const step=Math.min(dt*speed,length)/Math.max(.001,length)
+  if(elapsed>wait){
    r.x+=dx*step;r.z+=dz*step
   }
   threat.value.copy(r)
   arms.forEach((a,i)=>{a.rotation.y=elapsed*(i%2?1:-1)*.77+i;a.scale.y=.925+.095*Math.sin(elapsed*4.3+i)})
-  const distance=Math.hypot(x-r.x,z-r.z)
+  const distance=gap=Math.hypot(x-r.x,z-r.z)
   pulse-=dt
   if(pulse<0){sfx(distance<5?'tear':'rustle');pulse=T.MathUtils.clamp(distance*.09,.32,1.61)}
+  // Kapıya yaklaşınca arkasından boğuk bir telefon duyuluyor.
+  ring-=dt
+  if(ring<0&&Math.hypot(x-exit,z-end)<13){sfx('behind');ring=6.5}
+  if(!told&&elapsed>24){told=1;say('Duman bir yere doğru çekiliyor.',3400)}
   if(z<end+1.1&&Math.abs(x-exit)<1.24)leave(true)
   else if(distance<.78&&line(r.x,r.z,x,z))leave(false)
  }
- return {scene,enter,clear,update,get active(){return active},get escaped(){return escaped}}
+ // Kameranın bu karedeki pozundan sonra çağrılır: el, hüzme, duman ve lambalar.
+ function look(dt,cam,state){
+  const t=elapsed,soft=state.comfort
+  if(on===0&&t>.3)sfx('button')
+  if(t>.3||dt>1)on=Math.min(1,on+dt*2.2)
+  torch.update(dt,cam,{...state,t})
+  air.drift(Math.min(dt,.1)*(soft?.35:1))
+  // Yaratık yaklaştıkça pil çekiliyor; ışık ağır ağır alçalıp yükseliyor.
+  const near=1-T.MathUtils.smoothstep(gap,1.6,6.5),wave=soft?0:.12*Math.sin(t*2.3)+.07*Math.sin(t*5.1+1)
+  air.power=140*on*(1-near*(.34+wave))
+  air.blink=soft?.6:.62+.3*Math.sin(t*1.13)*Math.sin(t*.47+1.7)
+ }
+ return {scene,enter,clear,update,look,torch,chaser:root,get active(){return active},get escaped(){return escaped}}
 }

@@ -24,10 +24,12 @@ const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6},door:{value:0}}
 u.bay={value:new T.Vector2()}
 u.bulb={value:new T.Vector3()}
+u.fog={value:null};u.fogOn={value:0}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
 varying vec2 v;
-uniform sampler2D frame,depthTex,hud;
+uniform sampler2D frame,depthTex,hud,fog;
+uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
 uniform vec2 motion,bay;
@@ -38,6 +40,17 @@ float noise(vec2 p){
  vec3 seed=fract(p.xyx*.1031);seed+=dot(seed,seed.yzx+33.33);return fract((seed.x+seed.y)*seed.z);
 }
 float luma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+// Yarı çözünürlükteki dumanı derinliği tutan komşularından topla, kenarlarda taşmasın.
+vec4 haze(vec2 p,float z){
+ vec2 size=vec2(textureSize(fog,0)),g=p*size-.5,b=floor(g),f=g-b;
+ vec4 sum=vec4(0.);float all=0.;
+ for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){
+  vec2 o=vec2(float(i),float(j)),at=clamp((b+o+.5)/size,vec2(0.),vec2(1.)),d=abs(o-f);
+  float w=max(0.,2.-d.x)*max(0.,2.-d.y)/(.02+abs(depth(at)-z)/z);
+  sum+=w*textureLod(fog,at,0.);all+=w;
+ }
+ return sum/all;
+}
 void main(){
  vec2 q=v*2.-1.;
  // Full-frame barrel projection of a wide body-camera lens. The centre is magnified and
@@ -67,6 +80,7 @@ void main(){
   ao+=smoothstep(.01,.062,d)*(1.-smoothstep(.06,.48,d));
  }
  color*=exp(-ao*.15);
+ if(fogOn>0.){vec4 h=haze(p,z);color=color*h.a+h.rgb;}
  // Salonda iri mip hücreleri, ampulün parlaklığını piksel ızgarasına kilitliyordu.
  // Dumanın içindeki yumuşak ışığı görüş ışını boyunca, ilk yüzeye kadar hesapla.
  vec3 toLight=bulb-world[3].xyz;
@@ -114,7 +128,7 @@ void main(){
   float lit=mix(smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y),1.,door);
   mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit);
  }
- color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z;
+ color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z*(1.-fogOn);
  color+=vec3(.012,.024,.04)*moon*z/16.;
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
  // corners sink to roughly a quarter of the centre and the edges dim gently.
@@ -178,10 +192,15 @@ void main(){
  float r=y+chroma.y,b=y+chroma.x,g=(y-.299*r-.114*b)/.587;
  gl_FragColor=vec4(clamp(vec3(r,g,b),0.,1.),1.);
 }`})
-const metering=new T.ShaderMaterial({uniforms:{frame:{value:target.texture},lod:{value:6}},vertexShader:quad,fragmentShader:`
-varying vec2 v;uniform sampler2D frame;uniform float lod;
+const metering=new T.ShaderMaterial({uniforms:{frame:{value:target.texture},lod:{value:6},fog:u.fog,fogOn:u.fogOn},vertexShader:quad,fragmentShader:`
+varying vec2 v;uniform sampler2D frame,fog;uniform float lod,fogOn;
 void main(){
  vec3 c=max(textureLod(frame,v,lod).rgb,vec3(1e-6));
+ if(fogOn>0.){
+  vec4 h=vec4(0.);
+  for(int j=0;j<4;j++)h+=textureLod(fog,v+(vec2(float(j&1),float(j>>1))-.5)*.03,0.)*.25;
+  c=c*h.a+h.rgb;
+ }
  float l=dot(c,vec3(.2126,.7152,.0722)),s=c.r+c.g+c.b;
  gl_FragColor=vec4(clamp((log2(l)+16.)/20.,0.,1.),c.r/s,c.b/s,1.);
 }`})
@@ -246,6 +265,7 @@ function drawStamp(seconds){
 
 return {
 async prepare(scene){
+ scene.userData.air?.before(renderer);scene.userData.air?.after(renderer,target,cam)
  // Oda değiştirirken ilk kez görünen malzemelerin derlenmesini beklemeyelim.
  renderer.setRenderTarget(target)
  const ready=renderer.compileAsync(scene,cam)
@@ -279,7 +299,12 @@ render(scene,t,comfort,exposure,shutter){
  const manual=typeof exposure==='number'
  if(manual){u.expScale.value=exposure;u.wb.value.set(1,1,1)}
  else{servo(dt,comfort);u.expScale.value=2**ev;u.wb.value.copy(wb)}
+ // Kendi dumanı olan sahne, fenerin gölgesini önce, dumanı sonra çizer.
+ const air=scene.userData.air
+ air?.before(renderer)
  renderer.setRenderTarget(target);renderer.render(scene,cam)
+ air?.after(renderer,target,cam)
+ u.fogOn.value=air?1:0;u.fog.value=air?.fog??null
  if(!manual&&!pending&&t-lastMeter>.09){
   lastMeter=t;plane.material=metering
   renderer.setRenderTarget(meter);renderer.render(screen,flat)
