@@ -67,31 +67,51 @@ function amber(bulb){
 export function arcLamp(k,x,z){
  const {add,ball,lathe,torus,tube,block,contact,dark,ivory,brass,noShadow}=k
  block(x,z,.432,.432);contact(x,z,.72,.7)
- // Dolgu ışığı metali boyar gibi düz aydınlatıyor. Krom yalnız çevresini yansıtır.
- const chrome=new T.MeshStandardMaterial({color:0xc9c6be,roughness:.17,metalness:1,envMap:k.patina.envMap,envMapIntensity:.62})
- const marble=k.mat(0xffffff,.34,{envMap:k.patina.envMap,envMapIntensity:.2,map:k.texture(1024,256,(c,w,h)=>{
-  let n=71
-  const r=()=>(n=Math.imul(n,48271)>>>0)/4294967296
-  c.fillStyle='#4f3b2b';c.fillRect(0,0,w,h)
-  c.filter='blur(9px)'
-  for(let i=0;i<150;i++){
-   c.fillStyle=['#6d523a66','#7f644877','#33241a66'][i%3]
-   c.beginPath();c.ellipse(r()*w,r()*h,20+r()*70,6+r()*22,r()*3,0,7);c.fill()
+ // Krom yalnız çevresini gösterir: karanlık camlar, tavan küresi, kızıl halı.
+ // Odanın dolgu ışığı bu malzemeye girmez, yoksa boru düz boyalı duruyor.
+ const room=k.texture(512,256,(c,w,h)=>{
+  const g=c.createLinearGradient(0,0,0,h)
+  for(const [t,col] of [[0,'#3a2a19'],[.34,'#17120e'],[.5,'#0a0908'],[.56,'#120806'],[1,'#26100a']])g.addColorStop(t,col)
+  c.fillStyle=g;c.fillRect(0,0,w,h)
+  c.filter='blur(5px)'
+  for(const [u,d,col] of [[14,34,'#aeb6b2'],[118,40,'#54321f'],[196,30,'#d9d8cb'],[290,38,'#7d888b'],[372,24,'#e6cfa4'],[440,40,'#4b2c1c']]){
+   c.fillStyle=col;c.fillRect(u,26,d,204)
   }
-  for(let i=0;i<46;i++){
-   c.filter=i%3?'blur(1px)':'none'
-   c.strokeStyle=i%4?'#d9c3a08c':'#1f140e99';c.lineWidth=.7+r()*2.3
-   let a=r()*w,b=r()*h
-   c.beginPath();c.moveTo(a,b)
-   for(let j=0;j<7;j++){const u=a,v=b;a+=26+r()*48;b+=(r()-.5)*50;c.quadraticCurveTo(u,v,(u+a)/2,(v+b)/2)}
-   c.stroke()
-  }
+  c.fillStyle='#050404';for(const u of [52,230,400])c.fillRect(u,0,16,h)
   c.filter='none'
+ })
+ room.mapping=T.EquirectangularReflectionMapping
+ const chrome=new T.MeshStandardMaterial({color:0xe2e0da,roughness:.14,metalness:1,envMap:room,envMapIntensity:.8})
+ // Damarlar gürültünün sırtlarından çıkar: ince, birbirine bağlı, yer yer silinen.
+ const marble=k.mat(0xffffff,.3,{envMap:k.patina.envMap,envMapIntensity:.16,map:k.texture(1024,256,(c,w,h)=>{
+  const grid=Float32Array.from({length:4096},(_,i)=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)})
+  // Kenarları birleşen değer gürültüsü. nx, ny yüzeydeki hücre sayısı.
+  const noise=(u,v,nx,ny,o)=>{
+   const a=u*nx,b=v*ny,i=Math.floor(a),j=Math.floor(b),f=a-i,g=b-j,p=f*f*(3-2*f),q=g*g*(3-2*g)
+   const at=(m,n)=>grid[(((m%nx+nx)%nx)*37+((n%ny+ny)%ny)*101+o*523)&4095]
+   return (at(i,j)*(1-p)+at(i+1,j)*p)*(1-q)+(at(i,j+1)*(1-p)+at(i+1,j+1)*p)*q
+  }
+  const img=c.createImageData(w,h)
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const u=x/w,v=y/h
+   const bend=noise(u,v,20,5,1)*.6+noise(u,v,44,11,2)*.28+noise(u,v,92,23,3)*.12
+   const s=u+bend*.075,t=v+bend*.26
+   const big=1-Math.abs(2*noise(s,t,12,3,4)-1),small=1-Math.abs(2*noise(s,t,32,8,5)-1)
+   const fade=noise(u,v,16,4,6)
+   const vein=.6*Math.pow(big,34)*(.25+.75*fade)+.3*Math.pow(small,26)*fade*fade
+   const cloud=.72+.42*bend+.1*(noise(u,v,180,45,7)-.5)
+   const n=(y*w+x)*4
+   img.data[n]=68*cloud+122*vein;img.data[n+1]=48*cloud+100*vein;img.data[n+2]=35*cloud+74*vein;img.data[n+3]=255
+  }
+  c.putImageData(img,0,0)
  })})
  lathe(dark,x,0,z,[[0,.001],[.158,.001],[.158,.009],[0,.009]],0,56)
- lathe(marble,x,0,z,[[.15,.009],[.168,.009],[.173,.014],[.173,.104],[.168,.112],[.16,.115]],0,72)
+ // Taş dokusu yanda ve üstte aynı ölçekte: 1024 piksel bir çevre boyu.
+ const drum=new T.LatheGeometry([[.15,.009],[.168,.009],[.173,.014],[.173,.104],[.168,.112],[.16,.115]].map(p=>new T.Vector2(...p)),72)
+ for(let i=0;i<drum.attributes.uv.count;i++)drum.attributes.uv.setY(i,drum.attributes.position.getY(i)/.272)
+ add(drum,marble,x,0,z)
  const slab=new T.CircleGeometry(.1605,72),uv=slab.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.34+.1,uv.getY(i)*1.36)
+ for(let i=0;i<uv.count;i++)uv.setXY(i,slab.attributes.position.getX(i)/1.087+.31,slab.attributes.position.getY(i)/.272)
  add(slab,marble,x,.115,z,-pi/2)
  lathe(chrome,x,.115,z,[[.05,0],[.05,.004],[.047,.007],[.029,.009],[.024,.016],[.0235,.05],[.021,.054],[.0165,.055]],0,40)
  for(let i=0;i<3;i++){

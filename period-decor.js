@@ -86,41 +86,58 @@ export function sheers(k,half){
   tube(brass,[[u,rod-.05,.03],[u,rod-.034,.09],[u,rod-.014,depth]],.006,10)
   ball(brass,u,rod-.05,.034,.02,.02,.008)
  }
- const tie=1.14,outer=half-.1
+ const tie=1.14,outer=half-.1,waist=.125
+ // Satırlar kordonun çevresinde sıklaşır, boğum köşeli durmaz.
+ const knot=(rod-.03-tie)/(rod-.06)
+ const row=t=>t<.5?knot*(1-(1-2*t)**1.8):knot+(1-knot)*(2*t-1)**1.8
+ const deep=depth+.035,mid=outer-.03-waist/2,rx=waist/2+.0035,rz=.0265
  for(const s of [-1,1]){
   const at=(q,t)=>{
-   const y=rod-.03-t*(rod-.06)
-   const pull=Math.exp(-((y-tie)**2)/(.2))*(y>tie?1:.42)+(y>tie?0:.58)
-   const wide=1.02+.05*t-.77*pull+(y>tie?0:.16*(tie-y)),wave=q*2*pi*11+.5*Math.sin(3*t)
-   const x=outer-wide*q-.03*pull
-   return [s*x,y+.02*pull*Math.sin(5*q)-.09*pull*(1-q),depth+.038*(.3+.7*wide)*Math.sin(wave)+.009*Math.sin(2.1*wave)*(1-pull)+.035*pull]
+   const y=rod-.03-t*(rod-.06),d=y-tie,near=Math.exp(-d*d/.0011)
+   // Kordon kumaşı boğar, kumaş hemen altında ve üstünde şişer.
+   const swell=.075*(1-near),wide=waist+swell+(d>0?.84*(1-Math.exp(-d*d/.24)):.2*-d)
+   const pull=Math.exp(-d*d/(d>0?.2:1.1)),wave=q*2*pi*11+.5*Math.sin(3*t)*(1-near)
+   const oval=Math.sqrt(Math.max(0,1-(2*q-1)**2)),amp=.024+.014*(1-pull)+.012*Math.exp(-((Math.abs(d)-.06)**2)/.0016)
+   const x=outer-.03*pull-wide*q+.5*swell*pull
+   return [s*x,y,depth+.035*pull+amp*(oval*pull+1-pull)*Math.sin(wave)+.009*Math.sin(2.1*wave)*(1-pull),.5+.5*Math.sin(wave)]
   }
-  const g=new T.PlaneGeometry(1,1,132,40),p=g.attributes.position,uv=g.attributes.uv,tone=[]
+  const g=new T.PlaneGeometry(1,1,132,56),p=g.attributes.position,uv=g.attributes.uv,tone=[]
   for(let i=0;i<p.count;i++){
-   const q=p.getX(i)+.5,t=.5-p.getY(i)
-   p.setXYZ(i,...at(q,t));uv.setXY(i,q*1.9,1-t)
-   // Kumaş toplandığı yerde kat kat biner ve ışığı daha az geçirir.
-   tone.push(1,1,1,.56+.44*Math.exp(-((p.getY(i)-tie)**2)/.09))
+   const q=p.getX(i)+.5,t=row(.5-p.getY(i)),[a,b,c,open]=at(q,t),f=.5+.5*open
+   p.setXYZ(i,a,b,c);uv.setXY(i,q*1.9,1-t)
+   // Kıvrım dipleri gölgede kalır. Toplandığı yerde kumaş kat kat biner,
+   // ışığı daha az geçirir.
+   tone.push(f,f*.97,f*.92,.56+.44*Math.exp(-((p.getY(i)-tie)**2)/.05))
   }
   g.setAttribute('color',new T.Float32BufferAttribute(tone,4))
+  // Saydam kıvrımlar sütun sütun çizilir. Satır sırası, kumaşta yatay izler bırakıyordu.
+  const order=[]
+  for(let i=0;i<132;i++)for(let j=0;j<56;j++){
+   const n=j*133+i
+   order.push(n,n+133,n+1,n+133,n+134,n+1)
+  }
+  g.setIndex(order)
   g.computeVertexNormals();add(g,cloth)
   for(let i=0;i<9;i++){
    const [x]=at((i+.25)/9,0)
    torus(brass,x,rod-.004,depth,.0165,.0018,0)
   }
-  // Kordon, duvardaki kancadan çıkıp kumaşı önden ve arkadan dolaşır.
-  const a=s*(outer+.045),b=s*(outer-.3),f=depth+.088
-  for(let j=0;j<3;j++){
-   const y=tie-.075+j*.0115
-   tube(cord,[[a,y+.035,.055],[a-s*.02,y+.014,f-.03],[s*(outer-.13),y-.004,f+.004],[b+s*.02,y+.022,f-.012],[b-s*.004,y+.034,depth+.012],[b+s*.03,y+.036,depth-.05],[s*(outer-.13),y+.028,depth-.062],[a,y+.035,.055]],.0058,44)
+  // Boğumun ölçüsünde üç sarım. Uçları yan duvardaki kancaya takılır.
+  for(let j=-1;j<=1;j++){
+   const ring=Array.from({length:24},(_,i)=>{const a=i*pi/12;return new T.Vector3(s*mid+rx*Math.cos(a),tie+j*.0102+.0025*Math.sin(a+j),deep+rz*Math.sin(a))})
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(ring,true),48,.0056,8,true),cord)
   }
-  ball(brass,a,tie-.03,.052,.017,.017,.022)
-  const tx=s*(outer-.07),tz=f+.008
-  tube(cord,[[s*(outer-.05),tie-.07,f+.002],[tx,tie-.13,tz],[tx,tie-.2,tz]],.0045,12)
-  lathe(cord,tx,tie-.2,tz,[[.005,.004],[.013,-.002],[.015,-.013],[.011,-.024],[.008,-.027]],0,16)
+  const hx=s*3.6,hy=tie+.034
+  add(new T.LatheGeometry([[0,0],[.021,0],[.021,.003],[.015,.006],[.007,.008],[.006,.036],[.012,.039],[.013,.044],[.009,.049],[0,.05]].map(p=>new T.Vector2(...p)),20),brass,hx,hy,deep,0,0,s*pi/2)
+  for(const f of [-1,1])tube(cord,[[s*(mid+rx*.72),tie+.004,deep+f*rz*.7],[s*(mid+rx+.02),tie+.012,deep+f*.016],[s*3.545,hy-.003,deep+f*.009],[s*3.572,hy+.004,deep+f*.0085],[s*3.5745,hy+.0105,deep]],.0048,20)
+  // Önde düğüm ve püskül.
+  const tx=s*(mid-.012),tz=deep+rz+.007
+  ball(cord,tx,tie-.002,tz,.0125,.0145,.009)
+  tube(cord,[[tx,tie-.008,tz],[tx+s*.004,tie-.05,tz+.006],[tx+s*.002,tie-.1,tz+.006]],.0042,10)
+  lathe(cord,tx+s*.002,tie-.1,tz+.006,[[.005,.004],[.013,-.002],[.015,-.013],[.011,-.024],[.008,-.027]],0,16)
   for(let j=0;j<16;j++){
-   const e=j*pi/8
-   tube(cord,[[tx+.007*Math.sin(e),tie-.225,tz+.007*Math.cos(e)],[tx+.014*Math.sin(e),tie-.262,tz+.014*Math.cos(e)],[tx+.015*Math.sin(e),tie-.318,tz+.015*Math.cos(e)]],.0025,4)
+   const e=j*pi/8,c=tx+s*.002,z=tz+.006
+   tube(cord,[[c+.007*Math.sin(e),tie-.125,z+.007*Math.cos(e)],[c+.014*Math.sin(e),tie-.162,z+.014*Math.cos(e)],[c+.015*Math.sin(e),tie-.218,z+.015*Math.cos(e)]],.0025,4)
   }
  }
 }
