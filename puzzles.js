@@ -1,4 +1,8 @@
 import {leak} from './water.js'
+import {glassPipe} from './glass-pipe.js'
+import {VALVE} from './pump-models.js'
+import {FEED} from './workshop-models.js'
+import {toolbox,secateurs,digitBand,drumShape,gaugeCase,needleShape} from './puzzle-models.js'
 import {trunkShape,rootDetail} from './greenhouse.js'
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
@@ -57,55 +61,42 @@ export function puzzles(g){
  const kit=layout.service
  Object.assign(olive,{map:kit.paint.map,normalMap:kit.patina.normalMap,normalScale:new T.Vector2(.14,.14)})
  olive.color.setHex(0x968553)
+ const ERAS=[1950,1970,1990,2010]
  const box=new T.Group();box.position.set(10.45,.9,-8.9);scene.add(box)
- for(const [w,h,d,x,y,z] of [[.5,.012,.6,0,.006,0],[.012,.2,.6,-.244,.1,0],[.012,.2,.6,.244,.1,0],[.5,.2,.012,0,.1,-.294],[.5,.2,.012,0,.1,.294]])mesh(new T.BoxGeometry(w,h,d),olive,x,y,z,box)
  const lid=new T.Group();lid.position.set(.25,.2,0);box.add(lid)
- const stencil=canvas(256,320,(c,w,h)=>{c.fillStyle='#3f4a2c';c.fillRect(0,0,w,h);c.fillStyle='#b9b291';c.textAlign='center';c.font='bold 34px Arial';c.fillText('BAHÇE',w/2,150);c.fillText('BAKIM',w/2,192)})
- stencil.center.set(.5,.5);stencil.rotation=-Math.PI/2
- const lidMesh=mesh(new T.BoxGeometry(.52,.025,.62),[olive,olive,mat(0xffffff,.6,{map:stencil}),olive,olive,olive],-.25,.012,0,lid)
- const cap=(w,h,d,x,y,z,m,parent=box)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,parent)
- for(const s of [-1,1]){
-  cap(.514,.019,.032,0,.02,s*.29,kit.iron)
-  cap(.516,.014,.028,-.25,.024,s*.293,kit.gold,lid)
-  cap(.032,.012,.618,-.25+s*.234,.027,0,kit.gold,lid)
-  for(const t of [-1,1]){
-   cap(.033,.193,.031,s*.241,.102,t*.288,kit.iron)
-   for(const y of [.04,.166])mesh(new T.SphereGeometry(.007,10,8),kit.gold,s*.259,y,t*.288,box)
-  }
-  cap(.047,.013,.051,-.106,.032,s*.114,kit.iron,lid)
- }
- lid.add(tube([[-.105,.032,-.114],[-.105,.081,-.1],[-.105,.081,.1],[-.105,.032,.114]],.013,kit.nickel))
- cap(.018,.022,.558,-.255,.178,0,kit.gold)
- cap(.018,.021,.558,-.255,.022,0,kit.gold)
- const shears=new T.Group();shears.position.set(0,.07,0);shears.rotation.y=.4;box.add(shears)
- for(const k of [-1,1]){
-  mesh(new T.BoxGeometry(.24,.012,.022),metal,.08,0,k*.012,shears).rotation.y=k*.12
-  mesh(new T.TorusGeometry(.035,.01,6,14).rotateX(Math.PI/2),mat(0x8a2a1e,.5),-.07,0,k*.05,shears)
- }
+ const fit=kit.fit
+ toolbox(kit,box,lid,ERAS.map(e=>CLOCKS[e]))
+ const stencil=canvas(620,520,(c,w,h)=>{c.fillStyle='#b9b291';c.textAlign='center';c.font='bold 82px Arial'
+  c.fillText('BAHÇE',w/2,h/2-24);c.fillText('BAKIM',w/2,h/2+92)
+  // Şablon boyanın köprüleri ve yıllar içinde kalkan yerleri
+  c.globalCompositeOperation='destination-out';c.fillRect(0,h/2-56,w,4);c.fillRect(0,h/2+60,w,4)
+  for(let i=0;i<420;i++){c.beginPath();c.arc(i*97%w,i*57%h,.5+i*13%4,0,7);c.fill()}})
+ const lettering=new T.Mesh(new T.PlaneGeometry(.55,.46).rotateX(-Math.PI/2).rotateY(-Math.PI/2),mat(0xffffff,.8,{map:stencil,transparent:true,depthWrite:false}))
+ lettering.position.set(-.29,.0392,0);lid.add(lettering)
+ const shears=new T.Group();shears.position.set(0,.02,0);shears.rotation.y=.4;box.add(shears)
+ secateurs(kit,shears)
  // Küçük bir nesne: kamera hafifçe sallanınca ışın kaçmasın diye görünmez, biraz büyük bir hedef
  const grab=new T.Mesh(new T.BoxGeometry(.3,.06,.2),new T.MeshBasicMaterial());grab.visible=false;shears.add(grab)
  const openLid=motion({speed:1.2,move:e=>{lid.rotation.z=-1.75*e}})
  moving.push(openLid)
- const digits=[...Array(10)].map((_,n)=>canvas(64,80,(c,w,h)=>{c.fillStyle='#ece6d2';c.fillRect(0,0,w,h);c.fillStyle='#1d1b18';c.font='bold 58px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(n),w/2,h/2+3)}))
- const ERAS=[1950,1970,1990,2010],CODE=ERAS.map(e=>CLOCKS[e].hour),drums=[]
+ // On rakam tamburun on yüzünde durur; çevirince bir sonraki yüz öne gelir.
+ const digits=mat(0xffffff,.55,{map:canvas(960,75,(c,w,h)=>{
+  c.fillStyle='#ece6d2';c.fillRect(0,0,w,h);c.fillStyle='#1d1b18';c.font='bold 70px Arial';c.textAlign='center';c.textBaseline='middle'
+  for(let n=0;n<10;n++)c.fillText(String(n),48+n*96,h/2+4)
+  c.fillStyle='#6d5a3c22';for(let i=0;i<500;i++)c.fillRect(i*61%w,i*37%h,1+i%4,1+i%3)})})
+ const band=digitBand(),CODE=ERAS.map(e=>CLOCKS[e].hour),drums=[]
  ERAS.forEach((era,i)=>{
   const c=CLOCKS[era],z=-.18+i*.12
-  // Kadran: on yılın malzemesinden bir tambur, önünde rakam penceresi
-  const drum=mesh(new T.CylinderGeometry(.045,.045,.085,10).rotateX(Math.PI/2),mat(c.rim,c.rough,{metalness:c.metal}),-.275,.1,z,box)
-  for(const k of [-1,1])mesh(new T.BoxGeometry(.03,.11,.008),mat(c.rim,c.rough,{metalness:c.metal}),-.262,.1,z+k*.049,box)
-  const win=mesh(new T.PlaneGeometry(.042,.052).rotateY(-Math.PI/2),new T.MeshStandardMaterial({map:digits[0],roughness:.5}),-.322,.1,z,box)
-  for(const s of [-1,1]){
-   cap(.008,.067,.005,-.322,.1,z+s*.026,kit.iron)
-   cap(.008,.006,.048,-.322,.1+s*.031,z,kit.gold)
-   for(let j=-3;j<=3;j++)cap(.003,.002,.019,-.32+Math.abs(j)*.002,.1+j*.008,z+s*.034,kit.iron)
-  }
-  win.castShadow=false;drums.push(drum)
-  act.add({targets:[drum,win],enabled:()=>!state.pins,label:()=>'Çevir',use(){
-   state.code[i]=(state.code[i]+1)%10;win.material.map=digits[state.code[i]];drum.userData.turn=(drum.userData.turn||0)+1;sfx('button')
+  // Kadran: on yılın malzemesinden tırtıklı bir tambur, ortasında rakam şeridi
+  const drum=mesh(drumShape(),mat(c.rim,c.rough,{metalness:c.metal}),-.262,.1,z,box)
+  mesh(band,digits,0,0,0,drum).castShadow=false
+  drums.push(drum)
+  act.add({targets:[drum],enabled:()=>!state.pins,label:()=>'Çevir',use(){
+   state.code[i]=(state.code[i]+1)%10;drum.userData.turn=(drum.userData.turn||0)+1;sfx('button')
    if(state.code.join()===CODE.join()){progress();sfx('open');openLid.toggle();raisePin();say('Kadranlar yerine oturdu. Kapak açıldı.');note('C · Alet kutusu açıldı: '+CODE.join(' '))}
   }})
  })
- act.add({targets:[lidMesh],enabled:()=>!state.pins,label:()=>'İncele',use(){
+ act.add({targets:[lid],enabled:()=>!state.pins,label:()=>'İncele',use(){
   sfx('locked');const t='Kilitli bir alet kutusu. Önünde dört kadran var: koyu bakalit, turuncu, gri ve beyaz.';say(t,4200);note('C · '+t)}})
  act.add({targets:[shears],enabled:()=>openLid.t>.9&&!state.shears,label:()=>'Al',use(){
   state.shears=true;shears.visible=false;sfx('pick');progress()
@@ -113,22 +104,32 @@ export function puzzles(g){
 
  // ── Pim 2 · Su ─────────────────────────────────────────────────────────────────
  // C: besleme çarkı ve onu tutan ince bağ
- const wheel=new T.Group();wheel.position.set(10.9,1.4,-11.5);scene.add(wheel)
- mesh(new T.TorusGeometry(.22,.028,12,48).rotateY(Math.PI/2),kit.red,0,0,0,wheel)
- for(let i=0;i<3;i++)cap(.029,.422,.026,0,0,0,kit.red,wheel).rotation.x=i*Math.PI/3
- mesh(new T.CylinderGeometry(.056,.056,.091,8).rotateZ(Math.PI/2),kit.gold,0,0,0,wheel)
- mesh(new T.CylinderGeometry(.022,.022,.021,6).rotateZ(Math.PI/2),kit.iron,-.052,0,0,wheel)
+ const wheel=new T.Group(),wx=FEED.x-FEED.stem;wheel.position.set(wx,FEED.y,FEED.z);scene.add(wheel)
+ kit.start(()=>kit.place(0,0,-Math.PI/2,()=>fit.wheel(FEED.wheel,6)))
+ kit.flush('Besleme çarkı',wheel)
  const tie=new T.Group();scene.add(tie)
- const fiber=kit.steel(0xaea362,.91,0)
+ const fiber=fit.skin(0xb9ad74,{map:parts.surfaces.bark.map,photo:.8,rust:-1,rough:.95,metal:0,env:0,size:.2})
+ const stalk=fit.skin(0x8f9a52,{map:parts.surfaces.bark.map,photo:.9,rust:-1,rough:.9,metal:0,env:.08,size:.4,bump:2})
+ // Uçlara doğru incelen, boğumlu dal
+ const tendril=(points,r,m,taper=.12)=>{
+  const o=tube(points,r,m),n=64,curve=o.geometry.parameters.path,p=o.geometry.attributes.position,c=new T.Vector3()
+  for(let i=0;i<=n;i++){
+   curve.getPointAt(i/n,c)
+   const f=Math.min(1,.12+Math.min(i,n-i)/n/taper)*(1+.13*Math.sin(i*.83)*Math.sin(i*.31+1))
+   for(let j=0;j<=6;j++){const q=i*7+j;p.setXYZ(q,c.x+(p.getX(q)-c.x)*f,c.y+(p.getY(q)-c.y)*f,c.z+(p.getZ(q)-c.z)*f)}
+  }
+  o.geometry.computeVertexNormals();return o
+ }
  for(let i=0;i<3;i++){
   const pts=Array.from({length:57},(_,j)=>{
    const t=j/56,a=t*18.84+i*2.094
-   return [10.9+.054*Math.sin(a),1.4+.22*Math.cos(t*2.35-.94)+.05*Math.cos(a),-11.5+.218*Math.sin(t*2.35-.94)]
+   return [wx+.036*Math.sin(a),FEED.y+(FEED.wheel+.034*Math.cos(a))*Math.cos(t*2.35-.94),FEED.z+(FEED.wheel+.034*Math.cos(a))*Math.sin(t*2.35-.94)]
   })
-  tie.add(tube(pts,i?.005:.011,i?fiber:vineMat))
+  tie.add(tendril(pts,i?.005:.011,i?fiber:stalk,.2))
  }
- tie.add(tube([[10.93,0,-11.2],[10.86,.56,-11.47],[10.89,1.1,-11.72],[10.837,1.46,-11.64],[10.83,1.65,-11.434],[10.91,1.846,-11.51],[10.938,2.3,-11.33]],.017,vineMat))
- kit.start(()=>kit.vine(10.884,2.13,-11.349,-.085,-1.305,-.428,.012))
+ // Dal borunun dibinden tırmanır, kola uzanır, sonra yine boruya döner.
+ tie.add(tendril([[10.9,-.05,-11.27],[10.82,.42,-11.46],[10.8,.86,-11.55],[10.69,1.13,-11.67],[10.565,1.36,-11.74],[10.54,1.55,-11.66],[10.55,1.655,-11.47],[10.64,1.72,-11.4],[10.77,1.93,-11.44],[10.8,2.2,-11.53],[10.87,2.47,-11.44]],.017,stalk))
+ kit.start(()=>kit.vine(10.78,2.13,-11.4,-.2,-1.2,-.32,.012))
  kit.flush('Kesilen bağ',tie)
  // Teker ortası boş: ışın kaçmasın diye görünmez bir disk hedef olur.
  const disc=(r,parent,rot)=>{const d=new T.Mesh(new T.CircleGeometry(r,16),new T.MeshBasicMaterial({side:T.DoubleSide}));d.visible=false;if(rot)d.rotation.y=rot;parent.add(d);return d}
@@ -158,8 +159,8 @@ export function puzzles(g){
  })}),5.902,1.55,-19.83)
  plate.castShadow=false
  const gauge=new T.Group();gauge.position.set(8.2,1.55,-19.82);scene.add(gauge)
- mesh(new T.CylinderGeometry(.16,.16,.05,28).rotateX(Math.PI/2),brass,0,0,0,gauge)
- mesh(new T.CircleGeometry(.14,28),mat(0xffffff,.5,{map:canvas(512,512,c=>{
+ gaugeCase(kit,gauge)
+ mesh(new T.CircleGeometry(.1405,56),mat(0xffffff,.5,{map:canvas(512,512,c=>{
   c.translate(256,256)
   const gradient=c.createRadialGradient(0,0,118,0,0,255)
   gradient.addColorStop(0,'#e3d6b3');gradient.addColorStop(1,'#92774e')
@@ -174,15 +175,12 @@ export function puzzles(g){
   c.font='bold 27px Georgia';c.fillText('BAR',0,128)
   c.font='16px Georgia';c.fillText('İ S T A N B U L',0,168)
  })}),0,0,.027,gauge)
- mesh(new T.TorusGeometry(.144,.009,12,52),kit.nickel,0,0,.031,gauge)
- mesh(new T.CylinderGeometry(.015,.015,.018,16).rotateX(Math.PI/2),kit.iron,0,0,.04,gauge)
- const needle=mesh(new T.BoxGeometry(.11,.008,.004).translate(.045,0,0),mat(0x9a1c14,.5),0,0,.032,gauge)
- const water=new T.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=16;c.height=64;const x=c.getContext('2d');x.fillStyle='#5d8f96';x.fillRect(0,0,16,64);x.fillStyle='#bfe3e6';for(let i=0;i<64;i+=16)x.fillRect(0,i,16,6);return c})())
- water.wrapS=water.wrapT=T.RepeatWrapping;water.repeat.set(1,10)
- mesh(new T.CylinderGeometry(.045,.045,4.5,10).rotateX(Math.PI/2),mat(0xffffff,.2,{map:water,transparent:true,opacity:.75}),10.85,2.4,-16.3).castShadow=false
- const drainWheel=mesh(new T.TorusGeometry(.16,.023,12,48),layout.service.red,9.2,1.5,-19.715)
- for(let i=0;i<3;i++)mesh(new T.BoxGeometry(.307,.021,.023),layout.service.red,0,0,0,drainWheel).rotation.z=i*Math.PI/3
- mesh(new T.CylinderGeometry(.042,.042,.12,8).rotateX(Math.PI/2),brass,0,0,-.015,drainWheel)
+ const needle=mesh(needleShape(),mat(0x7d160f,.5),0,0,.034,gauge)
+ const glass=glassPipe(scene)
+ // Çark vananın miline takılı, döndüğü eksen odaya bakar.
+ const drainWheel=new T.Group();drainWheel.position.set(VALVE.x,VALVE.y,VALVE.z+VALVE.stem);scene.add(drainWheel)
+ kit.start(()=>kit.fit.wheel(VALVE.wheel,5))
+ kit.flush('Tahliye çarkı',drainWheel)
  const spray=leak(scene,kit,sfx)
  const drain=motion({speed:1.1,move:e=>{drainWheel.rotation.z=e*Math.PI*2}})
  moving.push(drain)
@@ -367,8 +365,9 @@ export function puzzles(g){
     R.thorns.forEach(o=>o.scale.setScalar(.15+.85*p))
     R.sacs.forEach((o,i)=>{const q=o.userData.pulse||0;if(q)o.userData.pulse=Math.max(0,q-dt);o.scale.setScalar(.5+.5*p+.04*Math.sin(t*3+i)*p+.5*q)})
    }
-   water.offset.y-=dt*(state.feed?1.6:state.drain&&!state.sprayed&&p>0?-1:0)
-   spray(dt,state.sprayed&&state.feed,state.pressure,player)
+   const emptying=!state.feed&&state.drain&&!state.sprayed&&p>0
+  glass(dt,state.feed?1:emptying?.55:0,state.feed?1:p)
+   spray(dt,state.sprayed&&state.feed?p:emptying?.05+.16*p:0,player)
    for(const d of drums){const goal=-(d.userData.turn||0)*Math.PI/5;if(d.rotation.z!==goal)d.rotation.z+=Math.max(-dt*6,goal-d.rotation.z)}
    if(p>0&&t>hissAt&&roots.some(R=>Math.hypot(player.x-R.x,player.z-R.z)<4)){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
    if(frontRoot.userData.retract&&frontRoot.scale.x>.01){frontRoot.scale.setScalar(Math.max(.01,frontRoot.scale.x-dt*.6));dirty()}
