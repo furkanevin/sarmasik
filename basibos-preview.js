@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {createBasibos} from './basibos.js'
+import {distanceToStrike} from './basibos-gait.js'
 
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(35,1,.02,45)
 const renderer=new T.WebGLRenderer({antialias:true})
@@ -9,6 +10,29 @@ renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
 scene.background=new T.Color(0x141c1e)
 scene.fog=new T.FogExp2(0x141c1e,.086)
+
+// Antre atmosferi için hafif PMREM çevre haritası (çelik bıçak, pirinç ve ıslak çizme yansımaları).
+{
+ const pmrem=new T.PMREMGenerator(renderer)
+ const envScene=new T.Scene()
+ envScene.background=new T.Color(0x0b1214)
+ const panel=(color,w,h,x,y,z,rx=0,ry=0)=>{
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,side:T.DoubleSide}))
+  m.position.set(x,y,z);m.rotation.set(rx,ry,0);envScene.add(m)
+ }
+ // Arka kapıdan gelen soğuk cam parıltısı ve yan duvarların sıcak aplik ışıkları.
+ panel(0x9beae0,5,6,0,2.2,-7,0,0)
+ panel(0xffd7a0,3.2,2.6,6.5,2.4,3.5,0,-Math.PI/2.4)
+ panel(0xffe1b8,2.4,2.0,-6.5,2.0,2.5,0,Math.PI/2.4)
+ panel(0xdaf4f0,5,5,0,6.8,1.5,Math.PI/2,0)
+ panel(0x202a2c,10,10,0,-4,0,-Math.PI/2,0)
+ const rt=pmrem.fromScene(envScene,.04)
+ scene.environment=rt.texture
+ scene.environmentIntensity=.72
+ envScene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})
+ pmrem.dispose()
+}
+
 const controls=new OrbitControls(camera,renderer.domElement)
 controls.minDistance=.22
 controls.maxDistance=7
@@ -49,15 +73,10 @@ scene.add(actor.root)
 const head=actor.root.getObjectByName('Head')
 const approach=1.1,duration=approach+2
 let slow=false
-function distanceToStrike(t){
- // Koşudan son adıma geçişte ileri hızı yumuşak biçimde sıfırla.
- const u=T.MathUtils.clamp((t-.31)/.33,0,1)
- return 3.45*(Math.max(0,.31-t)+.33*(.5-u+u**3-.5*u**4))
-}
 let chase=null
-// Yakın temas gölgesi, ayak havadayken sönümlenir.
+// Yakın temas gölgesi, gerçek taban yerden yüksekliğine (clearance) göre sönümlenir.
 const pads=actor.feet.map(()=>{
- const pad=new T.Mesh(new T.PlaneGeometry(.43,.55),new T.ShaderMaterial({
+ const pad=new T.Mesh(new T.PlaneGeometry(.40,.50),new T.ShaderMaterial({
   transparent:true,depthWrite:false,uniforms:{strength:{value:0}},
   vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying vec2 p;uniform float strength;void main(){gl_FragColor=vec4(0.,0.,0.,strength*exp(-dot(p,p)*22.));}'
@@ -120,9 +139,13 @@ renderer.setAnimationLoop(now=>{
  keyLight.position.z=z+3
  keyLight.target.position.z=z
  for(const [i,pad] of pads.entries()){
-  const p=actor.feet[i].position
-  pad.position.set(p.x*.00185,.001,z+(p.z+38)*.00185)
-  pad.material.uniforms.strength.value=.72*Math.exp(-(p.y-74)*.025)
+  const f=actor.feet[i],p=f.position
+  const clear=f.clearance??Math.max(0,p.y-74)
+  const cz=f.contactZ??(p.z+32)
+  pad.position.set(p.x*.00185,.001,z+cz*.00185)
+  pad.material.uniforms.strength.value=.72*Math.exp(-clear*.028)
+  const pitch=f.pitch||0
+  pad.scale.set(1,1-.22*Math.min(1,Math.abs(pitch)*2),1)
  }
  last=now
  controls.update()
