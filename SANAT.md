@@ -45,3 +45,7 @@ Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yaln
 `output/hazir/Odalar.html` içinde üst sıradaki 1–6 salonları, 7 atölyeyi, 8 reviri, 9 pompa odasını ve 0 serayı açar. L ile oda adları gösterilir. Oyun normal başladığında doğrudan geçiş kısayolları kapalıdır.
 
 `npm run test:odalar -- --video` 29 sabit açıdan sonra kapı, atölye, revir, pompa ve sera rotalarında 48’er kare üretir. Kamera yükseklik salınımıyla hareket ederken sabit pozlamada beyaza yakın alanı ve kareler arasındaki ortalama parlaklık farkını ölçer. Test her kamera konumunda yürünebilir alanı denetler. Kayıtlar `tmp/odalar` dizinine yazılır.
+
+# Yankı salonundaki aile
+
+`ruh-*.jpg` sayfalarının yüzleri ve giysi önleri `salon-1950-resimler.jpg` içindeki kurgusal aile portresinden alındı, böylece peşinizdekiler duvardaki fotoğrafın aynısıdır. Kollar, profiller ve sırt görünüşleri `ghost-bodies.js` modellerinin Three.js ile boyanmış karelerinden geldi; altı eklemli gövde kodla kurulur ve sayfadaki ön, yan, arka görünüş bu hacme yansıtılır.

@@ -187,7 +187,7 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
    node.add(mesh);return mesh
   })
   group.add(node)
-  return {o,i,node,bones,passes,uniforms,flow:uniforms.flow.value,x:0,y:0,z:0,yaw:0,vx:0,vz:0,tx:0,tz:0,think:0,stare:0,mix:1,near:0,turn:0,nod:0,
+  return {o,i,node,bones,passes,uniforms,flow:uniforms.flow.value,x:0,y:0,z:0,yaw:0,vx:0,vz:0,tx:0,tz:0,think:0,stare:0,hold:0,mix:1,near:0,turn:0,nod:0,
    chase:table([...HANG,...CHASE[i]]),rest:table([...REST,...PORTRAIT[i]])}
  })
  let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,voice=0,soft=false,cloth=0,dared=0,near=9
@@ -197,7 +197,7 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
   order=[ghosts[first],...LEAD.filter(i=>i!==first).map(i=>ghosts[i])]
   order.forEach((g,n)=>{
    const [x,b]=START[n]
-   g.x=g.tx=x;g.z=g.tz=z+b;g.vx=g.vz=0;g.yaw=PI2(Math.atan2(-x,origin-g.z));g.think=n*.04;g.stare=0;g.mix=1;g.uniforms.reveal.value=0
+   g.x=g.tx=x;g.z=g.tz=z+b;g.vx=g.vz=0;g.yaw=PI2(Math.atan2(-x,origin-g.z));g.think=n*.04;g.stare=g.hold=0;g.mix=1;g.uniforms.reveal.value=0
    g.flow.set(0,.02,.05)
   })
   time=still=caught=cloth=dared=0;voice=2.4;hush.value=0;group.visible=true
@@ -333,7 +333,9 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
    g.mix=T.MathUtils.damp(g.mix,watched&&g.stare<.8?.32:1,watched?1.5:3.2,dt)
    pull(g,dt,-g.vx*.17,-g.vz*.17)
    place(g,dt,x,z)
-   if(open&&Math.hypot(x-g.x,z-g.z)<.78)touch=true
+   // Yakalayan öncüdür. Ötekilerin içinden koşup geçilebilir, yanlarında oyalanılamaz.
+   g.hold=open&&Math.hypot(x-g.x,z-g.z)<.78?g.hold+dt:0
+   if(g.hold>(n?.7:0))touch=true
   })
   if(faced)dared=Math.min(1,dared+dt/8)
   chaser.position.set(lead.x,0,lead.z)

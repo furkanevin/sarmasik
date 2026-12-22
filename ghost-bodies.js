@@ -143,9 +143,9 @@ function head(b,o){
   // Ense ve kulak hizasında başın altına sarkan saç.
   const low=o.hair==='bob'?-.028:-.012
   b.surface(44,14,(u,v,p)=>{
-   const a=1.02+u*(2*PI-2.04),y=.13-(.13-low)*v,q=1-.55*S(.72,1,v)
+   const a=.86+u*(2*PI-1.72),y=.13-(.13-low)*v,q=1-.5*S(.72,1,v)
    const lump=1+.045*sin(v*13+a*3)+.03*sin(a*13)
-   p.set(sin(a)*(.0735+.03*S(0,.4,v))*q*lump*full,y,cos(a)*(cos(a)>0?.062:.118)*q*lump-.004)
+   p.set(sin(a)*(max(.054,curve(wide,y))+.026*S(0,.4,v))*q*lump*full,y,cos(a)*(cos(a)>0?.062:.118)*q*lump-.004)
    return place(p)
   },{...opt(.4),closed:false,flip:true})
  }
