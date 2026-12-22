@@ -82,8 +82,7 @@ export function serviceKit(salon,surfaces){
    box(gold,x,y+s*(h/2+.003),.098,w,.006,.008)
   }
  }
- function shade(x,y,z,r,finish=enamel){
-  const cable=y<3?3:4.2
+ function shade(x,y,z,r,finish=enamel,cable=3){
   cyl(iron,x,(cable+y)/2,z,.009,cable-y)
   cyl(iron,x,cable-.027,z,.084,.052)
   lathe(finish,x,y,z,[[r,-.071],[r*.99,-.047],[r*.54,.021],[r*.31,.11],[.055,.117],[.05,.18],[0,.18]])
@@ -126,6 +125,7 @@ export function serviceKit(salon,surfaces){
    box(iron,a,.044,b,.093,.076,.094)
   }
  }
- return {...k,mat,paint,brick,enamel,copper,iron,nickel,gold,red,ivory,dark,wood,trim,grout,
+ const trunk=surfaces.bark.clone();trunk.color.setHex(0xaf8862)
+ return {...k,trunk,mat,paint,brick,enamel,copper,iron,nickel,gold,red,ivory,dark,wood,trim,grout,
   warm,cold,floors,walls,scales,start,flush,cyl,panel,sign,poster,shade,flue,jar,pipe,feet,steel,surface,prints}
 }

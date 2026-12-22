@@ -40,7 +40,7 @@ try{
  ['F',7.4,-13.09,7.31,1.2,-19.75,76],['Fters',7.4,-19.31,8.48,1.32,-13.6,77],
  ['Fvana',8.69,-18.48,8.7,1.47,-19.86,46],['Fmotor',6.88,-16.29,5.72,.71,-17.43,58],
  ['E',3.12,-16.31,-2,1.43,-16.58,76],['Eters',0,-13.03,.15,1.68,-19.7,74],
- ['Ebank',1.11,-17.26,2.2,.65,-18.7,52],['Ekova',-.69,-17.62,-1.98,1.04,-18.58,56],
+ ['Ebank',1.11,-17.26,2.2,.65,-18.7,52],['Eipucu',.97,-17.33,1.83,.56,-18.04,58],['Ekova',-.69,-17.62,-1.98,1.04,-18.58,56],
  ['Eagiz',-1.24,-15.24,-2.5,.98,-14.2,50],['Ecam',-5.69,-15.46,1.61,1.36,-16.5,66]]
  async function capture(name,pose,t=0){
   const ok=await p.evaluate(args=>window.shot(args),[...pose,t])
@@ -50,18 +50,19 @@ try{
  for(const [n,...pose] of poses)if(new RegExp(filter).test(n))await capture(n,pose)
  if(process.argv.includes('--video')){
   const routes={
-   kapi:t=>[-2.43-2.31*t,-8.54-.38*t,-4.92,1.37,-9.82+.91*t,69],
+   kapi:t=>[-2.43-2.31*t,-8.54-.38*t,-4.42-2.31*t,1.37,-10.38+1.57*t,69],
    atolye:t=>[4.53+t*2.06,-8.85,10.71,1.36,-11.28+4.21*t,69],
    revir:t=>[4.59+t*1.87,1.49-1.38*t,5.35+t*4.15,1.36,-4.51+4.26*t,69],
    pompa:t=>[7.39,-13.17-t*2.17,5.2+4.84*t,1.41,-18.94,69],
    sera:t=>[.02+.69*t,-13.18-1.98*t,-2.2+4.59*t,1.42,-18.97,69]
   }
   for(const [name,route] of Object.entries(routes)){
+   if(!new RegExp(filter).test(name))continue
    const means=[]
    let peak=0
    for(let i=0;i<48;i++){
     const t=i/47,pose=route(.5-.5*Math.cos(Math.PI*t))
-    pose[3]+=1.15*Math.sin(t*Math.PI)
+    pose[3]+=(name==='kapi'?.26:1.15)*Math.sin(t*Math.PI)
     const {data}=jpeg.decode(await capture(name+i,pose,2*t))
     let y=0,high=0
     for(let j=0;j<data.length;j+=16){

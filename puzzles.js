@@ -1,10 +1,11 @@
+import {trunkShape,rootDetail} from './greenhouse.js'
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
 import {PAINTINGS} from './photo.js'
 import {scar,describe} from './graft.js'
 import {placeCards} from './graft-cards.js'
 import {graftLock} from './graft-lock.js'
-import {makeTin,bark,growth} from './tin.js'
+import {makeTin,growth} from './tin.js'
 
 // Üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde iki boş pim ve bir anahtar
 // deliği var. Oyun hiçbir yerde "şunu yap" demez: kilit biçimiyle sorar, ev cevaplar.
@@ -205,50 +206,50 @@ export function puzzles(g){
   const t=PAINTINGS[c.era].text;say(t,5200);note(t)}})
  // Serada üç kök. Her birinin gövdesine bir şey gömülü; tablolar hangisinin 1957'nin fidanı olduğunu söyler.
  const KINDS=['kova','fidan','kova ağzı']
- const trunkMat=mat(0xffffff,.94,{map:canvas(768,1024,bark)})
- const lamp=new T.PointLight(0xffe3ad,21,5.4,2)
+ const trunkMat=kit.trunk
+ const lamp=new T.PointLight(0xffcb86,6.14,5.4,2)
  lamp.position.set(.12,2.12,-16.84);scene.add(lamp)
  const roots=ROOTS.map(([rx,rz],i)=>{
   const kind=KINDS[i],g=new T.Group();g.position.set(rx,0,rz);scene.add(g)
   const a=Math.atan2(-16.3-rz,.6-rx),dx=Math.cos(a),dz=Math.sin(a)  // seranın ortasına bakan yüz
-  const trunk=mesh(new T.CylinderGeometry(.35,.6,4.2,18),trunkMat,0,2.1,0,g)
-  const thorns=[],sacs=[],embed=[]
-  for(let k=0;k<7;k++){
-   const b=k*2.4+i,root=tube([[.38,1.08,0],[.55,.36,.05],[.67,.1,0],[.91,-.05,.06]],.082,rootMat)
-   root.rotation.y=b;g.add(root);embed.push(root)
-  }
-  const r=y=>.6-.25*y/4.2
+  const trunk=mesh(trunkShape(i),trunkMat,0,2.1,0,g)
+  const thorns=[],sacs=[],embed=[rootDetail(kit,g,i,trunkMat,a)]
+  const r=y=>.606-.286*y/4.2
+  const pod=canvas(256,256,(c,w,h)=>{
+   c.fillStyle='#9c852f';c.fillRect(0,0,w,h)
+   for(let j=0;j<800;j++){
+    c.fillStyle=j%2?'#d6aa4166':'#2d320e55'
+    c.beginPath();c.arc((j*47)%257,(j*103)%251,1+j%4,0,7);c.fill()
+   }
+   for(let j=-1;j<11;j++){
+    c.strokeStyle='#4a3c11';c.lineWidth=4;c.beginPath()
+    for(let y=0;y<260;y++)c.lineTo(j*25.6+7*Math.sin(y*.043)+3*Math.sin(y*.153+j),y)
+    c.stroke()
+   }
+  })
+  const resin=mat(0xdfb466,.48,{map:pod,bumpMap:pod,bumpScale:.003,emissive:0x74500f,emissiveMap:pod})
+  const spike=kit.steel(0xb59b63,.64,.03)
   for(let k=0;k<26;k++){
    const b=k*2.4+i,y=.4+(k*.137%1)*3.4,rr=r(y)
-   const t=mesh(new T.ConeGeometry(.035,.22,6),mat(0x5a4632,.8),Math.cos(b)*rr,y,Math.sin(b)*rr,g)
+   const lean=Math.max(y-1.17,0),sx=.162*lean*Math.sin(i*2+y*1.6),sz=.122*lean*Math.sin(i+y*1.84)
+   const t=mesh(new T.ConeGeometry(.032,.196,8),spike,Math.cos(b)*rr+sx,y,Math.sin(b)*rr+sz,g)
    t.lookAt(rx+Math.cos(b)*9,y,rz+Math.sin(b)*9);t.rotateX(Math.PI/2);thorns.push(t)
-   if(k%3===0)sacs.push(mesh(new T.SphereGeometry(.12,12,8),mat(0x6d7a3a,.4),Math.cos(b+1)*(rr+.05),y+.2,Math.sin(b+1)*(rr+.05),g))
+   if(k%3===0){
+    const sac=mesh(new T.SphereGeometry(.091,24,16).scale(.91,1.44,.95),resin,Math.cos(b)*(rr+.037)+sx,y+.115,Math.sin(b)*(rr+.037)+sz,g)
+    sac.rotation.z=.51*Math.sin(b)
+    for(const side of [-1,1]){
+     mesh(new T.ConeGeometry(.027,.108,8),vineMat,.033*side,-.097,0,sac).rotation.z=-.43*side
+     mesh(new T.ConeGeometry(.017,.102,8),spike,.021*side,.13,0,sac).rotation.z=-.31*side
+    }
+    sacs.push(sac)
+   }
   }
-  const out=(d,y,parent=g)=>{const o=new T.Group();o.position.set(dx*d,y,dz*d);o.rotation.y=-a;parent.add(o);return o}
-  let text
-  if(kind==='fidan'){
-   // Bankın demir kolu: gövdeden çıkan yatay bar, dikme ve üstte kıvrım; yanında iki tahta kalıntısı
-   const arm=out(0,0);arm.rotation.y+=.76
-   mesh(new T.BoxGeometry(.45,.035,.035),rust,.62,.6,0,arm)
-   mesh(new T.BoxGeometry(.035,.6,.035),rust,.84,.3,0,arm)
-   mesh(new T.TorusGeometry(.07,.017,6,14,Math.PI*1.4).rotateZ(-.3),rust,.84,.67,0,arm)
-   for(const k of [-1,1])mesh(new T.BoxGeometry(.28,.025,.07),mat(0x8a6a44,.9),.68,.42,k*.06,arm)
-   embed.push(arm)
-   const ring=mesh(new T.TorusGeometry(.66,.034,8,32).rotateX(Math.PI/2),mat(0xdeae50,.48,{metalness:.32,emissive:0x503409}),0,.075,0,g);ring.castShadow=false
-   text='Gövdeden paslı, kıvrık bir demir kol çıkıyor; yanında iki çürük tahta. Dipte toprağa gömülü pirinç bir halka.'
-  }else if(kind==='kova'){
-   const h=out(.5,1.15);mesh(new T.TorusGeometry(.16,.018,6,16,Math.PI),zinc,.0,0,0,h);mesh(new T.CylinderGeometry(.14,.14,.09,14,1,true,0,Math.PI).rotateZ(Math.PI/2),zinc,-.03,-.1,0,h)
-   embed.push(h);text='Gövdeye eski bir kova sapı gömülmüş.'
-  }else{
-   const s2=out(.45,.85);const sp=mesh(new T.CylinderGeometry(.016,.03,.45,8),zinc,.18,.1,0,s2);sp.rotation.z=-1.0
-   mesh(new T.CylinderGeometry(.06,.05,.04,12),zinc,.38,.24,0,s2).rotation.z=-1.0
-   embed.push(s2);text='Gövdeden paslı bir sulama kabı ağzı çıkıyor.'
-  }
+  const text=['Gövdeye eski bir kova sapı gömülmüş.','Gövdeden paslı, kıvrık bir demir kol çıkıyor. Yanında çürük tahtalar, dipte toprağa gömülü pirinç bir halka.','Gövdeden paslı bir sulama kabı ağzı çıkıyor.'][i]
   return {kind,g,trunk,thorns,sacs,embed,text,x:rx,z:rz}
  })
  const tree=roots.find(r=>r.kind==='fidan')
  const cut=mat(0xffffff,.92,{map:canvas(512,512,growth)})
- const stump=mesh(new T.CylinderGeometry(.55,.62,.5,18),[trunkMat,cut,rootMat],0,.25,0,tree.g)
+ const stump=mesh(new T.CylinderGeometry(.55,.62,.5,48),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
  const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving)
  const updateDrawerCard=placeCards(g,graft,{mesh,mat,canvas,progress,onChange(){lidFace.needsUpdate=true}})

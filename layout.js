@@ -1,3 +1,4 @@
+import {greenhouse} from './greenhouse.js'
 import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
 import {salon1950,clockFace} from './salon1950.js'
@@ -224,8 +225,6 @@ export function house(scene,surfaces){
 
  service=serviceKit(salon,surfaces)
  const {floors,walls:tones}=service
- const prop=service.wood,metal=service.iron
- const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
  // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
  for(const g of GLASS){
@@ -257,15 +256,10 @@ export function house(scene,surfaces){
  shell('D',tones.D,floors.D,surfaces.ceil,{m:service.grout,y:1.32})
  shell('E',tones.E,floors.E,null)
  shell('F',tones.F,floors.F,surfaces.ceil,{m:service.paint,y:1.02})
- const E=ROOMS.E
- const roof=new T.Mesh(new T.PlaneGeometry(E.x[1]-E.x[0],E.z[1]-E.z[0]).rotateX(Math.PI/2),glass)
- roof.position.set(0,E.h,(E.z[0]+E.z[1])/2);roof.renderOrder=2;scene.add(roof)
- for(let x=E.x[0];x<=E.x[1]+.01;x+=1.2)box(frame,x-.03,x+.03,E.h,E.h+.06,E.z[0],E.z[1])
-
  const leaf=services(service,scene)
  // E: etrafı dolaşılabilen tezgâh ve birbirine benzeyen üç kalın kök (puzzles.js).
  // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
- block(prop,-.4,2.4,0,.9,-16.8,-15.8)
+ greenhouse(service,ROOTS)
  for(const [x,z] of ROOTS)obstacles.push([x-.6,x+.6,z-.6,z+.6])
  const pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.24,depthWrite:false})
  add(new T.CylinderGeometry(.06,.06,4.6,24).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
@@ -308,19 +302,25 @@ export function house(scene,surfaces){
   scene.add(mesh)
  }
  // İşlevli odalarda tek bir loş lamba. Gölgesizler: mesafe sınırı kısa tutuldu.
- for(const [k,colr,p] of [['C',0xffd697,5.85],['D',0xd8f6ed,5.81],['E',0x9fc4b0,2.6],['F',0xffd297,6.38]]){
+ for(const [k,colr,p] of [['C',0xffd697,5.85],['D',0xd8f6ed,5.81],['E',0x9fc4b0,5.36],['F',0xffd297,6.38]]){
   const r=ROOMS[k],l=new T.PointLight(colr,p,4.6,2)
   // D antrenin hemen yanında: lamba doğu yarısında durur, ışığı duvardan antreye sızmaz.
   l.position.set(k==='D'?7.49:(r.x[0]+r.x[1])/2,k==='C'||k==='F'?2.287:r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
  }
 
- // Oda etiketleri: kaba yerleşimde hangi odada olunduğu okunsun (L tuşu).
+ // Tüm odalar döşendi. L ile açılan ders etiketleri başlangıçta gizlidir.
  const labels=new T.Group()
- for(const [k,r] of Object.entries(ROOMS)){
-  if(k!=='E')continue
-  const map=canvasMap(512,96,(c,w,h)=>{c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#ffffffd8';c.strokeStyle='#000a';c.lineWidth=8;c.strokeText(r.name,w/2,66);c.fillText(r.name,w/2,66)},false)
-  const s=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}));s.scale.set(2.2,.41,1)
-  s.position.set((r.x[0]+r.x[1])/2,Math.min(r.h,2.65)-.45,(r.z[0]+r.z[1])/2);labels.add(s)
+ labels.visible=false
+ for(const [id,r] of Object.entries(ROOMS)){
+  if(id==='A')continue
+  const map=canvasMap(512,96,(c,w)=>{
+   c.font='bold 54px Arial';c.textAlign='center';c.fillStyle='#ffffffd8';c.strokeStyle='#000a'
+   c.lineWidth=8;c.strokeText(r.name,w/2,66);c.fillText(r.name,w/2,66)
+  },false)
+  const tag=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}))
+  tag.scale.set(2.2,.41,1)
+  tag.position.set((r.x[0]+r.x[1])/2,1.77,(r.z[0]+r.z[1])/2)
+  labels.add(tag)
  }
  scene.add(labels)
 
