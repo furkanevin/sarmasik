@@ -36,6 +36,8 @@ Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yaln
 
 `service-kit.js` ve `service-rooms.js` atölye, revir ve pompanın malzemelerini ve nesnelerini oluşturur. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
 
+`fittings.js` iki odanın ortak tesisat parçalarını (perçin, cıvata, flanş, dirsek, kelepçe, vana, çark) ve üç eksenden örneklenen aşınmış metal malzemelerini tutar. Modeller `pump-models.js`, `workshop-models.js` ve `puzzle-models.js` içindedir. Sulama hattı atölyedeki besleme vanasından cam boruya, oradan seraya ve tahliyeye kadar elle izlenebilir. `water.js` döşemedeki suyu 7,5 cm'lik hücrelerde akıtır. Yansıması, oda yüklenirken bir kez alınan küp haritasından gelir.
+
 `#odalar` önizlemesinde 7 atölyeye, 8 revire, 9 pompa odasına götürür. `npm run test:odalar` yakın planları ve yerleşimi kontrol eder. `npm run test:asi` geçitlerden bulmacalara yürünebildiğini ve oyunun tamamlanabildiğini sınar.
 
 # Sera ve oda turu
