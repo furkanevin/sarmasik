@@ -8,9 +8,11 @@ import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 const ROD=.0172
 const mix=(a,b,t)=>a+(b-a)*t,sat=t=>Math.min(1,Math.max(0,t))
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*h*k/6}
-function bone(x,y,z,[ax,ay,az,bx,by,bz,ra,rb]){
+function bone(x,y,z,b){
+ const ax=b[0],ay=b[1],az=b[2],bx=b[3],by=b[4],bz=b[5],ra=b[6],rb=b[7]
  const dx=bx-ax,dy=by-ay,dz=bz-az,t=sat(((x-ax)*dx+(y-ay)*dy+(z-az)*dz)/(dx*dx+dy*dy+dz*dz))
- return Math.hypot(x-ax-dx*t,y-ay-dy*t,z-az-dz*t)-mix(ra,rb,t)
+ const u=x-ax-dx*t,v=y-ay-dy*t,w=z-az-dz*t
+ return Math.sqrt(u*u+v*v+w*w)-mix(ra,rb,t)
 }
 // Boğumlar: sağ el, avuç sola bakıyor, parmaklar gövdenin altından sola dolanıyor.
 const FINGERS=[
@@ -27,11 +29,11 @@ const cuff=[WRIST[0],WRIST[1]-.002,WRIST[2]-.004,.0405,-.0135,.135,.0262,.0305]
 function hand(x,y,z){
  let f=9
  for(let i=0;i<4;i++){
-  const [a,b,c]=fingers[i]
-  let d=smin(smin(bone(x,y,z,a),bone(x,y,z,b),.005),bone(x,y,z,c),.005)
+  const q=fingers[i]
+  let d=smin(smin(bone(x,y,z,q[0]),bone(x,y,z,q[1]),.005),bone(x,y,z,q[2]),.005)
   // Bükülen eklemde deri büzülüyor.
-  for(const j of [1,2]){
-   const p=FINGERS[i][j],e=Math.hypot(x-p[0],y-p[1],z-p[2])
+  if(d<.004)for(let j=1;j<3;j++){
+   const p=FINGERS[i][j],e=Math.sqrt((x-p[0])**2+(y-p[1])**2+(z-p[2])**2)
    if(e<.022)d+=.00055*Math.sin((Math.atan2(y,x)*.031)/.0011)*(1-e/.022)
   }
   f=smin(f,d,.0022)
@@ -40,14 +42,14 @@ function hand(x,y,z){
  for(const b of palm)p=smin(p,bone(x,y,z,b),.011)
  let d=smin(f,p,.008),t=9
  for(const b of thumb)t=smin(t,bone(x,y,z,b),.006)
- const e=Math.hypot(x-THUMB[2][0],y-THUMB[2][1],z-THUMB[2][2])
+ const e=Math.sqrt((x-THUMB[2][0])**2+(y-THUMB[2][1])**2+(z-THUMB[2][2])**2)
  if(e<.02)t+=.0006*Math.sin((z-THUMB[2][2])/.00085)*(1-e/.02)
  d=smin(d,t,.0085)
  // Bilekte toplanan deri ve lastikli manşet.
- const c=bone(x,y,z,cuff),w=sat((z-.082)/.05)
+ const c=bone(x,y,z,cuff)
  d=smin(d,c-.0011*Math.sin(z*620+1.3*Math.sin(x*70+y*50))*sat((z-.078)/.012)*(1-sat((z-.108)/.01)),.012)
  if(z>.112)d=Math.min(d,c-.0022*Math.sin(sat((z-.112)/.006)*1.57)*(z<.1325?1:0))
- return Math.max(d+w*0,ROD+.0002-Math.hypot(x,y),z-.134)
+ return Math.max(d,ROD+.0002-Math.sqrt(x*x+y*y),z-.134)
 }
 // Eldiven dikişinin işaretli uzaklığı: her parmağın iki yanında ve başparmağın sırtında.
 // Köşelere yazılan değer sıfırdan geçtiği yerde shader ince bir çizgi bulur.

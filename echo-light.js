@@ -120,13 +120,13 @@ function grid(fill){
  return t
 }
 // Doğru parçasının kutuya girdiği yer (0..1), girmiyorsa sonsuz.
-function enters(x,z,dx,dz,[a,b,c,d]){
+function enters(x,z,dx,dz,s){
  let near=0,far=1
- for(const [p,v,lo,hi] of [[x,dx,a,b],[z,dz,c,d]]){
+ for(let k=0;k<2;k++){
+  const p=k?z:x,v=k?dz:dx,lo=s[2*k],hi=s[2*k+1]
   if(Math.abs(v)<1e-9){if(p<lo||p>hi)return Infinity;continue}
-  let s=(lo-p)/v,t=(hi-p)/v
-  if(s>t)[s,t]=[t,s]
-  near=Math.max(near,s);far=Math.min(far,t)
+  const a=(lo-p)/v,b=(hi-p)/v
+  near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b))
   if(near>far)return Infinity
  }
  return near
@@ -144,7 +144,9 @@ function bakeLamps(list,solids){
    let seen=0
    for(const e of [-.5,-.17,.17,.5]){
     const lx=l.x,lz=l.z+e*1.2
-    if(near[i].every(s=>enters(x,z,lx-x,lz-z,s)>1))seen+=.25
+    let open=true
+    for(const s of near[i])if(enters(x,z,lx-x,lz-z,s)<=1){open=false;break}
+    if(open)seen+=.25
    }
    const w=seen*l.power*(1-r2/range**2)**2/(1+.5*r2)
    if(l.blink)out[3]+=w
@@ -163,7 +165,12 @@ function bakeTrail(points){
  return [grid((x,z,out)=>{
   let best=Infinity
   out[2]=out[3]=0
-  for(let i=0;i<260;i++){
+  // İzden uzak noktalarda kabaca bir uzaklık yeter.
+  let near=0
+  for(let i=0;i<=260;i+=10){const q=(x-path[i].x)**2+(z-path[i].z)**2;if(q<best){best=q;near=i}}
+  const from=best>9?near:Math.max(0,near-20),to=best>9?Math.min(260,near+1):Math.min(260,near+20)
+  best=Infinity
+  for(let i=Math.min(from,259);i<to;i++){
    const a=path[i],b=path[i+1],dx=b.x-a.x,dz=b.z-a.z
    const t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1)
    const u=x-a.x-dx*t,v=z-a.z-dz*t,d=u*u+v*v

@@ -21,7 +21,7 @@ export function echoHall(surfaces,{say,note,sfx,move}){
  scene.background=new T.Color(.002,.0025,.002)
  const threat={value:new T.Vector3()}
  // Kapıya sürüklenmiş demir bankın izlediği yol. Koridorlar boş, sütunlar iki yanda.
- const trail=[[-1.1,-50.1],[-3.7,-51.5],[-6.5,-53],[-7.25,-56.4],[-6.6,-60.6],[-3.4,-62.5],[1.6,-62.2],[5.8,-63],[7.2,-66.6],[6.7,-71.2],[3.4,-73.3],[-1.2,-73],[-3.5,-75.2],[-3.7,-80],[-3.55,-85.6]]
+ const trail=[[-.1,-49.6],[-1,-51.1],[-3.7,-51.8],[-6.5,-53],[-7.25,-56.4],[-6.6,-60.6],[-3.4,-62.5],[1.6,-62.2],[5.8,-63],[7.2,-66.6],[6.7,-71.2],[3.4,-73.3],[-1.2,-73],[-3.5,-75.2],[-3.7,-80],[-3.55,-85.6]]
  // Yanan son lambalar. Geçitlerin yanına değil, çoğu ters yöne düşüyor.
  const warm=[1,.74,.4],cold=[.6,.86,.72]
  const live=[[3,1,1.3,warm],[-4,-1,.8,cold],[-3,4,1.1,cold],[4,3,.6,warm],[4,7,1.2,warm],[-5,7,.7,cold],[3,10,1,cold],[0,-2,.5,warm],[1,4,1,cold,true],[-4,10,.6,cold,true]]
