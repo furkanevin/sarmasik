@@ -162,7 +162,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
  ball(lightMat,0,2.065,0,.053,.072,.053)
  const lamp=point(0xffce8a,5.4,0,2,0,5.2)
  // Eski tesisatta hafif gerilim dalgası. Konfor modunda ışık sabit.
- finish()
+ finish();kit.reseed(477198852)
  function update(t,comfort){
   const power=comfort?1:1+.024*Math.sin(5.3*t)-.11*Math.pow(.5+.5*Math.sin(2.52*t+.62*Math.cos(t*1.4)),12)
   lamp.intensity=5.4*power;milk.color.setScalar(.82*power)

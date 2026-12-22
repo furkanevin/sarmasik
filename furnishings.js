@@ -240,8 +240,9 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
      }
      for(let j=0;j<25;j++){
       const pos=u+n*.027
-      rounded(brass,pos,y+h+.0048,d*(j/25-.48),.0016,.0007,.011)
-      rounded(brass,pos,y+.014+j*(h-.028)/25,d/2+.0064,.0015,.006,.0009)
+      // Dikişler 1,5 mm. Düz kutu yeter, sandıklar iki odada çiziliyor.
+      add(new T.BoxGeometry(.0016,.0007,.011),brass,pos,y+h+.0048,d*(j/25-.48))
+      add(new T.BoxGeometry(.0015,.006,.0009),brass,pos,y+.014+j*(h-.028)/25,d/2+.0064)
      }
     }
     const b=d/2+.015,hh=y+h*.65

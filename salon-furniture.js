@@ -124,7 +124,7 @@ export function furnishSalon(k){
  }
  function turnedLeg(x,z,y){
   lathe(oak,x,0,z,[[.028,0],[.035,.018],[.029,.054],[.022,y*.53],[.036,y*.7],[.039,y*.83],[.029,y*.91],[.037,y]],0,16)
-  torus(aged,x,.023,z,.034,.003)
+  lathe(aged,x,0,z,[[0,.001],[.029,.001],[.0315,.004],[.0365,.018],[.0355,.036],[.0325,.041]],0,20)
  }
  function drawers(x,y,z,w,h){
   box(oak,x,y,z,w,h,.044)
@@ -251,18 +251,11 @@ export function furnishSalon(k){
  place(0,3.6,pi,()=>{
   accessories.plate(-1.843,1.638,.768,.97,437148,3)
   accessories.plate(2.021,1.662,.74,.989,436703,2)
-  place(-2.129,.445,0,()=>{
-   block(0,0,1.26,.627);contact(0,0,2,1.2)
-   for(let i=0;i<2;i++){
-    const w=i?.92:1.237,h=.296,y=.154+i*.305
-    round(k.trim,0,y,0,w,h,.567,.037)
-    box(ebony,0,y+.046,.286,w-.03,.01,.006)
-    for(const s of [-1,1]){
-     box(ebony,s*w*.31,y,0,.054,h+.01,.576)
-     box(brass,s*w*.244,y+.046,.289,.067,.082,.009)
-    }
-    tube(aged,[[-.109,y,.282],[-.086,y,.344],[.086,y,.344],[.109,y,.282]],.012)
-   }
+  // Antredeki sandıkların aynısı. Arkadaki süpürgelik payı bırakılır.
+  place(-2.129,.459,-.035,()=>{
+   block(0,.03,1.39,.7);contact(0,.02,1.9,1.16)
+   contact(.076,0,1.3,.76,.3685)
+   accessories.luggage()
   })
  })
  place(3.60,0,-pi/2,()=>accessories.plate(-1.79,1.623,.677,.798,441933,1))
