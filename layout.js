@@ -1,3 +1,4 @@
+import {BAY} from './infirmary-window.js'
 import {greenhouse} from './greenhouse.js'
 import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
@@ -115,7 +116,8 @@ export function house(scene,surfaces){
  // Duvar: sabit eksen üzerinde from→to boyunca, açıklıkları bırakarak. lower: alt kuşak
  // (lambri, ahşap kaplama) farklı malzemeyle.
  function wall(m,axis,at,from,to,h,side,lower){
-  const cut=DOORS.filter(o=>o.axis===axis&&Math.abs(o.at-at)<.2).map(o=>[o.c-o.w/2,o.c+o.w/2,o.top]).sort((a,b)=>a[0]-b[0])
+  const cut=DOORS.filter(o=>o.axis===axis&&Math.abs(o.at-at)<.2).map(o=>[o.c-o.w/2,o.c+o.w/2,o.top,0])
+   .concat(axis===BAY.axis&&at===BAY.at?[[BAY.from,BAY.to,BAY.high,BAY.low]]:[]).sort((a,b)=>a[0]-b[0])
   const piece=(mat,a,b,y0,y1)=>{if(b-a<.001||y1-y0<.001)return
    const [w0,w1]=side>0?[at,at+.1]:[at-.1,at]
    axis==='x'?box(mat,w0,w1,y0,y1,a,b):box(mat,a,b,y0,y1,w0,w1)}
@@ -125,10 +127,10 @@ export function house(scene,surfaces){
   }
   const clamp=v=>Math.min(to,Math.max(from,v))
   let s=from
-  for(const [a,b,top] of cut){
+  for(const [a,b,top,sill] of cut){
    const a1=Math.max(s,clamp(a)),b1=clamp(b)
    if(b1<=a1)continue
-   seg(s,a1,0,h);seg(a1,b1,Math.min(top,h),h);s=b1
+   seg(s,a1,0,h);seg(a1,b1,0,sill);seg(a1,b1,Math.min(top,h),h);s=b1
   }
   seg(s,to,0,h)
  }
@@ -307,7 +309,8 @@ export function house(scene,surfaces){
  for(const [k,colr,p] of [['C',0xffd697,5.85],['D',0xd8f6ed,5.81],['E',0x9fc4b0,5.36],['F',0xffd297,6.38]]){
   const r=ROOMS[k],l=new T.PointLight(colr,p,4.6,2)
   // D antrenin hemen yanında: lamba doğu yarısında durur, ışığı duvardan antreye sızmaz.
-  l.position.set(k==='D'?7.49:(r.x[0]+r.x[1])/2,k==='C'||k==='F'?2.287:r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
+  // E'deki, makasın gergisini ve avizenin kablosunu yakmasın diye ikisinden de uzak.
+  l.position.set(k==='D'?7.49:k==='E'?-.85:(r.x[0]+r.x[1])/2,k==='C'||k==='F'?2.287:k==='E'?2.5:r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
  }
 
  // Tüm odalar döşendi. L ile açılan ders etiketleri başlangıçta gizlidir.

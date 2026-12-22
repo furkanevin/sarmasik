@@ -40,13 +40,21 @@ Hikâyenin sahneleri `tape-scenes.js`, çizimi `tape.js`, sesi `tape-sound.js` i
 
 Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yalnız kendi pervazlarını ekler. `output/Odalar-duzeltme-once-sonra.jpg` iki farklı eşikteki çakışmayı, VHS oynatıcıyı, bardağı ve dolapları gösterir.
 
-`service-kit.js` ve `service-rooms.js` atölye, revir ve pompanın malzemelerini ve nesnelerini oluşturur. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
+`service-kit.js` ve `service-rooms.js` atölye ve pompanın malzemelerini ve nesnelerini oluşturur, revir kendi dosyalarındadır. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
 
 `#odalar` önizlemesinde 7 atölyeye, 8 revire, 9 pompa odasına götürür. `npm run test:odalar` yakın planları ve yerleşimi kontrol eder. `npm run test:asi` geçitlerden bulmacalara yürünebildiğini ve oyunun tamamlanabildiğini sınar.
 
+# Revir
+
+`infirmary-models.js` revirin yerleşimini, dolabı, ilaç masasını, duvardaki pansuman arabasını ve radyatörü kurar. Ortadaki araba `service-rooms.js` içindeki ortak `cart` işlevinden gelir. Karyola, başucu lambası, serum ve göz kartı `infirmary-bed.js`, pencere ile arkasındaki gece `infirmary-window.js`, boya, kumaş ve metaller `infirmary-materials.js` içindedir. Yeni doku dosyası yoktur, hepsi Canvas ile çizilir.
+
+Çarşaf, battaniye ve yastığın kıvrımları kumaş benzetiminden gelir. `node tests/revir-kumas.mjs` benzetimi birkaç dakikada çalıştırır ve sonucu `infirmary-cloth.js` dosyasına yazar; oyun yalnız sonucu yükler. Şiltenin çukurları `infirmary-mattress.js` içindedir. Orayı değiştirince benzetimi yeniden çalıştır.
+
+`forms.js` iki odanın ortak parçalarını (pahlı levha, dirsekli boru, gönyeli çerçeve, torna, kumaş, cıvata) üretir. Bu odalarda gölge atan ışık olmadığı için `settle()` dar aralıkların karanlığını açılışta köşe renklerine işler.
+
 # Sera ve oda turu
 
-`greenhouse.js` demir çatı makaslarını, camın arkasındaki gökyüzünü, ekim tezgâhını, fideleri ve gövdelere gömülen ipuçlarını kurar. Giriş ve camların yerleri korunur. Üç gövde aynı söğüt kabuğu malzemesini kullanır. Kökler ve ipuçları kendi gövdesine bağlıdır. Kesilen gövdenin yerine kütük ve etkileşimli kutu gelir.
+`greenhouse.js` seranın yerleşimini, fideleri, gövdeleri, dikenleri ve su keselerini kurar. `greenhouse-models.js` demir çatı makaslarını, camın ardındaki gökyüzünü, ekim tezgâhını, aletleri ve gövdelere gömülen ipuçlarını içerir. Giriş ve camların yerleri korunur. Üç gövde aynı söğüt kabuğu malzemesini kullanır. Kökler ve ipuçları kendi gövdesine bağlıdır. Kesilen gövdenin yerine kütük ve etkileşimli kutu gelir.
 
 `output/hazir/Odalar.html` içinde üst sıradaki 1–6 salonları, 7 atölyeyi, 8 reviri, 9 pompa odasını ve 0 serayı açar. L ile oda adları gösterilir. Oyun normal başladığında doğrudan geçiş kısayolları kapalıdır.
 

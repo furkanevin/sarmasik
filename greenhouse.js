@@ -1,11 +1,11 @@
 import * as T from 'three'
+import {mergeGeometries} from './batches.js'
+import {garden} from './greenhouse-models.js'
 
 const pi=Math.PI
-export function greenhouse(k,roots){
- const {start,flush,place,box,add,tube,round,cyl,torus,ball,block,lathe,contact,pipe,feet,shade,poster,jar,vine,point,rnd,
-  iron,nickel,gold,ivory,dark,wood,trim,enamel,copper,warm}=k
- const earth=k.surface(7,0xb4a980,.96,.81),clay=k.steel(0xaa5231,.87,0)
- const sky=k.mat(0x375557,.8,{map:k.night,emissiveMap:k.night,emissive:0x7fa7ac,emissiveIntensity:1.17,side:T.DoubleSide})
+export function greenhouse(kit,roots){
+ const k=garden(kit),{start,flush,place,box,add,ball,block,contact,pipe,poster,vine,point,rnd,settle,copper}=k
+ const earth=k.surface(7,0xb4a980,.96,.81)
  const leafInk=k.texture(128,256,c=>{
   const g=c.createLinearGradient(0,0,128,0)
   for(const [p,col] of [[0,'#688035'],[.46,'#334921'],[.5,'#b7af61'],[.53,'#53672b'],[1,'#87944a']])g.addColorStop(p,col)
@@ -29,28 +29,15 @@ export function greenhouse(k,roots){
    add(g,leaves[n%3],x,y,z,0,a)
   }
  }
+ // Boş saksının içi görünür. Dolu olanda toprak ağzın altında kalır.
  function pot(x,y,z,r,h,green=true){
   contact(x,z,r*3.44,r*3.44,y+.003)
-  lathe(clay,x,y,z,[[r*.66,0],[r*.71,.06*h],[r*.93,h*.76],[r,h*.77],[r,h*.97],[r*.96,h],[r*.855,h],[r*.84,h*.76]])
-  cyl(earth,x,y+h*.912,z,r*.852,.019)
-  torus(trim,x,y+h*.783,z,r,.006)
-  if(green)rosette(x,y+h*.91,z,3.18*r,13)
+  k.terracotta(x,y,z,r,h,green)
+  if(green)rosette(x,y+h*.86,z,3.18*r,13)
  }
  start(()=>{
-  // Çatıdaki gökyüzü ve buzlu cam, dökme demir kafesin gerisinde.
-  add(new T.PlaneGeometry(7.33,7.33),sky,0,4.256,-16.26,pi/2)
-  for(let j=-3;j<=3;j++){
-   const a=j*1.2
-   box(iron,a,4.135,-16.26,.062,.147,7.27)
-   box(iron,0,4.079,-16.26+a,7.24,.079,.062)
-   if(j%2===0){
-    box(copper,0,3.321,-16.26+a,7.211,.091,.078)
-    for(const s of [-1,1]){
-     tube(iron,[[3.57*s,2.37,-16.26+a],[3.377*s,3.053,-16.26+a],[2.71*s,3.56,-16.26+a],[0,4.102,-16.26+a]],.051,24)
-     for(let i=1;i<6;i++)cyl(copper,s*i*.514,3.691-i*.046,-16.26+a,.013,.763-i*.097)
-    }
-   }
-  }
+  k.roof()
+  settle({floor:-9,low:.4,reach:.12})
   for(let i=-2;i<=2;i++){
    const u=i*1.2
    box(copper,u,3.302,-19.818,.049,1.51,.064)
@@ -58,14 +45,14 @@ export function greenhouse(k,roots){
    if(i!==0)vine(u,4.095,-19.691,.392,-1.2-rnd()*.9,.143,.019)
   }
   for(const side of [-1,1]){
-   for(const z of [-18.66,-13.86])cyl(iron,3.525*side,1.788,z,.063,3.576)
    place(0,-12.66,pi,()=>{vine(side*1.15,3.249,.178,side*1.8,-2.447,.135,.023)})
   }
   for(let i=0;i<13;i++){
    const x=rnd()*5.94-2.97,z=-19.34+6.1*rnd()
    vine(x,4.11,z,.543-rnd(),-1.02*rnd()-.42,rnd()*.39,.017)
   }
-  place(3.6,-18.42,-pi/2,()=>poster(0,.02,1.857,.981,1.28))
+  // Levha, direk ile kapı kasası arasında kalır.
+  place(3.6,-17.74,-pi/2,()=>poster(0,0,1.857,.981,1.28))
   place(0,-12.66,pi,()=>poster(3,-2.57,1.786,1.06,.89))
   for(const [x,z] of roots){
    contact(x,z,2.953,2.849)
@@ -85,51 +72,55 @@ export function greenhouse(k,roots){
   for(const z of [-19.57,-12.952])pipe(copper,-.02,3.128,z,7.02,.046,'x')
   place(1,-16.3,0,()=>{
    block(0,0,2.8,1)
-   feet(0,0,2.8,1,.86,iron)
-   for(let j=-3;j<=3;j++)box(wood,0,.864,j*.142,2.8,.072,.139)
-   for(const s of [-1,1]){
-    box(enamel,0,.762,s*.417,2.702,.122,.063)
-    box(iron,0,.233,s*.412,2.666,.078,.054)
-    for(let j=-4;j<=4;j++)ball(gold,j*.304,.762,s*.448,.011)
-   }
-   for(let i=0;i<7;i++)box(trim,0,.211,.111*i-.333,2.646,.036,.106)
-   for(let i=0;i<5;i++)pot(-.85+i*.394,.233,0,.174,.278,false)
-   pot(.621,.901,-.23,.132,.155)
-   pot(.672,.901,.176,.092,.118)
-   for(let i=0;i<3;i++)jar(-1.165+.135*i,.901,-.28,1.06+.25*i,i?trim:copper)
-   // Boş saksıların yanında fideler, toprak ve el küreği.
-   box(trim,-.651,.959,.101,.859,.114,.505)
-   box(earth,-.651,1.022,.101,.818,.025,.464)
-   for(let j=0;j<6;j++)rosette(-.962+j%3*.306,1.036,.024+.181*Math.floor(j/3),.102+rnd()*.123,7)
-   place(.118,.088,-.518,()=>{
-    round(wood,0,.932,-.128,.056,.053,.212,.018)
-    cyl(nickel,0,.927,0,.013,.114,pi/2)
-    ball(iron,0,.925,.142,.075,.022,.122)
-    tube(nickel,[[0,.948,.004],[0,.954,.085],[0,.946,.182]],.005)
-   })
-   shade(-.88,2.393,-.264,.264,copper,4.2)
-   shade(.814,2.393,-.264,.264,copper)
+   k.bench()
+   for(let i=0;i<5;i++)pot(-.85+i*.394,.2385,.02*Math.sin(i*4),.174,.278,false)
+   pot(.621,.9005,-.23,.132,.155)
+   pot(.672,.9005,.176,.092,.118)
+   k.seedbed(-.651,.9005,.101,(x,y,z)=>rosette(x,y,z,.102+rnd()*.123,7))
+   k.trowel(.118,.9005,-.39,.18)
+   k.wateringCan(1.08,.9005,-.02,-.5)
+   k.twine(.30,.9005,.27)
   })
-  point(0x86c4d9,8.44,-1.597,2.756,-15.949,4.98)
+  settle({cell:.016,low:.2})
+  // Lambalar orta makasın gergisinden sarkar.
+  for(const x of [.12,1.814])k.pendant(x,2.393,-16.26,.264,3.283)
+  point(0x86c4d9,8.44,-1.597,2.42,-15.549,4.98)
   point(0xffd496,3.96,1.416,1.774,-17.317,3.32)
  })
  flush('Sera')
 }
 
-// Kesimden sonra gövdeyle beraber kaybolan ayrıntılar yerel koordinatlarda tutulur.
+// Kabuğun a açısında ve h yüksekliğindeki yeri. Dikenler ve keseler de buna tutunur.
+export function trunkSurface(seed,a,h,base=.606-.0681*h){
+ const r=base*(1+.067*Math.cos(a*7+h*1.63)+.049*Math.sin(a*13-h*2.56)+.13*Math.exp(-h*2)*Math.sin(a*5+seed))
+ const lean=Math.max(h-1.17,0)
+ return [Math.cos(a)*r+.162*lean*Math.sin(seed*2+h*1.6),Math.sin(a)*r+.122*lean*Math.sin(seed+h*1.84)]
+}
 export function trunkShape(seed){
  const g=new T.CylinderGeometry(.32,.606,4.2,56,34),p=g.attributes.position
  for(let j=0;j<p.count;j++){
   const x=p.getX(j),z=p.getZ(j),h=p.getY(j)+2.1,a=Math.atan2(z,x)
-  const r=1+.067*Math.cos(a*7+h*1.63)+.049*Math.sin(a*13-h*2.56)+.13*Math.exp(-h*2)*Math.sin(a*5+seed)
-  const lean=Math.max(h-1.17,0)
-  p.setXYZ(j,x*r+.162*lean*Math.sin(seed*2+h*1.6),h-2.1,z*r+.122*lean*Math.sin(seed+h*1.84))
+  const [u,v]=trunkSurface(seed,a,h,Math.hypot(x,z))
+  p.setXYZ(j,u,h-2.1,v)
  }
  g.computeVertexNormals()
  return g
 }
-export function rootDetail(k,parent,i,bark,angle){
- const {start,place,flush,tube,box,ball,torus,add,cyl,iron,trim,copper,nickel,gold,vine}=k
+// Kütük, kesilen gövdenin aynı kabuk kıvrımlarını taşır. Kesit yüzü düzdür.
+export function stumpShape(seed){
+ const g=new T.CylinderGeometry(1,1,.5,64,7),p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const h=p.getY(i)+.25,a=Math.atan2(p.getZ(i),p.getX(i)),q=Math.min(1,Math.hypot(p.getX(i),p.getZ(i)))
+  const [u,v]=trunkSurface(seed,a,h,.6-.05*h+.055*Math.exp(-h*9));p.setXYZ(i,u*q,h-.25,v*q)
+  // Kabuk lifleri gövdedeki gibi dikey aksın.
+  if(i<65*8)g.attributes.uv.setY(i,h*.24)
+ }
+ g.computeVertexNormals()
+ return g
+}
+// Kesimden sonra gövdeyle beraber kaybolan ayrıntılar yerel koordinatlarda tutulur.
+export function rootDetail(kit,parent,i,bark,angle){
+ const k=garden(kit),{start,place,flush,tube,add,vine,settle}=k
  const detail=new T.Group()
  parent.add(detail)
  start(()=>{
@@ -145,52 +136,97 @@ export function rootDetail(k,parent,i,bark,angle){
      p.setXYZ(n,...v.toArray())
     }
     geo.computeVertexNormals();add(geo,bark)
-    tube(bark,[[.46,.624,.074],[.581,.351,.035],[.665,.201,-.106],[.85,.091,-.266],[1.111,-.018,-.291]],.034,19)
+    tube(bark,[[.46,.624,.074],[.581,.351,.035],[.665,.201,-.106],[.85,.091,-.266],[1.111,-.052,-.291]],.034,19)
     if(j%2===0)vine(.446,2.592,0,.074,-1.48,.148,.013)
    })
   }
   place(0,0,-angle,()=>{
-   if(i===1)place(0,0,.71,()=>{
-    // Bankın patinalı döküm kolu, demir kıvrım ve gövdeye gömülmüş çıtalar.
-    for(const z of [-.083,.036,.155,.274]){
-     box(trim,.793,.422,z,.623,.043,.107,.031,0,.024)
-     ball(gold,.796,.444,z,.009,.004,.009)
-    }
-    const curve=Array.from({length:37},(_,j)=>{
-     const t=j/36,a=2.18-t*7.72,r=.149-.122*t
-     return [.812+Math.cos(a)*r,.647+Math.sin(a)*r,0]
-    })
-    tube(iron,[[.312,.68,0],[.528,.734,0],...curve],.022,53)
-    tube(iron,[[.877,.591,0],[.824,.391,0],[.849,.193,0],[.925,.047,0]],.028)
-    tube(iron,[[.837,.514,0],[.734,.458,0],[.676,.224,0],[.528,.142,0]],.012)
-    tube(iron,[[.517,.633,0],[.728,.665,0],[.731,.511,0],[.604,.563,0]],.014)
-    ball(copper,.904,.061,0,.069,.033,.059)
-    for(let j=0;j<4;j++){
-     const theta=j*1.64
-     add(new T.CylinderGeometry(.634,.58,.182,18,1,true,theta,.47),k.steel(0xab5227,.79,0),0,.098,0,.063)
-    }
-    torus(gold,0,.166,0,.667,.021)
-   })
-   if(i===0){
-    const hoop=Array.from({length:30},(_,j)=>[.556+.13*Math.sin(j*pi/29),1.054+.286*Math.sin(j*pi/29),.21*Math.cos(j*pi/29)])
-    tube(nickel,hoop,.013,38)
-    tube(trim,hoop.slice(10,20),.026,16)
-    add(new T.CylinderGeometry(.208,.176,.159,48,1,true),copper,.421,1.01,0)
-    torus(nickel,.421,1.089,0,.21,.009)
-    for(const s of [-1,1])ball(iron,.556,1.058,s*.198,.021)
-   }
-   if(i===2)place(0,0,-.66,()=>{
-    const tilt=-1.04
-    add(new T.CylinderGeometry(.038,.074,.494,32),copper,.617,.931,0,0,0,tilt)
-    for(const r of [.082,.089])add(new T.TorusGeometry(r,.006,8,36),gold,.862,1.073,0,pi/2,0,tilt)
-    cyl(nickel,.849,1.065,0,.083,.053,0,tilt,.049)
-    for(let n=0;n<18;n++){
-     const t=2.4*n,r=.015*Math.sqrt(n)
-     ball(iron,.874+.506*r*Math.cos(t),1.08-.862*r*Math.cos(t),r*Math.sin(t),.005)
-    }
-   })
+   if(i===1){place(0,0,.22,()=>k.benchEnd(bark));k.sunkenPot()}
+   if(i===0)k.bucket(bark)
+   if(i===2)place(0,0,-.66,()=>k.canRose(bark))
   })
+  settle({cell:.013,low:.3})
+  crown(k,i,bark)
  })
  flush('Kök',detail)
  return detail
+}
+
+// Gövde çatıda kesilmesin: kalın dallar cam kafesin arasından göğe uzanır.
+function crown({add,rnd,smooth,sweep},seed,bark){
+ const lean=3.03,x=.162*lean*Math.sin(seed*2+6.72),z=.122*lean*Math.sin(seed+7.728)
+ function limb(p,a,rise,len,r,n){
+  const pts=[[...p]]
+  for(let j=1;j<5;j++){
+   const t=j/4,b=a+.5*Math.sin(t*3+seed+n)
+   pts.push([p[0]+Math.cos(b)*len*t,p[1]+rise*len*t+.05*Math.sin(t*9+a),p[2]+Math.sin(b)*len*t])
+  }
+  const path=smooth(pts,14)
+  add(sweep(path,t=>r*(1-.72*t)*(1+.08*Math.sin(t*21+a)),9,{cap:false,tile:.8}),bark)
+  if(n)for(const e of [6,10,13]){const c=path[e];limb([c.x,c.y,c.z],a+(e%4?1:-1)*(.5+rnd()*.7),rise*.7+rnd()*.5,len*.6,r*(1-.05*e),n-1)}
+ }
+ // Gövdenin tepesi kabuğun kendi kıvrımlarıyla kapanır.
+ const cap=new T.SphereGeometry(1,56,8,0,2*Math.PI,0,Math.PI/2),p=cap.attributes.position
+ for(let i=0;i<p.count;i++){
+  const a=Math.atan2(p.getZ(i),p.getX(i)),q=Math.hypot(p.getX(i),p.getZ(i)),[u,v]=trunkSurface(seed,a,4.2)
+  p.setXYZ(i,x+(u-x)*q,4.19+.15*p.getY(i)*(1+.3*Math.sin(a*5+q*4)),z+(v-z)*q)
+ }
+ cap.computeVertexNormals();add(cap,bark)
+ for(let j=0;j<4;j++)limb([x+.07*Math.cos(j*1.6),3.84,z+.07*Math.sin(j*1.6)],j*1.62+seed,1.1+.35*Math.sin(j*2+seed),1.15,.17-.02*j,1)
+}
+
+// Kökten gelen diken: geniş odunsu taban, yukarı kıvrılan sivri uç. Yerel +x dışarı bakar.
+export function thornShape(){
+ const g=new T.CylinderGeometry(0,1,1,9,8),p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const t=p.getY(i)+.5,a=Math.atan2(p.getZ(i),p.getX(i)),r=t>.999?0:.005+.03*Math.pow(1-t,2.6)+.007*(1-t)
+  p.setXYZ(i,.19*t,Math.cos(a)*r*1.2+.045*t*t,-Math.sin(a)*r)
+ }
+ g.computeVertexNormals()
+ return g
+}
+// Su keseleri: altı dilimli, ucu damla gibi inceltilmiş gergin zar; üstünde çanak yaprakları ve sapı.
+export function sacShape(){
+ const body=new T.SphereGeometry(1,36,26),p=body.attributes.position,uv=body.attributes.uv
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i)),q=Math.hypot(p.getX(i),p.getZ(i))
+  const lobe=1-.085*Math.pow(Math.abs(Math.cos(a*3+.35*y)),7)*q
+  const w=.083*lobe*(1-.22*Math.max(0,y))*(1+.05*Math.sin(a*2+y*3))
+  p.setXYZ(i,p.getX(i)*w,y*(y<0?.133:.108)-(y<-.8?(-.8-y)*.09:0),p.getZ(i)*w)
+  uv.setXY(i,a/(2*Math.PI)+.5,y*.5+.5)
+ }
+ body.computeVertexNormals()
+ const parts=[]
+ for(let j=0;j<6;j++){
+  const leaf=new T.PlaneGeometry(1,1,4,7),v=leaf.attributes.position
+  for(let i=0;i<v.count;i++){
+   const t=.5-v.getY(i),u=v.getX(i),w=.036*Math.sin(Math.min(1,t*.86+.14)*Math.PI)**.8
+   const out=.012+.074*Math.sin(Math.min(1,t*1.2)*1.45),curl=Math.max(0,t-.72)*.09
+   v.setXYZ(i,out+curl-.010*Math.abs(u),.112-.092*t*t+curl*.4,u*2*w)
+  }
+  leaf.rotateY(j*Math.PI/3+.2);leaf.computeVertexNormals();parts.push(leaf)
+ }
+ // Sap keseden çıkıp gövdeye döner.
+ const stem=new T.TubeGeometry(new T.CatmullRomCurve3([[0,.10,0],[-.008,.135,0],[-.045,.163,.004],[-.125,.150,0]].map(q=>new T.Vector3(...q))),12,.0085,8)
+ parts.push(stem)
+ function skin(k){
+  let seed=1957
+  const rnd=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
+  const map=k.texture(512,512,(c,w,h)=>{
+   const g=c.createLinearGradient(0,0,0,h)
+   for(const [t,col] of [[0,'#4d4f22'],[.22,'#8a742f'],[.55,'#b08a3c'],[.82,'#855423'],[1,'#3a2012']])g.addColorStop(t,col)
+   c.fillStyle=g;c.fillRect(0,0,w,h)
+   for(let i=0;i<700;i++){c.fillStyle=i%2?'#ffd98a12':'#2a120a16';const r=2+rnd()*13;c.beginPath();c.arc(rnd()*w,rnd()*h,r,0,7);c.fill()}
+   // Zarın altındaki damarlar yukarıdan dallanır.
+   function vein(x,y,a,l,s,n){
+    c.lineWidth=s;c.strokeStyle=n>2?'#4a1f10aa':'#5a261270'
+    const u=x+Math.sin(a)*l,v=y+Math.cos(a)*l
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.sin(a+.5)*l*.5,y+Math.cos(a+.5)*l*.5,u,v);c.stroke()
+    if(n)for(const q of [-1,1])vein(u,v,a+q*(.2+rnd()*.5),l*(.6+rnd()*.3),s*.68,n-1)
+   }
+   for(let j=0;j<6;j++)vein((j+.5)*w/6,0,(rnd()-.5)*.2,110,5.5,5)
+  })
+  return k.mat(0x94713f,.42,{map,bumpMap:map,bumpScale:.7,emissive:0x5c3a10,emissiveMap:map,emissiveIntensity:.6,envMap:k.patina.envMap,envMapIntensity:.45})
+ }
+ return {body,calyx:mergeGeometries(parts),skin}
 }
