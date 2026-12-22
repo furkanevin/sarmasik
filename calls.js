@@ -5,7 +5,7 @@ const lines={
   ['Ahize','Alo? Masanın sağındaki ekranda hâlâ sera mı var?'],
   ['Ben','Kimsin? Bu numarayı nereden buldun?'],
   ['Ahize','Sen aradın. Plağı ters çevirdiğin gece.'],
-  ['Ahize','Kolonların arasında yeşil ışığı izle. Arkanı dönme.']
+  ['Ahize','Kolonların arasında ışığa güvenme. Fotoğraftakiler peşinden gelecek. Arkanı dönme.']
  ],
  salon:[
   ['Ben','Alo? Biraz önce beni sen mi aradın?'],
