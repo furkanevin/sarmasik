@@ -1,0 +1,469 @@
+{
+  "flow": "toKKcWXBUKm8nD7exvD8",
+  "voice": "k8jGgBJdwuz3ndWOZtfP",
+  "assets": {
+    "ev-1": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Alo? Masanın sağındaki ekranda hâlâ sera mı var?",
+      "node": "lcNuAJyLWAj2Vw1MUknb",
+      "sessions": [
+        "sSOT4kQfCDsEOaoke7Jp",
+        "aa3sWeJo4NN1oZWztyt0"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "ev-2": {
+      "prompt": "[uneasy, questioning] Kimsin? Bu numarayı nereden buldun?",
+      "node": "qo4IQB6ErCmJnJMX0krm",
+      "sessions": [
+        "NVZdRyaSX277Jtgunxrr",
+        "1IVIN81UGqaXdVVxXbkW"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "ev-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Sen aradın. Plağı ters çevirdiğin gece.",
+      "node": "DZPg2nB5VWfzkCCJDFCI",
+      "sessions": [
+        "TFxC3EVSWU2rM0ERhcTX",
+        "6WCnfBo27R9JjAc76xG2"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "ev-4": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Kolonların arasında ışığa güvenme. Fotoğraftakiler peşinden gelecek. Arkanı dönme.",
+      "node": "gBWWMzAHaBuBUmM2BvLg",
+      "sessions": [
+        "4GNGWnK9rQlVeUSmJzs1",
+        "AXWcgZiIHtZNQLXqFiZ4"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "salon-1": {
+      "prompt": "[uneasy, questioning] Alo? Biraz önce beni sen mi aradın?",
+      "node": "BaA2ilV1McSguy08eJcS",
+      "sessions": [
+        "CegC8tzV4wxuGC7mVjRa",
+        "334VgrRdv1v9Vm8jeuHp"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "salon-2": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Burada telefon hiç çalmadı. Sadece iğnenin takıldığını duydum.",
+      "node": "slpnpEKSLSgQXRoQbv9g",
+      "sessions": [
+        "JPoKl2BVFXYHd2Q6hw8p",
+        "Tlpyg3taXBVuP7aFZV3J"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "salon-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Karşıdaki pikabı görüyor musun? B yüzü hâlâ dönüyor.",
+      "node": "1W3NFqH9vqcqgKfpkEuI",
+      "sessions": [
+        "rIBuGZbEKH0qHeRaWImG",
+        "WkSQNfo82rcy5NaaXEMA"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "donus-1": {
+      "prompt": "[uneasy, questioning] Kapıdan çıktım. Beni duyuyor musun?",
+      "node": "mNzprTqyGjEnGnhgL1oh",
+      "sessions": [
+        "pL1B2XHLqUWrUuGim1vQ",
+        "h6IJXxdYCElsg1e5ldom"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "donus-3": {
+      "prompt": "[shaken, almost whispering] Bu… benim sesim.",
+      "node": "Kq2SqNZZNtwLfrtIjoE3",
+      "sessions": [
+        "eMjwqMj0yxtmTJCUXMEt",
+        "E5EILMh8pOsDnWMcJWk2"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "foot": {
+      "prompt": "Single soft leather shoe step heel to toe on worn wooden floor",
+      "node": "2rraiTvQE7poVgPeh6Rg",
+      "sessions": [
+        "Z6d7gdlIZs7vbn2KW0JA",
+        "QPvwej5UotIhNsDXXFXR",
+        "SpdffLwDTixbWbQh7GW4",
+        "xYOHqNoAoCJgpzzFgjBx"
+      ],
+      "takes": [
+        1,
+        0
+      ]
+    },
+    "stairs": {
+      "prompt": "Single weighty shoe step on creaky timber stair",
+      "node": "eticNu3zOcHDK0varUvK",
+      "sessions": [
+        "30SIPTdwQW5WurEvj4ch",
+        "HiiuBQ1EbbwNxq1BlNMO",
+        "1Hqv1w2ydnWAoToFk03r",
+        "pCqEwhQyYikeTnLjKqBP"
+      ],
+      "takes": [
+        0,
+        3
+      ]
+    },
+    "phone": {
+      "prompt": "Vintage telephone rings twice in a quiet apartment",
+      "node": "ZJV5rtci6sSBXiXz2xIL",
+      "sessions": [
+        "ewnxKRhKcJSWuKcRPs3l",
+        "Dba74cCdlQfqNg7QLoqf",
+        "mGrSAWmU4pPAsCVrrQ3I",
+        "KyQTHVlztsuJT3z9VMZB"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "tape": {
+      "prompt": "Haunted detuned five note music box phrase on a hissy damaged vinyl record",
+      "node": "hlORfcQuqvhT7K7j5r5W",
+      "sessions": [
+        "KhxQc32kBW3QLO7RFraF",
+        "jTXaDsn7JGigpTgQpwcX",
+        "txHAbht0H5WZsWcnlUx2",
+        "1yyehZuEP5FwxlRQcEkn"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "line": {
+      "prompt": "Landline disconnect, faint static crackle then short busy tone",
+      "node": "qpxPQENAtCHER3kLwLZ4",
+      "sessions": [
+        "MzPXvvv4OHWti2Tx3BaJ",
+        "YNxHofKtswCeEAnRB04W"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "button": {
+      "prompt": "Single bakelite pushbutton click",
+      "node": "VRr2dn4PYBfrwD9UlZFK",
+      "sessions": [
+        "zxTE4NjC0gp4CHv8NZNQ",
+        "h7rFvrY5Hjg8jHAnXPYI",
+        "jF9YE7SwFYY7V1msLPcg",
+        "fpQSASyBLxJhVIYf66J3"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "step": {
+      "prompt": "Single crisp rotary combination dial notch tick",
+      "node": "OZp5rVHybo0xTaUdkndU",
+      "sessions": [
+        "aoYwryi5FWF5fGo2PAB2",
+        "dV3SiSJHgSf4F3ocas2F",
+        "Rpd7Az66205hRi1LDzcU",
+        "8xQs5wpuWbUIcWhGWHJq"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "reject": {
+      "prompt": "Mechanical lock jams with a dull spring clunk",
+      "node": "HtLjnBN5D8IYiV8JPxdL",
+      "sessions": [
+        "LdanvSaIa13aFKp1k4up",
+        "IYq0gQCDgIXNopbKbN0D",
+        "VtLvRXQqRG9MMkeqfa6Y",
+        "o8tUYk2igEeFc9BtTjTx"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "open": {
+      "prompt": "Metal toolbox lock releases and lid pops open",
+      "node": "jiQrPf20kfSW5NsI0a1L",
+      "sessions": [
+        "J9CM2lawLFMLjZ2JPEqp",
+        "QnMgCBiyUl5bogyXGaLu",
+        "xT6iIYLsl5kRHPvPOaTA",
+        "VRMwKER1CabtrwMzlTBu"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "rustle": {
+      "prompt": "Dry ivy leaves brushing together close by",
+      "node": "kuAwui60Cd1173XRaF8V",
+      "sessions": [
+        "4OMQ5itCMC6wdBSfFkNx",
+        "7D1e117TkwGRsdF64oRn",
+        "c3OLbjjKStT5c31BUr48",
+        "Vv8UgrIQVk2EvbxS9uIf"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "snip": {
+      "prompt": "One sharp pruning shears snip through a juicy stem",
+      "node": "LE1WKLx6oTNucI3K0D4P",
+      "sessions": [
+        "lD9n71brj2CsdqveGEMz",
+        "qCMkGX96lXunyPacCbYF",
+        "nEhS4EoKqzGfvKdKucjX",
+        "riB3RwOQocLZ0q3UQRLJ"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "tear": {
+      "prompt": "Thick fibrous vines ripping apart violently",
+      "node": "sCBbsVAnHiDOWKdmHeiq",
+      "sessions": [
+        "WXHqDM4CZXkQoy4LjEbY",
+        "NnCXYKvEhpxiHcVKWchW",
+        "RGlL1AZrHsZhp9ftm5Sr",
+        "laFbH82PzIWFyw7ObNwZ"
+      ],
+      "takes": [
+        3
+      ]
+    },
+    "valve": {
+      "prompt": "Rusty brass valve wheel squeaks turning",
+      "node": "CUc0KpaPaaKgJkVXUL8P",
+      "sessions": [
+        "OZFdPoKyuzdvqVW6CtM1",
+        "wRx0hXObva3gGLNdN2ST",
+        "0GvUD91i1ooGBdTNH0uD",
+        "ktSvHGfO4v9NyJUBsaWq"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "spray": {
+      "prompt": "Sudden burst of pressurized water spraying from pipe",
+      "node": "i4YTcpdpK5kh6eHiVEJm",
+      "sessions": [
+        "Onco6hbSJbnQxh4JNPTO",
+        "4PKZCnDzx4KNXmnchlJ2",
+        "D0EFdBbLroyrt4oKb7b0",
+        "U9AZXXmXJ02ykB5EhN4a"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "drain": {
+      "prompt": "Water gurgling down an old drainpipe",
+      "node": "Weu5iJJ8kpE6oJQalhlZ",
+      "sessions": [
+        "zj01wccpXo780Y5dMMVO",
+        "s64qNntWf84jHL7IQLsW",
+        "HYdxuWRjnXATRVoS3aFW",
+        "oXAnQQSIChtNbJpW9eXd"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "hiss": {
+      "prompt": "Short ominous hiss of air escaping pressure hose",
+      "node": "QIrIImrcRKbNvm2Ki2L6",
+      "sessions": [
+        "wI8HQX6rw9J68nLVp64d",
+        "ZD2vIrHG0VTWucdHRGHx",
+        "Dea97Ulm9dupmlxfsgHD",
+        "pmKBFrZQmKK5s7cesgPX"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "wire": {
+      "prompt": "Taut steel cable snaps and twangs low",
+      "node": "fymZmRBUDfeEDbkzU8ds",
+      "sessions": [
+        "bTfQiKLUmNeNk8xGRr8E",
+        "pcYnsxf3Ivwrv7gtlAfa",
+        "hy8ARyAPmVSgiXfLD9O6",
+        "4vPiSAN3T08k2BxDHi4E"
+      ],
+      "takes": [
+        3
+      ]
+    },
+    "fall": {
+      "prompt": "Heavy tangled roots collapse with debris thudding on floor",
+      "node": "8GNjLqAWFuqHWObj6Y4h",
+      "sessions": [
+        "dZw2QOAmcROXhlRhKsK5",
+        "M1NS8hwOw8bZ0nz4yrZH",
+        "i1NQ6Ub4z4dy8qlqB2A0",
+        "gvpzQpoS0jywQUsqSgiq"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "pin": {
+      "prompt": "Tiny brass pin springs into place with a bright metallic ping",
+      "node": "FVWNln768iWXYmWCVLFW",
+      "sessions": [
+        "XejvwncR7SBQiAHSQSsF",
+        "Rablsj9DtZpELgn1e1YU",
+        "EuSg9nFPzx0Cvi6VCK8m",
+        "KvbWhTsqMmmdSFKJQ5EG"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "pick": {
+      "prompt": "Small solid object lifted off wooden table, soft handling knock",
+      "node": "lKQ8L9fcxFMsSryS4Og4",
+      "sessions": [
+        "w0xSIbp07USn9WfT20nw",
+        "xUG0C3mmBPayd0qUTI5k",
+        "JUAK0mU4jEt91BErYtaw",
+        "myf0JNXogw82hbzGQ2ra"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "latch": {
+      "prompt": "Metal door latch retracts with double click",
+      "node": "oBBBS1yT7c7HIzep41GI",
+      "sessions": [
+        "WvCVpkLm9yxbURxv7lRV",
+        "Rx7Bna656sMykJUHmeIE",
+        "Y0GXO8mwCEU7WQ5RkPAY",
+        "d3h275Qhxc8WDprs8Lbu"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "creak": {
+      "prompt": "Heavy old wooden door swinging open on groaning hinges",
+      "node": "5iS3ink3SNIfwnAOUXlh",
+      "sessions": [
+        "kN8OEomsdciIdbKnbzcc",
+        "Guky29uz1MZrSGxFM48k",
+        "2ridhFNT9KDfKXN6sUHD",
+        "mOAAcYO37ErMzSPCPuk5"
+      ],
+      "takes": [
+        2
+      ]
+    },
+    "shut": {
+      "prompt": "Heavy wooden door shuts firmly with latch click",
+      "node": "9OoGhY1O8PSEt1a5FfO7",
+      "sessions": [
+        "s1YoxAByvLf6fvEzGNox",
+        "KBa8LdD6LAQJ3flFWzz7",
+        "Fca4SVdoFpnDEw95lhI1",
+        "jjNxmDzvtFeUn0zz1jQX"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "locked": {
+      "prompt": "Locked door handle rattles twice against bolt",
+      "node": "TQ4j0mLd3ci1lXYzaVDo",
+      "sessions": [
+        "44AoKL33agYfrvJmx2UK",
+        "HJLUIF4Sl2A41K7LZ4tu",
+        "ENvN7kqu7ut0WSpl0OfJ",
+        "tkQoKNlItiPoPEyumuzt"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "drawer": {
+      "prompt": "Old wooden drawer slides out and stops",
+      "node": "yZSSPRh2s5aeNw4gHmYE",
+      "sessions": [
+        "6g9WrBagHWShejq0OyGf",
+        "RvZP20t3jllKP8xMXJQZ",
+        "G4ppPiMLsQctC48ERlxH",
+        "q0Ob5ZdAGFhSWAJKFhlr"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "page": {
+      "prompt": "Single paper page turning softly",
+      "node": "Q6n2namKtT2n102jWYy3",
+      "sessions": [
+        "kG8Z3Uq08VBmv5nsiVBb",
+        "4beW1dPyXpPHTSVrZLvk",
+        "sawOfdbOvxqtxqyaukJm",
+        "kABHvEGOe357cm6xQzyS"
+      ],
+      "takes": [
+        1
+      ]
+    },
+    "needle": {
+      "prompt": "Record player needle skips with vinyl scratch",
+      "node": "EDAiTfGYBu5lBM1DyuR9",
+      "sessions": [
+        "u2ZY1TTnSdpHqo4gJuD1",
+        "mXUN711RvOB4cLl2WIxR",
+        "NJOr8NHL5LIIyasz4cU6",
+        "MbjPtlxkS1xgJ0G7G1lL"
+      ],
+      "takes": [
+        0
+      ]
+    },
+    "room": {
+      "prompt": "Quiet ominous abandoned apartment room tone, low distant wind, faint electrical hum, steady seamless ambience",
+      "node": "JkzgBE6EDApsBsv3HfEb",
+      "sessions": [
+        "mqaYFgyXjOg4fGCzzlFR",
+        "HAJfIVlzDwk4Gamflqu3",
+        "b9ruS9tM8a28aA4nuAgY",
+        "iAG6RVJrnzsf0zNcmr3o"
+      ],
+      "takes": [
+        0
+      ]
+    }
+  }
+}

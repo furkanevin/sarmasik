@@ -195,7 +195,7 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   saved=home;active=true;elapsed=pulse=told=on=0;ring=3;tries++
   root.position.set(0,0,zAt(-2));threat.value.copy(root.position)
   move({x:0,z:origin,yaw:0,pitch:0});torch.reset()
-  sfx('wire');say('İğne takıldı. Bir yerde camlı bir kapı olmalı.',3200)
+  sfx('needle');say('İğne takıldı. Bir yerde camlı bir kapı olmalı.',3200)
  }
  function leave(ok){
   if(!active)return

@@ -1,11 +1,79 @@
-// Short filtered noise transients and resonances for timber, cloth and room tone.
 import {reel} from './tape-sound.js'
-let ctx,master,noise,reverb
+// Vite embeds the recordings in the portable HTML as data URLs.
+const urls=import.meta.glob('./fx/*.mp3',{eager:true,query:'?inline',import:'default'})
+const bank=new Map()
+const levels={phone:.4,tape:.36,line:.28,button:.27,step:.24,pick:.29,tear:.33,hiss:.24,rustle:.23,fall:.4}
+let ctx,master,ring
+
+function play(key,volume,rate=1,pan=0,delay=0){
+ const source=ctx.createBufferSource(),gain=ctx.createGain(),position=ctx.createStereoPanner()
+ source.buffer=bank.get(key)
+ source.loop=key==='room'
+ source.playbackRate.value=rate
+ gain.gain.value=volume
+ position.pan.value=pan
+ source.connect(gain).connect(position).connect(master)
+ source.start(ctx.currentTime+delay)
+ return source
+}
+
+function preload(){
+ for(const [path,url] of Object.entries(urls)){
+  const key=path.slice(5,-4)
+  const ready=fetch(url).then(response=>response.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
+  pending.set(key,ready)
+  ready.then(buffer=>{
+   bank.set(key,buffer)
+   if(key==='room')play(key,.075)
+  }).catch(error=>console.warn(path,error))
+ }
+}
+
+const pending=new Map()
 export function audio(active){
  if(!ctx){
- ctx=new AudioContext()
- // Kept very low until the real sound pass; was .33.
- master=ctx.createGain();master.gain.value=.025;master.connect(ctx.destination)
+  ctx=new AudioContext()
+  master=ctx.createDynamicsCompressor()
+  master.threshold.value=-6
+  master.connect(ctx.destination)
+  preload()
+ }
+ if(active)ctx.resume()
+ else ctx.suspend()
+}
+
+export function foot(speed,stairs,side){
+ const sample=(stairs?'stairs':'foot')+(side>0?'2':'')
+ if(bank.has(sample))play(sample,(stairs?.43:.25)+Math.min(speed,4)*.03,.96+Math.random()*.08,side*.16)
+}
+
+let ringId=0
+export function sfx(name){
+ if(!ctx)return
+ if(name.startsWith('kaset')||name==='behind')return tapeCue(name)
+ if(name==='pick'||name==='phone'){ringId++;ring?.stop();ring=null}
+ const id=ringId
+ function start(){
+  if(name==='phone'&&id!==ringId)return
+  if(name==='tape'){
+   // Preserve the five-note clue with the sampled music box.
+   for(const [i,n] of [220,329.63,311.13,196,164.8].entries())play(name,levels.tape,n/330,0,i*.43)
+   return
+  }
+  const source=play(name,levels[name]??.42)
+  if(name==='phone')ring=source
+ }
+ if(bank.has(name))start()
+ else pending.get(name)?.then(start,()=>{})
+}
+
+// Claude'un kaset ve kapı arkası efektleri kendi seviye ve yankı ayarlarını kullanır.
+let tapeBus,noise,reverb
+function tapeCue(name){
+ if(!tapeBus){
+  tapeBus=ctx.createGain()
+  tapeBus.gain.value=.025
+  tapeBus.connect(master)
  noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
  const samples=noise.getChannelData(0)
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
@@ -15,88 +83,25 @@ export function audio(active){
  const data=impulse.getChannelData(c)
  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-7*i/data.length)
  }
- reverb.buffer=impulse;const wet=ctx.createGain();wet.gain.value=.32;reverb.connect(wet).connect(master)
- for(const [freq,amp] of [[74,.28],[260,.047],[1160,.009]]){
- const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;src.playbackRate.value=.63+Math.random()*.35
- const f=ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=2
- const g=ctx.createGain();g.gain.value=amp
- src.connect(f).connect(g).connect(master);src.start()
+ reverb.buffer=impulse;const wet=ctx.createGain();wet.gain.value=.32;reverb.connect(wet).connect(tapeBus)
  }
- for(const freq of [49,49.16,99.7]){
- const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;g.gain.value=.013
- o.connect(g).connect(master);o.start()
- }
- }
- if(active)ctx.resume();else ctx.suspend()
-}
-export function foot(speed,stairs,side){
- if(!ctx)return
- const now=ctx.currentTime,r=.91+Math.random()*.19
- function hit(f,amp,len,delay,tone=false){
- const src=tone?ctx.createOscillator():ctx.createBufferSource()
- const filt=ctx.createBiquadFilter(),g=ctx.createGain(),pan=ctx.createStereoPanner(),t=now+delay
- pan.pan.value=side*.18
- if(tone){src.frequency.setValueAtTime(f*r,t);src.frequency.exponentialRampToValueAtTime(f*r*.71,t+len)}
- else src.buffer=noise
- filt.type='lowpass';filt.frequency.value=f*r*1.35
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp*(.67+speed*.16),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len)
- src.connect(filt).connect(g).connect(pan);pan.connect(master);pan.connect(reverb)
- src.start(t,tone?0:Math.random());src.stop(t+len)
- }
- hit(165,.91,.26,0);hit(102,.162,.19,0,true);hit(960,.145,.14,.013);hit(435,.29,.19,.076);hit(4200,.022,.19,.062)
- if(stairs||Math.random()<.19)hit(318,.023,.47,.073,true)
-}
-
-// Interaction sounds, synthesised like the footsteps: filtered noise bursts and short tones.
-export function sfx(name){
- if(!ctx)return
  const now=ctx.currentTime
  function burst(f,q,amp,len,delay=0,sweep=1,type='bandpass'){
   const src=ctx.createBufferSource(),filt=ctx.createBiquadFilter(),g=ctx.createGain(),t=now+delay
   src.buffer=noise;filt.type=type;filt.Q.value=q
   filt.frequency.setValueAtTime(f,t);filt.frequency.exponentialRampToValueAtTime(f*sweep,t+len)
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  src.connect(filt).connect(g);g.connect(master);g.connect(reverb)
+  src.connect(filt).connect(g);g.connect(tapeBus);g.connect(reverb)
   src.start(t,Math.random());src.stop(t+len)
  }
  function tone(f,amp,len,delay=0,to=f,type='triangle'){
   const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len)
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  o.connect(g);g.connect(master);g.connect(reverb);o.start(t);o.stop(t+len)
+  o.connect(g);g.connect(tapeBus);g.connect(reverb);o.start(t);o.stop(t+len)
  }
- if(name==='phone')for(let j=0;j<2;j++){
-  tone(436,.31,.46,j*.49,441,'sine');tone(499,.21,.44,j*.49,491,'sine')
- }
- if(name==='tape'){
-  burst(1190,.7,.16,2.15)
-  for(const [i,n] of [220,329.63,311.13,196,164.8].entries())tone(n,.21,1.28,i*.43,n*.984,'sine')
- }
- if(name==='line'){burst(2200,.56,.26,.28);tone(421,.14,.45,0,416,'sine')}
- if(name==='kaset')return reel(ctx,master,noise,reverb)
+ if(name==='kaset')return reel(ctx,tapeBus,noise,reverb)
  if(name==='kaset-tak'){burst(700,2,.5,.09);burst(300,1.5,.55,.22,.16,.8,'lowpass');burst(1700,5,.4,.05,.52);burst(2600,1.2,.12,.9,.6,.7)}
  if(name==='kaset-sar'){burst(1500,3,.3,.85,0,2.2);tone(310,.1,.8,0,620,'sawtooth');burst(900,4,.4,.05,.82)}
- if(name==='button'){burst(3000,5,.3,.03);tone(820,.12,.06)}
- if(name==='step'){burst(2600,6,.35,.04);tone(1240,.1,.12,.03,1300)}
- if(name==='reject'){burst(160,1.5,.5,.18);tone(110,.18,.25,0,80,'sawtooth')}
- if(name==='open'){for(let i=0;i<3;i++)burst(2200+i*300,6,.3,.05,i*.08);burst(400,2,.4,.3,.3)}
- if(name==='rustle'){for(let i=0;i<6;i++)burst(2800+Math.random()*1500,1.5,.12,.12,i*.1)}
- if(name==='snip'){burst(5200,4,.5,.04);burst(1900,3,.3,.08,.02)}
- if(name==='tear'){for(let i=0;i<10;i++)burst(1800+Math.random()*2400,1.2,.25,.16,i*.05);burst(110,1,.9,.6,.45)}
- if(name==='valve'){for(let i=0;i<4;i++)burst(900+i*80,14,.16,.22,i*.18,1.2)}
- if(name==='spray'){burst(3000,.6,.7,1.4,0,.7,'highpass');burst(600,1,.4,1.2,.1)}
- if(name==='drain'){burst(400,.8,.5,3.5,0,.5,'lowpass');burst(1500,1,.15,3,.2,.6)}
- if(name==='hiss'){burst(6000,.7,.18,.9,0,.8,'highpass')}
- if(name==='wire'){tone(420,.3,1.4,0,90,'sawtooth');burst(3500,8,.3,.06)}
- // Kapının arkasında, duvardan süzülmüş telefon zili.
  if(name==='behind')for(let j=0;j<2;j++){tone(218,.13,.5,j*.56,214,'sine');tone(436,.045,.44,j*.56,431,'sine');burst(310,3,.05,.42,j*.56)}
- if(name==='fall'){burst(140,1,1,.7);for(let i=0;i<6;i++)burst(2000+Math.random()*2000,1.2,.2,.14,.05+i*.07)}
- if(name==='pin'){burst(4200,10,.3,.05);tone(1500,.08,.1,.01,1700)}
- if(name==='pick'){burst(1400,2,.3,.1);burst(300,2,.25,.12,.05)}
- if(name==='latch'){burst(2400,6,.5,.05);burst(900,4,.4,.09,.06)}
- if(name==='creak'){for(let i=0;i<5;i++)burst(380+i*35,18,.16,.32,.1+i*.24,1.35);burst(140,2,.25,.5,1.2)}
- if(name==='shut'){burst(120,1.5,.9,.35);burst(1800,5,.35,.05,.02)}
- if(name==='locked'){burst(700,3,.5,.12);burst(500,3,.45,.12,.16);for(let i=0;i<3;i++)burst(3200,9,.28,.04,.45+i*.22)}
- if(name==='drawer'){burst(260,1.2,.35,.42,0,1.4,'lowpass');burst(1300,4,.12,.38,.02,.8)}
- if(name==='page'){burst(5200,.8,.14,.22,0,.6,'highpass');burst(3000,1,.08,.18,.12)}
 }
