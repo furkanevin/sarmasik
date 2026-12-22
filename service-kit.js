@@ -98,12 +98,12 @@ export function serviceKit(salon,surfaces){
   }
   for(let n=-7;n<=7;n++)box(iron,x+n*len/16,y-.123,z,.009,.01,.28)
  }
- function jar(x,y,z,scale=1,m=trim){
+ function jar(x,y,z,scale=1,m=trim,label=bottle){
   place(x,z,0,()=>{
    lathe(m,0,0,0,[[.041,0],[.052,.006],[.052,.13],[.049,.139],[.025,.156],[.023,.185]])
    cyl(dark,0,.182,0,.026,.026)
    contact(0,0,.189,.197,.002)
-   add(new T.CylinderGeometry(.0525,.0525,.076,32,1,true),bottle,0,.075,0)
+   add(new T.CylinderGeometry(.0525,.0525,.076,32,1,true),label,0,.075,0)
    for(const y of [.044,.106])torus(red,0,y,0,.052,.0017)
    for(let n=0;n<14;n++)place(0,0,n*pi/7,()=>box(iron,0,.184,.026,.004,.021,.002))
   },y,scale)

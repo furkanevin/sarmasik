@@ -29,6 +29,21 @@ const noise=`
   return vec3(1.,.74,.45)*pow(max(0.,dot(N,normalize(normalize(a)+view))),e)*1.6/(.35+dot(a,a))
    +vec3(1.,.8,.52)*pow(max(0.,dot(N,normalize(normalize(b)+view))),e)*9./(1.+dot(b,b))
    +vec3(.55,.86,1.)*pow(max(0.,dot(N,normalize(normalize(c)+view))),e)*5./(1.+dot(c,c));
+ }
+ // Duvar floresanı çizgi, tavan lambası disk: yansıma ışınına en yakın noktaları parlar.
+ float toward(vec3 p,vec3 R,vec3 a,vec3 b,float e){
+  vec3 l=a-p,d=b-a;float k=dot(R,d),t=clamp((dot(R,l)*k-dot(l,d))/max(dot(d,d)-k*k,1e-4),0.,1.);
+  return pow(max(0.,dot(R,normalize(l+d*t))),e);
+ }
+ vec3 lamps(vec3 p,vec3 R,float e){
+  return vec3(1.,.76,.47)*(toward(p,R,vec3(8.44,2.23,-19.76),vec3(8.94,2.23,-19.76),e)+toward(p,R,vec3(5.65,2.23,-19.76),vec3(6.15,2.23,-19.76),e))
+   +vec3(1.,.82,.55)*1.3*toward(p,R,vec3(7.02,2.46,-16.32),vec3(7.48,2.46,-16.32),e)
+   +vec3(.5,.84,1.)*.7*toward(p,R,vec3(9.,2.19,-15.35),vec3(9.08,2.19,-15.35),e);
+ }
+ // Su dudağı her yöne eğik olduğundan hangi açıdan bakılsa bir lambayı yakalar.
+ vec3 rimLight(vec3 p){
+  vec3 a=vec3(8.69,2.23,-19.72)-p,b=vec3(7.25,2.46,-16.32)-p,c=vec3(9.04,2.19,-15.35)-p,d=vec3(7.4,1.2,-20.1)-p;
+  return vec3(1.,.8,.56)*(1./(1.+dot(a,a))+1.5/(1.+dot(b,b)))+vec3(.6,.88,1.)*.8/(1.+dot(c,c))+vec3(1.,.78,.5)*.8/(1.+dot(d,d));
  }`
 
 export function leak(scene,k,sfx){
@@ -102,11 +117,11 @@ export function leak(scene,k,sfx){
   for(let c=0,p=0;c<n2;c++,p+=4){pixels[p]=half(depth[c]);pixels[p+1]=half(wet[c]);pixels[p+2]=half(mu[c]);pixels[p+3]=half(mv[c])}
   field.needsUpdate=true
  }
- const uniforms={field:{value:field},env,age,flow:{value:0},hit:{value:new T.Vector2(9.2,-18.3)}}
+ const uniforms={field:{value:field},env,age,flow:{value:0},creep:{value:0},hit:{value:new T.Vector2(9.2,-18.3)}}
  const pool=new T.Mesh(new T.PlaneGeometry(SIZE,SIZE).rotateX(-Math.PI/2).translate(X0+SIZE/2,0,Z0+SIZE/2),new T.ShaderMaterial({
   transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms,
   vertexShader:'varying vec3 P;void main(){vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`varying vec3 P;uniform sampler2D field;uniform samplerCube env;uniform float age,flow;uniform vec2 hit;${noise}
+  fragmentShader:`varying vec3 P;uniform sampler2D field;uniform samplerCube env;uniform float age,flow,creep;uniform vec2 hit;${noise}
    // Dört çift doğrusal örnekle kübik süzme: hücre köşeleri kıyıda okunmaz.
    vec4 smoothField(vec2 uv){
     vec2 q=uv*${N}.-.5,i=floor(q),f=q-i;
@@ -121,10 +136,14 @@ export function leak(scene,k,sfx){
    }
    float lace(vec2 p){return vnoise(p*23.)*.45+vnoise(p*58.)*.33+vnoise(p*131.)*.22;}
    void main(){
-    vec2 p=P.xz,uv=(p-vec2(${X0.toFixed(2)},${Z0.toFixed(2)}))/${SIZE.toFixed(2)};
+    vec2 p=P.xz;
+    // Hesap hücrelerinin düzeni okunmasın: derinlik kıvrılmış koordinattan okunur,
+    // kıyının dilleri de su aktıkça yavaşça yer değiştirir.
+    vec2 bend=vec2(vnoise(p*4.3+3.),vnoise(p*4.3+17.))*.12+vec2(vnoise(p*13.+5.),vnoise(p*13.+31.))*.05-.085;
+    vec2 uv=(p+bend-vec2(${X0.toFixed(2)},${Z0.toFixed(2)}))/${SIZE.toFixed(2)};
     vec4 s=smoothField(uv);
     if(s.g<.004)discard;
-    float rough=vnoise(p*7.)*.5+vnoise(p*19.)*.32+vnoise(p*53.)*.18;
+    float rough=vnoise(p*7.+creep*.11)*.42+vnoise(p*19.)*.3+vnoise(p*53.)*.18+vnoise(p*127.)*.1;
     float film=s.r+(rough-.5)*1.5;
     float water=smoothstep(.34,.62,film);
     float damp=smoothstep(.16,.52,s.g+(rough-.5)*.55);
@@ -140,22 +159,30 @@ export function leak(scene,k,sfx){
     vec2 v=s.ba*9.;float speed=min(1.,length(v)*1.4);v*=min(1.,1.1/max(length(v),.01));
     float t0=fract(age*.7),t1=fract(age*.7+.5),blend=abs(t0*2.-1.);
     vec2 wave=mix(ripple(p-v*t0*.8),ripple(p+3.7-v*t1*.8),blend);
-    slope+=wave*(.006+.045*speed*min(1.,flow+.15)+.13*near);
+    slope+=wave*(.011+.045*speed*min(1.,flow+.15)+.13*near);
     float meniscus=water*(1.-smoothstep(.62,1.15,film));
     slope+=meniscus*.1*vec2(vnoise(p*31.)-.5,vnoise(p*31.+9.)-.5);
     vec3 view=normalize(cameraPosition-P),n=normalize(vec3(slope.x,1.,slope.y));
-    float c=max(dot(n,view),.02),F=.06+.94*pow(1.-c,3.4);
+    float c=max(dot(n,view),.02);
+    // Karanlık odada ince suyu okutan şey yansımadır: dik bakışta da duvarı ve lambayı taşır.
+    float F=min(.68,.34+1.4*pow(1.-c,2.6));
     vec3 R=reflect(-view,n);R.y=max(R.y,.03);
-    vec3 mirror=water<.01?vec3(0.):room(env,P,R,.5+2.5*speed*flow)*F*2.5+glint(P,n,view,260.)*.24;
+    vec3 mirror=water<.01?vec3(0.):room(env,P,R,.9+1.8*speed*flow)*F+lamps(P,R,3200.)*.3+lamps(P,R,60.)*.016;
     // Islak beton: su çekilse de koyu ve donuk parlak kalır.
-    vec3 sheen=water>.99?vec3(0.):room(env,P,reflect(-view,normalize(vec3((rough-.5)*.22,1.,(vnoise(p*17.)-.5)*.22))),3.4)*F*1.9;
+    vec3 sheen=vec3(0.);
+    if(water<.99){
+     vec3 Rs=reflect(-view,normalize(vec3((rough-.5)*.3,1.,(vnoise(p*17.)-.5)*.3)));Rs.y=max(Rs.y,.03);
+     sheen=room(env,P,Rs,2.8)*F*.6+lamps(P,Rs,30.)*.018;
+    }
     // Köpük yalnız suyun çarptığı yerde yoğun; dışarı doğru iplik iplik dağılır.
     float froth=mix(lace(p-v*t0*.8),lace(p+3.7-v*t1*.8),blend);
     float foam=flow*water*(.85*exp(-r*r*70.)+.6*exp(-r*r*11.)*smoothstep(.45,.68,froth)+.22*exp(-r*2.6)*smoothstep(.56,.72,froth));
-    // İlerleyen kıyının kabarık dudağı lambayı ince bir çizgi hâlinde yakalar.
-    float edge=smoothstep(.34,.5,film)*(1.-smoothstep(.5,.95,film));
-    vec3 color=mix(sheen,mirror,water)*damp+(foam+edge>.004?scatter(env,P+vec3(0.,.02,0.),view)*(foam*1.5+edge*.034):vec3(0.));
-    float dark=damp*mix(.4,.5+.14*smoothstep(1.,5.,s.r),water);
+    // İlerleyen kıyının kabarık dudağı: ince, yer yer kopan bir yansıma çizgisi.
+    float width=fwidth(film)*1.1,edge=smoothstep(.36-width,.42,film)*(1.-smoothstep(.5,.74+width,film));
+    float broken=smoothstep(.38,.62,vnoise(p*8.+creep*.2)*.6+vnoise(p*23.)*.4);
+    vec3 color=mix(sheen,mirror,water)*damp+rimLight(P)*edge*broken*.095*(.45+.55*vnoise(p*90.));
+    if(foam>.004)color+=scatter(env,P+vec3(0.,.02,0.),view)*foam*1.5;
+    float dark=damp*mix(.6,.66+.1*smoothstep(1.,5.,s.r),water);
     // Izgaranın gözlerinde ayna yok, su karanlığa düşer.
     vec2 g=vec2(abs(p.x-7.465),min(abs(p.y+18.02),abs(p.y+14.727)));
     float pit=smoothstep(.55,.53,g.x)*smoothstep(.2,.18,g.y);
@@ -252,6 +279,7 @@ export function leak(scene,k,sfx){
   jet.power.value=power;jet.r0.value=MOUTH.r*(.5+.42*Math.min(1,power*3.2))
   stream.visible=open||idle>0&&idle<fall
   const arriving=open?since>fall:idle<fall&&left>0
+  if(arriving)uniforms.creep.value+=dt
   uniforms.flow.value=T.MathUtils.damp(uniforms.flow.value,arriving?.35+.65*power:0,arriving?6:2.2,dt)
   if(arriving){
    uniforms.hit.value.set(land.x,land.z);awake=1;rest=0

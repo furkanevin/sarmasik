@@ -5,10 +5,19 @@ const pi=Math.PI,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],neg=a=>a.map(v=>-v)
 export const FEED={x:LINE.x,y:1.4,z:-11.5,stem:.27,wheel:.21}
 
 export function workshop(k){
- const {place,contact,shade,poster,vine,point,jar,wood,trim,block:solid,fit}=k
+ const {place,contact,shade,poster,vine,point,wood,trim,block:solid,fit}=k
  const {S,lathe,rod,bolt,nut,screw,rivet,ring,union,run,clamp,hanger,rosette,valve,plank,block,plate,put,turned}=fit
  const clay=fit.skin(0x9a5637,{map:k.floors.C.map,rust:0,rough:.93,metal:0,env:.05,size:.5,bump:1.6})
  const tin=fit.skin(0x8b8f86,{rust:.4,rough:.42,metal:.65,env:.6,size:.5})
+ // Atölyenin şişeleri: elle basılmış malzeme etiketleri. Eczane şişeleri revirde kalır.
+ const labels=[['GRES','Makine yağı','#4d2f17'],['TİNER','Yanıcıdır','#7a2114'],['GÜBRE','Sıvı · Sera','#2f4522'],['BEZİR','Ahşap yağı','#4a3a1c']].map(([name,sub,ink])=>
+  k.mat(0xcfc3a4,.86,{map:k.texture(512,128,c=>{
+   c.fillStyle='#c9b88e';c.fillRect(0,0,512,128);c.fillStyle=ink;c.fillRect(0,0,512,17);c.fillRect(0,113,512,15);c.textAlign='center'
+   for(const x of [0,256,512]){c.font='bold 38px Arial';c.fillText(name,x,66);c.font='17px Arial';c.fillText(sub,x,94)}
+   for(let i=0;i<90;i++){c.fillStyle=i%4?'#3a230f1c':'#1c140c30';c.beginPath();c.ellipse(i*137%512,i*61%128,3+i%9,2+i%6,i,0,7);c.fill()}
+  })}))
+ let shelf=0
+ const jar=(x,y,z,scale,m)=>k.jar(x,y,z,scale,m,labels[shelf++%labels.length])
  shade(7.29,2.52,-8.96,.362)
  point(0xffbf78,5.1,9.92,1.92,-8.93,3.68)
  point(0xffcf87,2.41,10.09,1.98,-11.308,2.29)
