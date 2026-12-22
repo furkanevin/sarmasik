@@ -3,6 +3,7 @@ import {mergeGeometries} from './batches.js'
 import {atmosphere,surface} from './echo-light.js'
 import {flashlight} from './echo-torch.js'
 import {exitDoor,DOOR} from './echo-door.js'
+import {ghostFamily} from './ghosts.js'
 
 // Pikabın B yüzü. Cam arkasındaki salonun 3,6 m aralığı, kendi
 // koordinatlarında. Ana evde dolaşırken bu sahne hiç çizilmez.
@@ -112,49 +113,6 @@ export function echoHall(surfaces,{say,note,sfx,move}){
  for(const [mat,gs] of parts)scene.add(new T.Mesh(mergeGeometries(gs),mat))
  const torch=flashlight(air,surfaces)
  scene.add(torch.group);air.hidden.push(torch.group)
- // Sütunların arasından gelen hareket, dışarıdaki katilden ayrı bir kök dalgası.
- const root=new T.Group(),arms=[]
- scene.add(root)
- const bark=mat(surfaces.bark,0x8a7160,1,{gloss:16,spec:.045,relief:.5,kind:{OWNUV:1}})
- const bud=new T.MeshBasicMaterial({color:new T.Color(.16,.02,.007)})
- const spore=new T.SphereGeometry(1,10,8)
- function vine(path,width){
-  const curve=new T.CatmullRomCurve3(path),steps=path.length*4
-  const g=new T.TubeGeometry(curve,steps,width,6)
-  const p=g.attributes.position,center=new T.Vector3(),v=new T.Vector3()
-  for(let j=0;j<=steps;j++){
-   const t=j/steps
-   curve.getPointAt(t,center)
-   for(let i=0;i<=6;i++){
-    const a=j*7+i
-    v.fromBufferAttribute(p,a).sub(center).multiplyScalar((1-t*t)*(.9+.12*Math.sin(j))).add(center)
-    p.setXYZ(a,v.x,v.y,v.z)
-   }
-  }
-  return g
- }
- for(let i=0;i<18;i++){
-  const pieces=[]
-  for(let j=0;j<3;j++){
-   const pts=[]
-   for(let h=0;h<=9;h++){
-    const a=i*2.4+h*.56+j*.75,r=.18+.046*h+.09*Math.sin(h*1.78+i)
-    const y=j===2?.045+Math.abs(Math.sin(h*.85+i))*.13:h*(.29-.014*(i%5))+.12*Math.cos(i+h*1.81)
-    const reach=j===2?.21*h:r
-    pts.push(new T.Vector3(Math.cos(a)*reach,y,Math.sin(a)*reach))
-   }
-   pieces.push(vine(pts,j===2?.047:.099))
-   const p=pts[5]
-   pieces.push(vine([p,pts[6],p.clone().multiplyScalar(1.54),pts[7].clone().multiplyScalar(1.38)],.028))
-  }
-  const arm=new T.Mesh(mergeGeometries(pieces),bark)
-  if(i%3===0){
-   const seed=new T.Mesh(spore,bud)
-   seed.position.set(.35,1.19+i*.034,.12);seed.scale.set(.024,.065,.033)
-   arm.add(seed)
-  }
-  root.add(arm);arms.push(arm)
- }
  function clear(x,z){
   return !obstacles.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)
  }
@@ -175,7 +133,8 @@ export function echoHall(surfaces,{say,note,sfx,move}){
  }
  function aim(r,x,z){
   if(line(r.x,r.z,x,z))return {x,z}
-  const nearest=(u,v)=>grid.find(a=>Math.round(u/pitch)===Math.round(a.x/pitch)&&Math.round((v-origin)/pitch)===Math.round((a.z-origin)/pitch))
+  const near=(a,b,c)=>T.MathUtils.clamp(Math.round(a/pitch),b,c)
+  const nearest=(u,v)=>grid[(near(u,-5,5)+5)*13+near(origin-v,-2,10)+2]
   const from=nearest(r.x,r.z),to=nearest(x,z),path=new Map([[to,null]]),pending=[to]
   for(const a of pending){
    if(a===from)break
@@ -189,47 +148,41 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   }
   return target
  }
- let active=false,elapsed=0,pulse=0,saved,escaped=false,tries=0,told=0,ring=0,on=0,gap=9
+ // Peşe düşen, 1957 fotoğrafındaki aile. Oyuncuyla aynı kutulara çarparlar.
+ // Fener içlerinden geçer: gölge vermezler.
+ const family=ghostFamily({air,line,clear,aim,sfx,origin})
+ scene.add(family.group);air.hidden.push(family.group)
+ let active=false,elapsed=0,saved,escaped=false,tries=0,told=0,ring=0,on=0,gap=9
  function enter(home){
   if(active)return
-  saved=home;active=true;elapsed=pulse=told=on=0;ring=3;tries++
-  root.position.set(0,0,zAt(-2));threat.value.copy(root.position)
+  saved=home;active=true;elapsed=told=on=0;ring=3;tries++
+  family.enter(zAt(-2));threat.value.copy(family.chaser.position)
   move({x:0,z:origin,yaw:0,pitch:0});torch.reset()
   sfx('needle');say('İğne takıldı. Bir yerde camlı bir kapı olmalı.',3200)
  }
  function leave(ok){
   if(!active)return
-  active=false;move(saved);saved=null
+  active=false;family.hide();move(saved);saved=null
   if(ok){
    escaped=true;sfx('pin')
    say('Telefonun öbür ucundaki ses benimmiş.',3600)
    note('Plak · Camın ardındaki koridordan döndüm. Telefondaki ses bana aitti.')
   }else{
-   sfx('tear');say('Plak başa sardı. Zeminde sürtünme izleri vardı.',3600)
+   say('Fotoğrafta bana yer ayırmışlar. Plak başa sardı. Zeminde sürtünme izleri vardı.',4800)
   }
  }
- function update(dt,x,z){
+ function update(dt,x,z,yaw,comfort){
   if(!active||!dt)return
   elapsed+=dt
-  const r=root.position
-  const target=aim(r,x,z)
-  const dx=target.x-r.x,dz=target.z-r.z,length=Math.hypot(dx,dz)
-  const {wait,speed}=pace(Math.hypot(x-r.x,z-r.z),elapsed,tries)
-  const step=Math.min(dt*speed,length)/Math.max(.001,length)
-  if(elapsed>wait){
-   r.x+=dx*step;r.z+=dz*step
-  }
-  threat.value.copy(r)
-  arms.forEach((a,i)=>{a.rotation.y=elapsed*(i%2?1:-1)*.77+i;a.scale.y=.925+.095*Math.sin(elapsed*4.3+i)})
-  const distance=gap=Math.hypot(x-r.x,z-r.z)
-  pulse-=dt
-  if(pulse<0){sfx(distance<5?'tear':'rustle');pulse=T.MathUtils.clamp(distance*.09,.32,1.61)}
+  const {wait,speed}=pace(family.away(x,z),elapsed,tries)
+  const taken=family.update(dt,x,z,{speed,awake:elapsed>wait,yaw,comfort})
+  threat.value.copy(family.chaser.position);gap=family.near
   // Kapıya yaklaşınca arkasından boğuk bir telefon duyuluyor.
   ring-=dt
   if(ring<0&&Math.hypot(x-exit,z-end)<13){sfx('behind');ring=6.5}
   if(!told&&elapsed>24){told=1;say('Duman bir yere doğru çekiliyor.',3400)}
-  if(z<end+1.1&&Math.abs(x-exit)<1.24)leave(true)
-  else if(distance<.78&&line(r.x,r.z,x,z))leave(false)
+  if(taken)leave(false)
+  else if(!family.holding&&z<end+1.1&&Math.abs(x-exit)<1.24)leave(true)
  }
  // Kameranın bu karedeki pozundan sonra çağrılır: el, hüzme, duman ve lambalar.
  function look(dt,cam,state){
@@ -238,10 +191,11 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   if(t>.3||dt>1)on=Math.min(1,on+dt*2.2)
   torch.update(dt,cam,{...state,t})
   air.drift(Math.min(dt,.1)*(soft?.35:1))
-  // Yaratık yaklaştıkça pil çekiliyor; ışık ağır ağır alçalıp yükseliyor.
+  // Ruhlar yaklaştıkça pil çekiliyor; ışık ağır ağır alçalıp yükseliyor.
+  // Yakaladıklarında bütünüyle sönüp yeniden geliyor.
   const near=1-T.MathUtils.smoothstep(gap,1.6,6.5),wave=soft?0:.12*Math.sin(t*2.3)+.07*Math.sin(t*5.1+1)
-  air.power=140*on*(1-near*(.34+wave))
+  air.power=140*on*(1-near*(.34+wave))*(1-family.hush.value)
   air.blink=soft?.6:.62+.3*Math.sin(t*1.13)*Math.sin(t*.47+1.7)
  }
- return {scene,enter,clear,update,look,torch,chaser:root,get active(){return active},get escaped(){return escaped}}
+ return {scene,family,enter,update,look,torch,chaser:family.chaser,clear:(x,z)=>!family.holding&&clear(x,z),get active(){return active},get escaped(){return escaped}}
 }

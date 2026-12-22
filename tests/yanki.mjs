@@ -97,7 +97,8 @@ try{
   const result=await p.evaluate(()=>{
    const {act,extras,echo,shot,walk,layout,puzzle}=game
    echo.chaser.position.set(0,0,-40.8)
-   for(let j=0;j<600&&echo.active;j++)echo.update(.02,0,-48)
+   // Son iki saniye yakalanma anı: ışık söner, aile fotoğraftaki sırayla dizilir.
+   for(let j=0;j<760&&echo.active;j++)echo.update(.02,0,-48)
    if(echo.active||echo.escaped)throw Error('Beklerken yakalanmadı')
    const hits={}
    for(const [id,x,z,u,y,v] of [
