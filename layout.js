@@ -265,9 +265,6 @@ export function house(scene,surfaces){
  // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
  greenhouse(service,ROOTS)
  for(const [x,z] of ROOTS)obstacles.push([x-.6,x+.6,z-.6,z+.6])
- const pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.24,depthWrite:false})
- add(new T.CylinderGeometry(.06,.06,4.6,24).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
-
  // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
  const floorOf=k=>ROOMS[k].era?periodFloors[ROOMS[k].era]:floors[k]
  for(const d of DOORS){
