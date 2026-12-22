@@ -4,7 +4,7 @@ import {BONES,FAMILY,PARENT,body} from './ghost-bodies.js'
 // Yankı salonunda peşe düşen altı kişi: 1957 fotoğrafındaki aile. Gövdeler
 // eklemli hacimlerdir; `ruh-*.jpg` sayfalarındaki ön, yan ve arka görünüşler
 // bağlanma duruşundaki konuma göre bu hacme yansıtılır.
-const LAYERS=6
+const LAYERS=9
 const vertex=`
 #include <skinning_pars_vertex>
 attribute vec3 trait;
@@ -37,13 +37,18 @@ void main(){
  gl_Position.z=back.z/back.w*gl_Position.w;
  #endif
 }`
+// Kenar, baskının greni gibi tane tane dağılır. Aynı taneler derinliğe de
+// yazılmaz: kolun solan kenarında arkadaki ceket görünür, dikiş çizgisi oluşmaz.
+const dust=`
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+bool gone(float facing){return hash(gl_FragCoord.xy+vec2(fract(clock*7.13)*311.,fract(clock*5.37)*173.))>smoothstep(.02,.44,facing);}`
 const fragment=`
 uniform sampler2D sheet;
 uniform vec3 flow,torch,beam,tone,haze,ambient,eye;
 uniform vec2 cone,span;
 uniform float clock,seed,power,fog,chin,shade,reveal;
 varying vec3 vBind,vBn,vWorld,vNormal,vTrait;varying float vLayer;
-float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+${dust}
 float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
@@ -81,6 +86,9 @@ void main(){
  float hollow=exp(-dot(e,e)*.8)*step(0.,b.z)*step(.5,vTrait.z);
  col*=1.-hollow*mix(.97,.3,max(seen,reveal));
  float facing=abs(dot(N,V));
+ #ifndef TRAIL
+ if(gone(facing))discard;
+ #endif
  vec2 grain=vBind.xy*vec2(31.,17.)+vec2(seed*7.+vBind.z*23.,-clock*.35);
  float torn=noise(grain)*.6+noise(grain*2.7)*.4;
  float low=smoothstep(.02,.62,vBind.y/span.y);
@@ -89,14 +97,14 @@ void main(){
  // Uzun pozlama izi: akış yönünde uzayan, birbirine paralel ince teller.
  vec2 fdir=normalize(flow.xz+vec2(.001));
  float across=dot(vWorld.xz,vec2(-fdir.y,fdir.x));
- float strand=noise(vec2(vWorld.y*46.+4.*noise(vec2(across*7.,vWorld.y*3.)),across*5.+seed));
+ float along=dot(vWorld.xz,fdir),y=vWorld.y+.035*sin(along*8.+vWorld.y*5.+seed)+.05*noise(vec2(along*5.-clock*.5,vWorld.y*4.+seed));
+ float strand=noise(vec2(y*44.,across*5.+seed));
  strand=smoothstep(.42,.95,strand)*.85+.15*torn;
- alpha=strand*pow(1.-vLayer,1.4)*(.10+.30*vTrait.x)*smoothstep(.02,.5,facing);
+ alpha=strand*pow(1.-vLayer,1.4)*(.05+.15*vTrait.x)*smoothstep(.05,.85,facing)*smoothstep(0.,.25,vLayer);
  col=mix(col,vec3(.52,.42,.31),.45);
  #else
- float edge=mix(.62,.4,vTrait.z);
- alpha=mix(.76,.93,vTrait.z)*smoothstep(-.02,edge,facing);
- alpha*=mix(1.,smoothstep(.12,.62,torn+low*.62+facing*.25),clamp(vTrait.x*1.3,0.,1.));
+ alpha=mix(.76,.93,vTrait.z);
+ alpha*=mix(1.,smoothstep(.12,.62,torn+low*.62+.2),clamp(vTrait.x*1.3,0.,1.));
  alpha*=mix(.3,1.,low);
  // Işıkta beden incelir, yüz kalır.
  alpha*=1.-seen*mix(.42,.02,vTrait.z);
@@ -107,9 +115,8 @@ void main(){
  gl_FragColor=vec4(mix(haze*(1.-shade),col,air),alpha*mix(.25,1.,air));
 }`
 
-// Solan kenar derinlik yazmaz; arkasındaki iz oradan görünür.
-const solid=`varying vec3 vWorld,vNormal;
-void main(){if(abs(dot(normalize(vNormal),normalize(cameraPosition-vWorld)))<.24)discard;gl_FragColor=vec4(0.);}`
+const solid=`uniform float clock;varying vec3 vWorld,vNormal;${dust}
+void main(){if(gone(abs(dot(normalize(vNormal),normalize(cameraPosition-vWorld)))))discard;gl_FragColor=vec4(0.);}`
 
 // Duruşlar: [kemik, x, y, z]. Fotoğraftaki duruş ve kovalarken aldıkları.
 const REST=[['armL',.04,0,-.19],['armR',.04,0,.19],['foreL',-.1,0,0],['foreR',-.1,0,0],['footL',.42,0,0],['footR',.42,0,0]]
@@ -128,7 +135,7 @@ const CHASE=[
  // kız: kucağa alınmak ister gibi
  [['hips',.06,0,0],['chest',.06,0,0],['head',-.16,0,-.1],['armL',-.86,0,-.05],['armR',-.94,0,.05],['foreL',-.35,.5,0],['foreR',-.3,-.5,0],['handL',-.2,0,0],['handR',-.2,0,0]]
 ]
-const PORTRAIT=[[],[],[],[['armL',-.32,0,-.26],['foreL',-1.0,-.9,0],['armR',-.32,0,.26],['foreR',-1.0,.9,0]],[],[]]
+const PORTRAIT=[[],[],[],[['armL',-.3,0,-.2],['foreL',-.95,0,-.95],['armR',-.3,0,.2],['foreR',-.95,0,.95]],[],[]]
 const HOVER=[.09,.1,.14,.07,.08,.12]
 // Fotoğraftaki sıra. Ortadaki boşluk oyuncuya ayrılmış.
 const ROW=[-1.62,-1.08,-.54,.54,1.02,1.5]
@@ -150,7 +157,7 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
  const light={
   torch:{value:new T.Vector3()},beam:{value:new T.Vector3(0,0,-1)},
   cone:{value:new T.Vector2(.86,.965)},power:{value:0},tone:{value:new T.Color(1.5,1.36,1.12)},
-  ambient:{value:new T.Color(.105,.105,.095)},fog:{value:.07},haze:{value:new T.Color(.011,.014,.009)},...given
+  ambient:{value:new T.Color(.13,.128,.115)},fog:{value:.07},haze:{value:new T.Color(.011,.014,.009)},...given
  }
  const loader=new T.TextureLoader()
  const ghosts=FAMILY.map((o,i)=>{
@@ -167,7 +174,7 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
   const skeleton=new T.Skeleton(bones),span=[1.8,1.72,1.9,1.68,1.58,1.42][i],k=o.head/.225
   const uniforms={...light,clock,shade:hush,sheet:{value:sheet},flow:{value:new T.Vector3(0,0,.01)},seed:{value:i*1.7+.4},calm:{value:1},
    span:{value:new T.Vector2(span,o.chin+o.head)},chin:{value:o.chin},eye:{value:new T.Vector3(.031*k*(o.full||1),o.chin+.1155*k,0)},reveal:{value:0}}
-  const look=(more)=>new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,side:T.DoubleSide,...more})
+  const look=(more)=>new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,...more})
   const trail=new T.InstancedBufferGeometry()
   trail.index=thin.index;Object.assign(trail.attributes,thin.attributes)
   trail.setAttribute('layer',new T.InstancedBufferAttribute(Float32Array.from({length:LAYERS-1},(_,j)=>LAYERS-1-j),1))
@@ -175,7 +182,7 @@ export function ghostFamily({line,aim,sfx,origin,hush={value:0},light:given}){
   // Önce yalnız derinlik: kolun arkasındaki ceket, elbisenin içindeki bacak
   // üst üste binip parlamaz, beden tek kat saydam görünür.
   const passes=[
-   [geometry,look({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,fragmentShader:solid})],
+   [geometry,look({colorWrite:false,fragmentShader:solid})],
    [geometry,look({depthWrite:false})],
    [trail,look({depthWrite:false,defines:{TRAIL:1}})]
   ].map(([g,m])=>{
