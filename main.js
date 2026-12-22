@@ -27,14 +27,17 @@ const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),h
 let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=5,elapsed=0,exhausted=false
 const keys=new Set()
 let inspecting=false
-window.addEventListener('mousedown',event=>{if(active&&event.button===2)inspecting=true})
+window.addEventListener('mousedown',event=>{if(active&&!puzzle.lock.active&&event.button===2)inspecting=true})
 window.addEventListener('mouseup',event=>{if(event.button===2)inspecting=false})
 window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
  active=!!document.pointerLockElement
  inspecting=false;audio(active)
  panel.hidden=active;keys.clear();vx=vz=bob=0
- if(!active)btn.textContent=ended?'Yeniden oyna':'Devam et'
+ if(!active){
+  if(puzzle.lock.active)puzzle.lock.close()
+  btn.textContent=ended?'Yeniden oyna':'Devam et'
+ }
 }
 btn.onclick=async()=>{
  try {await renderer.domElement.requestPointerLock()}
@@ -42,6 +45,7 @@ btn.onclick=async()=>{
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
 onmousemove=e=>{if(active){
+ if(puzzle.lock.active)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
@@ -50,9 +54,15 @@ let hide
 function say(text,ms=3200){hint.textContent=text;clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',ms)}
 onkeydown=e=>{
  if(e.repeat)return
+ if(e.code==='KeyJ'){notes.hidden=!notes.hidden;return}
+ if(active&&puzzle.lock.active){
+  notes.hidden=true
+  puzzle.lock.input(e.code)
+  return
+ }
  keys.add(e.code)
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else act.use()}
- if(e.code==='KeyJ')notes.hidden=!notes.hidden
+ if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.hidden=true}
  if(e.code==='KeyC'){comfort=!comfort;hint.textContent='Konfor modu '+(comfort?'açık':'kapalı');clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',1600)}
  if(e.code==='KeyH')osd.hidden=!osd.hidden
  // Kaba yerleşim: L oda etiketlerini gizler.
@@ -80,7 +90,7 @@ function loop(){
  let impact=false
  if(active){
  time+=dt
- const free=!held.holding&&!ended
+ const free=!held.holding&&!ended&&!puzzle.lock.active
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
  if(energy>=1)exhausted=false
@@ -107,7 +117,7 @@ function loop(){
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  held.update(dt)
- act.update(held.holding||!active||ended,dt)
+ act.update(held.holding||!active||ended||puzzle.lock.active,dt)
  puzzle.update(dt,t,{x,z})
  prompt.classList.toggle('held',held.holding)
  if(held.holding){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
@@ -170,8 +180,8 @@ parts.drawer.forEach((d,k)=>{
 act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,label:()=>'İncele',
  use(){held.pick(parts.photo,{base:reading,distance:.3,
   home:()=>({pos:new T.Vector3(photoHome.x+parts.drawer[1].position.x,photoHome.y,photoHome.z),quat:photoQ}),
-  onStart(){sfx('page');note('Fotoğraf: Ağustos 1957, sera kurulurken. Önde pirinç halkalı bir saksıda fidan, dibinde teneke bir kutu; sağda demir kollu bir bank.')},onEnd:()=>sfx('page')})}})
-// Revirdeki dolap: saklanma yeri, şimdilik yalnızca açılır.
+  onStart(){sfx('page');note('Ağustos 1957. Saksının dibinde teneke kutu, sağda demir kollu bank. Fotoğrafın arkasında “İlk yıl özde. Tutan aşı bir sonraki kayıtta da iz bırakır.”')},onEnd:()=>sfx('page')})}})
+// Revirdeki dolap, kapak açıldıktan sonra aşı kartına erişim verir.
 const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
 moving.push(cabinet)
 act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
@@ -180,9 +190,11 @@ act.add({targets:[proxy(scene,layout.spots.service)],label:()=>'Aç',
  use(){sfx('locked');say('Dışarıdan sürgülü.')}})
 // Kamera günlüğü (J): oyuncunun gördüğü işaretler, ezberlemek zorunda kalmasın diye.
 const notes=document.querySelector('#notes'),seen=new Set()
+window.addEventListener('wheel',e=>{if(!notes.hidden)notes.scrollTop+=e.deltaY})
 function note(text){
  if(seen.has(text))return
  seen.add(text);const li=document.createElement('li');li.textContent=text;notes.querySelector('ol').append(li)
+ if(!notes.hidden)notes.scrollTop=notes.scrollHeight
  osdNote()
 }
 let noteTimer
@@ -196,7 +208,7 @@ function finish(){
  setTimeout(()=>fade.classList.add('on'),1600)
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},5200)
 }
-const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,finish,dirty:()=>{shadowsDirty=true}})
+const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
 if(import.meta.env.DEV)window.puzzle=puzzle
 
 Promise.all([loaded,stackBooks(scene)]).then(()=>{

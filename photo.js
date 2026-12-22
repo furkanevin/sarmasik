@@ -92,9 +92,17 @@ export function photoBack(){
   x.fillStyle='#e6dcc4';x.fillRect(0,0,256,180)
   noise(x,256,180,400,['#8a744f12','#ffffff18'],2)
   x.fillStyle='#3a2d1f';x.font='italic 19px Georgia'
-  x.fillText('Ağustos 1957',24,48)
-  x.fillText('Sera kurulurken.',24,80)
-  x.fillText('Hepimiz buradayız.',24,112)
+  x.fillText('Ağustos 1957',20,29)
+  x.fillText('Sera kurulurken.',20,55)
+  x.fillText('Hepimiz buradayız.',20,81)
+  x.font='italic 16px Georgia'
+  x.fillText('İlk yıl özde. Tutan aşı',20,117)
+  x.fillText('bir sonraki kayıtta',20,138)
+  x.fillText('da iz bırakır.',20,159)
+  x.strokeStyle='#70563e'
+  for(let k=1;k<=4;k++){
+   x.beginPath();x.ellipse(213+k,143,6*k,5*k,-.4,0,Math.PI*2);x.stroke()
+  }
  })
 }
 

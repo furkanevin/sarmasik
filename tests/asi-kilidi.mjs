@@ -1,0 +1,133 @@
+import {chromium} from 'playwright-core'
+import {createServer} from 'vite'
+import assert from 'node:assert/strict'
+
+// Antre görsel testi gibi, yalnız test tarayıcısında kamerayı sabitliyoruz.
+// E, basılı tutma, hedef seçimi ve kilit girdileri oyunun kendi kodundan geçer.
+const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
+const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+ await server.listen()
+ const page=await browser.newPage({viewport:{width:1000,height:660}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/main.js*',async route=>{
+  const r=await route.fetch()
+  const body=(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
+   active=true;panel.hidden=true
+   window.testGame={layout,walk,puzzle,
+    aim(x,z,a,b,c,fov=58){
+     cam.position.set(x,1.46,z);cam.lookAt(a,b,c);cam.fov=fov;cam.updateProjectionMatrix()
+     cam.updateMatrixWorld();scene.updateMatrixWorld();act.update(puzzle.lock.active)
+     return act.current?.label()
+    },
+    step(n){for(let i=0;i<n;i++){
+     for(const m of moving)m.tick(.05)
+     scene.updateMatrixWorld()
+     act.update(puzzle.lock.active,.05)
+     puzzle.update(.05,4,cam.position)
+    }},
+    get ended(){return ended}
+   }
+   return`)
+  await route.fulfill({response:r,body})
+ })
+ await page.goto(server.resolvedUrls.local[0])
+ await page.waitForFunction(()=>window.testGame!=null,null,{timeout:45000})
+ const results=await page.evaluate(async()=>{
+  const {trace,teeth,rings,samples}=await import('/graft.js')
+  const {aim,step,puzzle,layout,walk}=testGame
+  const s=puzzle.state
+  function check(ok,name){if(!ok)throw new Error(name+' '+JSON.stringify(s))}
+  let connected=0,solutions=0,different=0
+  const all=new Set(samples.map(s=>s.year))
+  for(let n=0;n<teeth**4;n++){
+   const turns=[0,1,2,3].map(i=>Math.floor(n/teeth**i)%teeth)
+   const {opens,connected:ok,path}=trace(turns,all)
+   if(ok)connected++
+   if(ok&&new Set(path.map((j,i)=>rings[i][j][0])).size===4)different++
+   if(opens){
+    solutions++
+    for(const year of all){
+     const missing=new Set(all);missing.delete(year)
+     check(!trace(turns,missing).opens,'Eksik pimle açılmamalı')
+    }
+   }
+  }
+  check(connected===1296&&different===360&&solutions===1,'Tek çözüm ve yanıltıcı bağlantılar')
+  function press(code='KeyE',frames=1){
+   window.dispatchEvent(new KeyboardEvent('keydown',{code}))
+   step(frames)
+   window.dispatchEvent(new KeyboardEvent('keyup',{code}))
+   step(1)
+  }
+  function use(pose,label,frames=1){
+   const actual=aim(...pose)
+   check(actual===label,label+' beklenirken '+actual+' bulundu. Konum '+pose)
+   press('KeyE',frames)
+  }
+  const root=[1.11,-17.26,2.2,.84,-18.7],tin=[1.11,-17.26,2.2,.62,-18.7]
+  const door=[.35,3.75,.35,1.45,4.95],lock=[1.32,3.75,1.32,1.45,4.9]
+  check(walk.inside(...root.slice(0,2)),'Serada durulabilir')
+  use(door,'Aç');check(!testGame.ended,'Kapı kilitli')
+  use(root,'İncele',42);check(!s.root,'Basınç varken kesilmez')
+  for(const c of layout.paintings)use([...c.stand,c.at[0],1.45,c.at[1]],'İncele')
+  check(puzzle.lock.count===0,'Tablolardan kart çıkmamalı')
+  const drawer=[2.57,-1.49,2.912,.702,-1.49],cabinet=[8.23,-.46,9.93,1.32,-.46]
+  const bench=[9.49,-9.67,10.32,.908,-9.67],twig=[-8.28,-25.48,-8.28,1.67,-26.75]
+  for(const pos of [bench,cabinet,twig])check(walk.inside(...pos.slice(0,2)),'Kart erişimi '+pos)
+  const take=pos=>{
+   use(pos,'Aşı kartını al')
+   check(aim(...pos)!=='Aşı kartını al','Tekil kart')
+  }
+  check(aim(...drawer)!=='Aşı kartını al'&&aim(...cabinet)!=='Aşı kartını al','Kapalı dolap ve çekmece')
+  use([2.57,-1.49,3.02,.74,-1.49],'Aç',12)
+  take(drawer)
+  take(bench)
+  use(cabinet,'Aç',20)
+  take(cabinet)
+  check(puzzle.lock.count===3,'Üç kart alındı')
+  for(const [i,digit] of [7,2,9,3].entries()){
+   const z=-9.08+i*.12
+   for(let j=0;j<digit;j++)use([9.42,z,10.128,1,z],'Çevir')
+  }
+  step(20)
+  use([9.58,-8.9,10.45,.97,-8.9],'Al')
+  check(s.shears&&s.pins===1,'Makas ve ilk pim')
+  const valve=[9.2,-18.55,9.2,1.5,-19.8],feed=[9.6,-11.5,10.9,1.4,-11.5]
+  use(valve,'Tahliyeyi aç');check(s.sprayed,'Su geri püskürür')
+  use(valve,'Tahliyeyi kapat')
+  use(feed,'Kes',18);use(feed,'Beslemeyi kapat')
+  use(valve,'Tahliyeyi aç');step(125)
+  check(s.pins===2&&s.pressure===0,'İkinci pim')
+  use(root,'Kes',10);check(!s.root,'Yarım kesim')
+  use([-.6,-17.5,-2,1,-18.6],'Kes',42)
+  check(!s.root&&s.wrong===1,'Yanlış kök')
+  use(root,'Kes',42);check(s.root&&!s.key&&!s.unlocked,'Kutuda anahtar hâlâ kilitli')
+  use(tin,'Aşı kilidini incele')
+  check(puzzle.lock.active,'Yakın plan açıldı')
+  press('KeyJ');press('KeyJ');check(document.querySelector('#notes').hidden,'Günlük kapanır')
+  const enter=keys=>{for(const k of keys)press('Key'+k,3)}
+  enter('DDDSDDDDSAAASAAA')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('yuva'),'Doğru yol, eksik pim')
+  press();check(!puzzle.lock.active,'Kutuyu bırak')
+  take(twig)
+  check(puzzle.lock.count===4,'Dört farklı kart')
+  use(tin,'Aşı kilidini incele')
+  enter('D')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('kesildi'),'Kopuk yol')
+  enter('D')
+  press('Space');check(!s.unlocked&&document.querySelector('#hint').textContent.includes('aşılar'),'Yanlış aşı')
+  enter('AA')
+  press('Space')
+  check(!puzzle.lock.active&&s.unlocked&&!s.key,'Ayarlar korundu, mandal açıldı')
+  step(20)
+  use(tin,'Anahtarı al');check(s.key&&!aim(...tin),'Anahtar yalnız bir kere alınır')
+  use(door,'Aç');check(!testGame.ended,'Anahtarı çevirmeden çıkış yok')
+  use(lock,'Anahtarı tak');check(s.turned,'Anahtar döndü')
+  use(door,'Aç');check(testGame.ended,'Çıkış')
+  return {connected,different,solutions,cards:puzzle.lock.count,exit:testGame.ended}
+ })
+ assert.deepEqual(errors,[])
+ console.log(results)
+}finally{await browser.close();await server.close()}
