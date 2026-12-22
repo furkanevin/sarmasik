@@ -29,6 +29,18 @@ function beside([u,w],x,side){
  return clamp(.24+(a+.3*(a<-.12?-side:side))*(x+2.75),-2.7,.95)
 }
 
+// Altı kişi yan yana dizilir, oyuncunun yeri aralarında boş kalır. Oyuncu kenardaysa sıra
+// tek yanına kayar: kimse kadrajdan taşmaz, kimse onun arkasında kalmaz.
+const row=[0,0,0,0,0,0]
+function lineup(gap,half,right){
+ let left=3
+ for(const n of [3,2,4,1,5,0,6]){
+  if((!n||gap-.62-.5*(n-1)>.54-half)&&(n===6||gap+.62+.5*(5-n)<Math.min(half-.06,right))){left=n;break}
+ }
+ for(let i=0;i<6;i++)row[i]=i<left?gap-.62-.5*(left-1-i):gap+.62+.5*(i-left)
+ return row
+}
+
 // f: o karenin durumu. f.warm, f.cold ve f.top plakanın üç ışığı; f.put(kim,x,z,...) bir
 // kişiyi odaya koyar. s sahnenin saniyesi, f.you oyuncunun yerel konumu.
 export const SCENES=[
@@ -115,18 +127,15 @@ export const SCENES=[
    const at=[4.6,7.1,9.5,11.9],n=at.filter(t=>s>=t).length
    let light=1;for(const t of at)light*=dip(s,t,.95,.05)
    f.cold=light;f.warm=.075*light;f.glitch=s<16.2?.08+.02*n:0;f.breath=1.5;f.near=true;f.fov=68
-   // Sıra, kameradan bakınca oyuncunun iki yanına açılır.
-   const [x,z]=f.you,line=clamp(x+1.6,-.7,2.3),half=.83*(line+2.75),cold=.33*light
-   const mid=clamp(.24+(z-.24)/Math.max(.6,x+2.75)*(line+2.75),1.96-half,Math.min(1,half-1.23))
-   f.put(YOU,x,z,{cold:.15*light,warm:.02})
-   const L={cold,warm:.05*light}
+   // Çok yanda duran oyuncu kadrajın kenarında kalsın.
+   const x=f.you[0],deep=Math.max(.6,x+2.75),side=clamp((f.you[1]-.24)/deep,-.6,.6)
+   const line=clamp(x+1.6,-.7,2.3),far=line+2.75,cold=.33*light,slot=lineup(.24+side*far,.83*far,line>1.1?1.3:2.2) // geride sağdaki kolon başlar
+   f.put(YOU,x,.24+side*deep,{cold:.15*light,warm:.02})
+   const L={cold,warm:.05*light},back=(who,d)=>f.put(who,line+d,.24+(slot[who]-.24)*(far+d)/far,L)
    if(n===1)f.put(2,3.15,beside(f.you,3.15,-1),L)
    if(n===2){f.put(2,line+1.2,beside(f.you,line+1.2,-1),L);f.put(5,3.2,beside(f.you,3.2,1),L)}
-   if(n===3){
-    f.put(0,line+1.15,mid-1.72,L);f.put(2,line+.5,mid-.62,L)
-    f.put(5,line+1.1,mid+.62,L);f.put(3,3.7,.05,L)
-   }
-   if(n===4)[-1.72,-1.18,-.66,.66,1.1,1.47].forEach((d,i)=>f.put(i,line+.07*Math.cos(i*2.3),mid+d,L))
+   if(n===3){back(0,1.15);back(2,.5);back(5,1.1);back(3,1.7)}
+   if(n===4)for(let i=0;i<6;i++)back(i,.07*Math.cos(i*2.3))
    f.hold=s>16.2
    // Son kare durur, solar ve aile fotoğrafının yeni baskısı olur.
    f.print=ramp(16.6,17.8,s);f.off=ramp(18.4,19,s)

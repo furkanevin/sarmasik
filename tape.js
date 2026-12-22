@@ -39,16 +39,18 @@ vec2 person(float column,float back,vec2 p){
  float s=textureLod(atlas,vec2((2.*back+(column+.5+p.x)/3.5)/${COLS}.,1.-(3.-(6.+468.*p.y)/480.)/${ROWS}.),0.).r;
  return vec2(pow(max(0.,(s-.135)/.865),2.4),smoothstep(.055,.115,s));
 }
-// Işık kaynağından yüzeye giden yol bir kişinin gövdesinden geçiyor mu?
+// Kişinin arkasına düşen gölge. Ekran da abajur da geniş kaynak: kenar uzadıkça yayılır,
+// duvarda erir. Tavana ulaşan bir sütun, karartının arkasına yapıştırılmış gibi duruyordu.
 float shade(vec3 from,vec3 p){
- float open=1.;
+ float open=1.,low=1.-smoothstep(.15,1.75,p.y);
+ if(low<=0.)return 1.;
  for(int i=0;i<${N};i++){
   if(how[i].y<=0.)continue;
   vec2 a=who[i].xy-from.xz,b=p.xz-from.xz;
   float k=dot(a,b)/max(dot(b,b),.001);
   if(k<=.02||k>=.985)continue;
-  float d=length(a-b*k),y=mix(from.y,p.y,k),r=.115*who[i].z,e=.03+.16*(1.-k);
-  open*=1.-how[i].y*.93*(1.-smoothstep(r,r+e,d))*(1.-smoothstep(who[i].z-.12,who[i].z+.05,y));
+  float d=length(a-b*k)/(.1*who[i].z+.3*(1.-k));
+  open*=1.-how[i].y*.8*low*exp(-d*d*.9);
  }
  return open;
 }
@@ -125,7 +127,7 @@ void main(){
   float contact=1.;
   for(int i=0;i<${N};i++)if(how[i].y>0.){
    vec2 d=p.xz-who[i].xy;
-   contact*=1.-.62*how[i].y*(1.-smoothstep(.06,.36,length(d)))*(1.-smoothstep(.0,.12,p.y));
+   contact*=1.-.5*how[i].y*(1.-smoothstep(.02,.4,length(d)))*(1.-smoothstep(.0,.12,p.y));
   }
   float a=tiles.x<0.||dot(mixA,mixA)<1e-5?0.:shade(LAMP,p),c=tiles.y<0.?0.:shade(TUBE,p);
   color=light(tiles.x,st.xy)*mixA*a+light(tiles.y,st.xy)*mixT*c+light(tiles.z,st.xy)*mixC;
