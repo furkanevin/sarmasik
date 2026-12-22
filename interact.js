@@ -7,12 +7,14 @@ import * as T from 'three'
 // Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
 export function interactions(cam,prompt,walls=[]){
  const items=[],ray=new T.Raycaster(),center=new T.Vector2()
+ const blockedByWall=wallTest(walls)
+ ray.layers.enable(1)
  let current=null,holding=null,progress=0,need=0
  function stop(){if(holding){const h=holding;holding=null;h.release?.(progress);progress=0}}
  return {
   add(spec){items.push(spec);return spec},
   get current(){return current},
-  update(blocked,dt=0){
+  update(blocked,dt=0,inspecting=false){
    current=null
    if(!blocked){
     ray.setFromCamera(center,cam);ray.far=2.2
@@ -23,7 +25,7 @@ export function interactions(cam,prompt,walls=[]){
      if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
     }
     // Duvar ya da cam önündeyse hedef sayılmaz: E duvarın arkasındakine uzanmasın.
-    if(current){ray.far=best-.02;if(ray.intersectObjects(walls,false).length)current=null}
+    if(current&&blockedByWall(ray.ray,best-.02))current=null
    }
    if(holding&&holding!==current)stop()
    if(holding){
@@ -32,6 +34,7 @@ export function interactions(cam,prompt,walls=[]){
    }
    const timed=current?.hold?.()>0
    const text=current?current.label()+(timed?'|':''):''
+   if(inspecting)return
    if(prompt.dataset.text!==text){
     prompt.dataset.text=text
     prompt.innerHTML=text?`<b>E</b>${current.label()}${timed?'<i><s></s></i>':''}`:''
@@ -108,5 +111,48 @@ export function inspector(cam){
    }
    return true
   }
+ }
+}
+
+// Sabit duvarlar ve camlar için kısa menzilli, iki taraflı örtülme testi.
+// Yapım sırası komşu üçgenleri bir arada tutuyor. Kutular sadece hızlı
+// eleme için; son kararı yine gerçek üçgen ve hedefin mesafesi veriyor.
+function wallTest(walls){
+ const a=new T.Vector3(),b=a.clone(),c=a.clone(),hit=a.clone(),local=new T.Ray()
+ const cache=new Map()
+ const blocks=walls.map(({geometry:g,matrixWorld})=>{
+  const pos=g.attributes.position,ix=g.index?.array
+  if(!cache.has(g)){
+   const groups=[],n=ix?.length??pos.count
+   g.computeBoundingBox()
+   for(let from=0;from<n;from+=144){
+    const box=new T.Box3(),to=Math.min(from+144,n)
+    for(let j=from;j<to;j++)box.expandByPoint(a.fromBufferAttribute(pos,ix?ix[j]:j))
+    groups.push({box,from,to})
+   }
+   cache.set(g,groups)
+  }
+  return {pos,ix,groups:cache.get(g),box:g.boundingBox,inv:matrixWorld.clone().invert()}
+ })
+ const segment=new T.Box3(),end=a.clone()
+ return (ray,far)=>{
+  if(far<0)return false
+  for(const {inv,box,groups,pos,ix} of blocks){
+   local.copy(ray).applyMatrix4(inv)
+   ray.at(far,end).applyMatrix4(inv)
+   segment.makeEmpty().expandByPoint(local.origin).expandByPoint(end)
+   if(!segment.intersectsBox(box)||!local.intersectsBox(box))continue
+   const limit=local.origin.distanceToSquared(end)
+   for(const group of groups){
+    if(!segment.intersectsBox(group.box)||!local.intersectsBox(group.box))continue
+    for(let j=group.from;j<group.to;j+=3){
+     a.fromBufferAttribute(pos,ix?ix[j]:j)
+     b.fromBufferAttribute(pos,ix?ix[j+1]:j+1)
+     c.fromBufferAttribute(pos,ix?ix[j+2]:j+2)
+     if(local.intersectTriangle(a,b,c,false,hit)&&local.origin.distanceToSquared(hit)<=limit)return true
+    }
+   }
+  }
+  return false
  }
 }

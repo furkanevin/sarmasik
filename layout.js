@@ -3,7 +3,7 @@ import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
 import {salon1950,clockFace} from './salon1950.js'
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {mergeGeometries} from './batches.js'
 import {periods} from './period-rooms.js'
 
 // Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
@@ -50,7 +50,7 @@ export const DOORS=[
  door('E-B1','z',z1,0,{w:2.0,gate:'curtain'}),
 ]
 // Görünür camlar: seranın iki yanı ve camın ardında süren sahte salonlar (B3 batı, B5 kuzey).
-const GLASS=[
+export const GLASS=[
  {axis:'x',at:xb,from:row(1)-HALF,to:row(1)+HALF,upper:4.2},
  {axis:'z',at:z2,from:-HALF,to:HALF,upper:4.2},
  {axis:'x',at:col(0)-HALF-.05,from:row(1)-HALF,to:row(1)+HALF,beyond:-1},
@@ -71,7 +71,7 @@ export const CLOCKS={
 export function house(scene,surfaces){
  const groups=new Map()
  let service
- const put=(m,g)=>{if(!groups.has(m))groups.set(m,[]);groups.get(m).push(g.index?g.toNonIndexed():g)}
+ const put=(m,g)=>{if(!groups.has(m))groups.set(m,[]);groups.get(m).push(g)}
  // Kutu, dünya ölçüsünde UV ile: doku metre başına tekrar eder, uzayan duvarda esnemez.
  function box(m,x0,x1,y0,y1,z0,z1,tile=1){
   tile=service?.scales.get(m)??tile
