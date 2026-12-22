@@ -53,6 +53,7 @@ onkeydown=e=>{
  // kesme mekaniği kendi dallarında gelecek), L oda etiketlerini gizler.
  if(e.code==='KeyG'){
   const on=!walk.open.has('glass');for(const g of ['glass','curtain'])on?walk.open.add(g):walk.open.delete(g)
+  layout.curtain.visible=!on;renderer.shadowMap.needsUpdate=true
   hint.textContent=on?'Geçici: cam kapı ve sarmaşık perdesi geçilebilir':'Geçitler kapalı';clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',2200)
  }
  if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible

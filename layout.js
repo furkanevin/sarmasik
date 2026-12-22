@@ -1,30 +1,57 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
-// Kaba yerleşim (graybox): tasarım belgesindeki altı oda, gerçek ölçülerle.
-// Şemadaki yatay eksen (A → B → E) kuzeye, yani cam kapının arkasına (−z) uzanır;
-// düşey eksen (A → D) doğuya (+x) iner. Antre (A) room.js'te kurulu, burada yalnızca
-// bağlantıları var. Tüm ölçüler oda içi (duvar yüzü) koordinatlarıdır, metre cinsinden.
+// Kaba yerleşim (graybox). Antrenin (A) arkasında 3×3'lük bir ızgara var: ortada sera (E),
+// çevresinde bir halka. Halkanın altı hücresi (B1–B6) aynı sarı salonun kopyaları:
+// aynı iskelet (7,2 m kare, 3,6 m aralıklı dört kolon, duvar ortasında kapılar) ama katil
+// her birini başka bir kurbanın evinden, başka bir on yıldan getirdiği eşyalarla döşemiş.
+// İçeri girdikçe zaman geriye akar: B1 2010'lar → B2 1990'lar → B3 1970'ler → B4 1950'ler,
+// halkanın öbür yarısı ters sırayla geri döner (B5 1970'ler, B6 1990'lar). Aynı on yıla ait
+// hücreler birbirinin döndürülmüş kopyasıdır; onları yalnızca küçük farklar ayırır.
+// Batı −x, kuzey −z (cam kapının arkası). Tüm ölçüler oda içi, metre.
+const PITCH=7.4,HALF=3.6,PILLAR=.6
+const col=i=>(i-1)*PITCH,row=j=>-8.86-j*PITCH
+const cell=(i,j,h,extra={})=>({x:[col(i)-HALF,col(i)+HALF],z:[row(j)-HALF,row(j)+HALF],h,...extra})
 export const ROOMS={
  A:{name:'A · Antre',x:[-3.8,3.8],z:[-5,5],h:4.4},
- B:{name:'B · Sarı salon',x:[-3.8,7.0],z:[-16.0,-5.26],h:2.65},
- C:{name:'C · Atölye',x:[7.2,14.0],z:[-12.4,-5.26],h:3.0},
+ B1:cell(1,0,2.65,{name:"B1 · 2010'lar",era:2010,rot:0,cut:0}),
+ B2:cell(0,0,2.65,{name:"B2 · 1990'lar",era:1990,rot:0,cut:1}),
+ B3:cell(0,1,2.65,{name:"B3 · 1970'ler",era:1970,rot:0,cut:2}),
+ B4:cell(0,2,2.65,{name:"B4 · 1950'ler",era:1950,rot:0,cut:3}),
+ B5:cell(1,2,2.65,{name:"B5 · 1970'ler",era:1970,rot:-Math.PI/2,cut:4}),
+ B6:cell(2,2,2.65,{name:"B6 · 1990'lar",era:1990,rot:Math.PI,cut:5,shift:true}),
+ C:cell(2,0,3.0,{name:'C · Atölye'}),
  D:{name:'D · Revir',x:[4.06,10.0],z:[-5.06,3.0],h:3.0},
- E:{name:'E · Sera',x:[-3.8,7.0],z:[-24.0,-16.2],h:4.2},
- F:{name:'F · Pompa',x:[7.2,14.0],z:[-20.0,-12.6],h:3.0},
+ E:cell(1,1,4.2,{name:'E · Sera'}),
+ F:cell(2,1,3.0,{name:'F · Pompa'}),
 }
-// Geçitler: duvar, açıklığın ortası, genişliği ve yüksekliği. gate: oyunda açılması
-// gereken geçit (cam kapı, sarmaşık perdesi). Kaba yerleşimde G tuşu ikisini de açar.
+// Geçitler: duvar ekseni ve konumu, açıklığın ortası, genişliği, yüksekliği. gate: oyunda
+// açılması gereken geçit (cam kapı, sarmaşık perdesi); kaba yerleşimde G tuşu ikisini de açar.
+const door=(id,axis,at,c,extra={})=>({id,axis,at,c,w:1.2,top:2.2,...extra})
+const xa=3.7,xb=-3.7,z1=-12.56,z2=-19.96
 export const DOORS=[
- {id:'A-B',axis:'z',at:-5.16,c:0,w:2.2,top:3.45,gate:'glass',reach:1.0},
- {id:'A-D',axis:'x',at:3.98,c:1.5,w:1.2,top:2.2},
- {id:'B-C',axis:'x',at:7.1,c:-9.0,w:1.2,top:2.2},
- {id:'D-C',axis:'z',at:-5.16,c:8.7,w:1.2,top:2.2},
- {id:'C-F',axis:'z',at:-12.5,c:11.1,w:1.2,top:2.2},
- {id:'E-F',axis:'x',at:7.1,c:-19.0,w:1.2,top:2.2},
- {id:'B-E',axis:'z',at:-16.1,c:1.6,w:2.0,top:2.2,gate:'curtain'},
+ door('A-B1','z',-5.16,0,{w:2.2,top:2.65,gate:'glass',reach:1.0}),
+ door('A-D','x',3.98,1.5),
+ door('D-C','z',-5.16,8.7),
+ door('B1-C','x',xa,row(0)),
+ door('B1-B2','x',xb,row(0)),
+ door('B2-B3','z',z1,col(0)),
+ door('B3-B4','z',z2,col(0)),
+ door('B4-B5','x',xb,row(2)),
+ door('B5-B6','x',xa,row(2)),
+ door('B6-F','z',z2,col(2)),
+ door('F-C','z',z1,col(2)),
+ door('F-E','x',xa,row(1)),
+ door('E-B1','z',z1,0,{w:2.0,gate:'curtain'}),
 ]
-const PILLAR=.6,BAY=3.6
+// Görünür camlar: seranın iki yanı ve camın ardında süren sahte salonlar (B3 batı, B5 kuzey).
+const GLASS=[
+ {axis:'x',at:xb,from:row(1)-HALF,to:row(1)+HALF,upper:4.2},
+ {axis:'z',at:z2,from:-HALF,to:HALF,upper:4.2},
+ {axis:'x',at:col(0)-HALF-.05,from:row(1)-HALF,to:row(1)+HALF,beyond:-1},
+ {axis:'z',at:row(2)-HALF-.05,from:-HALF,to:HALF,beyond:-1},
+]
+const SKIP={B3:['w','e'],B5:['n','s'],E:['w','n']}
 
 export function house(scene){
  const groups=new Map()
@@ -38,41 +65,77 @@ export function house(scene){
   }
   g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);put(m,g)
  }
+ const add=(g,m,x,y,z)=>{g.translate(x,y,z);put(m,g)}
  const solid=(color,roughness=.9,extra={})=>new T.MeshStandardMaterial({color,roughness,...extra})
+ let seed=7
+ const rnd=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
  function canvasMap(w,h,draw,repeat=true){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8
   if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
   return t
  }
- // Sarı salon: soluk desenli duvar kâğıdı, 60 cm asma tavan karoları, ıslak halı.
- const paper=canvasMap(256,256,(c,w,h)=>{
-  c.fillStyle='#c9b768';c.fillRect(0,0,w,h)
-  c.strokeStyle='#b29f52';c.lineWidth=3
-  for(let x=0;x<w;x+=32){c.beginPath();for(let y=0;y<=h;y+=32)c.lineTo(x+(y/32%2?16:0),y);c.stroke()}
- })
- const tiles=canvasMap(128,128,(c,w,h)=>{
-  c.fillStyle='#d8cfa2';c.fillRect(0,0,w,h);c.strokeStyle='#8f8660';c.lineWidth=5;c.strokeRect(0,0,w,h)
- })
- const carpet=canvasMap(128,128,(c,w,h)=>{
-  c.fillStyle='#857233';c.fillRect(0,0,w,h)
-  for(let i=0;i<1500;i++){c.fillStyle=Math.random()<.5?'#6f5e2618':'#a08a4418';c.fillRect(Math.random()*w,Math.random()*h,2,2)}
- })
- const yellow=solid(0xffffff,.95,{map:paper}),ceiling=solid(0xffffff,.9,{map:tiles})
- const wet=solid(0xffffff,.55,{map:carpet}),plenum=solid(0x0d0c09,1)
+ const speckle=(c,w,h,n,a,b)=>{for(let i=0;i<n;i++){c.fillStyle=rnd()<.5?a:b;c.fillRect(rnd()*w,rnd()*h,2,2)}}
+
+ // On yıllara göre yüzeyler. Hepsi sarı ailesinde kalır: antre yeşil, labirent sarı.
+ const tex=(draw,rough=.95,size=256)=>solid(0xffffff,rough,{map:canvasMap(size,size,draw)})
+ const ERA={
+  2010:{
+   wall:tex((c,w,h)=>{c.fillStyle='#c9b768';c.fillRect(0,0,w,h);c.strokeStyle='#b29f52';c.lineWidth=3
+    for(let x=0;x<w;x+=32){c.beginPath();for(let y=0;y<=h;y+=32)c.lineTo(x+(y/32%2?16:0),y);c.stroke()}}),
+   floor:tex((c,w,h)=>{c.fillStyle='#857233';c.fillRect(0,0,w,h);speckle(c,w,h,1500,'#6f5e2618','#a08a4418')},.55,128),
+   tiles:true,light:[0xfff0c8,4.2]},
+  1990:{
+   wall:tex((c,w,h)=>{c.fillStyle='#c4bd6c';c.fillRect(0,0,w,h)
+    for(let x=0;x<w;x+=32){c.fillStyle='#b3ab5c';c.fillRect(x,0,10,h);c.fillStyle='#d2cb7c';c.fillRect(x+14,0,3,h)}}),
+   lower:{y:1.0,m:tex((c,w,h)=>{c.fillStyle='#a9a05c';c.fillRect(0,0,w,h);c.fillStyle='#8f864a';c.fillRect(0,0,w,26)})},
+   floor:tex((c,w,h)=>{c.fillStyle='#6b4f33';c.fillRect(0,0,w,h);c.strokeStyle='#7d5f3e';c.lineWidth=3
+    for(let i=-h;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i+h,h);c.moveTo(i+h,0);c.lineTo(i,h);c.stroke()}
+    speckle(c,w,h,900,'#5a412818','#86684418')},.8),
+   tiles:true,light:[0xfff3d6,3.8]},
+  1970:{
+   wall:tex((c,w,h)=>{c.fillStyle='#c99a3a';c.fillRect(0,0,w,h)
+    for(let y=0;y<h;y+=64)for(let x=0;x<w;x+=64){c.fillStyle='#b07f2a';c.beginPath();c.arc(x+32,y+32,26,0,7);c.fill()
+     c.fillStyle='#dcb257';c.beginPath();c.arc(x+32,y+32,14,0,7);c.fill()}}),
+   lower:{y:1.05,m:tex((c,w,h)=>{c.fillStyle='#5e3f22';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=22){c.fillStyle='#4a301a';c.fillRect(x,0,3,h)}},.7)},
+   floor:tex((c,w,h)=>{c.fillStyle='#93561f';c.fillRect(0,0,w,h);speckle(c,w,h,5000,'#7a441630','#b06a2a30')},1,128),
+   ceil:solid(0xd8cfb8),pendant:true,light:[0xffc27a,3.4]},
+  1950:{
+   wall:tex((c,w,h)=>{c.fillStyle='#ddd09a';c.fillRect(0,0,w,h);c.fillStyle='#c9bb82'
+    for(let y=0;y<h;y+=48)for(let x=(y/48%2)*24;x<w;x+=48){c.beginPath();c.ellipse(x,y,6,12,0,0,7);c.fill();c.fillRect(x-1,y+10,2,10)}}),
+   lower:{y:.9,m:tex((c,w,h)=>{c.fillStyle='#cfc6a8';c.fillRect(0,0,w,h);c.strokeStyle='#b5ab8a';c.lineWidth=4
+    for(let x=8;x<w;x+=64)c.strokeRect(x,24,48,h-48)})},
+   floor:tex((c,w,h)=>{for(let y=0;y<h;y+=16)for(let x=-32;x<w;x+=64){c.fillStyle=(x/32+y/16)%2?'#7b5533':'#6a4729';c.fillRect(x+(y/16%2)*32,y,64,16)}},.6),
+   ceil:solid(0xdcd4bf),bulb:true,light:[0xffd49a,2.8]},
+ }
+ const tiles=tex((c,w,h)=>{c.fillStyle='#d8cfa2';c.fillRect(0,0,w,h);c.strokeStyle='#8f8660';c.lineWidth=5;c.strokeRect(0,0,w,h)},.9,128)
+ const plenum=solid(0x0d0c09,1)
  const tones={C:solid(0x7d8a8f),D:solid(0x8c9488),E:solid(0x4f6346),F:solid(0x6c6c66)}
  const floors={C:solid(0x4d4b47),D:solid(0x9aa39a),E:solid(0x3a3328),F:solid(0x55534e,.6)}
- const lamp=new T.MeshBasicMaterial({color:0xfff2c4})
- const glass=new T.MeshStandardMaterial({color:0xcfd8cf,roughness:.05,metalness:0,transparent:true,opacity:.14,depthWrite:false})
+ const lamp=new T.MeshBasicMaterial({color:0xfff2c4}),warmGlow=new T.MeshBasicMaterial({color:0xffd9a0})
+ const frame=solid(0x2b2b27,.5,{metalness:.5})
+ // Cam: kir lekeleri ve dikey akıntılar onu görünür yapar; çıplak bir saydam düzlem
+ // oyuncuya gidilebilir bir yer gibi görünüyordu.
+ const glass=new T.MeshStandardMaterial({map:canvasMap(256,256,(c,w,h)=>{
+  c.fillStyle='rgba(205,215,200,.13)';c.fillRect(0,0,w,h)
+  for(let i=0;i<40;i++){const x=rnd()*w,y=rnd()*h,r=8+rnd()*30,g=c.createRadialGradient(x,y,0,x,y,r)
+   g.addColorStop(0,'rgba(190,190,170,.22)');g.addColorStop(1,'rgba(190,190,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+  for(let i=0;i<26;i++){c.fillStyle='rgba(170,165,140,.16)';c.fillRect(rnd()*w,h*.55+rnd()*h*.2,1+rnd()*2,h)}
+ }),roughness:.12,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide})
 
- // Duvar: sabit eksen üzerinde from→to boyunca, açıklıkları bırakarak.
- function wall(m,axis,at,from,to,h,openings=[],t=.1,side=1){
-  const cut=openings.filter(o=>o.axis===axis&&Math.abs(o.at-at)<.2).map(o=>[o.c-o.w/2,o.c+o.w/2,o.top]).sort((a,b)=>a[0]-b[0])
-  let s=from
-  const seg=(a,b,y0,y1)=>{if(b-a<.001||y1-y0<.001)return
-   const [w0,w1]=side>0?[at,at+t]:[at-t,at]
-   axis==='x'?box(m,w0,w1,y0,y1,a,b):box(m,a,b,y0,y1,w0,w1)}
+ // Duvar: sabit eksen üzerinde from→to boyunca, açıklıkları bırakarak. lower: alt kuşak
+ // (lambri, ahşap kaplama) farklı malzemeyle.
+ function wall(m,axis,at,from,to,h,side,lower){
+  const cut=DOORS.filter(o=>o.axis===axis&&Math.abs(o.at-at)<.2).map(o=>[o.c-o.w/2,o.c+o.w/2,o.top]).sort((a,b)=>a[0]-b[0])
+  const piece=(mat,a,b,y0,y1)=>{if(b-a<.001||y1-y0<.001)return
+   const [w0,w1]=side>0?[at,at+.1]:[at-.1,at]
+   axis==='x'?box(mat,w0,w1,y0,y1,a,b):box(mat,a,b,y0,y1,w0,w1)}
+  const seg=(a,b,y0,y1)=>{
+   if(!lower){piece(m,a,b,y0,y1);return}
+   piece(lower.m,a,b,y0,Math.min(y1,lower.y));piece(m,a,b,Math.max(y0,lower.y),y1)
+  }
   const clamp=v=>Math.min(to,Math.max(from,v))
+  let s=from
   for(const [a,b,top] of cut){
    const a1=Math.max(s,clamp(a)),b1=clamp(b)
    if(b1<=a1)continue
@@ -80,119 +143,188 @@ export function house(scene){
   }
   seg(s,to,0,h)
  }
- // Her oda kendi duvarını iç yüzünün dışına örer; komşu iki odanın duvarı arka arkaya biner.
- function shell(key,wallMat,floorMat,ceilMat,{wallH,ceilY,skip=[]}={}){
-  const r=ROOMS[key],[x0,x1]=r.x,[z0,z1]=r.z,H=wallH??r.h
+ function shell(key,wallMat,floorMat,ceilMat,lower){
+  const r=ROOMS[key],[x0,x1]=r.x,[z0,z1]=r.z,H=r.h,skip=SKIP[key]??[]
   box(floorMat,x0,x1,-.13,0,z0,z1)
-  if(ceilMat)box(ceilMat,x0,x1,ceilY??r.h,(ceilY??r.h)+.08,z0,z1,.6)
-  if(!skip.includes('w'))wall(wallMat,'x',x0,z0,z1,H,DOORS,.1,-1)
-  if(!skip.includes('e'))wall(wallMat,'x',x1,z0,z1,H,DOORS,.1,1)
-  if(!skip.includes('n'))wall(wallMat,'z',z0,x0,x1,H,DOORS,.1,-1)
-  if(!skip.includes('s'))wall(wallMat,'z',z1,x0,x1,H,DOORS,.1,1)
+  if(ceilMat)box(ceilMat,x0,x1,H,H+.08,z0,z1)
+  if(!skip.includes('w'))wall(wallMat,'x',x0,z0,z1,H,-1,lower)
+  if(!skip.includes('e'))wall(wallMat,'x',x1,z0,z1,H,1,lower)
+  if(!skip.includes('n'))wall(wallMat,'z',z0,x0,x1,H,-1,lower)
+  if(!skip.includes('s'))wall(wallMat,'z',z1,x0,x1,H,1,lower)
+ }
+ // Asma tavan: 60 cm karolar; shift ızgarayı yarım karo kaydırır (B6, B2'nin kopyası).
+ function dropCeiling(x0,x1,z0,z1,y,shift=0){
+  const g=new T.BoxGeometry(x1-x0,.04,z1-z0),uv=g.attributes.uv
+  for(let i=0;i<24;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/.6+shift,uv.getY(i)*(z1-z0)/.6+shift)
+  add(g,tiles,(x0+x1)/2,y+.02,(z0+z1)/2)
+  box(plenum,x0-.1,x1+.1,y+.04,y+.1,z0-.1,z1+.1)
  }
 
- // B · Sarı salon. Asma tavan 2,65 m; duvarlar 3,7 m'ye kadar çıkar, aradaki karanlık
- // boşluk antrenin cam kapısının üst camlarından görünür. Batı duvarı geçilemeyen bir
- // camdır: kolonlar ve tavan ışıkları ardında sürer.
- const B=ROOMS.B
- shell('B',yellow,wet,null,{wallH:3.7,skip:['w']})
- box(plenum,B.x[0]-.1,B.x[1]+.1,3.7,3.78,B.z[0]-.1,B.z[1]+.1)
- // Üçüncü bölmede tavan ızgarası yarım karo kayar (ölçek hatası).
- for(let k=0;k<3;k++){
-  const z1=B.z[1]-k*BAY,z0=k===2?B.z[0]:z1-BAY,g=new T.BoxGeometry(B.x[1]-B.x[0],.04,z1-z0),uv=g.attributes.uv
-  for(let i=0;i<24;i++)uv.setXY(i,uv.getX(i)*(B.x[1]-B.x[0])/.6+(k===2?.5:0),uv.getY(i)*(z1-z0)/.6)
-  g.translate((B.x[0]+B.x[1])/2,B.h+.02,(z0+z1)/2);put(ceiling,g)
- }
- // Antre tavanı boşluğu: cam kapının üstündeki geçiş
- box(plenum,-1.1,1.1,3.45,3.7,-5.26,-5.16)
- const glassWall=new T.Mesh(new T.PlaneGeometry(B.z[1]-B.z[0],3.7).rotateY(Math.PI/2),glass)
- glassWall.position.set(B.x[0],1.85,(B.z[0]+B.z[1])/2);glassWall.renderOrder=2;scene.add(glassWall)
- // Kolonlar ve tavan panelleri; antre ile kolonların hizası cam kapıyı ortalamaz,
- // böylece kapının ardındaki ilk kolon kadrajı böler.
- const pillars=[]
- for(let x=-2.0-BAY*5;x<B.x[1];x+=BAY)for(const z of [B.z[1]-BAY,B.z[1]-2*BAY]){
-  if(x>B.x[0])pillars.push([x,z])
-  box(yellow,x-PILLAR/2,x+PILLAR/2,0,B.h,z-PILLAR/2,z+PILLAR/2,.5)
- }
- for(let x=-.48-BAY*5;x<B.x[1]-.4;x+=BAY)for(let z=-7.0;z>B.z[0]+.5;z-=1.8){
-  box(lamp,x-.3,x+.3,B.h-.01,B.h+.005,z-.6,z+.6)
- }
- // Camın ardındaki sonsuz salon: zemin ve tavan, geçilemez.
- box(wet,-22,B.x[0],-.13,0,B.z[0],B.z[1]);box(plenum,-22,B.x[0],B.h,B.h+.04,B.z[0],B.z[1])
- // Uzakta karanlık bir duvar; camın ardındaki salonun kuzey ve güney duvarları
- box(plenum,-22.1,-22,0,B.h,B.z[0],B.z[1])
- box(yellow,-22,B.x[0],0,B.h,B.z[0]-.1,B.z[0]);box(yellow,-22,B.x[0],0,B.h,B.z[1],B.z[1]+.1)
+ const obstacles=[],pillars=[]
+ const block=(m,x0,x1,y0,y1,z0,z1)=>{box(m,x0,x1,y0,y1,z0,z1);obstacles.push([x0,x1,z0,z1])}
+ const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
+  mark=solid(0xa0402c,.7),dark=solid(0x1d1c1a,.5),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
+ // Her kopyada aynı aile fotoğrafı; altı kişiden başka biri kesilip çıkarılmış.
+ const photos=[0,1,2,3,4,5].map(cut=>solid(0xffffff,.6,{map:canvasMap(256,180,(c,w,h)=>{
+  c.fillStyle='#b8a27a';c.fillRect(0,0,w,h);c.fillStyle='#8a7550';c.fillRect(0,h*.62,w,h)
+  for(let k=0;k<6;k++){
+   const x=28+k*40,y=k<2?60:k<4?72:92,s=k<2?1:k<4?.9:.7
+   c.fillStyle='#4c3d2a';c.beginPath();c.arc(x,y,13*s,0,7);c.fill();c.fillRect(x-17*s,y+12*s,34*s,70*s)
+   if(k===cut){c.fillStyle='#e9e2d0';c.beginPath();c.moveTo(x-22,y-18);c.lineTo(x+20,y-22);c.lineTo(x+22,h);c.lineTo(x-20,h);c.fill()}
+  }
+  c.strokeStyle='#e8dfc8';c.lineWidth=10;c.strokeRect(0,0,w,h)
+ },false)}))
 
- // C · Atölye, D · Revir, E · Sera, F · Pompa
+ // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
+ // döndürüldüğünde kapılarına göre aynı görünür.
+ function local(r){
+  const cx=(r.x[0]+r.x[1])/2,cz=(r.z[0]+r.z[1])/2,c=Math.round(Math.cos(r.rot)),s=Math.round(Math.sin(r.rot))
+  const at=(u,v)=>[cx+u*c+v*s,cz-u*s+v*c]
+  return {
+   at,
+   // Yerel kutu: köşeleri dönüştürüp dünya kutusuna çevirir (dönüşler 90°'nin katı).
+   box(m,u0,u1,y0,y1,v0,v1,solidFoot=true){
+    const [ax,az]=at(u0,v0),[bx,bz]=at(u1,v1)
+    const args=[m,Math.min(ax,bx),Math.max(ax,bx),y0,y1,Math.min(az,bz),Math.max(az,bz)]
+    solidFoot?block(...args):box(...args)
+   },
+   // Yerel kuzey (−v) duvarına asılan düz nesne; yüzü yerel +v yönüne bakar.
+   onNorth(m,u,y,w,h,off=.03){
+    const g=new T.PlaneGeometry(w,h).rotateY(r.rot),[x,z]=at(u,-HALF+off);add(g,m,x,y,z)
+   }
+  }
+ }
+
+ // Sarı hücreler
+ for(const [key,r] of Object.entries(ROOMS)){
+  if(!r.era)continue
+  const era=ERA[r.era],L=local(r),[x0,x1]=r.x,[z0,z1]=r.z
+  shell(key,era.wall,era.floor,era.ceil,era.lower)
+  if(era.tiles)dropCeiling(x0,x1,z0,z1,r.h,r.shift?.5:0)
+  // Dört kolon, 3,6 m aralık: her kopyada aynı.
+  for(const u of [-1.8,1.8])for(const v of [-1.8,1.8]){
+   const [x,z]=L.at(u,v);pillars.push([x,z])
+   box(era.wall,x-PILLAR/2,x+PILLAR/2,0,r.h,z-PILLAR/2,z+PILLAR/2,.5)
+  }
+  L.onNorth(frame,2.2,1.55,.7,.52,.02)
+  L.onNorth(photos[r.cut],2.2,1.55,.62,.44,.03)
+  const [lx,lz]=L.at(0,0)
+  if(era.tiles)for(const v of [-2.7,0,2.7])L.box(lamp,-.78,-.18,r.h-.01,r.h+.005,v-.6,v+.6,false)
+  if(era.pendant){add(new T.SphereGeometry(.2,16,12),warmGlow,lx,r.h-.55,lz);box(dark,lx-.01,lx+.01,r.h-.35,r.h,lz-.01,lz+.01)}
+  if(era.bulb){add(new T.SphereGeometry(.06,12,8),warmGlow,lx,r.h-.45,lz);box(dark,lx-.006,lx+.006,r.h-.39,r.h,lz-.006,lz+.006)}
+  // B1'in lambası kuzeye kaydırıldı: gölgesiz ışık antrenin döşemesine ulaşmasın.
+  const l=new T.PointLight(era.light[0],era.light[1],5.6,2);l.position.set(lx,r.h-.3,lz-(key==='B1'?1:0));scene.add(l)
+  // On yıla özgü eşyalar (yer tutucu). Yerel batı ve güney duvarları kapısızdır.
+  const cloth=solid(r.era===1970?0xb8642a:r.era===1990?0x51606e:0x6f5a3e,.95)
+  if(r.era===1990){
+   L.box(prop,-3.6,-3.05,0,.5,.5,2.1);L.box(dark,-3.5,-3.1,.5,.98,.9,1.7,false)
+   L.box(cloth,-1.2,1.2,0,.45,2.7,3.6);L.box(cloth,-1.2,1.2,.45,.85,3.35,3.6,false)
+  }
+  if(r.era===1970){
+   // Seranın camına dönük kanepe
+   L.box(cloth,1.95,2.8,0,.42,-1.2,1.2);L.box(cloth,1.95,2.15,.42,.82,-1.2,1.2,false)
+   const [tx,tz]=L.at(-1.0,.2);add(new T.CylinderGeometry(.45,.45,.4,20),prop,tx,.2,tz);obstacles.push([tx-.45,tx+.45,tz-.45,tz+.45])
+  }
+  if(r.era===1950){
+   L.box(prop,-3.6,-3.1,0,1.0,-1.0,.0);L.box(cloth,-2.9,-2.2,0,.9,.6,1.3)
+   // 1. bulmaca: kuzey duvarında birbirine benzeyen üç panel
+   for(const u of [-2.6,-1.4,-.2])L.onNorth(mark,u,1.0,.8,1.6)
+  }
+ }
+ // B1: durmuş saat, antrenin kapısından bakınca görünür.
+ add(new T.CylinderGeometry(.19,.19,.05,28).rotateX(Math.PI/2),solid(0xe9e2cc,.5),-1.45,2.0,ROOMS.B1.z[0]+.04)
+
+ // Camlar: ince çerçeve, 1,2 m'de bir dikme, alt süpürgelik. Seranın camı yalnız 2,65 m'ye
+ // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
+ for(const g of GLASS){
+  const len=g.to-g.from,mid=(g.from+g.to)/2,H=2.65
+  const pane=new T.Mesh(new T.PlaneGeometry(len,H-.1),glass);pane.renderOrder=2
+  if(g.axis==='x'){pane.rotation.y=Math.PI/2;pane.position.set(g.at,.1+(H-.1)/2,mid)}else pane.position.set(mid,.1+(H-.1)/2,g.at)
+  scene.add(pane)
+  const bar=(a,b,y0,y1,t=.025)=>g.axis==='x'?box(frame,g.at-t,g.at+t,y0,y1,a,b):box(frame,a,b,y0,y1,g.at-t,g.at+t)
+  const n=Math.round(len/1.2)
+  bar(g.from,g.to,0,.1,.05);bar(g.from,g.to,H-.05,H);bar(g.from,g.to,.95,1.0)
+  for(let k=0;k<=n;k++){const p=g.from+k*len/n;bar(p-.025,p+.025,0,H)}
+  if(g.upper)g.axis==='x'?box(tones.E,g.at-.1,g.at+.1,H,g.upper,g.from,g.to):box(tones.E,g.from,g.to,H,g.upper,g.at-.1,g.at+.1)
+  if(g.beyond){
+   // Camın ardında süren salon: geçilemez; yalnızca kolonlar, tavan ışıkları ve karanlık.
+   const era=ERA[2010],D=22,a0=g.from-7.4,a1=g.to+7.4,far=g.at+g.beyond*D
+   const R=(u0,u1,y0,y1,w0,w1,m)=>g.axis==='x'?box(m,Math.min(w0,w1),Math.max(w0,w1),y0,y1,u0,u1):box(m,u0,u1,y0,y1,Math.min(w0,w1),Math.max(w0,w1))
+   R(a0,a1,-.13,0,g.at,far,era.floor);R(a0,a1,H,H+.04,g.at,far,tiles);R(a0,a1,0,H,far,far+g.beyond*.1,plenum)
+   R(a0-.1,a0,0,H,g.at,far,era.wall);R(a1,a1+.1,0,H,g.at,far,era.wall)
+   for(let d=1.8;d<D;d+=3.6)for(let u=mid-9;u<a1;u+=3.6){
+    const w=g.at+g.beyond*(d+.25),wl=g.at+g.beyond*(d+2.05)
+    if(u>a0+.3&&u<a1-.3)R(u-.3,u+.3,0,H,w-.3,w+.3,era.wall)
+    if(u+2.1<a1)R(u+1.5,u+2.1,H-.01,H+.005,wl-.6,wl+.6,lamp)
+   }
+  }
+ }
+
+ // İşlevli odalar
  shell('C',tones.C,floors.C,tones.C)
  shell('D',tones.D,floors.D,tones.D)
  shell('E',tones.E,floors.E,null)
  shell('F',tones.F,floors.F,tones.F)
- // Seranın cam çatısı ve dikmeleri
  const E=ROOMS.E
  const roof=new T.Mesh(new T.PlaneGeometry(E.x[1]-E.x[0],E.z[1]-E.z[0]).rotateX(Math.PI/2),glass)
- roof.position.set((E.x[0]+E.x[1])/2,E.h,(E.z[0]+E.z[1])/2);roof.renderOrder=2;scene.add(roof)
- const mullion=solid(0x2b2f28,.6,{metalness:.4})
- for(let x=E.x[0];x<=E.x[1]+.01;x+=1.35)box(mullion,x-.03,x+.03,E.h,E.h+.06,E.z[0],E.z[1])
- // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır. A–D geçidi antrenin
- // doğu duvarında; antre duvarı room.js'te açıklıkla kuruldu.
- const sill={'A-B':wet,'A-D':floors.D,'B-C':floors.C,'D-C':floors.C,'C-F':floors.F,'E-F':floors.F,'B-E':wet}
- for(const d of DOORS){
-  const [a,b]=[d.c-d.w/2,d.c+d.w/2],r=d.id==='A-B'?[-5.27,-5.09]:d.id==='A-D'?[3.8,4.1]:[d.at-.11,d.at+.11]
-  d.axis==='x'?box(sill[d.id],r[0],r[1],-.13,.004,a,b):box(sill[d.id],a,b,-.13,.004,r[0],r[1])
- }
+ roof.position.set(0,E.h,(E.z[0]+E.z[1])/2);roof.renderOrder=2;scene.add(roof)
+ for(let x=E.x[0];x<=E.x[1]+.01;x+=1.2)box(frame,x-.03,x+.03,E.h,E.h+.06,E.z[0],E.z[1])
 
- // Yer tutucular (bulmaca ve saklanma nesneleri). Renkler yalnızca okunurluk için.
- const prop=solid(0x8a6a44,.8),metal=solid(0x5c6266,.45,{metalness:.6}),root=solid(0x3b2a1a,.95),
-  mark=solid(0xa0402c,.7),pipe=new T.MeshStandardMaterial({color:0x9fc8c8,roughness:.1,transparent:true,opacity:.35})
- const obstacles=[]
- const block=(m,x0,x1,y0,y1,z0,z1,solidFoot=true)=>{box(m,x0,x1,y0,y1,z0,z1);if(solidFoot)obstacles.push([x0,x1,z0,z1])}
- // B: üç benzer duvar paneli (1. bulmaca) ve saat
- for(const x of [-3.0,-1.8,-.6])box(mark,x-.4,x+.4,.12,1.9,B.z[0],B.z[0]+.04)
- box(prop,5.6,6.2,1.9,2.4,B.z[1]-.04,B.z[1])
- // C: tezgâh ve makas kutusu, üç düğme, besleme çarkı
- block(prop,10.0,12.4,0,.9,-7.0,-6.2);box(mark,10.9,11.5,.9,1.15,-6.8,-6.4)
- for(const z of [-9.9,-9.6,-9.3])box(mark,13.96,14.0,1.2,1.32,z-.06,z+.06)
- add(new T.TorusGeometry(.22,.035,8,24).rotateY(Math.PI/2),metal,13.9,1.4,-11.2)
+ // C: doğu duvarı boyunca tezgâh, makas kutusu, üç düğme, besleme çarkı
+ block(prop,10.05,11.0,0,.9,-10.4,-7.4);box(mark,10.2,10.7,.9,1.12,-9.2,-8.6)
+ for(const z of [-9.9,-9.6,-9.3])box(mark,10.96,11.0,1.2,1.32,z-.06,z+.06)
+ add(new T.TorusGeometry(.22,.035,8,24).rotateY(Math.PI/2),metal,10.9,1.4,-11.5)
  // D: saklanma dolabı ve iğnenin durduğu masa
- block(prop,8.8,10.0,0,2.1,-1.0,.0);block(prop,5.0,6.2,0,.8,-4.6,-3.9)
- box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
- // E: etrafı dolaşılabilen tezgâh, zehirli ana kök, üç saksı
- block(prop,1.6,4.4,0,.9,-20.6,-19.6)
- const rootGeo=new T.CylinderGeometry(.35,.6,4.2,10);rootGeo.translate(-1.6,2.1,-22.2);put(root,rootGeo)
- obstacles.push([-2.2,-1.0,-22.8,-21.6])
- for(const [i,x] of [4.4,5.2,6.0].entries()){
-  const pot=new T.CylinderGeometry(.18,.13,.32+i*.02,12);pot.translate(x,.17,-23.6);put(prop,pot)
- }
- // F: pompa, depo, cam boru, tahliye vanası, katilin servis kapısı (dışarıdan)
- const pump=new T.CylinderGeometry(.5,.5,1.2,16);pump.translate(9.0,.6,-17.0);put(metal,pump)
- obstacles.push([8.5,9.5,-17.5,-16.5])
- const tank=new T.CylinderGeometry(.9,.9,2.4,20);tank.translate(12.6,1.2,-14.2);put(metal,tank)
- obstacles.push([11.7,13.5,-15.1,-13.3])
- const tube=new T.CylinderGeometry(.06,.06,4.8,10).rotateX(Math.PI/2);tube.translate(13.85,1.8,-16.2);put(pipe,tube)
- add(new T.TorusGeometry(.16,.03,8,24),metal,9.0,1.5,-19.95)
- box(solid(0x241a12,.7),13.98,14.02,0,2.1,-18.6,-17.6)
+ block(prop,8.8,10.0,0,2.1,-1.0,.0);block(prop,5.0,6.2,0,.8,-4.6,-3.9);box(mark,5.5,5.7,.8,.84,-4.3,-4.2)
+ // E: etrafı dolaşılabilen tezgâh, zehirli ana kök, kuzey camının önünde üç saksı
+ block(prop,-.4,2.4,0,.9,-16.8,-15.8)
+ add(new T.CylinderGeometry(.35,.6,4.2,10),root,-2.0,2.1,-18.6);obstacles.push([-2.6,-1.4,-19.2,-18.0])
+ for(const [i,x] of [1.2,2.0,2.8].entries())add(new T.CylinderGeometry(.18,.13,.32+i*.02,12),prop,x,.17,-19.45)
+ // F: pompa, depo, cam boru, tahliye vanası, katilin servis kapısı (doğu dış duvarı)
+ add(new T.CylinderGeometry(.5,.5,1.2,16),metal,5.8,.6,-17.4);obstacles.push([5.3,6.3,-17.9,-16.9])
+ add(new T.CylinderGeometry(.9,.9,2.4,20),metal,9.6,1.2,-14.2);obstacles.push([8.7,10.5,-15.1,-13.3])
+ add(new T.CylinderGeometry(.06,.06,4.6,10).rotateX(Math.PI/2),pipe,10.85,2.4,-16.3)
+ add(new T.TorusGeometry(.16,.03,8,24),metal,9.2,1.5,-19.82)
+ box(solid(0x241a12,.7),10.98,11.02,0,2.1,-17.6,-16.6)
 
- function add(g,m,x,y,z){g.translate(x,y,z);put(m,g)}
+ // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
+ const floorOf=k=>ROOMS[k].era?ERA[ROOMS[k].era].floor:floors[k]
+ for(const d of DOORS){
+  const [a,b]=[d.c-d.w/2,d.c+d.w/2],k=d.id.split('-')[1]
+  const r=d.id==='A-B1'?[-5.27,-5.09]:d.id==='A-D'?[3.8,4.1]:[d.at-.11,d.at+.11]
+  d.axis==='x'?box(floorOf(k),r[0],r[1],-.13,.004,a,b):box(floorOf(k),a,b,-.13,.004,r[0],r[1])
+ }
+
+ // Sarmaşık perdesi (E–B1): çapraz lifli örgü, iki boğum. Kesme mekaniği gelene kadar G ile gizlenir.
+ const weave=canvasMap(256,288,(c,w,h)=>{
+  c.lineCap='round'
+  for(let i=0;i<34;i++){const x=rnd()*w*1.4-w*.2,d=(rnd()<.5?1:-1)*(60+rnd()*120)
+   c.strokeStyle=rnd()<.6?'#3f4a22':'#5a4a2a';c.lineWidth=3+rnd()*6
+   c.beginPath();c.moveTo(x,-10);c.bezierCurveTo(x+d*.3,h*.3,x+d*.7,h*.6,x+d,h+10);c.stroke()}
+  for(let i=0;i<260;i++){const x=rnd()*w,y=rnd()*h;c.fillStyle=['#2f4a1f','#3d5c26','#4f6e2c'][i%3]
+   c.beginPath();c.ellipse(x,y,5+rnd()*6,3+rnd()*3,rnd()*3,0,7);c.fill()}
+  for(const y of [h*.35,h*.68]){c.fillStyle='#4a3a22';c.beginPath();c.ellipse(w*.5,y,22,13,0,0,7);c.fill()}
+ },false)
+ const vineMat=solid(0xffffff,.85,{map:weave,alphaTest:.5,side:T.DoubleSide})
+ const curtain=new T.Group()
+ for(const [z,flip] of [[z1+.06,1],[z1-.06,-1]]){
+  const m=new T.Mesh(new T.PlaneGeometry(2.0,2.25),vineMat);m.scale.x=flip;m.position.set(0,1.12,z);m.castShadow=true;curtain.add(m)
+ }
+ scene.add(curtain)
+
  for(const [m,gs] of groups){
   const mesh=new T.Mesh(mergeGeometries(gs),m)
-  // Asma tavan ve sera çatısı pencere ışığını kesmesin: ışık tavandaki panelden geliyor.
-  mesh.castShadow=m!==ceiling&&m!==lamp&&m!==plenum&&!m.transparent;mesh.receiveShadow=true
+  mesh.castShadow=m!==tiles&&m!==lamp&&m!==plenum&&m!==warmGlow&&!m.transparent;mesh.receiveShadow=true
   scene.add(mesh)
  }
-
- // Işıklar: sarı salonda tavan floresanları, diğer odalarda tek bir loş lamba. Mesafe
- // sınırları duvardan komşu odaya ışık sızmasın diye kısa tutuldu.
- for(const [x,z] of [[1.6,-12.0],[5.2,-12.0],[1.6,-14.6],[5.2,-9.6]]){
-  const l=new T.PointLight(0xfff0c0,5,5,2);l.position.set(x,B.h-.15,z);scene.add(l)
- }
- for(const [k,col,p] of [['C',0xcfe0ff,2.2],['D',0xe9f5ea,1.1],['E',0x9fc4b0,2.6],['F',0xffd9a8,2.2]]){
-  const r=ROOMS[k],l=new T.PointLight(col,p,4.6,2)
+ // İşlevli odalarda tek bir loş lamba. Gölgesizler: mesafe sınırı kısa tutuldu.
+ for(const [k,colr,p] of [['C',0xcfe0ff,2.2],['D',0xe9f5ea,1.1],['E',0x9fc4b0,2.6],['F',0xffd9a8,2.2]]){
+  const r=ROOMS[k],l=new T.PointLight(colr,p,4.6,2)
   // D antrenin hemen yanında: lamba doğu yarısında durur, ışığı duvardan antreye sızmaz.
   l.position.set(k==='D'?8.2:(r.x[0]+r.x[1])/2,r.h-.4,(r.z[0]+r.z[1])/2);scene.add(l)
  }
 
- // Oda etiketleri: kaba yerleşimde öğrenciler hangi odada olduklarını okusun (L tuşu).
+ // Oda etiketleri: kaba yerleşimde hangi odada olunduğu okunsun (L tuşu).
  const labels=new T.Group()
  for(const [k,r] of Object.entries(ROOMS)){
   if(k==='A')continue
@@ -202,7 +334,7 @@ export function house(scene){
  }
  scene.add(labels)
 
- return {labels,pillars,obstacles}
+ return {labels,pillars,obstacles,curtain}
 }
 
 // Yürünebilir alan: oda dikdörtgenleri (oyuncu yarıçapı kadar içeride), açık geçitler
