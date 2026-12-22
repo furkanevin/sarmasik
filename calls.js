@@ -32,10 +32,12 @@ export function telephone({note,sfx}){
   caption.hidden=false;caption.textContent=speaker+'  ·  '+text
   note('Telefon · '+speaker+' — '+text)
   left=Math.max(2.6,text.length*.061+1)
-  const url=voices['./voices/'+conversation+'-'+index+'.mp3']
+  const key=conversation==='donus'&&index===2?'ev-1':conversation+'-'+index
+  const url=voices['./voices/'+key+'.mp3']
   clip=null
   if(url){
    const voice=clip=new Audio(url)
+   voice.volume=.85
    voice.play().catch(()=>{if(clip===voice)clip=null})
   }else if(speaker==='Ahize')sfx('line')
  }

@@ -99,10 +99,16 @@ try{
     const hit=shot([x,z,u,y,v])
     hits[id]=[hit,walk.inside(x,z)]
     if(id!=='ikiz'){
+     // Bu test 30 saniyeyi eşzamanlı geçiriyor. Gerçek oynatma tests/audio.mjs içinde.
+     const AudioClass=window.Audio
+     if(id==='telefon'||id==='ahize'){
+      window.Audio=class {ended=true;async play(){} pause(){}}
+     }
      act.use()
      if(id==='telefon'||id==='ahize'){
       if(!extras.calls.active)throw Error(id)
       for(let j=0;j<600;j++)extras.update(.05,x,z)
+      window.Audio=AudioClass
       if(extras.calls.active)throw Error('Telefon kapanmadı')
      }
     }

@@ -178,7 +178,7 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   saved=home;active=true;elapsed=pulse=0
   root.position.set(0,0,zAt(-2));threat.value.copy(root.position)
   move({x:0,z:origin,yaw:0,pitch:0})
-  sfx('wire');say('İğne takıldı. Cam kapıyı bul.',2600)
+  sfx('needle');say('İğne takıldı. Cam kapıyı bul.',2600)
  }
  function leave(ok){
   if(!active)return
