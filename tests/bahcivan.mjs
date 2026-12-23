@@ -543,7 +543,7 @@ async function journey(){
    if(!G.glassDoor.open)G.glassDoor.toggle();G.doors['F-E'].set(true);G.at(2.8,-15,0)})
   await g.run(1);await g.js(player)
   const r=await g.js(async()=>{
-   const S=G.puzzle.state,res={time:0,hits:0,dead:false,log:[],done:false},press=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),lift=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}))
+   const S=G.puzzle.state,res={time:0,hits:0,downs:0,dead:false,log:[],done:false},press=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),lift=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}))
    const mark=n=>res.log.push(res.time.toFixed(0)+n)
    window.__draw=false;window.__dt=1/30;bot.reset(null)
    // Üst kattaki sahne kendi sınamasında (ust-kat.mjs); burada yakalanan oyuncu sahanlıkta uyanır.
@@ -552,10 +552,10 @@ async function journey(){
    // Sıradaki iş: nerede durulur, nereye bakılır, E ne kadar tutulur.
    const root=[1.11,-17.26],codes='DDDSDDDDSAAASAAA'.split('').map(c=>'Key'+c).concat('Space');let code=0,hold=0,hurt=0,down=false,last='',was=''
    const job=()=>!S.root?{n:'kök',at:root,look:[2.2,.84,-18.7],hold:2.3}:!S.unlocked?{n:'kilit',at:root,look:[2.2,.62,-18.7]}:!S.key?{n:'anahtar',at:root,look:[2.2,.62,-18.7]}:!S.turned?{n:'antre',at:[1.2,3.45],look:[1.32,1.45,4.9]}:{n:'çıkış',at:[.35,3.5],look:[.35,1.45,4.95]}
-   for(let f=0;f<30*600&&!G.pos.ended;f++){
+   for(let f=0;f<30*900&&!G.pos.ended;f++){
     res.time+=1/30;const j=job(),d=B.durum;if(j.n!==last){last=j.n;mark('·'+j.n);if(hold)lift('KeyE');hold=0}
     if(d.state!==was&&['giris','kovalama','arama','cekilme'].includes(d.state))mark(d.state);was=d.state
-    if(d.hurt>hurt)res.hits++;hurt=d.hurt;if(oyun.wound.down&&!down){if(res.hits>1)res.dead=true;mark('DARBE')}
+    if(d.hurt>hurt)res.hits++;hurt=d.hurt;if(oyun.wound.down&&!down){if(res.downs++)res.dead=true;mark(res.dead?'ÖLDÜ':'DARBE')}
     if(down&&!oyun.wound.down)bot.reset(null);down=oyun.wound.down
     if(f%240===0)await new Promise(r=>setTimeout(r))
     if(down){__loop();continue}
