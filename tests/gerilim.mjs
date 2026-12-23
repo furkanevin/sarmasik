@@ -1,5 +1,5 @@
 // Gerilim sürümünün sınaması: node tests/gerilim.mjs [bölüm süzgeci]
-// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, olaylar-1, olaylar-2, yonetmen
+// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, haber, olaylar-1, olaylar-2, yonetmen
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
 let tempoLog=null
@@ -177,6 +177,32 @@ const PARTS={
    await g.key('KeyD');await g.run(.3);assert.ok((await read()).open,'Halka çevrilince günlük açık kalır');await g.shot('gunluk-kilit')
    await g.key('KeyE');assert.equal((await read()).open,false);assert.ok(await g.js(()=>G.puzzle.lock.active));await g.key('KeyE');assert.equal(await g.js(()=>G.puzzle.lock.active),false)
    assert.deepEqual(g.errors,[]);console.log('günlük tamam')
+  }finally{await g.close()}
+ },
+ // Radyodaki haber ve haberdeki çocuğun oyuncağı
+ async haber(){
+  const g=await open({hash:'#isikli'}),{aim,use,reach}=tools(g)
+  try{
+   await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false;G.at(-9,-22.4,2)});await g.run(.5)
+   const lines=async(sec,stop)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await g.js(()=>G.hint);if(h&&h!==seen.at(-1))seen.push(h);if(stop?.(seen)||!await g.js(()=>G.events.active))break}return seen}
+   await g.js(()=>G.events.fire('radyo'));let seen=await lines(60)
+   assert.equal(seen.length,7,'Haber eksik: '+seen.join(' | '));assert.match(seen[0],/şehir radyosu/);assert.match(seen[4],/bahçıvanı/);assert.equal(seen[6],'Radyo: “Bir çocuk o gece evde değildi.”')
+   // Yan odada sürer; uzaklaşınca ve düğmeye dokununca kesilir.
+   await g.js(()=>G.events.fire('radyo'));await lines(20,s=>s.length===2);await g.js(()=>G.at(-2,-23.7));await g.run(.5);assert.equal(await g.js(()=>G.events.active),'radyo','Yan odada haber kesildi');await g.js(()=>G.at(0,-9));await g.run(.5);assert.equal(await g.js(()=>G.events.active),null,'Uzakta haber sürüyor')
+   await g.js(()=>G.at(-9,-22.4,2));await g.run(7);await g.js(()=>G.events.fire('radyo'));await lines(20,s=>s.length===2)
+   await use([-7.07,-25.4,-7.07,1.15,-26.77],'Frekansı ayarla');await g.run(.3);assert.equal(await g.js(()=>G.events.active),null,'Düğme haberi kesmedi')
+   // At: alınır, hatırlanır, altı çevrilince çizim tanınır, yerine döner.
+   const [x,y,z]=await g.js(()=>oyun.toy.horse.position.toArray()),toy=()=>g.js(()=>[oyun.toy.out,oyun.toy.known,oyun.toy.read,G.held.holding])
+   await g.run(6)
+   // Yürünebilen her yakın noktadan alınabilmeli.
+   const spots=[[-1,-.5],[-1.1,-.2],[-1.1,.1]].map(([a,b])=>[x+a,z+b]);assert.ok((await reach(spots)).every(Boolean),'Oyuncağa varılmıyor')
+   for(const [a,b] of spots)assert.equal(await aim(a,b,x,y,z),'Oyuncağı al')
+   await use([...spots[0],x,y,z],'Oyuncağı al');await g.run(1.6);assert.equal(await g.js(()=>G.hint),'Bunu… bir yerden hatırlıyorum.');assert.ok(await g.js(()=>G.sound.heard.includes('olay-oyuncak')))
+   await g.js(()=>G.pause());await g.run(6);assert.deepEqual(await toy(),[true,false,false,true],'Duraklatılınca söz ilerledi');await g.js(()=>G.start())
+   await g.run(4.4);assert.match(await g.js(()=>G.hint),/tekeri yok/);await g.run(4.4);await g.js(()=>G.held.rotate(0,-300));await g.run(.4,{draw:true})
+   assert.match(await g.js(()=>G.hint),/kendimi/);await g.shot('oyuncak-alti');await g.key('KeyE');await g.run(1)
+   assert.deepEqual(await toy(),[false,true,true,false]);const home=await g.js(()=>oyun.toy.horse.position.toArray());assert.ok(near(home[0],x)&&near(home[1],y)&&near(home[2],z),'At yerine dönmedi')
+   assert.deepEqual(g.errors,[]);console.log('haber ve oyuncak tamam')
   }finally{await g.close()}
  },
  'olaylar-1':()=>events(['ust-adim','mirilti','siluet','monitor','cam-kosu','cam-yakin','kaset-son','radyo','cam-tik','saatler','kapi-carpma','borular','karyola']),

@@ -12,6 +12,16 @@ import {beats} from './sound.js'
 const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
 const lerp=T.MathUtils.lerp
 const GAP={kucuk:11,buyuk:25}
+// Radyodaki haber: [kayıttaki saniyesi, altyazı]. Kayıt voices/olay-radyo.mp3.
+const NEWS=[
+ [0.9,'Burası şehir radyosu. Yirmi üç Ağustos bin dokuz yüz elli yedi. Haberleri veriyoruz.'],
+ [7.2,'Şehir dışındaki bir evde birlikte yaşayan altı kişiden on iki gündür haber alınamıyor.'],
+ [12.7,'Aile en son on bir Ağustos Pazar akşamı, bahçelerinde yeni kurulan serada fotoğraf çektirirken görüldü.'],
+ [19.4,'Ertesi sabah eve girenler sofrayı kurulu, çayları dokunulmamış buldu. Kapılar içeriden kilitliydi.'],
+ [26.1,'Evin bahçıvanı, o gece hiçbir ses duymadığını söyledi.'],
+ [29.6,'Çevrede yapılan aramalardan sonuç çıkmadı. Aile hâlâ aranıyor.'],
+ [34.9,'Bir çocuk o gece evde değildi.']
+]
 const mid=id=>[(ROOMS[id].x[0]+ROOMS[id].x[1])/2,(ROOMS[id].z[0]+ROOMS[id].z[1])/2]
 const within=(id,x,z,pad=0)=>x>ROOMS[id].x[0]-pad&&x<ROOMS[id].x[1]+pad&&z>ROOMS[id].z[0]-pad&&z<ROOMS[id].z[1]+pad
 
@@ -154,12 +164,22 @@ export function director(g){
    }finally{for(const w of who)ghost(w).hide();face.intensity=0;torch.sag(0);power.fade(id,1,1.6)}
   }},
 
-  // B4: eski radyo kendi kendine istasyon arar.
+  // B4: eski radyo kendi kendine istasyon arar, 1957'nin haberine takılır. Yan odalara geçene
+  // arkadan seslenmeyi sürdürür; uzaklaşınca ya da düğmesine dokununca kesilir. Çocuk, bavulların üstündeki atın sahibidir (toy-horse.js).
   'radyo':{room:'B4',big:false,when:()=>P.time>6&&far(-7.07,-26.77)>2&&!extras.tuned,*run(){
-   const at=[-7.07,1.15,-26.6]
-   sound.duck(10,.2);sound.at('radyo-ara',at,{volume:.7,near:1.8});yield 3.1
-   sound.voice('olay-radyo',{pos:at,volume:.75,near:1.9});say('Radyo: “Ağustos bin dokuz yüz elli yedi. Aile hâlâ aranıyor.”',5600);yield 6.2
-   sound.at('button',at,{volume:.5})
+   const at=[-7.07,1.15,-26.6],gone=()=>!['B3','B4','B5'].includes(P.room)||far(-7.07,-26.6)>12.5||extras.tuned
+   let v=null,inside=true
+   try{
+    sound.duck(NEWS.at(-1)[0]+8,.2);sound.at('radyo-ara',at,{volume:.7,near:1.8});yield 3.1
+    v=sound.voice('olay-radyo',{pos:at,volume:.75,near:1.9})
+    let t=0,k=0
+    yield ()=>{
+     t+=dt
+     if(inside!==(P.room==='B4')){inside=!inside;v?.volume(inside?.75:1.25)}
+     if(k<NEWS.length&&t>=NEWS[k][0]){const [from,text]=NEWS[k++];say('Radyo: “'+text+'”',Math.min(6500,((NEWS[k]?.[0]??from+5)-from)*1000))}
+     return gone()||t>NEWS.at(-1)[0]+4.2
+    }
+   }finally{v?.stop();sound.at('button',at,{volume:.5})}
   }},
   // B4: pencereye üç tık. Bakınca camda bir baş, ağır ağır çöker.
   'cam-tik':{room:'B4',big:true,when:()=>P.time>10&&far(-10.9,-23.66)>1.4&&facing(-10.9,-23.66)<.5,*run(){

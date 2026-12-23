@@ -27,6 +27,7 @@ import {carpet} from './gardener-nav.js'
 import {hiding} from './hiding.js'
 import {wounds} from './wound.js'
 import {captivity} from './captive.js'
+import {toyHorse} from './toy-horse.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -357,6 +358,9 @@ const stage={P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,pu
 const wound=wounds({torch})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
+// Haberdeki çocuğun oyuncağı, B4'teki bavulların üstünde.
+const toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,env:layout.salon.kit.patina.envMap,yaw:1.02,
+ at:[(ROOMS.B4.x[0]+ROOMS.B4.x[1])/2+2.05,.676,(ROOMS.B4.z[0]+ROOMS.B4.z[1])/2+3.1]})
 // Evin sahibi ve ondan kaçmanın yolları.
 const hide=hiding({scene,act,torch})
 // Yaralıyken yakalanmak: ekran kararmıştır, düğme oyunu baştan başlatır.
@@ -379,7 +383,7 @@ function welcome(){
  torch.toggle(true);click()
  say('Elektrik kesik.  F · Fener',4200)
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive,toy}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

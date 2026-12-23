@@ -686,17 +686,36 @@
       "seconds": 7
     },
     "olay-radyo": {
-      "prompt": "[formal, measured, vintage Turkish radio newsreader] Ağustos bin dokuz yüz elli yedi. Aile hâlâ aranıyor.",
+      "prompt": "[formal, measured, vintage Turkish radio newsreader, precise diction, neutral and unhurried] Burası şehir radyosu. Yirmi üç Ağustos bin dokuz yüz elli yedi. Haberleri veriyoruz.\n\nŞehir dışındaki bir evde birlikte yaşayan altı kişiden on iki gündür haber alınamıyor.\n\nAile en son on bir Ağustos Pazar akşamı, bahçelerinde yeni kurulan serada fotoğraf çektirirken görüldü.\n\nErtesi sabah eve girenler sofrayı kurulu, çayları dokunulmamış buldu. Kapılar içeriden kilitliydi.\n\nEvin bahçıvanı, o gece hiçbir ses duymadığını söyledi.\n\nÇevrede yapılan aramalardan sonuç çıkmadı. Aile hâlâ aranıyor.\n\n[pause] [same even, matter of fact tone] Bir çocuk o gece evde değildi.",
       "voice_id": "MuOq11XzQTthwLhmGZ2V",
-      "node": "y22rAQFZUuMmB7sYnQnd",
+      "node": "csPDZIeoLvGaWAUC969c",
       "sessions": [
-        "t1ZrVzjqeeXihIlS24iW"
+        "tjZvcKJUZ8yU8ZYjeVfE",
+        "Y6aTTu7uMOC4VFg5yYcs",
+        "WlWLqsQtNnAGJ6WTlOR0",
+        "BrpgFiK1V63t6wRgNq1J"
       ],
       "takes": [
-        0
+        1
       ],
       "review": "dinlendi",
-      "seconds": 6
+      "seconds": 38.6,
+      "lead": 0.9
+    },
+    "olay-oyuncak": {
+      "prompt": "[tired, low voice, murmuring softly to himself, quietly surprised] Bunu… bir yerden hatırlıyorum.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "U8XhhfctJeEDcesyA0Lu",
+      "sessions": [
+        "qAGch5uH81TABttFOaAG",
+        "6CCJIQHiqnJquvOwbJqp",
+        "6gtQqtJtcXun0Zp3nAEZ"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "seconds": 3.7
     },
     "salter": {
       "prompt": "Heavy mains breaker lever pushed up once with a solid metallic clack. Close dry isolated foley.",

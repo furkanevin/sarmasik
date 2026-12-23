@@ -19,7 +19,7 @@ Tek bir dosyayı mevcut ham kayıtlardan hazırlamak için örneğin `python voi
 
 `source: elle` yazan kayıtlar (telefon görüşmeleri, bahçıvan, ruhlar, fener ve kovalama müziği) master.py ile yeniden yazılmaz: ham kayıtları dinlenerek tek tek kesilip katmanlandı. Yalnız sabit kazanç ve kısa geçiş kullanıldı, çünkü sert sıkıştırma eski fener sesini yapay yapıyordu. Yenilemek için `flow.json` içindeki oturumlardan ham kaydı indirin.
 
-Kaset 9 için `kaset-9-0.mp3` yanında `layers` dizisindeki üç adın da `-0.mp3` ham kaydı gerekir. Olay radyosunda parazit kaynağı `radyo-ara-0.mp3` dosyasıdır. Kesim aralıkları ve perde ayarları seçili kayıtlara özeldir.
+Kaset 9 için `kaset-9-0.mp3` yanında `layers` dizisindeki üç adın da `-0.mp3` ham kaydı gerekir. Olay radyosunda parazit kaynağı `fx/radyo-ara.mp3` dosyasıdır; `lead` haberden önceki parazit süresidir. Haber yenilenirse `events.js` içindeki `NEWS` saniyeleri de yeni kayda göre yazılır. Kesim aralıkları ve perde ayarları seçili kayıtlara özeldir.
 
 1. Seçilen ham dosyaları proje kökünde `tmp/raw/<ad>-<sıra>.mp3` biçiminde saklayın. `raw` alanı varsa ad olarak bu değeri kullanın. Örneğin ilk repliğin ilk denemesi `tmp/raw/ev-1-0.mp3`. Kapı gıcırtısı ve olay radyosu eski vana ve radyo kayıtlarını kullanır. Kök çığlığının alt katmanı için `fx/boru-inleme.mp3` gerekir. Bu klasör Git dışında kalır.
 2. Python, NumPy ve FFmpeg kurulu ortamda proje kökünden `python voices/master.py` çalıştırın. Farklı kayıt seçerseniz master.py içindeki kırpma aralıklarını ve ahize işaretini kontrol edin.

@@ -116,7 +116,7 @@ def humming(x):
 def speech(key,meta):
     def take(name):
         filt='highpass=f=120,lowpass=f=6500' if name.startswith('kaset') else 'highpass=f=85'
-        x=decode(root/f'tmp/raw/{name}-0.mp3',filt)
+        x=decode(root/f"tmp/raw/{name}-{meta['takes'][0] if name==key else 0}.mp3",filt)
         # Use the final aligned word and the six aligned counting groups.
         if name in ('olay-yedi','olay-say'):
             x=x[sample(1.2):]
@@ -133,12 +133,28 @@ def speech(key,meta):
     if key.startswith('kaset'):
         return np.tanh(.33*x/rms(x))
     if key=='olay-radyo':
-        noise=decode(root/'tmp/raw/radyo-ara-0.mp3','highpass=f=380,lowpass=f=3800')
-        noise=np.tile(noise/rms(noise),3)[:6*rate]
-        x=decode(root/'tmp/raw/olay-radyo-0.mp3','highpass=f=310,lowpass=f=3500,acompressor=threshold=0.07:ratio=4')
+        # Uzun haber: istasyon arama paraziti kısa parçalar hâlinde karışık sırayla döşenir,
+        # böylece üç saniyelik kayıt altta tekrar ediyormuş gibi duyulmaz.
+        n=sample(meta['seconds'])
+        source=decode(root/'fx/radyo-ara.mp3','highpass=f=380,lowpass=f=3800')
+        source/=rms(source)
+        rng,grain=np.random.default_rng(1957),sample(1.2)
+        noise=np.zeros(n+grain)
+        for at in range(0,n,grain//2):
+            a=rng.integers(0,len(source)-grain)
+            part=source[a:a+grain]
+            noise[at:at+grain]+=(part[::-1] if rng.random()<.5 else part)*np.hanning(grain)
+        noise=noise[:n]/rms(noise[:n])
+        noise[:grain//2]+=source[:grain//2]*np.linspace(1,0,grain//2)
+        x=decode(root/f"tmp/raw/olay-radyo-{meta['takes'][0]}.mp3",'highpass=f=310,lowpass=f=3500,acompressor=threshold=0.07:ratio=4')
         x=trim(x)
-        start=sample(.42)
-        noise[start:start+len(x)]*=.1
+        x=x[:len(x)-max(0,onset(x[::-1],.005)-2600)]
+        start=sample(meta['lead'])
+        assert start+len(x)<n,'seconds kısa'
+        # Ses gelince parazit çekilir, haber bitince geri döner.
+        t=np.arange(n)
+        under=np.clip((t-start)/sample(.35),0,1)*np.clip((start+len(x)+sample(.35)-t)/sample(.35),0,1)
+        noise*=1-.9*under
         noise[start:start+len(x)]+=fade(x)/rms(x)*1.9
         return noise
     return x
