@@ -15,6 +15,8 @@ import {houseExtras} from './extras.js'
 import {handModel} from './held-torch.js'
 import {echoHall} from './echo.js'
 import {createBasibos} from './basibos.js'
+import {loft as buildLoft,FLOOR} from './loft.js'
+import {keyCabinet} from './key-cabinet.js'
 import {GROUPS} from './modeller-liste.js'
 
 // Oyundaki bütün modeller, değerlendirme için aynı ışıkta yan yana. Ev oyundaki gibi kurulur
@@ -42,6 +44,8 @@ async function build(){
  const echo=echoHall(parts.surfaces,{say:none,sfx:none,move:none})
  const silent={at:none,loop:()=>({volume:none,stop:none})}
  houseExtras({scene,act:{add:none},proxy,layout,notes,say:none,sfx:none,sound:silent,power:{at:()=>1},cctv:{},echo,enter:none})
+ // Çatı odası burada kendi fenerini değil, değerlendirme ışığını kullanır.
+ const loft=buildLoft({scene,layout,parts}),cabinet3=keyCabinet(loft.k,loft.root,{at:[-1.72,FLOOR+1.42,-5.331],yaw:Math.PI});loft.sheets.forEach((s,i)=>loft.draw(i,4+i,i+1))
  const actor=await createBasibos();actor.update(.4,1.35)
  await Promise.all([loaded,stackBooks(scene,layout.salon.shelves)])
  scene.updateMatrixWorld(true)
@@ -53,7 +57,7 @@ async function build(){
  const root=near(2.2,0,-18.7),box=near(10.45,.9,-8.9)
  const tin=root.children.find(o=>o.isGroup&&Math.abs(o.position.y-.504)<.001)
  const torch=handModel(parts.surfaces,layout.salon.kit.patina.envMap);torch.light({on:.6,room:1,bounce:.12,aim:new V(0,0,-1)})
- return {scene,parts,layout,puzzle,echo,actor,torch:torch.group,near,ball,named:n=>scene.getObjectByName(n),
+ return {loft,keyCabinet:cabinet3,scene,parts,layout,puzzle,echo,actor,torch:torch.group,near,ball,named:n=>scene.getObjectByName(n),
   vines:[layout.exitVines.group],shears:near(0,.02,0,box),
   stump:[root.children.find(o=>Array.isArray(o.material)),tin],key:tin.children.find(o=>o.isGroup&&Math.abs(o.position.y-.12)<.001)}
 }
@@ -82,7 +86,7 @@ function extractor(g){
  // Yer karartmaları ve boşlukta duran sarmaşıklar modele ait değil.
  const vine=m=>m===bark||m.alphaTest===.39
  const shade=m=>m.isMeshBasicMaterial&&m.transparent&&!m.depthWrite&&!(m.map?.image?.width>128)
- const still=g.scene.children.filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.visible&&!shade(o.material)&&o.geometry.index)
+ const still=[...g.scene.children,...g.loft.root.children].filter(o=>o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.visible&&!shade(o.material)&&o.geometry.index)
  for(const o of still){o.geometry.computeBoundingBox();o.userData.area=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)}
  const known=new Map(),v=new V()
  const pose=({at:[x,z,a]=[0,0,0],room})=>{

@@ -125,6 +125,18 @@ export const GROUPS=[
   {id:'sizinti',name:'Sızdıran boru',at:[4.2,-13.1,pi*.75],box:[-.6,.6,0,2.75,-.45,.8],not:[[-.62,-.3,.6,2.4,-.5,.8]],yaw:0},
   {id:'pompa-kapi',name:'Sac kapı',node:g=>[g.layout.doors['F-C'].leaf],yaw:.4,hang:true},
  ]],
+ ['Çatı odası',[
+  {id:'cati-tezgah',name:'Bahçıvan’ın tezgâhı',at:[-3.45,-7.25,pi/2],box:[-1.02,1.02,2.827,4.05,-.35,.36],yaw:.45,pitch:.35},
+  {id:'cati-aletler',name:'Askıdaki budama aletleri',at:[-3.8,-7.62,pi/2],box:[-.64,.64,3.95,4.62,0,.14],yaw:.3,hang:true},
+  {id:'cati-fener',name:'Gemici feneri',at:[-3.2,-6.42,0],box:[-.12,.12,4.4,4.75,-.12,.12],yaw:.5,hang:true},
+  {id:'cati-karyola',name:'Dar karyola',at:[-1.4,-8.735,0],box:[-1,1,2.827,3.85,-.45,.46],yaw:.5,pitch:.35},
+  {id:'cati-sandalye',name:'Kırık kolçaklı sandalye',at:[-.78,-7,-pi/2],box:[-.34,.34,2.827,3.95,-.34,.34],yaw:.5,pitch:.3},
+  {id:'cati-kollar',name:'Bağlı bilekler',node:g=>g.loft.arms.map(a=>a.group),yaw:-pi/2+.4,pitch:.6,hang:true},
+  {id:'anahtar-dolabi',name:'Tamburlu anahtar dolabı',node:g=>[g.keyCabinet.box],yaw:pi+.35,hang:true},
+  {id:'herbaryum',name:'Herbaryum levhası',node:g=>[g.loft.sheets[2].mesh],yaw:-pi/2+.2,hang:true},
+  {id:'kesik-aile',name:'Kesilmiş aile',node:g=>g.loft.root.children.filter(o=>o.name.startsWith('Kesilmiş aile')),yaw:-pi/2+.15,hang:true},
+  {id:'cati-cicekler',name:'Askıdaki önlük ve ip',at:[-.42,-5.33,pi],box:[-.6,.65,3.45,4.7,0,.24],yaw:.3,hang:true},
+ ]],
  ['Yankı salonu ve elde taşınanlar',[
   {id:'yanki-kapi',name:'Çıkış kapısı',echo:'door'},
   {id:'el-feneri',name:'El ve fener',node:g=>[g.torch],yaw:-.6,pitch:.5,hang:true},

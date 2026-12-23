@@ -9,16 +9,20 @@ export function prepareView(scene){
    new T.Vector3(x[0]-.32,-Infinity,z[0]-.32),
    new T.Vector3(x[1]+.32,Infinity,z[1]+.32))
  }))
+ // Çatı odası (loft.js) B1'in tam üstündedir: aynı x,z, başka kat. Kendi malzemeleri oraya aittir,
+ // evin geri kalanı oradan yalnız açık üst kapıdan görünür.
+ const upper={id:'U',edges:[],frustum:new T.Frustum(),area:new T.Box3(new T.Vector3(-4.1,2.78,-9.6),new T.Vector3(.6,9,-5.02))}
+ cells.push(upper)
  const openings=DOORS.concat(GLASS.filter(g=>!g.beyond).map(g=>({
   ...g,id:g.axis==='x'?'B3-E':'B5-E',c:(g.from+g.to)/2,w:g.to-g.from,top:g.upper
- })))
+ })),{id:'A-U',axis:'z',at:-5,c:-2.84,w:.88,top:4.9,low:2.8})
  // Kapalı ve opak kanat görüşü de keser. hole: kanatta yalnız bir göz açıksa [y0,y1,u0,u1].
  const doors=new Map()
  scene.traverse(o=>{if(o.userData.portal)doors.set(o.userData.portal.id,o.userData.portal)})
- for(const {id,axis,at,c,w,top,gate} of openings){
+ for(const {id,axis,at,c,w,top,gate,low=-.15} of openings){
   const [a,b]=id.split('-').map(name=>cells.find(cell=>cell.id===name))
   const corners=[]
-  for(const y of [-.15,gate?4.6:top+.15]){
+  for(const y of [low,gate?4.6:top+.15]){
    for(const u of [c-w/2-.14,c+w/2+.14]){
     corners.push(axis==='x'?new T.Vector4(at,y,u,1):new T.Vector4(u,y,at,1))
    }
@@ -91,9 +95,10 @@ export function prepareView(scene){
   eye.setFromMatrixPosition(camera.matrixWorld)
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   queue.length=0;ranks=0
+  const loft=upper.area.containsPoint(eye)
   for(const cell of cells){
    cell.seen=false
-   if(cell.area.containsPoint(eye))extend(cell,-1,1,-1,1)
+   if(cell===upper?loft:!loft&&cell.area.containsPoint(eye))extend(cell,-1,1,-1,1)
   }
   for(let j=0;j<queue.length;j++){
    const cell=queue[j]
@@ -114,7 +119,7 @@ export function prepareView(scene){
     rooms.length=0
     // Camın ardındaki salon ve pencerelerin dışındaki gece yalnız kendi odasından görünür.
     const home=o.userData.cell??o.material.userData?.cell
-    for(const cell of cells)if(sides?.includes(cell.id)||(home?cell.id===home:box.intersectsBox(cell.area)))rooms.push(cell)
+    for(const cell of cells)if(sides?.includes(cell.id)||(home?cell.id===home:cell!==upper&&box.intersectsBox(cell.area)))rooms.push(cell)
    }
    const seen=visible(box,rooms)
    o.layers.set(seen?0:1)

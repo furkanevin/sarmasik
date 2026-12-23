@@ -274,7 +274,7 @@ act.add({targets:leafHits,enabled:()=>!upstairs(),label:()=>glassDoor.open?'Kapa
   glassDoor.toggle()
  }})
 // Sahanlıktaki kapı. Aralarında döşeme varken alt ve üst kattaki kapılar birbirini hedeflemez.
-function upstairs(){return !echo.active&&x< -2.15&&z< -1.6}
+function upstairs(){return !echo.active&&(captive.up||x< -2.15&&z< -1.6)}
 const upper=lockedDoor(parts.upper,{say,sfx})
 act.add({targets:[proxy(scene,parts.upper.box)],enabled:()=>upstairs()&&!upper.busy&&!upper.ajar,label:()=>'Aç',use:upper.use})
 // Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
@@ -354,7 +354,7 @@ const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,note
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
 const stage={P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,guest:null}
-const wound=wounds({torch})
+const wound=wounds({torch,say})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
 // Evin sahibi ve ondan kaçmanın yolları.
@@ -365,7 +365,7 @@ function lost(){
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock();panel.hidden=false;btn.textContent='Baştan başla'},2600)
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
-const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,
+const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,look:(a,b)=>{yaw=a;pitch=b},
  pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=5;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
