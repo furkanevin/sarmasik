@@ -71,6 +71,14 @@ function coat(){
   x.strokeStyle='#3b271855';x.lineWidth=1.5;for(let i=0;i<34;i++){const a=r()*w,b=r()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+(r()-.5)*90,b+(r()-.5)*30);x.stroke()}
  })
 }
+// Çocuk eli: harfler tek tek, titreyen çizgilerle. Atın altındaki yazı ile 1994'teki not aynı eldendir.
+const GLYPH={B:[56,[[0,0],[0,100]],[[0,0],[44,8],[46,38],[4,48]],[[4,48],[56,58],[54,92],[0,100]]],E:[52,[[50,2],[0,0],[2,100],[54,98]],[[0,50],[40,48]]],N:[52,[[0,100],[4,0],[52,100],[54,0]]],
+ 'İ':[4,[[4,0],[2,100]],[[3,-20],[5,-18]]],M:[72,[[0,100],[6,0],[36,58],[64,0],[72,100]]],Y:[56,[[0,0],[28,46],[56,-2]],[[28,46],[24,100]]],G:[56,[[54,10],[24,-2],[0,30],[2,74],[28,102],[54,86],[54,56],[32,54]]],L:[48,[[2,0],[0,100],[48,98]]],D:[56,[[0,0],[2,100]],[[0,0],[46,16],[56,54],[40,90],[2,100]]],' ':[24]}
+export function scrawl(x,text,a,b,size,r,width){
+ const k=size/100;x.lineCap=x.lineJoin='round';x.lineWidth=width
+ for(const ch of text){const [w,...lines]=GLYPH[ch],dy=(r()-.5)*.12*size;for(const l of lines){x.beginPath();for(const [u,v] of l)x.lineTo(a+u*k+(r()-.5)*.045*size,b+dy+v*k+(r()-.5)*.045*size);x.stroke()}a+=(w+42)*k}
+ return a
+}
 // Tahtanın altı: çocuğun kalemiyle altı kişi, yanlarında atını çeken yedinci. Üstünde tek sözcük.
 function underside(){
  const r=random(77)
@@ -80,10 +88,7 @@ function underside(){
   x.translate(w/2,h/2);x.rotate(PI);x.scale(.68,.8);x.translate(-635,-h/2)
   x.strokeStyle=x.fillStyle='#29211dd8';x.lineCap=x.lineJoin='round'
   const line=(pts,t=6)=>{x.lineWidth=t;x.beginPath();pts.forEach(([a,b])=>x.lineTo(a+(r()-.5)*5,b+(r()-.5)*5));x.stroke()}
-  // Harfler tek tek çizilir: çocuk eli
-  const L={B:[[[0,0],[0,100]],[[0,0],[44,8],[46,38],[4,48]],[[4,48],[56,58],[54,92],[0,100]]],E:[[[50,2],[0,0],[2,100],[54,98]],[[0,50],[40,48]]],N:[[[0,100],[4,0],[52,100],[54,0]]],I:[[[4,0],[2,100]]],M:[[[0,100],[6,0],[36,58],[64,0],[72,100]]]}
-  ;[['B',150,0],['E',262,9],['N',372,-6],['I',480,6],['M',532,-2]].forEach(([k,a,b])=>{for(const p of L[k])line(p.map(([u,v])=>[a+u*1.15,62+b+v*1.15]),9)})
-  x.beginPath();x.arc(486,44,7,0,7);x.fill()
+  scrawl(x,'BENİM',150,62,115,r,9)
   const man=(a,b,s,skirt)=>{
    x.lineWidth=5;x.beginPath();x.ellipse(a,b-s*.82,s*.15,s*.16,0,0,7);x.stroke()
    if(skirt)line([[a,b-s*.66],[a-s*.22,b-s*.25],[a+s*.22,b-s*.25],[a,b-s*.66]],5);else line([[a,b-s*.66],[a,b-s*.28]],5)
@@ -97,12 +102,37 @@ function underside(){
  })
 }
 
+const R=1.55,RIM=[[0,-.45],[1.3,-.45],[1.48,-.38],[R,-.22],[R,.22],[1.48,.38],[1.3,.45],[.62,.45],[.56,.36],[0,.36]].map(q=>new T.Vector2(...q))
+const paint=(seed,color,n=60)=>painted(512,256,(x,w,h)=>{const q=random(seed);grain(x,w,h,q);x.globalAlpha=.94;x.fillStyle=color;x.fillRect(0,0,w,h);x.globalAlpha=1
+ chips(x,w,h,q,n,()=>q()<.6?[q()*w,q()<.5?q()*26:h-q()*26]:[q()*w,q()*h]);grime(x,w,h,q)})
+// Atın eksik sol arka tekeri: Bahçıvan'ın duvarında, yedinci kişinin boş yerinde asılı durur.
+// Metre; ekseni z, yüzü +z. Göbeğindeki delikten iğneye geçer.
+export function looseWheel(){
+ const g=new T.Group(),mat=o=>new T.MeshStandardMaterial({roughness:.62,...o})
+ g.add(new T.Mesh(new T.LatheGeometry(RIM,30).rotateX(PI/2),mat({map:paint(6,'#93301f',36)})),
+  new T.Mesh(new T.RingGeometry(.14,.6,20).translate(0,0,.47),mat({map:paint(8,'#c4963a',18)})),
+  new T.Mesh(new T.CircleGeometry(.15,14).translate(0,0,.468),mat({color:0x0b0806,roughness:1})))
+ g.children.forEach(o=>o.geometry.scale(CM,CM,CM));g.name='Eksik teker';return g
+}
+// Son fotoğraf için atın yandan görünüşü: x,y tabanın ortası, cm başına s piksel.
+export function sketchHorse(x,px,py,s){
+ const tones={body:'#bda784',dark:'#33271b',base:'#8a7654',wheel:'#7d6a4c'}
+ x.save();x.translate(px,py);x.scale(s,-s)
+ x.fillStyle=tones.base;x.fillRect(-8.2,R+.6,16.4,1)
+ x.fillStyle=tones.wheel;for(const u of [-5.4,5.4]){if(u<0)continue;x.beginPath();x.arc(u,R,R,0,7);x.fill()}
+ x.fillStyle=tones.body;x.beginPath();outline().getPoints(10).forEach(p=>x.lineTo(p.x,p.y+R+1.55));x.fill()
+ // Işık soldan gelir; karnın ve bacakların altı koyu
+ x.save();x.clip();const g=x.createLinearGradient(0,16,0,3);g.addColorStop(0,'#c9b48e55');g.addColorStop(.45,'#0000');g.addColorStop(1,'#1d140c90');x.fillStyle=g;x.fillRect(-9,0,20,18);x.restore()
+ x.fillStyle=tones.dark;x.beginPath();x.moveTo(-2.7,10.9);x.quadraticCurveTo(-.6,6.2,1.6,11.2);x.quadraticCurveTo(-.6,9.6,-2.7,10.9);x.fill()
+ x.strokeStyle=tones.dark;x.lineWidth=.9;x.beginPath();x.moveTo(5.9,14.8);x.quadraticCurveTo(3.6,14,2.1,11.4);x.stroke()
+ x.lineWidth=.8;x.beginPath();x.moveTo(-6.1,9.8);x.quadraticCurveTo(-7.8,8.8,-7.5,5.6);x.stroke()
+ x.fillStyle='#1d140c';x.beginPath();x.arc(7,13.2,.35,0,7);x.fill();x.restore()
+}
+
 function model(env){
  const r=random(41),group=new T.Group(),bins=new Map()
  const mat=(o)=>new T.MeshStandardMaterial({roughness:.62,envMap:env,envMapIntensity:.35,...o})
  const wood=painted(512,256,(x,w,h)=>{const q=random(9);grain(x,w,h,q,'#8f6a40');grime(x,w,h,q)})
- const paint=(seed,color,n=60)=>painted(512,256,(x,w,h)=>{const q=random(seed);grain(x,w,h,q);x.globalAlpha=.94;x.fillStyle=color;x.fillRect(0,0,w,h);x.globalAlpha=1
-  chips(x,w,h,q,n,()=>q()<.6?[q()*w,q()<.5?q()*26:h-q()*26]:[q()*w,q()*h]);grime(x,w,h,q)})
  const hide=mat({map:coat(),color:0xab9e86}),deck=mat({map:paint(5,'#3f5a45')}),wheel=mat({map:paint(6,'#93301f',36)}),hub=mat({map:paint(8,'#c4963a',18)})
  const raw=mat({map:wood,roughness:.9}),under=mat({map:underside(),color:0xc9b18d,roughness:.86}),iron=mat({color:0x4d443b,roughness:.55,metalness:.7}),yarn=mat({color:0x4a3a2c,roughness:1,envMapIntensity:.1}),string=mat({color:0xa08a62,roughness:1,envMapIntensity:.1})
  const add=(g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
@@ -110,7 +140,7 @@ function model(env){
   if(!bins.has(m))bins.set(m,[]);bins.get(m).push(g)
  }
  const tube=(m,pts,radius,n=16,sides=6)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,radius,sides),m)
- const R=1.55,TOP=R+.62+.9 // tekerleğin merkezi R, tablanın üstü TOP
+ const TOP=R+.62+.9 // tekerleğin merkezi R, tablanın üstü TOP
  // Gövde
  const body=new T.ExtrudeGeometry(outline(),{depth:1.3,bevelThickness:.38,bevelSize:.3,bevelOffset:-.3,bevelSegments:5,curveSegments:14}).translate(0,0,-.65)
  const p=body.attributes.position,uv=body.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)-X0)/SPAN,(p.getY(i)-Y0)/TALL)
@@ -120,11 +150,10 @@ function model(env){
  add(new T.PlaneGeometry(15.7,5.4),under,0,TOP-.905,0,PI/2)
  for(const x of [-5.4,5.4])add(new RoundedBoxGeometry(1.1,.9,5.6,3,.12),raw,x,R+.1,0)
  // Tekerlekler; sol arka (−x, −z) yok, çivisi eğri kalmış
- const rim=[[0,-.45],[1.3,-.45],[1.48,-.38],[R,-.22],[R,.22],[1.48,.38],[1.3,.45],[.62,.45],[.56,.36],[0,.36]].map(q=>new T.Vector2(...q))
  for(const x of [-5.4,5.4])for(const z of [-1,1]){
   if(x<0&&z<0){tube(iron,[[x,R,-2.8],[x,R,-3.3],[x-.12,R-.14,-3.62],[x-.34,R-.42,-3.82]],.11,10);continue}
   const turn=r()*6
-  add(new T.LatheGeometry(rim,30).rotateY(turn),wheel,x,R,z*3.4,z*PI/2)
+  add(new T.LatheGeometry(RIM,30).rotateY(turn),wheel,x,R,z*3.4,z*PI/2)
   add(new T.CylinderGeometry(.6,.66,.2,20),hub,x,R,z*3.86,z*PI/2);add(new T.SphereGeometry(.24,12,8).scale(1,1,.5),iron,x,R,z*4)
  }
  // Yün yele ve kuyruk

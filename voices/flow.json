@@ -4376,6 +4376,71 @@
         "onset_ms": 1.247
       },
       "source": "elle"
+    },
+    "olay-mektup": {
+      "prompt": "[warm, soft spoken, unhurried, a young big sister quietly reading her own letter, gentle nostalgia, steady voice] Sevgili kardeşim. Dün akşam radyoda bizim şarkımız çaldı. Annem her zamanki gibi sana da çay koydu. Kimse fincanı kaldırmaya kıyamadı. [long pause] [tenderly, with quiet hope] Bu yaz eve gel.",
+      "voice_id": "xGv4RuUYcpWr8bcUVHfq",
+      "node": "kI6IG3OMrowG4eq6xQbT",
+      "sessions": [
+        "xmy6uOU9G8OXCxPnAKxg",
+        "7kQwlprrNo1iBpzNFyE6",
+        "D6IYxzUvWMXPU320VI1Z"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sevgili kardeşim. Dün akşam radyoda bizim şarkımız çaldı. Annem her zamanki gibi sana da çay koydu. Kimse fincanı kaldırmaya kıyamadı. Bu yaz eve gel.",
+      "source": "elle"
+    },
+    "olay-gel": {
+      "prompt": "[warm, soft spoken, unhurried, a young big sister quietly reading her own letter, gentle nostalgia, steady voice] Sevgili kardeşim. Dün akşam radyoda bizim şarkımız çaldı. Annem her zamanki gibi sana da çay koydu. Kimse fincanı kaldırmaya kıyamadı. [long pause] [tenderly, with quiet hope] Bu yaz eve gel.",
+      "voice_id": "xGv4RuUYcpWr8bcUVHfq",
+      "node": "kI6IG3OMrowG4eq6xQbT",
+      "sessions": [
+        "xmy6uOU9G8OXCxPnAKxg",
+        "7kQwlprrNo1iBpzNFyE6",
+        "D6IYxzUvWMXPU320VI1Z"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Bu yaz eve gel.",
+      "source": "elle",
+      "raw": "olay-mektup"
+    },
+    "bahce-yedi-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Altısını buldum. Biri evde yoktu.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "lgP9pCB4qbklJU30i9uh",
+      "sessions": [
+        "HnXGBSpfQHnMEMsLcUJj",
+        "ovXhxyAKonq4hgtQuhdO",
+        "j9Rd1sZXlu7LJwUdLSBd"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "heard": "Altısını buldum. Biri evde yoktu.",
+      "source": "elle"
+    },
+    "bahce-yedi-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, dry recording, soft recognition] Yine geldin. [almost tender] Büyümüşsün.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "SXtp6kXlcieGYhLSEsDb",
+      "sessions": [
+        "6smrUbDh1jafxkM0KZpb",
+        "7UpJ3jk7LgUczbrECuke",
+        "TLn5Ve6b97NU754mCpO8"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yine geldin. Büyümüşsün.",
+      "source": "elle"
     }
   },
   "theme": {

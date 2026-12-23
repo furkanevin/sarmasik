@@ -28,6 +28,7 @@ import {hiding} from './hiding.js'
 import {wounds} from './wound.js'
 import {captivity} from './captive.js'
 import {toyHorse} from './toy-horse.js'
+import {seventh} from './yedinci.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -330,7 +331,8 @@ function finish(){
  const fade=document.querySelector('#fade');fade.querySelector('p').textContent=`Kayıt süresi ${m}:${sec}`
  fade.prepend(closing)
  setTimeout(()=>fade.classList.add('on'),2400)
- // Önce karanlık, sonra fotoğraf.
+ // Önce karanlıkta ablanın mektubu, sonra fotoğraf.
+ setTimeout(()=>sound.voice('olay-gel',{volume:.8}),3500)
  setTimeout(()=>{closing.classList.add('on');sound.voice('olay-yedi',{volume:.9})},6200)
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},11500)
 }
@@ -359,7 +361,7 @@ const wound=wounds({torch})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
 // Haberdeki çocuğun oyuncağı, B4'teki bavulların üstünde.
-const toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,env:layout.salon.kit.patina.envMap,yaw:1.02,
+const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,env:layout.salon.kit.patina.envMap,yaw:1.02,
  at:[(ROOMS.B4.x[0]+ROOMS.B4.x[1])/2+2.05,.676,(ROOMS.B4.z[0]+ROOMS.B4.z[1])/2+3.1]})
 // Evin sahibi ve ondan kaçmanın yolları.
 const hide=hiding({scene,act,torch})
@@ -377,13 +379,15 @@ const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,bloc
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 // Oda önizlemelerinde saat işlemez: gezerken kimse gelmez.
 bahce.enabled=!lit||location.hash==='#isikli'
+// Yedinci kişinin izleri: mektup, 1994'teki not, Bahçıvan'ın tanıması.
+const yedinci=seventh({scene,act,held,moving,proxy,say,sfx,hint,P,toy,gardener:bahce})
 let welcomed=lit
 function welcome(){
  welcomed=true
  torch.toggle(true);click()
  say('Elektrik kesik.  F · Fener',4200)
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive,toy}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive,toy,yedinci}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

@@ -1,5 +1,5 @@
 // Gerilim sürümünün sınaması: node tests/gerilim.mjs [bölüm süzgeci]
-// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, haber, olaylar-1, olaylar-2, yonetmen
+// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, haber, yedinci, olaylar-1, olaylar-2, yonetmen
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
 let tempoLog=null
@@ -106,7 +106,7 @@ const PARTS={
    await use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');assert.ok((await state()).turned)
    await g.js(()=>G.at(.6,-1.2,0));await g.run(8,{draw:false});await g.run(.2,{draw:true});await g.shot('son-cam')
    assert.ok(await g.js(()=>G.glass.fig.every(f=>f.w>.8)&&G.glass.palm[0].w>.5&&!G.glassDoor.open),'Aile camın ardında '+await g.js(()=>JSON.stringify([G.glass.fig.map(f=>+f.w.toFixed(2)),G.glassDoor.open,oyun.bahce.durum])))
-   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış')
+   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış');await g.p.waitForTimeout(4200);assert.ok(await g.js(()=>G.sound.heard.includes('olay-gel')),'Son söz')
    await g.run(2);console.log('olaylar',(await heard()).join(', '))
    assert.deepEqual(g.errors,[]);console.log('oyun baştan sona tamam')
   }finally{await g.close()}
@@ -203,6 +203,29 @@ const PARTS={
    assert.match(await g.js(()=>G.hint),/kendimi/);await g.shot('oyuncak-alti');await g.key('KeyE');await g.run(1)
    assert.deepEqual(await toy(),[false,true,true,false]);const home=await g.js(()=>oyun.toy.horse.position.toArray());assert.ok(near(home[0],x)&&near(home[1],y)&&near(home[2],z),'At yerine dönmedi')
    assert.deepEqual(g.errors,[]);console.log('haber ve oyuncak tamam')
+  }finally{await g.close()}
+ },
+ // Yedinci kişinin izleri: mektup, 1994 notu, Bahçıvan'ın tanıması, son fotoğraf
+ async yedinci(){
+  const g=await open({hash:'#isikli'}),{use}=tools(g),hint=()=>g.js(()=>G.hint)
+  const collect=async(sec)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await hint();if(h&&h!==seen.at(-1))seen.push(h)}return seen}
+  try{
+   await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false});await g.run(.5)
+   const [x,y,z]=await g.js(()=>oyun.yedinci.table),spot=(x,y,z)=>g.js(([x,y,z])=>{for(const r of [1,1.2,1.4])for(let i=0;i<24;i++){const u=x+r*Math.cos(i*.2618),v=z+r*Math.sin(i*.2618);if(!G.clear(u,v))continue;G.at(u,v);G.look(x,y,z);G.cam.updateMatrixWorld();__loop();G.look(x,y,z);__loop();if(/(Mektubu|Notu) oku/.test(G.act.current?.label()??''))return [u,v]}},[x,y,z])
+   const a=await spot(x,y,z);assert.ok(a,'Mektuba erişilmiyor');await use([...a,x,y,z],'Mektubu oku');let seen=await collect(15)
+   assert.equal(seen.length,3,seen.join(' | '));assert.match(seen[2],/Bu yaz eve gel/);assert.ok(await g.heard?.('olay-mektup')??await g.js(()=>G.sound.heard.includes('olay-mektup')))
+   // Uzaklaşınca mektup susar.
+   await use([...a,x,y,z],'Mektubu oku');await g.run(1);await g.js(()=>G.at(0,-23.7));await g.run(.3);assert.equal(await g.js(()=>oyun.yedinci.reading),false)
+   // Not: at tanınmadan el yazısı da tanınmaz.
+   const n=await g.js(()=>oyun.yedinci.note.position.toArray()),b=await spot(...n);assert.ok(b,'Nota erişilmiyor');await g.run(5)
+   await use([...b,...n],'Notu oku');seen=await collect(5);assert.equal(seen.length,1,seen.join(' | '));await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>!G.held.holding))
+   // Bahçıvan at tanınmadan bu sözleri söylemez.
+   const walk=()=>g.js(()=>{oyun.hide.active||G.at(-9.9,-25.6,0);oyun.bahce.koy(-4.6,-21.2,0,'devriye')}),lines=async()=>{const got=[];for(let i=0;i<24;i++){if(i%6===0)await walk();await g.run(.5);const h=await hint();if(/Altısını|Yine geldin/.test(h)&&!got.includes(h))got.push(h)}return got}
+   assert.deepEqual(await lines(),[])
+   await g.js(()=>{oyun.bahce.git()});const t=await g.js(()=>oyun.toy.horse.position.toArray());await g.run(4);await use([t[0]-1,t[2]-.5,...t],'Oyuncağı al');await g.run(7);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.toy.known))
+   assert.equal((await lines()).length,1);assert.ok(await g.js(()=>G.sound.heard.includes('bahce-yedi-1')));await g.js(()=>{oyun.bahce.git();oyun.wound.reset()});await g.run(4)
+   await use([...b,...n],'Notu oku');seen=await collect(5);assert.match(seen[1]??'',/Benim/);await g.run(.1,{draw:true});await g.shot('not-1994');await g.key('KeyE');await g.run(1)
+   assert.deepEqual(g.errors,[]);console.log('yedinci tamam')
   }finally{await g.close()}
  },
  'olaylar-1':()=>events(['ust-adim','mirilti','siluet','monitor','cam-kosu','cam-yakin','kaset-son','radyo','cam-tik','saatler','kapi-carpma','borular','karyola']),

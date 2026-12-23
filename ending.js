@@ -1,5 +1,6 @@
 // Kayıt bittikten sonra ekranda kalan son kare: 1957 fotoğrafı. Bu kez ortadaki boşlukta
-// göğsünde kamerasıyla biri duruyor.
+// göğsünde kamerasıyla biri duruyor; elinde tekeri eksik tahta at var.
+import {sketchHorse} from './toy-horse.js'
 export function lastPhoto(portrait){
  const c=document.createElement('canvas');c.width=842;c.height=540
  const x=c.getContext('2d'),gap=122,at=390
@@ -24,6 +25,7 @@ export function lastPhoto(portrait){
    a[i]=255*(t*.86+.09);a[i+1]=255*(t*.75+.07);a[i+2]=255*(t*.58+.05);a[i+3]=255*on
   }
   p.putImageData(d,0,0);x.filter='blur(.7px)';x.drawImage(f,at+gap/2-86,72,172,440);x.filter='none'
+  x.filter='blur(.7px)';sketchHorse(x,at+gap/2+65,363,3.4);x.filter='none'
   x.strokeStyle='#d5c29e';x.lineWidth=22;x.strokeRect(0,0,842,540)
  })
  return c
