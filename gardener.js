@@ -375,7 +375,7 @@ export function gardener(g){
    if(leaving()){retreat();return}
    if(!me.path&&!mind.dwell){
     if(!mind.queue?.length)choose()
-    const p=mind.queue.shift();if(!go(...p,RULES.walk*(1+.04*visits))){mind.queue=[];return}
+    const p=mind.queue.shift();if(!go(...p,RULES.walk*(1+.04*min(4,visits)))){mind.queue=[];return}
     me.look=0
    }
    if(me.path&&arrived()){stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}

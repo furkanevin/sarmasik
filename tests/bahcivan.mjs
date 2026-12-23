@@ -185,14 +185,14 @@ const PARTS={
   const g=await start({width:320,height:200}),{js,run}=g
   try{
    await js(()=>{B.enabled=false;if(!G.glassDoor.open)G.glassDoor.toggle();for(const d of Object.values(G.doors))d.set(true)});await run(2)
-   await js(()=>{sahne([1,-9,0],[1,-11.5,0],'kovalama');B.mind.last=[1,-9]});await run(3);assert.equal(await js(()=>B.hurt),1,'İlk kovalamada dondu')
+   await js(()=>{sahne([1,-9,0],[1,-11.5,0],'kovalama');B.mind.last=[1,-9]});await run(3);assert.equal(await js(()=>B.hurt),1,'İlk kovalamada dondu');await js(()=>{oyun.captive.birak();B.git()});await run(.2)
    const r=await js(async()=>{
     const {roomAt}=await import('/gardener-nav.js'),N=B.nav,ok=new Set(['14,-80']),todo=[[14,-80]]
     while(todo.length){const [i,j]=todo.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=u+','+v;if(!ok.has(k)&&G.clear(u/10,v/10)&&G.clear(i/10+a/20,j/10+b/20)){ok.add(k);todo.push([u,v])}}}
     const bad=[];let n=0,worst=0;for(const k of ok){const [i,j]=k.split(',').map(Number),x=i/10,z=j/10,r=roomAt(x,z);if(!r||x<-2.15&&z>-4.6||!N.fits(x,z))continue
      n++;const p=N.path(1.4,-8,x,z,{reach:2.4}),e=p?.pts.at(-1),d=e?Math.hypot(e[0]-x,e[1]-z):9;worst=Math.max(worst,d);if(d>1.1)bad.push([r,x,z,+d.toFixed(2)])}
     return {n,worst,bad}
-   });assert.deepEqual(r.bad.slice(0,8),[],'Ulaşamadığı köşe');console.log('köşeler tamam',r.n,'nokta, en uzak',r.worst.toFixed(2),'m')
+   });assert.deepEqual(r.bad.slice(0,8),[],'Ulaşamadığı köşe');assert.ok(r.n>400,'Köşeler taranmadı '+r.n);console.log('köşeler tamam',r.n,'nokta, en uzak',r.worst.toFixed(2),'m')
    for(const p of [[-10.2,-26.4],[-5.1,-26.4],[-4.8,-14.4],[4.5,-4.5]]){
     // Onu gören biri olarak en yakın bağlı yere konur: köşeye girip vurmalı.
     await js(p=>{const q=B.nav.near(p[0]+(p[0]<-8?1.6:p[0]>0?1:-1.6),p[1]+1.6,2);B.git();sahne([...p,0],[...q,0],'kovalama');B.mind.last=[...p];B.mind.lost=0;B.mind.plan=0;B.mind.meter=1},p)
