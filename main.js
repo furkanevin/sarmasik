@@ -324,7 +324,7 @@ let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: kapı açılır, görüntü kararır, kayıt süresi yazılır.
 let ended=false,dead=false
-const closing=lastPhoto(layout.salon.kit.portrait)
+const closing=lastPhoto()
 function finish(){
  ended=true;keys.clear()
  const m=Math.floor(time/60),sec=String(Math.floor(time%60)).padStart(2,'0')

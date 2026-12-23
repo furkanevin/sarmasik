@@ -32,6 +32,10 @@ Mobilyalar, bilgisayar, tüplü televizyon ve telefon Three.js geometrisidir. Ay
 
 Hikâyenin sahneleri `tape-scenes.js`, çizimi `tape.js`, sesi `tape-sound.js` içindedir. 1990’lar salonunun modelleri değişirse atlası yeniden üretmek yeterlidir, kişiler eski atlastan alınır. `npm run test:kaset` kaseti baştan sona oynatır ve kareleri `tmp/kaset/serit` altına yazar.
 
+# Son fotoğraf
+
+`son-fotograf.jpg` finalde görünen aile fotoğrafıdır. Aile, 1950’ler salonundaki portrenin kendisidir; ortadan açılan boşluktaki çocuk Gemini ile üretildi ve yalnız onun bulunduğu şerit portreye işlendi. Çocuk da ötekiler gibi kurgusaldır.
+
 # Görsel kontrol
 
 `npm run test:donem` beş salonun saatlerini, tablolarını, aile fotoğraflarını ve eşyalarını yakından görüntüler. Kamera konumlarının yürünebilir olduğunu kontrol eder. Her salonda sabit pozlamayla 17 karede ortalama parlaklık değişimini ve beyaza yaklaşan alanı ölçer. `npm run test:donem -- --video` ile salon başına 64 kare alınır. Dosyalar `tmp/donem` altındadır.

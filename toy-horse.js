@@ -114,20 +114,6 @@ export function looseWheel(){
   new T.Mesh(new T.CircleGeometry(.15,14).translate(0,0,.468),mat({color:0x0b0806,roughness:1})))
  g.children.forEach(o=>o.geometry.scale(CM,CM,CM));g.name='Eksik teker';return g
 }
-// Son fotoğraf için atın yandan görünüşü: x,y tabanın ortası, cm başına s piksel.
-export function sketchHorse(x,px,py,s){
- const tones={body:'#bda784',dark:'#33271b',base:'#8a7654',wheel:'#7d6a4c'}
- x.save();x.translate(px,py);x.scale(s,-s)
- x.fillStyle=tones.base;x.fillRect(-8.2,R+.6,16.4,1)
- x.fillStyle=tones.wheel;for(const u of [-5.4,5.4]){if(u<0)continue;x.beginPath();x.arc(u,R,R,0,7);x.fill()}
- x.fillStyle=tones.body;x.beginPath();outline().getPoints(10).forEach(p=>x.lineTo(p.x,p.y+R+1.55));x.fill()
- // Işık soldan gelir; karnın ve bacakların altı koyu
- x.save();x.clip();const g=x.createLinearGradient(0,16,0,3);g.addColorStop(0,'#c9b48e55');g.addColorStop(.45,'#0000');g.addColorStop(1,'#1d140c90');x.fillStyle=g;x.fillRect(-9,0,20,18);x.restore()
- x.fillStyle=tones.dark;x.beginPath();x.moveTo(-2.7,10.9);x.quadraticCurveTo(-.6,6.2,1.6,11.2);x.quadraticCurveTo(-.6,9.6,-2.7,10.9);x.fill()
- x.strokeStyle=tones.dark;x.lineWidth=.9;x.beginPath();x.moveTo(5.9,14.8);x.quadraticCurveTo(3.6,14,2.1,11.4);x.stroke()
- x.lineWidth=.8;x.beginPath();x.moveTo(-6.1,9.8);x.quadraticCurveTo(-7.8,8.8,-7.5,5.6);x.stroke()
- x.fillStyle='#1d140c';x.beginPath();x.arc(7,13.2,.35,0,7);x.fill();x.restore()
-}
 
 function model(env){
  const r=random(41),group=new T.Group(),bins=new Map()
