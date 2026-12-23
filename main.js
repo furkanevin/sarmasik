@@ -5,6 +5,7 @@ import {prepareView} from './visibility.js'
 import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
+import {pauseTheme} from './pause-theme.js'
 import {room} from './room.js'
 import {lockedDoor} from './landing.js'
 import {lens} from './lens.js'
@@ -47,6 +48,7 @@ window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
  active=!!document.pointerLockElement
  inspecting=false;audio(active);if(!active)puzzle&&extras.update(0,x,z,comfort)
+ pauseTheme(!active&&!ended)
  panel.hidden=active;keys.clear();vx=vz=bob=0
  if(!active){
   if(puzzle.lock.active)puzzle.lock.close()

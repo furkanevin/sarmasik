@@ -103,7 +103,7 @@ def repeat_contacts(x,key,n):
         'cam-tik': ([(.48,.84)], [0,.36,.78]),
         'dolap-icinden': ([(0,.79)], [0,.56,1.12]),
         'servis-kol': ([(0,.54)], [0,.48]),
-        'saat-tik': ([(0,.39)], [0,.5]),
+        'saat-tik': ([(.4,.76),(0,.23)], [0,.5]),
     }[key]
     y=np.zeros(n)
     for i,t in enumerate(times):
@@ -160,12 +160,26 @@ def speech(key,meta):
         return noise
     return x
 
-def render_second(key,meta):
+def render_second(key,meta,index=0):
     n=sample(meta['seconds'])
     voice='voice_id' in meta
     loop=meta.get('loop',False)
-    target=root/('voices' if voice else 'fx')/(key+'.mp3')
-    x=speech(key,meta) if voice else decode(root/f'tmp/raw/{key}-0.mp3','highpass=f=28')
+    name=key if not index else key+str(index+1)
+    target=root/('voices' if voice else 'fx')/(name+'.mp3')
+    take=meta['takes'][index]
+    raw=meta.get('raw',key)
+    x=speech(key,meta) if voice else decode(root/f'tmp/raw/{raw}-{take}.mp3','highpass=f=28')
+    if key=='behind':
+        x=decode(root/f'tmp/raw/{raw}-{take}.mp3','lowpass=f=1800')
+    if key=='cam-kayma':
+        x=pitch(decode(root/f'tmp/raw/{raw}-{take}.mp3','highpass=f=1150'),1.3)
+    if key=='vurus-2':
+        x=x[::-1]
+    if key=='kok-cigligi':
+        wood=decode(root/'fx/boru-inleme.mp3','lowpass=f=520')
+        x=x/rms(x)+.8*fit(wood,len(x))/rms(wood)
+    if key in ('foot','stairs'):
+        x=trim(x)[:n]
     if loop:
         # Move the original join inside a short crossfade, then rotate to a quiet zero crossing.
         m=sample(.12)
@@ -184,8 +198,8 @@ def render_second(key,meta):
         if len(x)>n:
             x=np.interp(np.linspace(0,len(x)-1,n),np.arange(len(x)),x)
         # Expand sustained gestures into the unused tail of the take.
-        if key in ('otomat','nefes-ense','dolap-kapi','kapi-metal','kok-cigligi',
-                   'vurus-2','sessizlik','sarmasik-kipir','karyola'):
+        if key in ('nefes-ense','dolap-kapi','kapi-metal','kok-cigligi',
+                   'sessizlik','sarmasik-kipir','karyola'):
             end=min(len(x),len(x)-onset(x[::-1],.025)+sample(.07))
             x=x[:end]
             if key=='sessizlik':
@@ -219,14 +233,18 @@ def render_second(key,meta):
         y*=min(1,.765/abs(z).max())
     assert abs(z).max()<=.8 and onset(z)<882 and len(z)<=n,key
     temp.replace(target)
-    print(key,len(z)/rate,rms(z),abs(z).max(),onset(z)/44.1,flush=True)
+    print(name,len(z)/rate,rms(z),abs(z).max(),onset(z)/44.1,flush=True)
 
 if __name__=='__main__':
     import sys
     for key in sys.argv[1:] or assets:
         asset=assets[key]
+        if asset.get('source')=='voices/kurgu.py':
+            print(key, '-> voices/kurgu.py')
+            continue
         if 'seconds' in asset:
-            render_second(key,asset)
+            for index in range(len(asset['takes'])):
+                render_second(key,asset,index)
         else:
             for i,take in enumerate(asset['takes']):
                 render(key,take,key if not i else key+str(i+1))

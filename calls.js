@@ -1,5 +1,6 @@
 // Önceden üretilmiş replikleri Vite ile çevrimdışı pakete al.
 const voices=import.meta.glob('./voices/*.mp3',{eager:true,query:'?inline',import:'default'})
+const levels={'ev-1':.78,'ev-2':.58,'ev-3':.91,'ev-4':1,'salon-1':.7,'salon-2':.95,'donus-1':.63,'donus-3':1}
 const lines={
  ev:[
   ['Ahize','Alo? Masanın sağındaki ekranda hâlâ sera mı var?'],
@@ -36,7 +37,7 @@ export function telephone({sfx}){
   clip=null
   if(url){
    const voice=clip=new Audio(url)
-   voice.volume=.85
+   voice.volume=levels[key]??.85
    voice.play().catch(()=>{if(clip===voice)clip=null})
   }else if(speaker==='Ahize')sfx('line')
  }

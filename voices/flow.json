@@ -102,32 +102,40 @@
       ]
     },
     "foot": {
-      "prompt": "Single soft leather shoe step heel to toe on worn wooden floor",
-      "node": "2rraiTvQE7poVgPeh6Rg",
+      "prompt": "A single leather shoe takes one soft walking step, heel touches old hardwood then sole brushes the floor, intimate real indoor foley, small scuff. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.38,
+      "loop": false,
+      "node": "hK0t1jFs4ZLO7EB632qy",
       "sessions": [
-        "Z6d7gdlIZs7vbn2KW0JA",
-        "QPvwej5UotIhNsDXXFXR",
-        "SpdffLwDTixbWbQh7GW4",
-        "xYOHqNoAoCJgpzzFgjBx"
+        "pUPuvT8UM1MfoVYaftZi",
+        "NZSeQFrL4O04n7rTeLXX",
+        "15fiLIAzJW9Nue0wokUh",
+        "X4Ni26i3rtkE9yCGqZTY"
       ],
       "takes": [
-        1,
+        3,
         0
-      ]
+      ],
+      "review": "dinlendi",
+      "raw": "new-foot"
     },
     "stairs": {
-      "prompt": "Single weighty shoe step on creaky timber stair",
-      "node": "eticNu3zOcHDK0varUvK",
+      "prompt": "One firm footfall in a leather shoe landing on a wooden stair, distinct hollow thud with a tiny wood creak under weight. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.38,
+      "loop": false,
+      "node": "YeD5N6EXrSRDs0qe3MHR",
       "sessions": [
-        "30SIPTdwQW5WurEvj4ch",
-        "HiiuBQ1EbbwNxq1BlNMO",
-        "1Hqv1w2ydnWAoToFk03r",
-        "pCqEwhQyYikeTnLjKqBP"
+        "f94WgZLdUqKBhzB9ZRFM",
+        "qh8qwFLdfYvMKMPhdf0C",
+        "fKRGDojzFkBjV4x22JZF",
+        "HRBXufr3QHultblDEIJT"
       ],
       "takes": [
         0,
         3
-      ]
+      ],
+      "review": "dinlendi",
+      "raw": "new-stairs"
     },
     "phone": {
       "prompt": "Vintage telephone rings twice in a quiet apartment",
@@ -258,17 +266,20 @@
       ]
     },
     "valve": {
-      "prompt": "Rusty brass valve wheel squeaks turning",
-      "node": "CUc0KpaPaaKgJkVXUL8P",
+      "prompt": "Corroded iron handwheel turned firmly by hand, heavy metal grinding against rusty threads with one brief gritty squeak. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1,
+      "loop": false,
+      "node": "l6uegwJqsYVAApvfSnjt",
       "sessions": [
-        "OZFdPoKyuzdvqVW6CtM1",
-        "wRx0hXObva3gGLNdN2ST",
-        "0GvUD91i1ooGBdTNH0uD",
-        "ktSvHGfO4v9NyJUBsaWq"
+        "R7X7xRKC6aQTHfT8pMCD",
+        "B7J0RiCYsKcMxsK2D3Rq",
+        "8RROgH8OyV5VxgQdz2xk"
       ],
       "takes": [
         1
-      ]
+      ],
+      "review": "dinlendi",
+      "raw": "new-valve"
     },
     "spray": {
       "prompt": "Sudden burst of pressurized water spraying from pipe",
@@ -284,17 +295,20 @@
       ]
     },
     "drain": {
-      "prompt": "Water gurgling down an old drainpipe",
-      "node": "Weu5iJJ8kpE6oJQalhlZ",
+      "prompt": "Last water being sucked down a rusty sink drain, brief irregular wet gurgling and little bubbles, realistic plumbing. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.3,
+      "loop": false,
+      "node": "iCBERpvNry7C7sePxMyH",
       "sessions": [
-        "zj01wccpXo780Y5dMMVO",
-        "s64qNntWf84jHL7IQLsW",
-        "HYdxuWRjnXATRVoS3aFW",
-        "oXAnQQSIChtNbJpW9eXd"
+        "S2OKFZc8zC8iOjxvYEIH",
+        "xo1VyKjmUdHo6bLxvACl",
+        "hXsCfsgLVEOZ9s7e3jUP"
       ],
       "takes": [
         0
-      ]
+      ],
+      "review": "dinlendi",
+      "raw": "new-drain"
     },
     "hiss": {
       "prompt": "Short ominous hiss of air escaping pressure hose",
@@ -709,32 +723,34 @@
       "seconds": 0.8
     },
     "role": {
-      "prompt": "Distant bank of lighting relays clunks once followed by faint ballast buzz. Realistic isolated field recording, no score.",
+      "prompt": "Single old electrical relay snaps closed, springy metal click followed by faint transformer hum. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1,
       "loop": false,
-      "node": "vCk23tT1SiuJO4hg7u96",
+      "node": "BghrMifyi290rSln56xL",
       "sessions": [
-        "cttioqDlBhEFKWAZF477"
+        "sJttRd1yCjUqPOGGxI7x",
+        "KpwTzAXks3b9sI4FwlWD",
+        "R3XEtDZWEW3LjxEqvgyt"
       ],
       "takes": [
-        0
+        2
       ],
-      "review": "dinlendi",
-      "seconds": 1,
-      "source": "voices/kurgu.py"
+      "review": "dinlendi"
     },
     "otomat": {
-      "prompt": "Apartment door electric strike buzzes then bolt drops with a clack. Realistic isolated field recording, no score.",
+      "prompt": "Old electric door release solenoid buzzes roughly for one second then metal latch clunks open. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.4,
       "loop": false,
-      "node": "Gc5dRUHYRUgnb0fJZYeq",
+      "node": "aNIeGERnm9gCqsH0J0dd",
       "sessions": [
-        "9VAXjD4wYbNOpeJ0u2Dw"
+        "WDr4D557wFcQxttXq3er",
+        "LR6MO3UVUllmQYDuS1gG",
+        "H8l20vmia1NfwanMsFQX"
       ],
       "takes": [
-        0
+        2
       ],
-      "review": "dinlendi",
-      "seconds": 1.4,
-      "source": "voices/kurgu.py"
+      "review": "dinlendi"
     },
     "cokus": {
       "prompt": "One power transformer shutting down 2 metres away. Steady low winding hum drops in pitch and fades to silence as power drains, zero clicks. no voice, no scream, no monster, no music, foley recording",
@@ -776,30 +792,36 @@
       "seconds": 0.9
     },
     "nefes-ense": {
-      "prompt": "One quiet shaky human exhale 3 cm from the ear. Only soft trembling air through parted lips, unvoiced, zero impacts. no voice, no scream, no monster, no music, foley recording",
+      "prompt": "Single breath of air exhaled by a tense trembling person directly next to the microphone. Airy unvoiced sigh, mouth slightly open, no pitch, no speech. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.6,
       "loop": false,
-      "node": "NcUQ6ybjXmcKv46c24tx",
+      "node": "SSxe7CLaNe3nFimoLFD3",
       "sessions": [
-        "HcFwWJ7cclP6IKraF0KI"
+        "jLxDL9ZWO2u6LxSAX1As",
+        "rq13K0kuatepfRGh5qGE",
+        "JU3mpCFZ3Kb0aZw6hCyJ"
       ],
       "takes": [
-        0
+        2
       ],
       "review": "dinlendi",
-      "seconds": 1.6
+      "raw": "new-nefes-ense"
     },
     "fisilti-aile": {
-      "prompt": "Several people whispering over one another, unintelligible dry murmurs. Realistic isolated field recording, no score.",
+      "prompt": "Crowd of hushed whispering people very close by, overlapping airy conspiratorial whispers, never a distinct word, breathy diffuse stereo murmur. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 4,
       "loop": false,
-      "node": "qIWk0DgJdKMNgCRjSij4",
+      "node": "lyLNslavTG2ILKy24Eq5",
       "sessions": [
-        "3zOUrdKAsFdEFan88uj0"
+        "cTWMDtaI7D78e2EK0vDe",
+        "UDcRIoFkaOX840qzEIJy",
+        "UY0oqIZ2rkc3bqhFS3P1"
       ],
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "seconds": 4
+      "raw": "new-fisilti-aile"
     },
     "cocuk-gulus": {
       "prompt": "One short joyless little girl giggle muffled from the next room. Realistic isolated field recording, no score.",
@@ -906,17 +928,20 @@
       "seconds": 0.7
     },
     "cam-kayma": {
-      "prompt": "One wet bare palm sliding downward on a window pane 15 cm away. Short irregular rubbery squeaks of damp skin sticking and slipping, zero hits. no voice, no scream, no monster, no music, foley recording",
+      "prompt": "Close up of sweaty fingers dragging slowly down a sheet of glass, gritty soft friction, a damp streak, subtle skin rubbing only. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.8,
       "loop": false,
-      "node": "SXgPH1zkMoGwrP9Vwwrb",
+      "node": "yOJiysP4Qc3JzOH3gPa8",
       "sessions": [
-        "d2DUtrqW632QrPhW5qBg"
+        "Cz3Yx8d7tSKoVzVEnHAF",
+        "7cy61RqJrdwT1r3G4rgD",
+        "8sBfo3lk1VVTvlIgq1N9"
       ],
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "seconds": 1.8
+      "raw": "new-cam-kayma"
     },
     "tablo-gerilme": {
       "prompt": "Canvas straining taut and wooden picture frame creaking. Realistic isolated field recording, no score.",
@@ -945,30 +970,37 @@
       "seconds": 1.4
     },
     "boyun": {
-      "prompt": "One human neck stretch 15 cm away, exactly four short dry joint pops in quick uneven succession, close bone clicks. no voice, no scream, no monster, no music, foley recording",
+      "prompt": "A human neck joint cracks as someone turns their head, two close dry bone pops with subtle skin movement, realistic body foley. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.1,
       "loop": false,
-      "node": "mDwCB1CVq9yYCwRCGA3q",
+      "node": "vOpcGTUjHlN56e2edAHE",
       "sessions": [
-        "4RqFmFxQNRdxrKNE4UFT"
+        "XGfhJEkfcIxPKvE5bvUV",
+        "cfarpfrXPvM757XEz8SX",
+        "eQtvOvrOSDTdxlHmuMJy",
+        "bwZAsjOJYHawKPr9ud32"
       ],
       "takes": [
-        0
+        2
       ],
       "review": "dinlendi",
-      "seconds": 1.1
+      "raw": "new-boyun"
     },
     "dolap-icinden": {
-      "prompt": "Exactly three spaced heavy hollow knocks from inside sheet metal locker. Realistic isolated field recording, no score.",
+      "prompt": "Three distinct forceful fist knocks on a thin rattling metal locker door, evenly spaced with half second pauses, reverberating steel sheet rattles. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.8,
       "loop": false,
-      "node": "JsMnhTDHVULHKus5o7Gm",
+      "node": "LctwPXmgsTQH6Pr9bCJu",
       "sessions": [
-        "HhR18kygXNadkq1rQglG"
+        "g2tDTIh1rXNAkHyvWY41",
+        "qIAII8tTTVdL4oA8MvrF",
+        "AXw2Am3VL3stsJ8S9Kk5"
       ],
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "seconds": 1.8
+      "raw": "new-dolap-icinden"
     },
     "dolap-kapi": {
       "prompt": "Thin steel locker door creaks slowly then shuts. Realistic isolated field recording, no score.",
@@ -997,18 +1029,20 @@
       "seconds": 1.6
     },
     "karyola": {
-      "prompt": "Iron bed springs groan as someone sits down. Realistic isolated field recording, no score.",
+      "prompt": "Weight settling into a worn wire bedspring mattress, many tiny metallic spring creaks and cloth shifting, quiet bedroom. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.4,
       "loop": false,
-      "node": "1aV8ORFpvrQsaVp1xH6g",
+      "node": "3Kx8ecEsOzmt49U5uMn6",
       "sessions": [
-        "3xJzU4YLJki7TBUscAP2"
+        "NLJBhs80lYdZXZWw6jGK",
+        "VjDbCLDagdyCQ0D3egSf",
+        "RFfKP9KGTRh7cdRmyQKt"
       ],
       "takes": [
-        0
+        1
       ],
       "review": "dinlendi",
-      "seconds": 1.4,
-      "source": "voices/kurgu.py"
+      "raw": "new-karyola"
     },
     "kapi-ahsap": {
       "prompt": "Heavy wooden door swings open with gritty hinge creak. Realistic isolated field recording, no score.",
@@ -1155,17 +1189,20 @@
       "seconds": 5
     },
     "kok-cigligi": {
-      "prompt": "Giant root being severed, organic pained groan between animal moan and splitting tree. Realistic isolated field recording, no score.",
+      "prompt": "An enormous wet tree trunk is ripped apart, visceral splintering wood snaps with a deep agonized grinding groan and roots tearing, botanical horror. No voices or animals. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 3,
       "loop": false,
-      "node": "KAVqS6veDQkPdUJpu8nM",
+      "node": "RKA0IF49hXqvH0J85Tjs",
       "sessions": [
-        "otMKj3skQXujirZhdOVg"
+        "TNqsX5SeJyz217nyKyR6",
+        "VoDAbV1t541XS869zfnx",
+        "s4msNb8hm0dURSRo6Ekg"
       ],
       "takes": [
-        0
+        2
       ],
       "review": "dinlendi",
-      "seconds": 3
+      "raw": "new-kok-cigligi"
     },
     "sarmasik-kipir": {
       "prompt": "Subtle twitching ivy leaves and stems rustling in place. Realistic isolated field recording, no score.",
@@ -1195,43 +1232,54 @@
       "seconds": 1.2
     },
     "radyo-ara": {
-      "prompt": "Analog radio tuning between stations, drifting static interference, no speech. Realistic isolated field recording, no score.",
+      "prompt": "A hand tunes a vintage shortwave receiver through empty frequencies. Changing gritty static with fluttering interference and crackles only, absolutely no voices or music. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 3,
       "loop": false,
-      "node": "vVjwjumPPQcQc4ZGV85H",
+      "node": "ZkTtzHIGKOgdFFuarMps",
       "sessions": [
-        "f2TTEHp96hRdcVdyNDuq"
+        "aJL1DnNwYt26TUwxDdHV",
+        "22yyRLz0MH9qognO3AFE",
+        "GnogJAT1FjiV9BTbvtCB"
       ],
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "seconds": 3
+      "raw": "new-radyo-ara"
     },
     "top": {
-      "prompt": "One hollow rubber ball bouncing down wooden stairs 2 metres away. Seven springy hollow bounces with progressively shorter gaps and softer impacts. no voice, no scream, no monster, no music, foley recording",
+      "prompt": "A small rubber ball bouncing down a flight of old wooden stairs in an empty echoing hallway, seven distinct hollow bouncing impacts, accelerating with diminishing energy. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 3.5,
       "loop": false,
-      "node": "M2AynzaIqvf2bv2CCefG",
+      "node": "BSPZRIhRAmMxLnOVYXXs",
       "sessions": [
-        "vjTKEJoExmIh09EPwVmM"
+        "0P2gW4MKrS949v1wpL5b",
+        "6TL0pk744tPE3pc2ZKPd",
+        "6zoyPRdDOcOgHl33AfVx",
+        "YQuJ1zmcJAgzCWgLPIKj"
       ],
       "takes": [
-        0
-      ],
-      "review": "dinlenemedi",
-      "seconds": 3.5
-    },
-    "saat-tik": {
-      "prompt": "Heavy wall clock tick then tock, two distinct mechanical clicks only. Realistic isolated field recording, no score.",
-      "loop": false,
-      "node": "yTVasIOIJg3P7ndTMkWs",
-      "sessions": [
-        "FpowDVssEtj5NrXwi7I6"
-      ],
-      "takes": [
-        0
+        2
       ],
       "review": "dinlendi",
-      "seconds": 1
+      "raw": "new-top"
+    },
+    "saat-tik": {
+      "prompt": "An antique pendulum wall clock, one precise tick then one deeper tock with half a second in between, tiny brass escapement gears, quiet study. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1,
+      "loop": false,
+      "node": "ihsROvyK8vQlY7e974H4",
+      "sessions": [
+        "U8HAP89AupUhUmom3m0w",
+        "NgqKAL1Xm47RH7FbGbsh",
+        "iMGec6Lj2OZy8bNYVcsD",
+        "uWqvtFi2kpz26rxLDzkk"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "raw": "new-saat-tik"
     },
     "vurus-1": {
       "prompt": "Abrupt startling short dry spring screech and metallic scrape. Realistic isolated field recording, no score.",
@@ -1247,18 +1295,20 @@
       "seconds": 1.2
     },
     "vurus-2": {
-      "prompt": "Reversed human breath swelling sharply then cutting off abruptly. Realistic isolated field recording, no score.",
+      "prompt": "An abrupt rush of air drawn into a dark narrow stairwell, breathy swelling low whoosh building to a sudden stop, ominous organic horror foley. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.6,
       "loop": false,
-      "node": "3yZ4b4eapgACoPvzFNhh",
+      "node": "v0KTSZvACUIPTCAU2bo4",
       "sessions": [
-        "SbnyarSi95h03ae1th0t"
+        "CfQGJAh814bPHDooOuru",
+        "yeMDMJiFxsYgvyMQKRzQ",
+        "EQGxO2IJT5WyxSOpXnAM"
       ],
       "takes": [
-        0
+        2
       ],
       "review": "dinlendi",
-      "seconds": 1.6,
-      "source": "voices/kurgu.py"
+      "raw": "new-vurus-2"
     },
     "sessizlik": {
       "prompt": "Room air sucked inward, sudden pressure loss, muted vacuum rush. Realistic isolated field recording, no score.",
@@ -1298,6 +1348,293 @@
       ],
       "review": "dinlendi",
       "seconds": 1.6
+    },
+    "kaset-tak": {
+      "prompt": "A VHS cassette slides into a vintage VCR, chunky plastic clunk then motor pulls it inside, close up. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.5,
+      "loop": false,
+      "node": "Yh8ukK6V6zQ493A93Yk9",
+      "sessions": [
+        "Z1Oqwr4XAg2rzqTDP0tF",
+        "r09gI0EiggL77QvYFdMs",
+        "Zrlm0zMAmkoqmSuSjib4"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-sar": {
+      "prompt": "Brief VHS fast rewind whir rising in pitch, stops with a hard plastic clack. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1,
+      "loop": false,
+      "node": "CiSHEeGW3rYPECMSa73m",
+      "sessions": [
+        "xFDdpiD4U3GhPd9951xd",
+        "9RQjnqewGNQB7TDMbuqm",
+        "dqqaiGnppKoyfX8WdmxP"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi"
+    },
+    "behind": {
+      "prompt": "Old rotary landline telephone ringing in the next room with the door shut, rapid rattling twin metal bells, very muffled, hallway reflections. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.5,
+      "loop": false,
+      "node": "jbt7tj3L4T5HUJRpejjm",
+      "sessions": [
+        "a9SrJjPRioXeAI32mSjQ",
+        "gMGq1xNx4OVkcqr658cW",
+        "WMRAN5Ay5S3TIpiHNnFZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "raw": "new-behind"
+    },
+    "arkasi": {
+      "prompt": "One muffled heavy thump against the other side of a wooden door then a small wood groan. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1,
+      "loop": false,
+      "node": "0Wzuz3XU9DjUDD9JxVFl",
+      "sessions": [
+        "n06nyeLwrMM9kGiw2xZd",
+        "31RzpZkNOSgyMzJ5cuGN",
+        "W55NVDF5aNBYShkppeL9"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi"
+    },
+    "kol": {
+      "prompt": "Someone slowly tries a locked old brass door lever repeatedly, four strained squeaky rattles and a latch tick. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 2,
+      "loop": false,
+      "node": "Tvh6hNCLcwOOiecG8XA5",
+      "sessions": [
+        "A0oGzNYK0xm1wkXjnIAY",
+        "lM6SDP07WiBvRUrpvlWE",
+        "j9SVhQEqIgdD7GTOOxES"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi"
+    },
+    "portre": {
+      "prompt": "An antique wooden picture frame slowly bending under stress, low creak and delicate cracking fibers, a faint resonance in the plaster wall, quiet and unsettling. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 3.4,
+      "loop": false,
+      "node": "tbWOpHTfCMeV1Qqki0A0",
+      "sessions": [
+        "xPAb8FH68fAP1FA936Nf",
+        "YbZLFmLAnIEdjQe7evCM",
+        "7skHUowpSfPO9MSHUZOE"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "raw": "new-portre"
+    },
+    "tirnak": {
+      "prompt": "One tiny sharp single fingernail tap on framed portrait glass, close dry tick. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.5,
+      "loop": false,
+      "node": "ZlOed1LCkigROi4rC75r",
+      "sessions": [
+        "BwZuUeP9atKKVpnv6mSv",
+        "pJpeAUZiTDHlq7RQhJ0J",
+        "MrKcRi3qB6g1LvFisAy0"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi"
+    },
+    "whisper": {
+      "prompt": "Indistinct overlapping hushed whispers of several people barely audible, just soft sibilant breaths and lip sounds, no discernible words, intimate dry ASMR. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.3,
+      "loop": false,
+      "node": "9IfKMnh2Rvs9BwgzYKTL",
+      "sessions": [
+        "02wNROb6M8Eg7qBPvnbi",
+        "aUFxzRPVjZjKVEJDg95n",
+        "z0tr2n1rgmF34qikGITt"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "raw": "new-whisper"
+    },
+    "linen": {
+      "prompt": "Close microphone rustling real coarse cotton clothing as a person turns in place, multiple delicate folds rubbing against each other, dry textured sound. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.85,
+      "loop": false,
+      "node": "oN4AsO5uJS9ZQ5BbCmA5",
+      "sessions": [
+        "iyWk6GGdquDd5dv5igHA",
+        "7o3svCQyxX5XCQO5vIZp",
+        "x0T9u0G2RE4q90npRTbQ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "raw": "new-linen"
+    },
+    "breath": {
+      "prompt": "One quick frightened human inhalation through parted lips very close, subtle and airy, no words. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.1,
+      "loop": false,
+      "node": "J1fDvyQewLb5FtMP7ceY",
+      "sessions": [
+        "s8WLUPjzCsfhCiJhtnQa",
+        "lsVCALrVuAIWDznK0edi",
+        "LIIf7ZNttj3NfA9reLqA"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi"
+    },
+    "gather": {
+      "prompt": "A cluster of people take two fast shuffling steps toward us on a wood floor then stop, heavy coats brushing together, a sharp gasp, intimate physical foley. No speech. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 2.3,
+      "loop": false,
+      "node": "D0BXnmrtQ0gSx9lpqwoM",
+      "sessions": [
+        "F1DC1mlwLhaHayME4yX0",
+        "fCHdZANxwzifK6rxKrEG",
+        "96ryNdfBzHsPMgqyLnq6"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "raw": "new-gather"
+    },
+    "kaset-motor": {
+      "prompt": "Steady low soft whir of a VHS player capstan motor running in playback, gentle even hum of spinning tape reels under faint tape hiss, no rattling or changes. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 9,
+      "loop": true,
+      "node": "IZBg922tknimgdmL6mFe",
+      "sessions": [
+        "HGOdUgzwKt1pPmzyzmYd",
+        "EpgHLmrXv8JtNbH2rAGu",
+        "ywzDiuEzh3hUeAdegYLW"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "raw": "new-kaset-motor"
+    },
+    "kaset-parazit": {
+      "prompt": "Continuous irregular crackling VHS tracking static from an old TV speaker, fluttery abrasive tape noise. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 4,
+      "loop": true,
+      "node": "DWg1DkWuVW53b4xrGZY7",
+      "sessions": [
+        "NCCJeKJu5UgI4DeyZwZ6",
+        "h8Gzhp4EqgHq494Rbkzr",
+        "zdb4pPyRfWUkqtrJ9lsk"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-derin": {
+      "prompt": "Continuous very low rumbling resonance of wind through a hollow ventilation shaft, oppressive bass, subtle slow fluctuations. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 9,
+      "loop": true,
+      "node": "ERkpEedGCRkVUh8ljw8V",
+      "sessions": [
+        "tWp94JdWIzCGGVnZqdgK",
+        "8NbYDNP1XZBhhmLvhHun",
+        "c4zMBWLnni6MDlLuMdiy"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-nefes": {
+      "prompt": "One shaky human breathing cycle, inhale for one second then slowly exhale, close microphone, no speech. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 2.55,
+      "loop": false,
+      "node": "dc4GvXXXzChnP1SGL92v",
+      "sessions": [
+        "kpaNkK0JodyKG1pEwzjv",
+        "XR6HQMqIvh09O1gRcAUw",
+        "hFeYOaoi9AxYiiaiJtzx"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-adim": {
+      "prompt": "One heavy shoe footstep landing on hollow wood floor, muted thud, indoor. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.6,
+      "loop": false,
+      "node": "v5sj1FZO3ufpDJaktrSj",
+      "sessions": [
+        "tD5biW6HBOQBHQpmIfQX",
+        "Nnhn2UF5IY6DopXFxuLf",
+        "lZfOZemGW0ZJJk4iwGy6"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-gecis": {
+      "prompt": "A single video recorder transport switch clicks and tape briefly crackles. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 0.5,
+      "loop": false,
+      "node": "CbIZLOcBydJPIJ9qrOZS",
+      "sessions": [
+        "qwmydwQjOJZLiStTgkKc",
+        "z7gKQaVqfdqVExmg9R4p",
+        "HmPO0Y8lRXR3ROrzTMtX"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-perde": {
+      "prompt": "Old mechanical SLR film camera shutter, close double clack of the mirror flipping and curtain winding followed by natural empty room decay. Natural isolated field recording, no score, no synthesizer.",
+      "seconds": 1.6,
+      "loop": false,
+      "node": "26KeBil2PAEHWl1FKwrM",
+      "sessions": [
+        "VSj4IdUyi4U8nxtKGS1v",
+        "E4BKLDv30gp7t8CHiySs",
+        "qakxsQ64N8gRQL9AEJWd"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "raw": "new-kaset-perde"
     }
+  },
+  "theme": {
+    "node": "7EtDKHFpjrvDL72QPwPd",
+    "prompt": "Sarmasik, original instrumental pause menu theme for a Turkish psychological bodycam horror game inside an abandoned family home overgrown with ivy. Intimate fragile felt piano plays a distinct five note lullaby A E Eb G E, long gaps and subtle rubato, answered by a distant worn music box. A quiet bowed cello harmonic swells like a breath underneath, Turkish minor inflections, gentle analog tape patina. Beautiful, haunted, restrained, memorable. 54 bpm, sparse throughout, no percussion, no vocals, no jump scares, no trailer crescendo. Start and finish in the same hushed unresolved A minor room tone for looping.",
+    "sessions": [
+      "AT3XUDDu7j2AmdKTi7rp"
+    ],
+    "model": "eleven_music_v2",
+    "file": "music/sarmasik.mp3",
+    "seconds": 64
   }
 }

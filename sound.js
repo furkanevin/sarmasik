@@ -3,15 +3,18 @@ import {reel} from './tape-sound.js'
 const urls=import.meta.glob('./fx/*.mp3',{eager:true,query:'?inline',import:'default'})
 const bank=new Map()
 // Kazançlar, kaydın en gür 100 ms'sinin ölçülen gürlüğünü rolünün hedefine getirir.
-const levels={phone:.4,tape:.36,line:.28,button:.27,step:.24,pick:.29,tear:.33,hiss:.24,rustle:.23,fall:.4,
- // Darbeler: adımların yaklaşık dört katı, sıkıştırıcının eşiğine dayanmadan
- carpma:.8,'servis-vurus':.72,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.85,'cam-el':.88,'dolap-icinden':1.2,tepsi:.85,salter:.85,'kok-cigligi':1.2,
+const levels={
+ 'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:.38,portre:.29,tirnak:.32,
+ whisper:.16,linen:.15,breath:.17,gather:.32,
+ valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:.29,tear:.4,hiss:.33,rustle:.32,fall:.4,
+ // Darbeler ve gerilim efektleri
+ carpma:.68,'servis-vurus':.65,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya
- 'kapi-ahsap':1.1,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.6,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
- karyola:.8,'sarmasik-cekil':.55,'servis-kol':.85,otomat:.9,role:.55,cokus:.7,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
- 'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.55,monitor:.7,'radyo-ara':.8,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.7,kalp:.4,fener:.35,
+ 'kapi-ahsap':1.1,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
+ karyola:.52,'sarmasik-cekil':.68,'servis-kol':.85,otomat:.58,role:.55,cokus:.93,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
+ 'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,fener:.35,
  // Kulağın dibindekiler ve alttan gelenler
- 'nefes-ense':.75,'fisilti-aile':.9,'cocuk-mirilti':.7,sessizlik:.5,uhultu:.18,'su-bosalma':.8,'su-sizinti':.5}
+ 'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
 let ctx,master,ring,ambience
 
 function play(key,volume,rate=1,pan=0,delay=0,out=master){
@@ -56,14 +59,14 @@ export function audio(active){
 
 export function foot(speed,stairs,side){
  const sample=(stairs?'stairs':'foot')+(side>0?'2':'')
- if(bank.has(sample))play(sample,(stairs?.43:.25)+Math.min(speed,4)*.03,.96+Math.random()*.08,side*.16)
+ if(bank.has(sample))play(sample,(stairs?.2:.165)+Math.min(speed,4)*.024,.96+Math.random()*.08,side*.16)
 }
 
 let ringId=0
 export function sfx(name){
  if(!ctx)return
- // Kaydı olmayan efektler sentezlenir.
- if(!urls['./fx/'+name+'.mp3'])return synth(name)
+ if(name==='kaset')return reel(ctx,master,pending)
+ if(!has(name))return
  if(name==='pick'||name==='phone'){ringId++;ring?.stop();ring=null}
  const id=ringId
  function start(){
@@ -128,11 +131,7 @@ export function beats(name,plan){
 export const heard=[]
 export function at(name,pos,{rate=1,delay=0,...o}={}){
  if(import.meta.env.DEV){heard.push(name);if(heard.length>400)heard.shift()}
- if(!has(name)){
-  // Kaydı olmayıp sentezlenen sesler de kendi yerinden gelir.
-  if(!ctx||!loud[name])return false
-  synth(name,route(pos,{...o,volume:.1*(o.volume??.5)/.5}));return true
- }
+ if(!has(name))return false
  const out=route(pos,{...o,volume:(o.volume??.8)*(levels[name]??.42)})
  const go=()=>{
   const s=ctx.createBufferSource();s.buffer=bank.get(name);s.playbackRate.value=rate
@@ -168,66 +167,21 @@ export function duck(seconds=2,depth=.08){
 }
 // Kayıtlı söz. Duraklatılabilir; konumu ve sesi oynarken değişir. Kayıt yoksa null.
 const live=new Set()
+const speechLevels={
+ 'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
+ 'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
+}
 export function voice(name,{pos,volume=.8,...o}={}){
  if(import.meta.env.DEV)heard.push(name)
  const url=speech['./voices/'+name+'.mp3']
  if(!url||!ctx)return null
- const el=new Audio(url),gain=route(pos,{volume,...o})
+ const level=speechLevels[name]??1
+ const el=new Audio(url),gain=route(pos,{volume:volume*level,...o})
  ctx.createMediaElementSource(el).connect(gain)
  el.play().catch(()=>{})
  live.add(el);el.onended=el.onerror=()=>live.delete(el)
  return {el,name,get done(){return el.ended||!!el.error},
-  volume(v){gain.gain.setTargetAtTime(v,ctx.currentTime,.06)},move:to=>gain.move?.(to),
+  volume(v){gain.gain.setTargetAtTime(v*level,ctx.currentTime,.06)},move:to=>gain.move?.(to),
   pause(){el.pause()},play(){if(el.paused&&!el.ended)el.play().catch(()=>{})},
   stop(){gain.gain.setTargetAtTime(0,ctx.currentTime,.05);live.delete(el);setTimeout(()=>{el.pause();gain.disconnect()},260)}}
-}
-
-// Kaydı olmayan efektler. Seviyeler kayıtlarla aynı duyulacak biçimde ölçüldü.
-const loud={'kaset-tak':18.4,'kaset-sar':13.5,behind:4.6,arkasi:149.6,kol:231.7,portre:1.9,tirnak:512.9,whisper:25.4,linen:25.1,breath:33.5,gather:3.9}
-let bus,noise,reverb
-function synth(name,to){
- if(!bus){
-  bus=ctx.createGain()
-  bus.gain.value=.1
-  bus.connect(master)
- noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
- const samples=noise.getChannelData(0)
- for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
- reverb=ctx.createConvolver()
- const impulse=ctx.createBuffer(2,ctx.sampleRate*1.7,ctx.sampleRate)
- for(let c=0;c<2;c++){
- const data=impulse.getChannelData(c)
- for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-7*i/data.length)
- }
- reverb.buffer=impulse;const wet=ctx.createGain();wet.gain.value=.32;reverb.connect(wet).connect(bus)
- }
- const now=ctx.currentTime,vol=loud[name]??1,dest=to??bus
- function burst(f,q,amp,len,delay=0,sweep=1,type='bandpass'){
-  const src=ctx.createBufferSource(),filt=ctx.createBiquadFilter(),g=ctx.createGain(),t=now+delay
-  src.buffer=noise;filt.type=type;filt.Q.value=q
-  filt.frequency.setValueAtTime(f,t);filt.frequency.exponentialRampToValueAtTime(f*sweep,t+len)
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp*vol,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  src.connect(filt).connect(g);g.connect(dest);g.connect(reverb)
-  src.start(t,Math.random());src.stop(t+len)
- }
- function tone(f,amp,len,delay=0,to=f,type='triangle'){
-  const o=ctx.createOscillator(),g=ctx.createGain(),t=now+delay
-  o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len)
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(amp*vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len)
-  o.connect(g);g.connect(dest);g.connect(reverb);o.start(t);o.stop(t+len)
- }
- if(name==='kaset'){const reelBus=ctx.createGain();reelBus.gain.value=2.8;reelBus.connect(bus);return reel(ctx,reelBus,noise,reverb)}
- if(name==='kaset-tak'){burst(700,2,.5,.09);burst(300,1.5,.55,.22,.16,.8,'lowpass');burst(1700,5,.4,.05,.52);burst(2600,1.2,.12,.9,.6,.7)}
- if(name==='kaset-sar'){burst(1500,3,.3,.85,0,2.2);tone(310,.1,.8,0,620,'sawtooth');burst(900,4,.4,.05,.82)}
- // Yankı salonundaki aile: anlaşılmayan fısıltı, etek hışırtısı, içe çekilen nefes.
- if(name==='whisper'){for(let i=0;i<9;i++)burst([1250,2300,3100,1800][i%4]+Math.random()*700,4,.07+.07*Math.random(),.08+.09*Math.random(),i*.12+Math.random()*.05,.86);burst(5600,.8,.03,1.1,0,.9,'highpass')}
- if(name==='linen'){for(let i=0;i<4;i++)burst(2100+Math.random()*900,.7,.05,.26,i*.15+Math.random()*.05,.6)}
- if(name==='breath'){for(let i=0;i<9;i++)burst(620+i*75,1.1,.11*Math.sin(Math.PI*(i+1)/10),.3,i*.1,1.2)}
- if(name==='gather'){for(let i=0;i<14;i++)burst(900+i*90,1.4,.012*i,.3,i*.05,1.1);tone(61,.2,1.9,.55,54,'sine')}
- if(name==='behind')for(let j=0;j<2;j++){tone(218,.13,.5,j*.56,214,'sine');tone(436,.045,.44,j*.56,431,'sine');burst(310,3,.05,.42,j*.56)}
- // Kilitli üst kapının arkası ve konsoldaki portre: alçak, kısa, yönü belirsiz sesler
- if(name==='arkasi'){burst(96,1.4,.6,.2,0,.8,'lowpass');burst(330,9,.1,.42,.16,.82);burst(230,14,.07,.36,.42,1.3)}
- if(name==='kol'){for(let i=0;i<4;i++)burst(620+i*70,16,.08,.4,i*.42,1.16);burst(2100,8,.03,.04,1.76)}
- if(name==='portre'){tone(61,.2,3.4,0,58,'sine');tone(64.5,.15,3.1,.2,59,'sine');burst(420,.7,.045,2.6,.3,.55)}
- if(name==='tirnak'){burst(1500,5,.13,.03);burst(420,4,.16,.06,.004)}
 }
