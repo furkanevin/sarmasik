@@ -62,11 +62,15 @@ export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
     deri:LEATHER.replace('ARMAT','.0365,-.0005,.090').replace('ARMDIR','.262,-.262,.929'),
     kumas:'float dust=textureLod(soil,vLathe*1.4,5.).r;diffuseColor.rgb*=.55+2.1*dust;',
     siyah:'float dust=texture2D(soil,vLathe*vec2(1.,9.)).r;diffuseColor.rgb*=.7+1.6*dust;diffuseColor.rgb+=vec3(.05,.052,.05)*smoothstep(1.25,1.7,vColor.r)*smoothstep(.12,.3,dust);',
-    tirtik:'float dust=texture2D(soil,vLathe*vec2(1.,9.)).r;diffuseColor.rgb*=.7+1.6*dust;'
+    tirtik:'float dust=texture2D(soil,vLathe*vec2(1.,9.)).r;diffuseColor.rgb*=.7+1.6*dust;',
+    // Mavi çelik (revolver.js): açığa çıkan kenar düz bir çizgi değil, kirin altında yer yer kalkmış mavi.
+    mavi:`vec3 face3=abs(normalize(vN0));vec2 tq=face3.x>.55?vAt.zy:face3.y>.55?vAt.xz:vAt.xy;float dust=texture2D(soil,tq*8.5).r,rub=smoothstep(.09,.27,texture2D(soil,tq*3.1+.37).r);
+     vec3 blued=min(diffuseColor.rgb,vec3(.017,.021,.029));diffuseColor.rgb=mix(blued,diffuseColor.rgb,rub)*(.62+1.7*dust);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.024,.012),.5*smoothstep(.27,.5,dust));`
    }[kind]??''))
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+({
     deri:'roughnessFactor=mix(.78,.52,worn)*(1.-.0*strap);roughnessFactor=mix(roughnessFactor,.86,strap);',
-    siyah:'roughnessFactor*=.75+1.1*dust;'
+    siyah:'roughnessFactor*=.75+1.1*dust;',
+    mavi:'roughnessFactor*=.7+1.35*dust;'
    }[kind]??''))
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+({
     deri:`{

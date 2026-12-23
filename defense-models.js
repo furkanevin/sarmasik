@@ -1,8 +1,9 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
 import {material} from './held-torch.js'
+import {revolver,gunHand,GRASP} from './revolver.js'
 
-// Elle alınanlar: evde kalmış şişeler ve seranın bakım çekmecesindeki bayıltıcı ok cihazı.
+// Elle alınanlar: evde kalmış şişeler ve seranın bakım çekmecesindeki toplu tabanca (revolver.js).
 // Aynı örgü hem odada hem elde kullanılır. Eldekinin malzemesi fener eliyle aynı kurala uyar:
 // duvara girmez, kendi hüzmesiyle yanmaz. Yerel eksen elde: gövde z boyunca, ağzı -z'ye.
 const pi=Math.PI,X=[1,0,0],Y=[0,1,0],Z=[0,0,1]
@@ -46,18 +47,26 @@ export function arsenal(k,scene){
   return {room,group,model,hit:target(group,.17,.36,.17,.16)}
  })
 
- // Bayıltıcı: pirinç namlu, ahşap kabza, arkada basınç tüpü, üstte mandal.
- const merged=l=>l.length>1?mergeGeometries(l):l[0]
- const gun={
-  pirinc:merged([along([[.0058,-.3],[.0098,-.3],[.0104,-.297],[.0104,-.288],[.0092,-.284],[.0092,-.075],[.0128,-.072],[.0128,-.05],[.0162,-.047]],26),
-   along([[.0205,.084],[.0212,.087],[.0212,.1],[.0202,.102],[.0202,.128],[.0212,.13],[.0212,.144],[.017,.153],[.008,.158],[.006,.166],[0,.166]],30),box(.0024,.010,.0032,0,.0135,-.287)]),
-  celik:merged([along([[.0168,-.0475],[.0182,-.046],[.0182,-.038],[.0168,-.0365]],26),along([[.0168,.07],[.0205,.072],[.0205,.083],[.0212,.084]],26),box(.008,.006,.052,0,.0205,-.02),box(.012,.0035,.018,0,.0245,-.036),
-   along([[.0125,-.205],[.0125,-.196]],22),along([[.0125,-.13],[.0125,-.121]],22)]),
-  agac:along([[.0166,-.037],[.0174,-.034],[.0176,.02],[.0174,.066],[.0168,.07]],28),
-  ok:merged([along([[0,-.3315],[.0011,-.322],[.0011,-.3],[.0048,-.298],[.0052,-.27]],12),along([[.0053,-.297],[.0053,-.29]],12)])
- }
- const gunShown={pirinc:S.brass,celik:S.steel,agac:k.wood,ok:S.red}
- const gunHand={pirinc:material('pirinc',{color:0x5e4521,roughness:.52,metalness:.6,env}),celik:material('celik',{color:0x7d7e79,roughness:.42,metalness:.75,env}),agac:material('agac',{color:0x4a2c18,roughness:.62}),ok:material('ok',{color:0x8e2015,roughness:.5})}
+ // Toplu tabanca. Renk köşelerdedir; kabzanın cevizine baklava dilimi işlenmiştir.
+ const {leather,ceil}=k.surfaces,grain=(c,w,h)=>{
+  c.fillStyle='#b9a48c';c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.strokeStyle=i%3?'#4a2c1650':'#efdcc040';c.lineWidth=1+i%3;c.beginPath();const x=i*71%w;c.moveTo(x,0);c.bezierCurveTo(x+18*Math.sin(i),h*.3,x-22*Math.cos(i*2),h*.6,x+12*Math.sin(i*3),h);c.stroke()}
+  // İşlemenin çerçevesi ve dilimleri; ortası vidaya açık
+  c.save();c.beginPath();c.roundRect(w*.14,h*.13,w*.72,h*.76,46);c.clip();c.fillStyle='#5b412c';c.fillRect(0,0,w,h);c.lineWidth=2.4
+  for(const s of [-1,1])for(let i=-40;i<80;i++){c.strokeStyle='#1d0f07';c.beginPath();c.moveTo(i*15,0);c.lineTo(i*15+s*h*.62,h);c.stroke();c.strokeStyle='#d9bd9a55';c.lineWidth=1.4;c.beginPath();c.moveTo(i*15+3,0);c.lineTo(i*15+3+s*h*.62,h);c.stroke();c.lineWidth=2.4}
+  c.fillStyle='#8d6c4c';c.beginPath();c.moveTo(w*.5,h*.27);c.lineTo(w*.74,h*.45);c.lineTo(w*.5,h*.63);c.lineTo(w*.26,h*.45);c.fill();c.restore()
+  c.strokeStyle='#2a170a';c.lineWidth=3;c.beginPath();c.roundRect(w*.14,h*.13,w*.72,h*.76,46);c.stroke()
+ },carved=k.texture(256,512,grain)
+ const white3=o=>({color:0xffffff,...o}),old=(o,m)=>fit.skin(0xffffff,{vertexColors:true,env:.55,bump:.25,...o,...m})
+ const gun=revolver({mavi:old({rust:.16,under:0x3a2013,rough:.4,metal:.72,size:.16}),celik:old({rust:.12,under:0x46301f,rough:.38,metal:.75,size:.16}),
+  agac:k.mat(0xffffff,.6,{vertexColors:true,map:carved,bumpMap:carved,bumpScale:.5}),pirinc:old({rust:.05,under:0x4b3a1b,rough:.36,metal:.6,size:.12}),kara:k.mat(0xffffff,.9,{vertexColors:true})})
+ const own=(kind,o)=>material(kind,white3({env,skin:leather.map,soil:ceil.map,...o}))
+ const drawn=revolver({mavi:own('mavi',{roughness:.36,metalness:.7}),celik:own('celik',{roughness:.36,metalness:.72}),agac:own('agac',{roughness:.52,env:null}),pirinc:own('pirinc',{roughness:.34,metalness:.6}),kara:own('kara',{roughness:.95,env:null})},{held:true})
+ {const wood=drawn.group.children.find(o=>o.name.endsWith('agac')).material;wood.map=wood.bumpMap=carved;wood.bumpScale=.4}
+ // Sol el: aynı deri, aynı mont kolu; x'te aynalanır, kabzaya kendi duruşuyla sarılır.
+ const grip=new T.Group(),side=new T.Group(),glove=gunHand();side.matrixAutoUpdate=false;side.matrix.copy(GRASP);grip.scale.x=-1;grip.add(side)
+ drawn.group.add(grip)
+ // Fener elinin derisi hazır olunca (main.js) bu ele de o giydirilir.
+ const dress=find=>{for(const slot of ['deri','kumas']){const m=find(slot);if(!m)continue;const o=new T.Mesh(glove[slot],m);o.name='Kabzadaki el / '+slot;o.frustumCulled=false;o.receiveShadow=true;side.add(o)}}
 
  // Bakım çekmecesi: seranın doğu duvarında, sulama hattına bakır boruyla bağlı sac kutu.
  const [dx,dy,dz]=DRAWER,sheet=fit.skin(0x55695c,{rust:.5,rough:.5,metal:.26,env:.32,size:.7,photo:.25}),dark=fit.skin(0x2a2f2b,{rust:.3,rough:.8,metal:.1,env:.1})
@@ -84,9 +93,19 @@ export function arsenal(k,scene){
   k.sign('BAKIM',-.05,.04,D+.0092,.2,.05,'#d9cfae','#33241a')
  })
  flush('Bakım çekmecesi',slide)
- const gunModel=build(gun,gunShown);gunModel.name='Bayıltıcı';gunModel.rotation.y=-pi/2;gunModel.position.set(-.055,.035,D/2);slide.add(gunModel)
+ // Tabanca sol üçte ikide, yağlı bir bezin üstünde yan yatar: namlu sağa, kabza öne bakar.
+ start(()=>{
+  block(k.wood,-.088,-.034,D/2+.006,.312,.012,D-.05,.002);for(const x of [-.225,.05])block(k.wood,x,-.062,D/2+.006,.02,.046,D-.06,.001)
+  const rag=new T.PlaneGeometry(.285,.196,40,28).rotateX(-pi/2),p=rag.attributes.position
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),e=Math.max(0,Math.max(Math.abs(x)/.1425,Math.abs(z)/.098)-.8);p.setY(i,.0022+.0026*Math.sin(x*61+2.3*Math.sin(z*38))*Math.sin(z*52+1)+.0018*Math.sin(x*140+z*90)-.006*e*e*e*8);p.setX(i,x+.004*Math.sin(z*41));p.setZ(i,z+.004*Math.sin(x*33))}
+  rag.computeVertexNormals();k.add(rag,k.mat(0x6e5f4a,.96,{side:T.DoubleSide,map:k.texture(256,192,(c,w,h)=>{c.fillStyle='#a08d70';c.fillRect(0,0,w,h);for(let i=0;i<h;i+=2){c.fillStyle=i%4?'#2a1f1422':'#efe0c022';c.fillRect(0,i,w,1)}for(let i=0;i<w;i+=2){c.fillStyle=i%4?'#2a1f141c':'#efe0c01c';c.fillRect(i,0,1,h)}
+   for(const [x,y,r] of [[120,80,70],[60,120,42],[190,60,38],[150,140,30]]){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'#1a110ab0');g.addColorStop(.7,'#1a110a66');g.addColorStop(1,'#1a110a00');c.fillStyle=g;c.fillRect(0,0,w,h)}c.strokeStyle='#7a2a1c';c.lineWidth=4;c.strokeRect(9,9,w-18,h-18)})}),-.088,-.028,D/2+.006)
+ })
+ flush('Bakım çekmecesinin altlığı',slide)
+ const gunModel=gun.group;gunModel.name='Toplu tabanca'
+ gunModel.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,1,0),new T.Vector3(0,0,-1),new T.Vector3(-1,0,0)));gunModel.position.set(-.098,-.0035,.088);gun.set(3);slide.add(gunModel)
  const front=target(slide,W,H,.05,0);front.position.z=D
- const gunHit=target(slide,.5,.12,.24,.0);gunHit.position.z=D/2
+ const gunHit=target(slide,.31,.11,.22,.0);gunHit.position.set(-.095,.01,D/2)
 
  // Kırık cam: sekizer parçalık altı kırılmaya yeter.
  const chip=new T.BufferGeometry();chip.setAttribute('position',new T.Float32BufferAttribute([-.5,0,-.3,.55,.02,-.2,.05,.0,.6,.1,.16,.05],3));chip.setIndex([0,2,1,0,1,3,1,2,3,2,0,3])
@@ -94,8 +113,8 @@ export function arsenal(k,scene){
  const shards=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:0x5a3214,roughness:.2,envMap:env,envMapIntensity:.7}),60);shards.name='Cam kırıkları';shards.frustumCulled=false;shards.visible=false;shards.castShadow=false
  {const m=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<60;i++)shards.setMatrixAt(i,m)}
  scene.add(shards)
- return {bottles,shards,slide,front,gun:{model:gunModel,hit:gunHit},
+ return {bottles,shards,slide,front,gun:{model:gunModel,hit:gunHit,parts:gun},
   // Eldeki örnekler
-  held:{sise:build(bottle,inHand,true),ok:build(gun,gunHand,true)},dart:new T.Mesh(gun.ok,S.red)}
+  held:{sise:build(bottle,inHand,true),tabanca:drawn.group},drawn,dress}
 }
 const neg=a=>a.map(v=>-v)

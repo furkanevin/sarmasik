@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Atölyedeki kadranlı kutu, budama makası ve pompa göstergesinin gövdeleri.
 // Davranışları puzzles.js'te; burada yalnız biçim var.
@@ -7,7 +8,31 @@ const pi=Math.PI,X=[1,0,0],Y=[0,1,0],Z=[0,0,1],neg=a=>a.map(v=>-v)
 
 export function toolbox(k,box,lid,eras){
  const {S,lathe,rod,screw,rivet,plate,put,block,skin}=k.fit
- const rims=eras.map(c=>new T.MeshStandardMaterial({color:c.rim,roughness:c.rough,metalness:c.metal}))
+ // Her çerçeve kendi on yılının malzemesinden ve duvardaki saatinin biçiminde: iki kademeli bakalit,
+ // şişkin turuncu plastik, dişli gri kasa, ince dudaklı beyaz.
+ const env=k.patina.envMap,film=(draw,o)=>{const map=k.texture(256,320,draw);return new T.MeshStandardMaterial({map,envMap:env,...o})}
+ const flecks=(c,w,h,base,n,tones,size=1.6)=>{c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<n;i++){c.fillStyle=tones[i%tones.length];c.beginPath();c.ellipse(i*137.5%w,i*61.7%h,.4+(i*7%10)/10*size,.4+(i*3%10)/10*size*.7,i,0,7);c.fill()}}
+ const hex=v=>'#'+v.toString(16).padStart(6,'0')
+ const rims=[
+  film((c,w,h)=>{flecks(c,w,h,hex(eras[0].rim),500,['#1c0e08a0','#6b3f2660','#00000040'],3);for(let i=0;i<26;i++){c.strokeStyle=i%2?'#7a4a2c38':'#0e060470';c.lineWidth=2+i%7;c.beginPath();c.moveTo(-20,i*17-60);c.bezierCurveTo(w*.3,i*17-20,w*.6,i*17-90,w+20,i*17+20);c.stroke()}},{roughness:.26,envMapIntensity:.75}),
+  film((c,w,h)=>flecks(c,w,h,hex(eras[1].rim),700,['#8c3c0a38','#ffb06a30','#5a260a28'],2.4),{roughness:.36,envMapIntensity:.5}),
+  film((c,w,h)=>flecks(c,w,h,hex(eras[2].rim),4200,['#3e42465c','#a5abb05c'],1.1),{roughness:.62,envMapIntensity:.35}),
+  film((c,w,h)=>{flecks(c,w,h,'#dcdcd4',260,['#8a7a5a1c','#ffffff40'],3);const g=c.createLinearGradient(0,h*.6,0,h);g.addColorStop(0,'#c9b98a00');g.addColorStop(1,'#c9b98a3c');c.fillStyle=g;c.fillRect(0,0,w,h)},{roughness:.2,envMapIntensity:.55})]
+ // Köşesi yuvarlatılmış çerçeve; a,b yarım en ve boy, n delik payı.
+ function round(P,a,b,r){const s=new P();s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-pi/2,0);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,pi/2);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,pi/2,pi);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,pi,1.5*pi);return s}
+ function ringed(m,[a,b,r],[c,d,q],depth,x,z,{bevel=.002,steps=3}={}){
+  const s=round(T.Shape,a-bevel,b-bevel,r);s.holes.push(round(T.Path,c+bevel,d+bevel,q))
+  const g=new T.ExtrudeGeometry(s,{depth:depth-bevel,bevelThickness:bevel,bevelSize:bevel,bevelSegments:steps,curveSegments:14}),p=g.attributes.position,uv=g.attributes.uv
+  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/.11+.5+p.getZ(i)*6,p.getY(i)/.14+.5)
+  k.add(toCreasedNormals(g,.7),m,x,.1,z,0,-pi/2)
+ }
+ function bezel(i,z){
+  const m=rims[i],hole=[.0355,.0535]
+  if(i===0){ringed(m,[.0515,.0665,.009],[...hole,.007],.012,-.306,z,{bevel:.0035,steps:5});ringed(m,[.0445,.0600,.008],[...hole,.007],.0095,-.3165,z,{bevel:.0035,steps:5})}
+  else if(i===1)ringed(m,[.0548,.0675,.019],[.0355,.0535,.012],.0205,-.306,z,{bevel:.0060,steps:8})
+  else if(i===2){ringed(m,[.0515,.0665,.003],[...hole,.002],.016,-.306,z,{bevel:.0012,steps:1});for(const s of [-1,1])for(let j=0;j<7;j++)block(m,-.3225,.1+s*(.0565+.0012*0),z+(j-3)*.0105,.0024,.0062,.0052,.0006)}
+  else{ringed(m,[.0515,.0665,.014],[.0385,.0565,.010],.019,-.306,z,{bevel:.0022,steps:5});ringed(m,[.0400,.0580,.011],[...hole,.009],.006,-.306,z,{bevel:.001,steps:2})}
+ }
  const paint=skin(0x5d6340,{rust:.42,under:0x4a2b18,rough:.6,metal:.15,env:.25,size:.5})
  k.start(()=>{
   // Kıvrık kenarlı sac gövde
@@ -30,18 +55,16 @@ export function toolbox(k,box,lid,eras){
     for(const y of [.03,.1,.17]){rivet(S.steel,[t*.2265,y,s*.302],[0,0,s],.0052);rivet(S.steel,[t*.25,y,s*.28],[t,0,0],.0052)}
    }
   }
-  // Sayaç yuvası: öne taşan döküm çerçeve, her göz kendi on yılının malzemesinden
+  // Sayaç yuvası: öne taşan döküm çerçeve. Pencereler uzundur: komşu rakamlar tamburun kavisinde görünür.
   const f=-.276
-  block(S.cast,f,.173,0,.06,.034,.53,.003);block(S.cast,f,.027,0,.06,.034,.53,.003)
-  for(let i=0;i<5;i++)block(S.cast,f,.1,-.24+i*.12,.06,.114,i===0||i===4?.05:.022,.002)
-  for(const s of [-1,1])for(const y of [.03,.17])screw([-.306,y,s*.252],neg(X),.0055)
+  block(S.cast,f,.1785,0,.06,.025,.53,.003);block(S.cast,f,.0215,0,.06,.025,.53,.003)
+  for(let i=0;i<5;i++)block(S.cast,f,.1,-.24+i*.12,.06,.134,i===0||i===4?.05:.0165,.002)
+  for(const s of [-1,1])for(const y of [.023,.177])screw([-.306,y,s*.252],neg(X),.0055)
   for(let i=0;i<4;i++){
-   const z=-.18+i*.12
-   // Pencere yalnız öndeki rakamı gösterir; komşuları çerçevenin arkasında kalır.
-   for(const s of [-1,1]){block(rims[i],-.316,.1,z+s*.0485,.0195,.122,.013,.003);block(rims[i],-.316,.1+s*.0435,z,.0195,.034,.084,.003)}
-   block(S.dark,-.2475,.1,z,.004,.11,.09,0)
+   const z=-.18+i*.12;bezel(i,z)
+   block(S.dark,-.2475,.1,z,.004,.134,.1,0)
    // Ortadaki rakamı gösteren iki küçük ok
-   for(const s of [-1,1]){const p=new T.Shape();p.moveTo(0,.005);p.lineTo(-s*.0085,0);p.lineTo(0,-.005);p.closePath();plate(S.brass,p,.0016,[-.3262,.1,z+s*.0525],{bevel:0,ry:-pi/2})}
+   for(const s of [-1,1]){const p=new T.Shape();p.moveTo(0,.0062);p.lineTo(-s*.0085,0);p.lineTo(0,-.0062);p.closePath();plate(S.brass,p,.0014,[-.3292,.1,z+s*.0395],{bevel:0,ry:-pi/2})}
   }
   // Menteşe
   for(let i=0;i<9;i++)lathe(i%2?S.steel:S.cast,[.2535,.2,-.27+i*.06],Z,[[0,0],[.0062,0],[.0068,.001],[.0068,.0585],[.0062,.0595],[0,.0595]],12)
@@ -94,26 +117,17 @@ export function secateurs(k,group){
  k.flush('Budama makası',group)
 }
 
-// Rakam şeridi: on düz yüz. n. rakam, tambur n adım dönünce öne gelir.
-export function digitBand(){
- const r=.0632,h=2*r*Math.sin(pi/10),w=.05
- return mergeGeometries(Array.from({length:10},(_,n)=>{
-  const g=new T.PlaneGeometry(w,h*.995),uv=g.attributes.uv
-  for(let i=0;i<4;i++)uv.setX(i,(n+uv.getX(i))/10)
-  return g.rotateY(-pi/2).translate(-r*Math.cos(pi/10),0,0).rotateZ(n*pi/5)
- }))
-}
+// Tamburun gövdesi; rakam şeridi tambur.js'te. Kenarları parmakla dönsün diye tırtıklıdır.
 export function drumShape(){
- const parts=[new T.CylinderGeometry(.0585,.0585,.05,30).rotateX(pi/2)]
- // Parmağın tuttuğu iki tırtıklı kenar
+ const parts=[new T.CylinderGeometry(.0615,.0615,.052,60).rotateX(pi/2)]
  for(const s of [-1,1]){
-  const g=new T.CylinderGeometry(.063,.063,.014,60).rotateX(pi/2),p=g.attributes.position
-  for(let i=0;i<p.count;i++){
-   if(Math.hypot(p.getX(i),p.getY(i))<.01)continue
-   const t=Math.round(Math.atan2(p.getY(i),p.getX(i))/(2*pi)*60),f=t%2?.945:1.035
-   p.setX(i,p.getX(i)*f);p.setY(i,p.getY(i)*f)
-  }
-  const f=g.toNonIndexed();f.computeVertexNormals();parts.push(f.translate(0,0,s*.0325))
+  // Yuvarlatılmış kırk altı diş: profil çevreye göre dalgalanır, omuzları incelir.
+  const N=184,Z=[[-.0068,.90],[-.0062,.955],[-.0048,.985],[.0048,.985],[.0062,.955],[.0068,.90]],pos=[],ix=[]
+  for(const [w,q] of Z)for(let i=0;i<=N;i++){const a=i/N*2*pi,t=Math.cos(a*46),r=.0645*q*(1+.013*Math.sign(t)*Math.abs(t)**.45);pos.push(r*Math.cos(a),r*Math.sin(a),w)}
+  for(let j=0;j<Z.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;ix.push(a,a+1,b+1,a,b+1,b)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2).map((_,i)=>i%2?pos[(i>>1)*3+2]*20:(i>>1)%(N+1)/N*8),2));g.setIndex(ix)
+  parts.push(toCreasedNormals(g,.5).translate(0,0,s*.0325))
+  parts.push(new T.RingGeometry(.03,.0585,48).rotateY(s>0?0:pi).translate(0,0,s*.0392))
  }
  return mergeGeometries(parts)
 }

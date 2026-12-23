@@ -27,6 +27,8 @@ u.bulb={value:new T.Vector3()}
 // Elektrikle sönenler: cam kapıdan gelen huzme ve B4'teki ampulün halesi. Fenerin tozdaki izi.
 u.mains={value:new T.Vector3(1,1,0)}
 u.tracking={value:0}
+// Yakın plan (tambur.js): x gücü, y net düzlemin uzaklığı (m). Arkası bulanır ve kararır.
+u.focus={value:new T.Vector2()}
 u.fog={value:null};u.fogOn={value:0}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
@@ -35,7 +37,7 @@ uniform sampler2D frame,depthTex,hud,fog;
 uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
-uniform vec2 motion,bay;
+uniform vec2 motion,bay,focus;
 uniform vec3 wb,bulb,mains;
 uniform float clock,strength,expScale,hudOn,aspect,tracking;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
@@ -87,6 +89,15 @@ void main(){
   ao+=smoothstep(.01,.062,d)*(1.-smoothstep(.06,.48,d));
  }
  color*=exp(-ao*.15);
+ if(focus.x>0.){
+  float back=focus.x*smoothstep(.10,.75,z-focus.y);
+  if(back>.004){
+   vec3 soft=vec3(0.);float all=0.,spread=(.006+.020*back);
+   for(int i=0;i<12;i++){float a=float(i)*2.4+n*.9,q=sqrt((float(i)+.5)/12.);vec2 s=p+vec2(cos(a)/aspect,sin(a))*q*spread;float w=.05+smoothstep(.04,.3,depth(s)-focus.y);soft+=min(vec3(3.),textureLod(frame,s,3.).rgb)*w;all+=w;}
+   color=mix(color,soft/all,min(1.,back*3.));
+  }
+  color*=1.-.62*back-.30*focus.x*smoothstep(.22,.95,r2);
+ }
  if(fogOn>0.){vec4 h=haze(p,z);color=color*h.a+h.rgb;}
  // Salonda iri mip hücreleri, ampulün parlaklığını piksel ızgarasına kilitliyordu.
  // Dumanın içindeki yumuşak ışığı görüş ışını boyunca, ilk yüzeye kadar hesapla.
@@ -335,6 +346,13 @@ render(scene,t,comfort,exposure,shutter){
 // Kesmeyle başka yere geçince diyafram oranın ışığına açılmış olur.
 adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
 tracking(value){u.tracking.value=value},
+focus(k,distance){u.focus.value.set(k,distance)},
+// Çizilen görüntüdeki nokta (ndc) → merceğin büktüğü ekrandaki yeri. HTML işaretleri buna konur.
+unwarp(x,y){
+ const a=u.aspect.value,s=u.strength.value;let p=x,q=y
+ for(let i=0;i<9;i++){const r=(p*p*a*a+q*q)/(a*a+1),m=1+(.77+.23*(.62*r+.38*r*r)-1)*s;p=x/m;q=y/m}
+ return [p,q]
+},
 door(open){u.door.value=open},
 mains(hall,bulb,torch){u.mains.value.set(hall,bulb,torch)},
 salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},

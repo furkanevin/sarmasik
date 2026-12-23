@@ -2,7 +2,8 @@ import {leak} from './water.js'
 import {glassPipe} from './glass-pipe.js'
 import {VALVE} from './pump-models.js'
 import {FEED} from './workshop-models.js'
-import {toolbox,secateurs,digitBand,drumShape,gaugeCase,needleShape} from './puzzle-models.js'
+import {toolbox,secateurs,drumShape,gaugeCase,needleShape} from './puzzle-models.js'
+import {tumbler,digitBand,digitSheet} from './tambur.js'
 import {trunkShape,trunkSurface,stumpShape,rootDetail,thornShape,sacShape} from './greenhouse.js'
 import * as T from 'three'
 import {CLOCKS,ROOTS} from './layout.js'
@@ -82,25 +83,22 @@ export function puzzles(g){
  const grab=new T.Mesh(new T.BoxGeometry(.3,.08,.2),new T.MeshBasicMaterial());grab.visible=false;shears.add(grab)
  const openLid=motion({speed:1.2,move:e=>{lid.rotation.z=-1.75*e}})
  moving.push(openLid)
- // On rakam tamburun on yüzünde durur; çevirince bir sonraki yüz öne gelir.
- const digits=mat(0xffffff,.55,{map:canvas(960,75,(c,w,h)=>{
-  c.fillStyle='#ece6d2';c.fillRect(0,0,w,h);c.fillStyle='#1d1b18';c.font='bold 70px Arial';c.textAlign='center';c.textBaseline='middle'
-  for(let n=0;n<10;n++)c.fillText(String(n),48+n*96,h/2+4)
-  c.fillStyle='#6d5a3c22';for(let i=0;i<500;i++)c.fillRect(i*61%w,i*37%h,1+i%4,1+i%3)})})
- const band=digitBand(),CODE=ERAS.map(e=>CLOCKS[e].hour),drums=[]
- ERAS.forEach((era,i)=>{
-  const c=CLOCKS[era],z=-.18+i*.12
-  // Kadran: on yılın malzemesinden tırtıklı bir tambur, ortasında rakam şeridi
-  const drum=mesh(drumShape(),mat(c.rim,c.rough,{metalness:c.metal}),-.262,.1,z,box)
-  mesh(band,digits,0,0,0,drum).castShadow=false
-  drums.push(drum)
-  act.add({targets:[drum],enabled:()=>!state.pins,label:()=>'Çevir',use(){
-   state.code[i]=(state.code[i]+1)%10;drum.userData.turn=(drum.userData.turn||0)+1;sfx('button')
-   if(state.code.join()===CODE.join()){progress();sfx('open');openLid.toggle();raisePin();say('Kadranlar yerine oturdu. Kapak açıldı.')}
-  }})
+ // Dört tambur: tırtıklı kenarı on yılın malzemesinden, şeridi o yılın saat kadranı gibi basılmış.
+ const digits=mat(0xffffff,.5,{map:digitSheet([
+  {paper:'#e6d3a6',ink:'#2a1a12',font:'bold 196px "Times New Roman",serif'},{paper:'#f3cf8c',ink:'#4c1c0b',font:'bold 180px "Arial Rounded MT Bold",Arial',wear:.8},
+  {paper:'#dde2da',ink:'#182226',font:'bold 172px Arial',wear:.7},{paper:'#f4f3ec',ink:'#1b1d1e',font:'300 180px Arial',wear:.4}]),envMap:kit.patina.envMap,envMapIntensity:.25})
+ const CODE=ERAS.map(e=>CLOCKS[e].hour),shape=drumShape(),drums=ERAS.map((era,i)=>{
+  const c=CLOCKS[era],drum=mesh(shape,mat(era===2010?0xdedfd8:c.rim,c.rough,{metalness:c.metal,envMap:kit.patina.envMap,envMapIntensity:.45}),-.262,.1,-.18+i*.12,box)
+  mesh(digitBand({column:i,columns:4}),digits,0,0,0,drum).castShadow=false
+  return tumbler(drum)
  })
- act.add({targets:[lid],enabled:()=>!state.pins,label:()=>'İncele',use(){
-  sfx('locked');say('Kilitli bir alet kutusu. Önünde dört kadran var: koyu bakalit, turuncu, gri ve beyaz.',4200);notes.box()}})
+ // Kutu tek hedeftir: E ile kilidin yakın planı açılır (tambur.js). Tarifi ilk açılışta günlüğe düşer.
+ let known=false
+ const lookAt={frame:box,eye:[-.905,.128,0],look:[-.31,.098,0],lamp:[-1.35,.80,-.62],fov:47,power:235,axis:2,drums:ERAS.map((_,i)=>({at:[-.327,.1,-.18+i*.12],rise:.066}))}
+ act.add({targets:[lid,proxy(scene,[10.12,10.71,.9,1.14,-9.21,-8.59])],enabled:()=>!state.pins,label:()=>'Kilidi incele',use(){
+  if(!known){known=true;say('Kilitli bir alet kutusu. Önünde dört kadran var: koyu bakalit, turuncu, gri ve beyaz.',4600);notes.box()}
+  g.lock.open({...lookAt,spin(i,d){drums[i].spin(d);state.code[i]=drums[i].value},solved:()=>state.code.join()===CODE.join(),
+   done(){progress();sfx('open');openLid.toggle();raisePin();say('Kadranlar yerine oturdu. Kapak açıldı.')}})}})
  act.add({targets:[shears],enabled:()=>openLid.t>.9&&!state.shears,label:()=>'Al',use(){
   state.shears=true;shears.visible=false;sfx('pick');progress()
   say('Budama makası. Ağzı, fotoğraflardaki kesik izlerine tıpatıp uyuyor.',4200)}})
@@ -347,7 +345,11 @@ export function puzzles(g){
   return 'Kapı.'
  }
 
- return {state,lock:graft,water,vines,wheel,
+ // İki kilit, tek yüz: aşı kilidi ile tamburların yakın planı aynı anda açılmaz. Eller, saat, olaylar ve
+ // tuşlar yalnız buraya bakar.
+ const dial=g.lock,lock_={canvas:graft.canvas,collect:graft.collect,hint:graft.hint,show:graft.show,get count(){return graft.count},
+  get active(){return graft.active||!!dial?.active},input(code){dial?.active?dial.input(code):graft.input(code)},close(){if(graft.active)graft.close();dial?.close()}}
+ return {state,lock:lock_,drums,water,vines,wheel,
   update(dt,t,player){
    moveVines(dt,player.exit)
    updateDrawerCard()
@@ -371,7 +373,7 @@ export function puzzles(g){
    water.flow(dt,force,player)
    gush.volume(water.strength>.02?.25+.6*Math.min(1,water.strength*1.5):0)
    const near=Math.hypot(player.x-7.4,player.z+16.3)<11;if(near!==wasNear){wasNear=near;seep.volume(near?.5:0)}
-   for(const d of drums){const goal=-(d.userData.turn||0)*Math.PI/5;if(d.rotation.z!==goal)d.rotation.z+=Math.max(-dt*6,goal-d.rotation.z)}
+   for(const d of drums)if(d.tick(dt))dirty()
    if(p>0&&t>hissAt&&roots.some(R=>Math.hypot(player.x-R.x,player.z-R.z)<4)){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
    const cut=layout.curtain.userData.stage
    if(cut){
