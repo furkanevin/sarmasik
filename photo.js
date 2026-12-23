@@ -96,9 +96,9 @@ export function photoBack(){
   x.fillText('Sera kurulurken.',20,55)
   x.fillText('Hepimiz buradayız.',20,81)
   x.font='italic 16px Georgia'
-  x.fillText('İlk yıl özde. Tutan aşı',20,117)
-  x.fillText('bir sonraki kayıtta',20,138)
-  x.fillText('da iz bırakır.',20,159)
+  x.fillText('İlk yıl özde.',20,117)
+  x.fillText('Her yeni yıl',20,138)
+  x.fillText('bir dış halkada.',20,159)
   x.strokeStyle='#70563e'
   for(let k=1;k<=4;k++){
    x.beginPath();x.ellipse(213+k,143,6*k,5*k,-.4,0,Math.PI*2);x.stroke()

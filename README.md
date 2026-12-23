@@ -13,11 +13,17 @@ Tarayıcıda `http://127.0.0.1:5386` adresini aç.
 
 ## Kontroller
 
-WASD yürü · Fare bak · Sağ tık incele · Shift koş · C kamera konforu · H gösterge · Esc duraklat
+WASD yürü · Fare bak · E etkileşim (kesmek ve şalteri kaldırmak için basılı tut) · F fener · J kamera günlüğü · Sağ tık yakınlaş · Shift koş · C kamera konforu · H gösterge · Esc duraklat
+
+Kayıt elektriksiz başlar. Işıklar açık denemek için adresin sonuna `#isikli` ekle. Geliştirme sürümünde tarayıcı konsolundan `oyun.events.fire('saklambac')` gibi bir çağrı istenen korku olayını hemen başlatır; adların listesi `oyun.events.names`.
 
 ## Görsel testler
 
 `npm test` sabit kamera açılarından görüntü üretip `tests/antre` altındaki referanslarla karşılaştırır. Bilinçli bir görsel değişiklikten sonra `npm test -- --update` ile referanslar yenilenir.
+
+## Oyun sınaması
+
+`npm run test:gerilim` oyunu karanlık açılıştan çıkışa kadar oynar, suyu, kapıları, günlüğü ve bütün olayları sınar. Tek bölüm için: `node tests/gerilim.mjs oyun` (bölümler: karanlik, oyun, su, kapilar, gunluk, olaylar-1, olaylar-2, yonetmen).
 
 ## Dallar
 

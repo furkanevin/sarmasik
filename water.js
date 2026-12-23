@@ -1,9 +1,11 @@
 import * as T from 'three'
-import {MOUTH} from './pump-models.js'
+import {MOUTH,LEAK} from './pump-models.js'
+import {TORCH,torchGLSL} from './torch.js'
 
 // Tahliye ağzından çıkan su ve döşemedeki yayılışı. Jet tek gövde, kopan damlalar tek
 // örnek tamponu. Döşeme 7,5 cm'lik hücrelerde akar: su yalnız komşusundan yüksekse
 // ilerler, duvar ile kaidelere dayanır, ızgaralara boşalır. Sabit bir yarıçapı yoktur.
+// Uzak köşedeki çatlak borudan ince su hep akar: su, vanaya dokunmadan da görülür.
 const N=96,SIZE=7.2,X0=3.8,Z0=-19.86,CELL=SIZE/N
 const G=9.81,HOLD=.75               // mm: yüzey geriliminin tuttuğu ince tabaka
 const LITRE=.001/(CELL*CELL)*1000   // bir litrenin tek hücredeki mm karşılığı
@@ -48,14 +50,24 @@ const noise=`
 
 export function leak(scene,k,sfx){
  const target=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
- const env={value:target.texture},age={value:0}
+ const env={value:target.texture},age={value:0},lit={value:1}
+ const taps=Array.from({length:6},()=>new T.Vector4(0,0,-9,0))
+ // Küpteki yansıma lambalardan gelir: elektrik yokken söner, yerini fenerin parıltısı alır.
+ const night={lit,...TORCH},bright=code=>`uniform float lit;vec3 gN=vec3(0.,1.,0.);${torchGLSL}\n`+code.replace('void main(){','void water(){')+`
+  void main(){water();
+   vec3 at=normalize(cameraPosition-P),to=normalize(torchPos-P);float k=torchAt(P);
+   gl_FragColor.rgb=gl_FragColor.rgb*mix(.05,1.,lit)+vec3(1.,.9,.76)*k*(TORCHGAIN*gl_FragColor.a+9.*pow(max(0.,dot(gN,normalize(at+to))),260.));
+  }`
  // Odanın yansıması ilk karede, panel açıkken alınır. Su açılınca kare kaybı olmaz.
  const probe=new T.Mesh(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(),new T.Vector3()]),new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}))
  probe.frustumCulled=false;scene.add(probe)
  probe.onBeforeRender=(renderer,world,camera)=>{
   probe.visible=false
   const eye=new T.CubeCamera(.1,16,target);eye.position.set(7.6,1.25,-16.1)
+  // Su kendi yansıma küpünü okur; küp çekilirken görünmez.
+  const hidden=[pool,main.stream,thin.stream].filter(o=>o.visible);for(const o of hidden)o.visible=false
   eye.update(renderer,world)
+  for(const o of hidden)o.visible=true
   // Küpün yüzleri katman elemesini değiştirdi; asıl kamera için yeniden kur.
   world.onBeforeRender(renderer,world,camera)
  }
@@ -117,11 +129,11 @@ export function leak(scene,k,sfx){
   for(let c=0,p=0;c<n2;c++,p+=4){pixels[p]=half(depth[c]);pixels[p+1]=half(wet[c]);pixels[p+2]=half(mu[c]);pixels[p+3]=half(mv[c])}
   field.needsUpdate=true
  }
- const uniforms={field:{value:field},env,age,flow:{value:0},creep:{value:0},hit:{value:new T.Vector2(9.2,-18.3)}}
+ const uniforms={...night,taps:{value:taps},field:{value:field},env,age,flow:{value:0},creep:{value:0},hit:{value:new T.Vector2(9.2,-18.3)}}
  const pool=new T.Mesh(new T.PlaneGeometry(SIZE,SIZE).rotateX(-Math.PI/2).translate(X0+SIZE/2,0,Z0+SIZE/2),new T.ShaderMaterial({
   transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms,
   vertexShader:'varying vec3 P;void main(){vec4 w=modelMatrix*vec4(position,1.);P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`varying vec3 P;uniform sampler2D field;uniform samplerCube env;uniform float age,flow,creep;uniform vec2 hit;${noise}
+  fragmentShader:bright(`varying vec3 P;uniform sampler2D field;uniform samplerCube env;uniform float age,flow,creep;uniform vec2 hit;uniform vec4 taps[6];${noise}
    // Dört çift doğrusal örnekle kübik süzme: hücre köşeleri kıyıda okunmaz.
    vec4 smoothField(vec2 uv){
     vec2 q=uv*${N}.-.5,i=floor(q),f=q-i;
@@ -155,6 +167,12 @@ export function leak(scene,k,sfx){
      vec2 e=d-.24*(vec2(hash(vec2(b,j)),hash(vec2(j,b+3.)))-.5)*vec2(1.6,2.2);float l=length(e),w=l-t*.95;
      slope+=e/max(l,.01)*sin(w*74.)*exp(-abs(w)*16.)*(1.-t)*.075*flow;
     }
+    // Damlanın ya da ayağın bıraktığı tek halka
+    for(int i=0;i<6;i++){
+     float s0=age-taps[i].z;if(s0<0.||s0>1.6)continue;
+     vec2 e=p-taps[i].xy;float l=length(e),w=l-s0*.62;
+     slope+=e/max(l,.01)*sin(w*62.)*exp(-abs(w)*13.)*(1.-s0/1.6)*taps[i].w;
+    }
     // Akıntı yönünde taşınan kırışıklık: iki evre sırayla sıfırlanır, desen lif lif uzamaz.
     vec2 v=s.ba*9.;float speed=min(1.,length(v)*1.4);v*=min(1.,1.1/max(length(v),.01));
     float t0=fract(age*.7),t1=fract(age*.7+.5),blend=abs(t0*2.-1.);
@@ -186,13 +204,15 @@ export function leak(scene,k,sfx){
     // Izgaranın gözlerinde ayna yok, su karanlığa düşer.
     vec2 g=vec2(abs(p.x-7.465),min(abs(p.y+18.02),abs(p.y+14.727)));
     float pit=smoothstep(.55,.53,g.x)*smoothstep(.2,.18,g.y);
+    gN=n;
     gl_FragColor=vec4(color,mix(dark,.8,foam))*(1.-.86*pit);
-   }`}))
+   }`).replace('TORCHGAIN','.35')}))
  pool.position.y=.0078;pool.renderOrder=3;pool.name='Islak döşeme'
 
  // ── Jet ───────────────────────────────────────────────────────────────────────
- const jet={env,age,origin:{value:new T.Vector3(...MOUTH.at)},v0:{value:new T.Vector3()},fall:{value:.4},r0:{value:MOUTH.r*.92},head:{value:0},tail:{value:0},power:{value:0}}
  const sheet=new T.PlaneGeometry(1,1,72,20)
+ function nozzle(mouth,name){
+ const jet={...night,env,age,origin:{value:new T.Vector3(...mouth.at)},v0:{value:new T.Vector3()},fall:{value:.4},r0:{value:mouth.r*.92},head:{value:0},tail:{value:0},power:{value:0}}
  const stream=new T.Mesh(sheet,new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,side:T.DoubleSide,uniforms:jet,
   vertexShader:`varying vec3 P,Nw;varying vec2 st;varying float s,lump;
    uniform vec3 origin,v0;uniform float fall,r0,age,power;${noise}
@@ -210,7 +230,7 @@ export function leak(scene,k,sfx){
     P=c+Nw*r+side*sway.x+up*sway.y;
     gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
    }`,
-  fragmentShader:`varying vec3 P,Nw;varying vec2 st;varying float s,lump;
+  fragmentShader:bright(`varying vec3 P,Nw;varying vec2 st;varying float s,lump;
    uniform samplerCube env;uniform float age,fall,head,tail,power;${noise}
    void main(){
     float t=s*fall;if(t>head||t<tail)discard;
@@ -230,45 +250,83 @@ export function leak(scene,k,sfx){
     float milk=clamp(.07+.72*loose*(.3+strand)+.12*power*lump,0.,.8);
     vec3 col=mix(through*vec3(.8,.95,.96),light*1.9,milk)+mirror*F*1.5+glint(P,N,view,70.)*(.5+.5*loose);
     float alpha=body*mix(.6+.3*F,.5+.28*milk,loose)*smoothstep(1.,.93,s);
+    gN=N;
     gl_FragColor=vec4(col*alpha,alpha);
-   }`}))
- stream.frustumCulled=false;stream.renderOrder=4;stream.name='Su jeti'
+   }`).replace('TORCHGAIN','2.6')}))
+ stream.frustumCulled=false;stream.renderOrder=4;stream.name=name;stream.visible=false;scene.add(stream)
+ const dir=new T.Vector3(...mouth.dir),[x,y,z]=mouth.at,land=new T.Vector3()
+ // Çıkış hızından düşüş süresi ve vardığı nokta
+ function ballistics(speed){
+  const v=jet.v0.value.copy(dir).multiplyScalar(speed),t=(v.y+Math.sqrt(v.y*v.y+2*G*(y-.012)))/G
+  jet.fall.value=t;land.set(x+v.x*t,0,z+v.z*t)
+  return t
+ }
+ return {jet,stream,land,ballistics,x,y,z}
+ }
+ const main=nozzle(MOUTH,'Su jeti'),thin=nozzle(LEAK,'Sızıntı'),{jet,stream,land,ballistics}=main
 
  // ── Damlalar ──────────────────────────────────────────────────────────────────
- const drops=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{env},
+ const drops=new T.InstancedMesh(new T.SphereGeometry(1,8,6),new T.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{env,...night},
   vertexShader:`varying vec3 n,P;
    void main(){
     mat4 model=modelMatrix*instanceMatrix;vec4 w=model*vec4(position,1.);mat3 b=mat3(model);
     n=b*(normal/vec3(dot(b[0],b[0]),dot(b[1],b[1]),dot(b[2],b[2])));P=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;
    }`,
-  fragmentShader:`varying vec3 n,P;uniform samplerCube env;${noise}
+  fragmentShader:bright(`varying vec3 n,P;uniform samplerCube env;${noise}
    void main(){
     vec3 v=normalize(cameraPosition-P),N=normalize(n);float c=clamp(dot(N,v),0.,1.),F=.03+.97*pow(1.-c,4.);
     // Damla odayı ters gösteren küçük bir mercektir.
     vec3 lens=room(env,P,normalize(refract(-v,N,.72)-N*.45),1.5),mirror=room(env,P,reflect(-v,N),1.);
     float a=.3+.45*F;
-    gl_FragColor=vec4((lens*.8+scatter(env,P,v)*.7)*a+mirror*F+glint(P,N,v,18.)*.55,a);
-   }`}),1500)
+    gl_FragColor=vec4((lens*.8+scatter(env,P,v)*.7)*a+mirror*F+glint(P,N,v,18.)*.55,a);gN=N;
+   }`).replace('TORCHGAIN','3.2')}),1500)
  drops.frustumCulled=false;drops.renderOrder=5;drops.instanceMatrix.setUsage(T.DynamicDrawUsage)
- drops.visible=pool.visible=stream.visible=false;scene.add(pool,stream,drops)
+ drops.visible=pool.visible=false;scene.add(pool,drops)
+ for(const o of [pool,drops,main.stream,thin.stream])o.material.userData.mains=false
  const particles=Array.from({length:drops.count},()=>({life:0,p:new T.Vector3(),v:new T.Vector3()}))
- const m=new T.Object3D(),up=new T.Vector3(0,1,0),axis=new T.Vector3(),land=new T.Vector3(),[ox,oy,oz]=MOUTH.at,dir=new T.Vector3(...MOUTH.dir)
+ const m=new T.Object3D(),up=new T.Vector3(0,1,0),axis=new T.Vector3(),[ox,oy,oz]=MOUTH.at
  let rate=0,sound=0,seed=952,slot=0,power=0,since=0,idle=0,drip=0,left=0,awake=0,rest=0
  const rnd=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
  function emit(px,py,pz,a,b,c,small,r){
   const d=particles[slot++%particles.length]
   d.p.set(px,py,pz);d.v.set(a,b,c);d.life=1.3;d.small=small;d.r=r
  }
- // Çıkış hızından düşüş süresi ve vardığı nokta
- function ballistics(speed){
-  const v=jet.v0.value.copy(dir).multiplyScalar(speed),t=(v.y+Math.sqrt(v.y*v.y+2*G*(oy-.012)))/G
-  jet.fall.value=t;land.set(ox,0,oz+v.z*t)
-  return t
+ // Çatlak hiç kapanmaz. Oyuncu gelmeden önce yıllardır aktığı için gölü baştan kurulu.
+ const SEEP=.06
+ {
+  const t=thin.ballistics(.7);thin.jet.head.value=9;thin.jet.tail.value=0;thin.jet.power.value=.02;thin.jet.r0.value=LEAK.r*.95
+  thin.fall=t;thin.stream.visible=true
+  for(let i=0;i<2600;i++){pour(thin.land.x+(rnd()-.5)*.2,thin.land.z+(rnd()-.5)*.2,SEEP*LITRE/34);spread(1/34)}
+  upload();pool.visible=true
+ }
+ let trickle=0,ringIn=0,tapAt=0
+ function ring(x,z,amp){taps[tapAt++%6].set(x,z,age.value,amp)}
+ // Çıplak bir ayak sığ suya basar: su yana savrulur, halka açılır, kuru yerde iz kalır.
+ function step(x,z,yaw=0){
+  ring(x,z,.5);awake=1;rest=0
+  // Çarpma köpüğü ve halkaları jetinkiyle aynı yerden çizilir.
+  if(power<.05){uniforms.hit.value.set(x,z);uniforms.flow.value=.17}
+  const s=Math.sin(yaw),c=Math.cos(yaw)
+  for(const q of [-.09,0,.08])pour(x+s*q,z+c*q,2.6)
+  // Tabanın kenarından alçak ve yatık savrulur; ortada yığılan damlalar tuz gibi okunuyordu.
+  for(let i=0;i<72;i++){const a=rnd()*6.283,q=.5+1.3*rnd();emit(x+Math.cos(a)*.06+s*.1*Math.cos(a),.014,z+Math.sin(a)*.06+c*.1*Math.cos(a),Math.cos(a)*q+s*.4,.25+.95*rnd()**1.6,Math.sin(a)*q+c*.4,true,.0009+.0026*rnd()**2)}
  }
  // force: 0 kapalı, 1 besleme basıncıyla geri püsküren su
- return (dt,force,player)=>{
-  if(!force&&!power&&!awake&&!drops.visible)return
+ function flow(dt,force,player){
+  const near=Math.hypot(player.x-7.4,player.z+16.3)<11
+  if(!force&&!power&&!drops.visible&&!near)return
   age.value=(age.value+dt)%1000
+  if(near){
+   pour(thin.land.x+(rnd()-.5)*.16,thin.land.z+(rnd()-.5)*.16,SEEP*dt*LITRE);awake=1
+   ringIn-=dt;if(ringIn<0){ringIn=.21+.16*rnd();ring(thin.land.x+(rnd()-.5)*.07,thin.land.z+(rnd()-.5)*.07,.12+.1*rnd())}
+   trickle+=dt*70
+   while(trickle>1){
+    trickle--
+    const a=rnd()*6.283,q=.12+.42*rnd()
+    if(rnd()<.6)emit(thin.land.x+(rnd()-.5)*.03,.013,thin.land.z+(rnd()-.5)*.03,Math.cos(a)*q,.3+.75*rnd()**1.6,Math.sin(a)*q,true,.0008+.0018*rnd()**2)
+    else{const t=thin.fall*(.35+.6*rnd()),v=thin.jet.v0.value;emit(thin.x+v.x*t,thin.y+v.y*t-G/2*t*t,thin.z+v.z*t,v.x+(rnd()-.5)*.12,v.y-G*t,v.z+(rnd()-.5)*.12,false,.001+.0018*rnd()**2)}
+   }
+  }
   power=T.MathUtils.damp(power,force,force>power?7:3.2,dt)
   if(!force&&power<.012)power=0
   const open=power>.012
@@ -295,14 +353,14 @@ export function leak(scene,k,sfx){
     // Jetin yüzünden kopan damla, koptuğu yerin hızını taşır.
     const t=fall*(.12+.8*Math.sqrt(rnd()));if(t>since)continue
     const v=jet.v0.value,s=.1+.3*rnd()+(rnd()<.22?.75*power*rnd():0)
-    emit(ox+(rnd()-.5)*.03,oy+v.y*t-G/2*t*t,oz+v.z*t+(rnd()-.5)*.03,(rnd()-.5)*s*2.1,v.y-G*t+(rnd()-.4)*s,v.z*(1-.12*rnd())+(rnd()-.5)*s,false,.0011+.0031*rnd()**2.4)
+    emit(ox+v.x*t+(rnd()-.5)*.03,oy+v.y*t-G/2*t*t,oz+v.z*t+(rnd()-.5)*.03,(rnd()-.5)*s*2.1,v.y-G*t+(rnd()-.4)*s,v.z*(1-.12*rnd())+(rnd()-.5)*s,false,.0011+.0031*rnd()**2.4)
    }
    if(since>fall)for(let i=Math.floor(dt*(110+620*power)+rnd());i>0;i--){
     const a=rnd()*6.283,h=.25+1.5*power*rnd()**1.7,q=.2+1.35*power*rnd()
     emit(land.x+(rnd()-.5)*.13,.014,land.z+(rnd()-.5)*.16,Math.cos(a)*q,h,Math.sin(a)*q+.45*power,true,.0009+.0026*rnd()**2.2)
    }
    sound-=dt
-   if(sound<0&&power>.4){if(Math.hypot(player.x-ox,player.z-oz)<6)sfx('spray');sound=1.17}
+   if(sound<0&&power>.72){if(Math.hypot(player.x-ox,player.z-oz)<6)sfx('spray');sound=1.17}
   }else if(left>0){
    // Kapandıktan sonra ağızda kalan birkaç damla
    left-=dt;drip-=dt
@@ -331,7 +389,12 @@ export function leak(scene,k,sfx){
    upload();pool.visible=true
    // Su durulunca hesap da durur; ıslak döşeme kalır.
    rest=moving<.0004?rest+dt:0
-   if(!open&&uniforms.flow.value<.01&&(rest>1.5||idle>45))awake=0
+   if(!open&&!near&&uniforms.flow.value<.01&&(rest>1.5||idle>45))awake=0
   }
  }
+ return {flow,step,seep:LEAK.at,mouth:MOUTH.at,land:thin.land,
+  power(v){lit.value=v},
+  // Bir noktadaki su derinliği, mm
+  depth(x,z){const i=Math.floor((x-X0)/CELL),j=Math.floor((z-Z0)/CELL);return i>=0&&j>=0&&i<N&&j<N?depth[j*N+i]:0},
+  get running(){return stream.visible},get strength(){return power}}
 }

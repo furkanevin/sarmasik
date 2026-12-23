@@ -11,6 +11,16 @@ import {lens} from './lens.js'
 import {house,walkable,ROOMS} from './layout.js'
 import {interactions,proxy,motion,inspector} from './interact.js'
 import {puzzles} from './puzzles.js'
+import * as sound from './sound.js'
+import {mains} from './power.js'
+import {torch as chestTorch} from './torch.js'
+import {blackout} from './blackout.js'
+import {houseDoors} from './doors.js'
+import {notebook} from './notebook.js'
+import {cutouts,monitor} from './cctv.js'
+import {glassShadows,props as houseProps} from './props.js'
+import {director} from './events.js'
+import {lastPhoto} from './ending.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -36,7 +46,7 @@ window.addEventListener('mouseup',event=>{if(event.button===2)inspecting=false})
 window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
  active=!!document.pointerLockElement
- inspecting=false;audio(active)
+ inspecting=false;audio(active);if(!active)puzzle&&extras.update(0,x,z,comfort)
  panel.hidden=active;keys.clear();vx=vz=bob=0
  if(!active){
   if(puzzle.lock.active)puzzle.lock.close()
@@ -54,20 +64,22 @@ onmousemove=e=>{if(active){
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
 }}
-let hide
-function say(text,ms=3200){hint.textContent=text;clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',ms)}
+let left=0
+// Yazı oyunun saatiyle kalkar: duraklatılan oyunda beklenen cümle kaybolmaz.
+function say(text,ms=3200){hint.textContent=text;left=ms/1000}
 onkeydown=e=>{
  if(e.repeat)return
- if(e.code==='KeyJ'){notes.hidden=!notes.hidden;return}
+ if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(active&&puzzle.lock.active){
-  notes.hidden=true
+  if(e.code==='KeyE'&&notes.open){notes.toggle(false);return}
   puzzle.lock.input(e.code)
   return
  }
  keys.add(e.code)
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else act.use()}
- if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.hidden=true}
- if(e.code==='KeyC'){comfort=!comfort;hint.textContent='Konfor modu '+(comfort?'açık':'kapalı');clearTimeout(hide);hide=setTimeout(()=>hint.textContent='',1600)}
+ if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
+ if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();sound.at('fener',null,{volume:.6})}
+ if(e.code==='KeyC'){comfort=!comfort;say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
  if(e.code==='KeyH')osd.hidden=!osd.hidden
  // Kaba yerleşim: L oda etiketlerini gizler.
  if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible
@@ -96,7 +108,9 @@ function loop(){
  let impact=false
  if(active){
  time+=dt
+ if(left>0&&(left-=dt)<=0)hint.textContent=''
  const free=!held.holding&&!ended&&!puzzle.lock.active
+ if(!welcomed&&time>.7)welcome()
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
  if(energy>=1)exhausted=false
@@ -115,6 +129,7 @@ function loop(){
  bob=damp(bob,vel/2,12,dt)
  }
  extras.update(active&&!ended?dt:0,x,z,comfort)
+ if(active)locate(dt)
  if(active)echo.update(dt,x,z,yaw,comfort)
  const targetFov=inspecting?44:79
  if(Math.abs(cam.fov-targetFov)>.01){
@@ -125,19 +140,30 @@ function loop(){
  const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
+ if(active){
+  breakerBox.update(dt);power.update(dt,comfort)
+  events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||extras.kaset.playing||upper.busy||!!hint.textContent})
+  layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
+ }
+ torch.update(dt,cam,{phase,bob,comfort});sound.listen(cam)
  if(active)upper.update(dt)
- if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,sfx})
+ if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
  act.update(echo.active||held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
  layout.salon.update(time,comfort)
- if(!echo.active)puzzle.update(dt,t,{x,z})
+ power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
+ if(!echo.active)puzzle.update(active?dt:0,t,{x,z,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
  prompt.classList.toggle('held',held.holding)
  if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
- if(shadowsDirty){renderer.shadowMap.needsUpdate=true;shadowsDirty=false}
+ if(!echo.active){
+  cctv.draw(renderer,dt,P.room==='B1',P,time)
+  torch.shadows(renderer,shadowsDirty);shadowsDirty=false
+ }
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
  fx.stamp(time,!osd.hidden)
  if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
  else {fx.render(scene,t,comfort,exposure,shutter)}
+ torch.release()
  requestAnimationFrame(loop)
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
@@ -145,6 +171,7 @@ const parts=room(scene)
 const before=new Set(scene.children)
 const layout=house(scene,parts.surfaces)
 fx.salon(layout.salon)
+const torch=chestTorch(scene)
 if(location.hash==='#salon-1950'){
  [x,z]=layout.salon.entry
  yaw=0;layout.labels.visible=false
@@ -177,14 +204,25 @@ walk=walkable(layout)
 // Etkileşimler
 const prompt=document.querySelector('#act')
 const act=interactions(cam,prompt,walls),held=inspector(cam),moving=[]
-let shadowsDirty=false
+let shadowsDirty=true
+const dirty=()=>{shadowsDirty=true}
+// Oyuncunun yeri ve hâli: olaylar buna bakar.
+const P={x,z,yaw,pitch,h:0,dt:0,room:'A',time:0,still:0,entered:true}
+function locate(dt){
+ const near=Math.abs(P.x-x)+Math.abs(P.z-z)<.004&&Math.abs(P.yaw-yaw)+Math.abs(P.pitch-pitch)<.004
+ P.still=near?P.still+dt:0;P.time+=dt;P.dt=dt
+ P.x=x;P.z=z;P.yaw=yaw;P.pitch=pitch;P.h=cam.position.y-1.46>.25?cam.position.y-1.46:0
+ for(const [id,r] of Object.entries(ROOMS))if(x>r.x[0]&&x<r.x[1]&&z>r.z[0]&&z<r.z[1]&&id!==P.room){P.room=id;P.time=0;P.entered=true}
+}
+const tried={service:false,drawer:false}
+const glass=glassShadows(parts.door)
 const reading=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)
 // Cam kapı: iki kanat antreye doğru açılır. Açıkken kanatlar engel olur, geçit açılır.
 const glassDoor=motion({speed:.75,
  move:e=>{parts.door[0].rotation.y=-1.568*e;parts.door[1].rotation.y=1.568*e;fx.door(e)},
  onChange:(m,phase)=>{
   if(phase==='start'){
-   sfx('latch');if(m.open)sfx('creak')
+   sfx('latch');if(m.open||m.quiet)sfx('creak')
    if(m.open){blockers.set('leafL',[-1.48,-.68,-5.13,-3.46]);blockers.set('leafR',[.68,1.48,-5.13,-3.46])}
    else walk.open.delete('glass')
   }
@@ -196,24 +234,25 @@ const glassDoor=motion({speed:.75,
 moving.push(glassDoor)
 // Açılınca etkileşim alanı da kanatla döner. Boş eşik hedef olmaz.
 const leafHits=parts.door.map((leaf,i)=>{
- const target=proxy(scene,[-.549,.549,.036,3.39,-.055,.055])
+ const target=proxy(scene,[-.549,.549,.036,2.64,-.055,.055])
  target.position.x=i?-.543:.543
  leaf.add(target);leaf.updateMatrixWorld()
  return target
 })
 act.add({targets:leafHits,enabled:()=>!upstairs(),label:()=>glassDoor.open?'Kapat':'Aç',
  use(){
+  if(power.at('A')<.5){sfx('locked');say('Kilit elektrikli. Otomatın ışığı sönük.',2600);return}
   if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
   glassDoor.toggle()
  }})
 // Sahanlıktaki kapı. Aralarında döşeme varken alt ve üst kattaki kapılar birbirini hedeflemez.
 function upstairs(){return !echo.active&&x< -2.15&&z< -1.6}
 const upper=lockedDoor(parts.upper,{say,sfx})
-act.add({targets:[proxy(scene,parts.upper.box)],enabled:()=>upstairs()&&!upper.busy,label:()=>'Aç',use:upper.use})
+act.add({targets:[proxy(scene,parts.upper.box)],enabled:()=>upstairs()&&!upper.busy&&!upper.ajar,label:()=>'Aç',use:upper.use})
 // Günlük: elde incelenir, fareyle çevrilir; arka kapağında bir not var.
 act.add({targets:[parts.journal],label:()=>'İncele',
  use(){held.pick(parts.journal,{base:reading,distance:.5,
-  onStart(){sfx('page');parts.journal.traverse(o=>o.castShadow=false);shadowsDirty=true;note('Günlük: “Bir sonraki denemede önce beslemeyi kes.”')},
+  onStart(){sfx('page');parts.journal.traverse(o=>o.castShadow=false);shadowsDirty=true;notes.know('su')},
   onEnd(){sfx('page');parts.journal.traverse(o=>o.castShadow=true);shadowsDirty=true}})}})
 // Konsol çekmeceleri; sağdakinde eksiksiz aile fotoğrafı.
 const photoHome=parts.photo.position.clone(),photoQ=parts.photo.quaternion.clone()
@@ -221,53 +260,90 @@ parts.drawer.forEach((d,k)=>{
  const m=motion({speed:2.2,move:e=>{
   d.position.x=-.32*e
   if(k===1&&!held.holding)parts.photo.position.set(photoHome.x-.32*e,photoHome.y,photoHome.z)
- },onChange:(m,phase)=>{if(phase==='start')sfx('drawer')}})
+ },onChange:(m,phase)=>{if(phase==='start'&&!m.quiet)sfx('drawer')}})
  d.userData.motion=m;moving.push(m)
- act.add({targets:[d],label:()=>m.open?'Kapat':'Aç',use:()=>m.toggle()})
+ act.add({targets:[d],label:()=>m.open?'Kapat':'Aç',use:()=>{tried.drawer=true;m.toggle()}})
 })
 act.add({targets:[parts.photo],enabled:()=>parts.drawer[1].userData.motion.t>.9,label:()=>'İncele',
  use(){held.pick(parts.photo,{base:reading,distance:.3,
   home:()=>({pos:new T.Vector3(photoHome.x+parts.drawer[1].position.x,photoHome.y,photoHome.z),quat:photoQ}),
-  onStart(){sfx('page');note('Ağustos 1957. Saksının dibinde teneke kutu, sağda demir kollu bank. Fotoğrafın arkasında “İlk yıl özde. Tutan aşı bir sonraki kayıtta da iz bırakır.”')},onEnd:()=>sfx('page')})}})
+  onStart(){sfx('page');say('Ağustos 1957, sera. Pirinç halkalı saksıda bir fidan, yanında demir kollu bank. Arkasında bir not var.',4600);notes.know('fidan');notes.know('kural')},onEnd:()=>sfx('page')})}})
 // Revirdeki dolap, kapak açıldıktan sonra aşı kartına erişim verir.
-const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start')sfx(m.open?'creak':'shut')}})
+const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start'&&!m.quiet)sfx(m.open?'creak':'shut')}})
 moving.push(cabinet)
 act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
 // Katilin servis kapısı: katil adımında kullanılacak.
 act.add({targets:[proxy(scene,layout.spots.service)],label:()=>'Aç',
- use(){sfx('locked');say('Dışarıdan sürgülü.')}})
-// Kamera günlüğü (J): oyuncunun gördüğü işaretler, ezberlemek zorunda kalmasın diye.
-const notes=document.querySelector('#notes'),seen=new Set()
-window.addEventListener('wheel',e=>{if(!notes.hidden)notes.scrollTop+=e.deltaY})
-function note(text){
- if(seen.has(text))return
- seen.add(text);const li=document.createElement('li');li.textContent=text;notes.querySelector('ol').append(li)
- if(!notes.hidden)notes.scrollTop=notes.scrollHeight
- osdNote()
-}
+ use(){
+  if(service.t<1)return
+  service.t=0;tried.service=true;sfx('locked');say('Dışarıdan sürgülü. Kol dönüyor, kanat oynamıyor.')
+ }})
+// Kol iki kez dibe vurur, kanat sürgüye dayanınca milimetrik oynar.
+const service={t:1,tick(dt){
+ if(this.t>=1)return false
+ this.t=Math.min(1,this.t+dt/1.05)
+ const bump=(a,b)=>T.MathUtils.smootherstep(this.t,a,a+.13)-T.MathUtils.smootherstep(this.t,b,b+.14),k=bump(0,.27)+.85*bump(.46,.72)
+ layout.serviceDoor.press(this.t<1?k:0);layout.serviceDoor.push(this.t<1?.16*k:0);return true
+}}
+moving.push(service)
+// Kamera günlüğü (J): toplanan kartlar ve çözülmemiş bulmacaya gereken bilgi.
+const notesPanel=document.querySelector('#notes')
+const notes=notebook(notesPanel,{stationery:layout.salon.stationery,state:()=>puzzle.state,toast:osdNote})
+window.addEventListener('wheel',e=>{if(notes.open)notesPanel.scrollTop+=e.deltaY})
 let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: kapı açılır, görüntü kararır, kayıt süresi yazılır.
 let ended=false
+const closing=lastPhoto(layout.salon.kit.portrait)
 function finish(){
  ended=true;keys.clear()
  const m=Math.floor(time/60),sec=String(Math.floor(time%60)).padStart(2,'0')
  const fade=document.querySelector('#fade');fade.querySelector('p').textContent=`Kayıt süresi ${m}:${sec}`
- setTimeout(()=>fade.classList.add('on'),1600)
- setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},5200)
+ fade.prepend(closing)
+ setTimeout(()=>fade.classList.add('on'),2400)
+ // Önce karanlık, sonra fotoğraf.
+ setTimeout(()=>{closing.classList.add('on');sound.voice('olay-yedi',{volume:.9})},6200)
+ setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock()},11500)
 }
-const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,note,walk,layout,parts,cabinet,finish,dirty:()=>{shadowsDirty=true}})
-const echo=echoHall(parts.surfaces,{say,note,sfx,move:pose=>{
+const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest})
+const echo=echoHall(parts.surfaces,{say,sfx,move:pose=>{
  x=pose.x;z=pose.z;yaw=pose.yaw;pitch=pose.pitch;vx=vz=bob=0
- keys.clear();notes.hidden=true;inspecting=false
+ keys.clear();notes.toggle(false);inspecting=false
  document.querySelector('#cut').animate([{opacity:1},{opacity:0}],{duration:comfort?300:890,easing:'ease-out'})
 }})
-const extras=houseExtras({scene,act,proxy,layout,note,say,sfx,echo,enter:()=>echo.enter({x,z,yaw,pitch})})
-if(import.meta.env.DEV)window.puzzle=puzzle
+const cut=cutouts(),cctv=monitor(scene,layout.salon.devices.B1,cut)
+const doors=houseDoors({scene,layout,act,moving,blockers,where:()=>[x,z],say})
+const props=houseProps({scene,layout,parts,cut})
+layout.exitVines.release(0)
+for(const who of ['dede','abla','amca','anne','oğlan','kız'])layout.apparitions.get(who).hide()
+const power=mains(scene,{night:layout.salon.kit.night,
+ // Telefon hattı ve üst kapının altından sızan ışık evin elektriğine bağlı değil.
+ keep:[layout.salon.devices.B1.phone,torch.light],
+ screens:[layout.salon.devices.B1.screen,layout.salon.devices.B2.tv,layout.salon.devices.B6.tv],
+ beam:scene.children.filter(o=>o.isRectAreaLight||o.isSpotLight&&o.color.getHex()===0xa6ffdf||o.isPointLight&&o.color.getHex()===0x90ffde),
+ skip:o=>!!o.material.uniforms?.feet})
+const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Elektrik geldi. Cam kapının otomatı vızıldıyor.',3600)}})
+// Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
+const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
+const stage={P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,guest:null}
+const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter:()=>echo.enter({x,z,yaw,pitch})})
+const events=director(Object.assign(stage,{extras}))
+// Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
+const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
+let welcomed=lit
+function welcome(){
+ welcomed=true
+ torch.toggle(true);sound.at('fener',null,{volume:.6})
+ say('Elektrik kesik.  F · Fener',4200)
+}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(async()=>{
  prepareView(scene)
  await fx.prepare(scene)
  await fx.prepare(echo.scene)
+ // İlk kare ışıklar açıkken çizilir: suyun oda yansıması ve gölge haritaları hazır olsun.
+ cam.position.set(x,1.46,z);fx.render(scene,0,false,1,new T.Vector2())
+ if(lit)breakerBox.skip();else breakerBox.start()
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

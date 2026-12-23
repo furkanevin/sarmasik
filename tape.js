@@ -1,4 +1,5 @@
 import * as T from 'three'
+import * as audio from './sound.js'
 import {SCENES,PLATES,TALL,COLS,ROWS,NEAR,FAR} from './tape-scenes.js'
 
 // Kaseti çizen iki geçiş. İlki sahneyi kurar: derinliği bilinen oda plakası, içine yerleşen
@@ -248,7 +249,7 @@ function scissors(c,[x,y,w]){
  path(0,0);c.strokeStyle='#e6d6b4';c.lineWidth=2.4;c.stroke()
 }
 
-export function tape({scene,layout,note,sfx,calls}){
+export function tape({scene,layout,sfx,calls}){
  const {devices,kit}=layout.salon,sets=['B2','B6'].map(id=>devices[id]),idle=sets[0].tv.map
  const caption=document.querySelector('#call')
  const atlas=new T.Texture()
@@ -282,7 +283,9 @@ export function tape({scene,layout,note,sfx,calls}){
 
  // Tüpün satırları ve üç renkli fosforu ekranın kendi üstünde: uzaktan bakınca erir.
  for(const {tv} of sets){
-  tv.onBeforeCompile=sh=>{
+  const wired=tv.onBeforeCompile,key=tv.customProgramCacheKey()
+  tv.onBeforeCompile=(sh,r)=>{
+   wired.call(tv,sh,r)
    sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     vec2 raster=vEmissiveMapUv*vec2(330.,240.);
     vec2 wide=fwidth(raster);
@@ -291,7 +294,7 @@ export function tape({scene,layout,note,sfx,calls}){
     totalEmissiveRadiance*=mix(1.,.66+.62*row,1.-smoothstep(.24,.6,wide.y));
     totalEmissiveRadiance*=mix(vec3(1.),.74+.52*dots,1.-smoothstep(.2,.55,wide.x));`)
   }
-  tv.customProgramCacheKey=()=>'tup'
+  tv.customProgramCacheKey=()=>key+'tup'
  }
 
  // Her karede sıfırdan doldurulan sahne durumu. Dizi ve kişi kutuları yeniden kullanılır.
@@ -309,18 +312,26 @@ export function tape({scene,layout,note,sfx,calls}){
  let renderer=null,warmed=false,dirty=true,sound=null,shown=1,held=-1
  const pad=n=>String(n).padStart(2,'0')
 
+ // Anlatıcının sesi televizyondan gelir. Kaydı yoksa eski fısıltı onun yerini tutar.
+ let speech=null,finished=0,tvAt=null
+ function speak([,text,span,name]){
+  say(text,span);speech?.stop()
+  speech=calls.active?null:audio.voice(name,{pos:tvAt,volume:1,near:1.5,roll:.9})
+  if(!speech)sound?.whisper(span*.62)
+ }
+ function quiet(){speech?.stop();speech=null}
  function say(text,span){
   if(calls.active)return
   caption.hidden=false;caption.textContent='Kaset  ·  '+text;mine=span
  }
  function hush(){if(mine===false)return;mine=false;if(!calls.active){caption.hidden=true;caption.textContent=''}}
  function begin(i){
-  hush();index=i;s=0;held=-1;spoken=0;stepIn=.4;breathIn=.9;dirty=true
+  hush();quiet();index=i;s=0;held=-1;spoken=0;stepIn=.4;breathIn=.9;dirty=true
   if(i)sound?.click()
  }
  // Kasetsiz ekran: ilk izleyişten önce parazit, sonra camda kalan son kare.
  function rest(){
-  hush();sound?.stop();sound=null;sfx('step');skip=0
+  hush();quiet();sound?.stop();sound=null;sfx('step');skip=0
   if(!done){mode='bos';show(idle);return}
   drawn='';pen.clearRect(0,0,W,H);osd.needsUpdate=true
   d.off.value=d.burnt.value=1;d.snow.value=d.blue.value=d.ff.value=d.print.value=0;d.glitch.value=.05
@@ -444,6 +455,9 @@ export function tape({scene,layout,note,sfx,calls}){
 
  return {
   get playing(){return mode==='oynuyor'},
+  // Sonuna kadar kaç kez izlendi
+  get finished(){return finished},
+  get speech(){return speech?.name??null},
   get state(){return {mode,index,s,scene:SCENES[index].name}},
   // Sınama için: kaseti belirli bir ana getirir.
   seek(i,t){if(mode!=='oynuyor')play();begin(i);s=t},
@@ -452,8 +466,10 @@ export function tape({scene,layout,note,sfx,calls}){
   toggle(){mode==='oynuyor'?stop():play()},
   skip(){mode==='oynuyor'?forward():play()},
   // inside: oyuncu bu iki salondan birinde ya da eşiğinde; u ve w salonun yerel konumu.
-  update(dt,inside,x,z,comfort){
-   if(!dt)return
+  // at: o odadaki televizyonun dünyadaki yeri.
+  update(dt,inside,x,z,comfort,at){
+   if(!dt){speech?.pause();return}
+   tvAt=at??tvAt
    calm=comfort
    if(renderer&&!warmed&&atlas.image){
     // İlk oynatışta takılma olmasın: gölgelendiriciler televizyon görülünce derlenir.
@@ -465,21 +481,20 @@ export function tape({scene,layout,note,sfx,calls}){
    const gap=Math.hypot(x+2.9,z-.24)
    sound?.level(inside?1/(1+(gap/1.9)**2):0)
    // Odadan çıkınca bant durur, dönünce kaldığı yerden sürer.
-   if(!inside){hush();return}
+   if(!inside){hush();speech?.pause();return}
+   if(speech){speech.play();if(speech.done)speech=null}
    clock+=dt
    let scene=SCENES[index]
    if(skip>0){
     skip-=dt/.85
     if(skip<=0){
-     if(scene.log)note(scene.log)
      if(index<SCENES.length-1)begin(index+1);else s=16.2
      scene=SCENES[index]
     }else s=Math.min(s+dt*2.5,scene.len-.02)
    }else s+=dt
    if(s>=scene.len){
-    if(scene.log)note(scene.log)
     if(index===SCENES.length-1){
-     done=true;mode='yak';rest();return
+     done=true;finished++;mode='yak';rest();return
     }
     begin(index+1);scene=SCENES[index]
    }
@@ -488,8 +503,8 @@ export function tape({scene,layout,note,sfx,calls}){
    const n=Math.floor(clock*25)
    if(n!==tick){tick=n;compose();u.clock.value=clock;upload();frame();letters(scene);show(glass.texture);d.off.value=f.off;dirty=true}
    const cap=spoken===0&&scene.cap&&s>=scene.cap[0]?scene.cap:spoken<2&&scene.cap2&&s>=scene.cap2[0]?scene.cap2:null
-   if(cap&&!(cap===scene.cap&&spoken)){spoken=cap===scene.cap2?2:1;say(cap[1],cap[2]);sound?.whisper(cap[2]*.62)}
-   if(mine!==false&&(mine-=dt)<=0)hush()
+   if(cap&&!(cap===scene.cap&&spoken)){spoken=cap===scene.cap2?2:1;speak(cap)}
+   if(mine!==false&&(mine-=dt)<=0&&!speech)hush()
    // Ses sahneyi izler: adım, nefes, alçak ton.
    sound?.mood(f.glitch+f.snow*.6,scene.today?.35+.65*Math.min(1,s/12):index/SCENES.length*.5,f.hold)
    if(f.steps){step+=dt/f.steps;stepIn-=dt;if(stepIn<=0){stepIn=f.steps;sound?.step(scene.live)}}

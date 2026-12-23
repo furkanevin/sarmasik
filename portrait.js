@@ -30,13 +30,11 @@ void lid(inout vec3 paint,vec2 c,float w,float up,float low,float lean,vec2 chee
  paint=mix(paint,vec3(.022,.013,.009),.82*lash*on);
 }
 `:''}
-${full?'uniform vec4 uBody;uniform sampler2D under;':''}
+${full?'uniform vec4 uBody,uMore;uniform sampler2D under;vec2 jawPx;':''}
 vec2 figure(vec2 p){
  float tilt=uTurn.z;
  ${full?`
- // Yaklaşma: yüz kendi yerinden tuvalin ortasına doğru büyür. Salınma dizlerden yukarı.
- float k=uBody.x;
- p=vec2(243.,150.)+(p-mix(vec2(243.,150.),vec2(236.,238.),k))/(1.+1.15*k);
+ // Salınma dizlerden yukarı. Figür hiç büyümez: tuvalden çıkmaz, içinde yaşar.
  p.x-=uBody.y*26.*pow(clamp((474.-p.y)/320.,0.,1.),1.25);
  p.y-=uBody.w*9.*smoothstep(420.,200.,p.y);
  // Nefes: göğüs ve omuzlar yarım milim kalkar.
@@ -63,6 +61,12 @@ vec2 figure(vec2 p){
  float nose=bump(p,joint.zw,vec2(8.5,13.));
  p-=vec2(uTurn.x*9.5,uTurn.y*6.)*(dome+.26*nose);
  ${full?`
+ // Çene: ağız çizgisinin altı iner, yanak uzar, boyun geri kalanı yutar. İnsan çenesi
+ // bu kadar açılmaz; boya ise esner.
+ jawPx=p;
+ float drop=34.*uMore.x*smoothstep(42.,20.,abs(p.x-250.)),d0=p.y-177.;
+ p.y-=drop*smoothstep(0.,drop+7.,d0)*(1.-smoothstep(17.+drop,62.+drop,d0));
+ p.x=250.+(p.x-250.)*(1.+.16*uMore.x*smoothstep(0.,30.,d0)*smoothstep(80.,40.,d0));
  // Dudak uçları
  p-=uFace.w*vec2(-1.3,-1.9)*bump(p,vec2(241.8,177.3),vec2(5.5,4.4));
  p-=uFace.w*vec2(1.1,-1.9)*bump(p,vec2(262.,173.8),vec2(5.,4.4));
@@ -73,6 +77,49 @@ vec2 figure(vec2 p){
  return p;
 }
 ${full?`
+// Göz çukurunda çözülen boya: önce akı kararır, sonra yanaktan aşağı ince ince akar.
+// uMore.z çukuru büyütür: üç metreden iki kara delik okunur, dibinde oyuncuyu izleyen bir nokta.
+float socket(vec2 c,vec2 r,float lean){vec2 d=(facePx-c-vec2(0.,lean*(facePx.x-c.x)))/r;return smoothstep(1.15,.55,length(d));}
+float run(vec2 c,float dx,float len,float wide){
+ float y=facePx.y-c.y,x=facePx.x-c.x-dx-.7*sin(y*.21+dx)-.35*sin(y*.53);
+ return smoothstep(wide,wide*.35,abs(x))*step(0.,y)*smoothstep(len,len-3.,y)+smoothstep(wide*1.5,wide*.7,length(vec2(x,y-len+1.5)))*step(4.,len);
+}
+void weep(inout vec3 paint,float k,float deep){
+ if(k+deep<.004)return;
+ vec2 a=vec2(233.1,148.),b=vec2(262.6,142.4);
+ // Kan çekilir: ten kemik rengine döner, karalık onun üstünde seçilir.
+ float oval=smoothstep(1.08,.7,length((facePx-vec2(245.,154.))/vec2(37.,50.)));
+ float lum=dot(paint,vec3(.35,.5,.15));
+ paint=mix(paint,vec3(1.04,.95,.76)*min(.5,lum*1.22),.72*deep*oval*smoothstep(.035,.12,lum));
+ float black=max(socket(a,vec2(7.6+4.2*deep,4.4+6.2*deep),0.),socket(b,vec2(6.6+4.2*deep,4.4+6.2*deep),-.1))*smoothstep(0.,.45,max(k,deep));
+ float t=max(0.,k-.3)/.7,wet=max(max(run(a,-2.6,46.*t,1.5+deep),run(a,2.9,27.*t,1.1+deep)),max(run(b,-1.,58.*t,1.6+deep),run(b,3.4,22.*t,1.+deep)));
+ paint=mix(paint,vec3(.011,.007,.006),.97*max(black,wet*.9));
+ vec2 g=vec2(uFace.x*3.4,uFace.y*2.4+1.);
+ paint+=vec3(.62,.6,.5)*deep*(smoothstep(1.35,.3,length(facePx-a-g))+smoothstep(1.25,.3,length(facePx-b-g)));
+}
+// Açılan ağzın içi: tek karalık, üst kenarında dişin sönük çizgisi.
+void maw(inout vec3 paint,float k){
+ if(k<.004)return;
+ vec2 q=jawPx-vec2(251.,177.);float h=34.*k+2.;
+ vec2 e=vec2(q.x/(9.5+4.5*k),(q.y-h*.5)/(h*.56));
+ float in_=smoothstep(1.06,.86,length(e));
+ vec3 deep=vec3(.013,.006,.005)+vec3(.12,.1,.075)*smoothstep(3.4,1.2,abs(q.y-3.))*smoothstep(8.,5.,abs(q.x))*(.55+.45*sin(q.x*2.4))*k;
+ paint=mix(paint,deep,in_*smoothstep(0.,.12,k));
+}
+// Yüzün olması gereken yerde saç. h 1 iken baş arkadan görünür; azaldıkça ortadan ayrılır.
+void hair(inout vec3 paint,float h){
+ if(h<.004)return;
+ vec2 p=facePx-vec2(244.,150.);
+ float side=abs(p.x+1.5*sin(p.y*.06)),open=(1.-h)*44.;
+ float oval=smoothstep(1.03,.9,length(vec2(p.x/39.,(p.y+4.)/(p.y>0.?62.:50.))));
+ float strand=.5+.5*sin(side*2.3+2.2*sin(p.y*.045+side*.12)+.8*sin(p.y*.11));
+ float fine=.5+.5*sin(side*6.1+1.7*sin(p.y*.07));
+ float shine=exp(-pow((p.y+22.+.16*side)/11.,2.))*.8+.35*exp(-pow((p.y-14.)/16.,2.));
+ vec3 c=vec3(.009,.0055,.004)+vec3(.036,.023,.014)*shine*(.35+.65*strand)*(.6+.4*fine)+vec3(.005,.0032,.002)*strand;
+ // Ayrım çizgisi
+ c+=vec3(.05,.03,.018)*smoothstep(1.1,.2,side)*smoothstep(-14.,-42.,p.y)*h;
+ paint=mix(paint,c,oval*smoothstep(open-3.,open+2.,side));
+}
 vec2 onCanvas(vec2 px){return vec2(px.x,size.y-px.y)/size;}
 // Büyüyen boya dört köşeli piksellere değil, yumuşak fırça geçişlerine açılsın.
 vec3 brushed(vec2 px){
@@ -82,7 +129,7 @@ vec3 brushed(vec2 px){
  vec2 lo=a+b,hi=c+d,u=i-1.+b/lo,v=i+1.+d/hi;
  vec3 soft=(texture2D(map,onCanvas(vec2(u.x,u.y))).rgb*lo.x+texture2D(map,onCanvas(vec2(v.x,u.y))).rgb*hi.x)*lo.y
           +(texture2D(map,onCanvas(vec2(u.x,v.y))).rgb*lo.x+texture2D(map,onCanvas(vec2(v.x,v.y))).rgb*hi.x)*hi.y;
- return mix(sharp,soft,.6*smoothstep(.03,.5,uBody.x));
+ return mix(sharp,soft,.25*smoothstep(.1,.5,abs(uTurn.z)));
 }
 vec4 portraitPaint(vec2 uv){
  vec2 at=vec2(uv.x,1.-uv.y)*size;
@@ -92,18 +139,19 @@ vec4 portraitPaint(vec2 uv){
  float cut=pow(texture2D(under,vec2(.5+clamp(m.x,.002,.998)*.5,m.y)).g,.4545);
  cut=smoothstep(.04,.96,cut)*step(0.,m.x)*step(m.x,1.)*step(0.,m.y)*step(m.y,1.);
  // Yerinde otururken resim dosyanın kendisidir; ince tül, figür yerinden oynayınca kalır.
- cut=mix(1.,cut,smoothstep(0.,.14,uBody.x+abs(uBody.y)+abs(uTurn.z)*2.+abs(uTurn.x)*.3+uBody.w+uBody.z));
+ cut=mix(1.,cut,smoothstep(0.,.14,abs(uBody.y)+abs(uTurn.z)*2.+abs(uTurn.x)*.3+uBody.w+uBody.z));
  // Resmin kendi kenarını aşan boya olmaz.
  vec2 lim=smoothstep(vec2(10.,10.),vec2(12.,12.),at)*smoothstep(vec2(458.,612.),vec2(456.,610.),at);
  vec3 lady=brushed(px);
  lid(lady,vec2(233.1,148.),8.,3.6,3.3,0.,vec2(231.,160.),.8,uFace.z);
  lid(lady,vec2(262.6,142.4),7.,3.7,3.9,-.1,vec2(266.,156.),.66,uFace.z);
+ weep(lady,uBody.x,uMore.z);maw(lady,uMore.x);hair(lady,uMore.y);
  return vec4(mix(back,lady,cut*lim.x*lim.y*(1.-uBody.z)),1.);
 }`:`
 vec4 portraitPaint(vec2 uv){vec2 p=figure(vec2(uv.x,1.-uv.y)*size)/size;return texture2D(map,vec2(p.x,1.-p.y));}`}
 `
 function animate(material,{size,head,joint},full,under){
- const uniforms={uFace:{value:new T.Vector4()},uTurn:{value:new T.Vector4()},uHand:{value:new T.Vector4()},uBody:{value:new T.Vector4()},under:{value:under},
+ const uniforms={uFace:{value:new T.Vector4()},uTurn:{value:new T.Vector4()},uHand:{value:new T.Vector4()},uBody:{value:new T.Vector4()},uMore:{value:new T.Vector4()},under:{value:under},
   size:{value:new T.Vector2(...size)},head:{value:new T.Vector4(...head)},joint:{value:new T.Vector4(...joint)}}
  material.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,uniforms)
@@ -116,37 +164,42 @@ function animate(material,{size,head,joint},full,under){
  return uniforms
 }
 
-// ex,ey bakış · lid kapak · smile ağız · yaw,nod,tilt baş · near yaklaşma · sway gövde
-// drop çökme · hand,curl,tap el · breath nefes · gone tuvalde yok
-const REST={ex:0,ey:0,lid:0,smile:0,yaw:0,nod:0,tilt:0,near:0,sway:0,drop:0,hand:0,curl:0,tap:0,breath:0,gone:0}
+// ex,ey bakış · lid kapak · smile ağız · yaw,nod,tilt baş · weep gözlerde akan boya
+// jaw çene · hair yüzü örten saç · hollow göz çukuru · sway gövde · drop çökme · hand,curl,tap el · breath nefes · gone tuvalde yok
+const REST={ex:0,ey:0,lid:0,smile:0,yaw:0,nod:0,tilt:0,weep:0,jaw:0,hair:0,hollow:0,sway:0,drop:0,hand:0,curl:0,tap:0,breath:0,gone:0}
 // Yay sertliği: hareket sıfır hızla başlar, sıfır hızla biter.
-const PACE={ex:3.4,ey:3.4,lid:3,smile:1.1,yaw:1.7,nod:1.7,tilt:1.5,near:1.25,sway:1.5,drop:1.5,hand:1.6,curl:1.6,tap:22,breath:1.5,gone:9}
+const PACE={ex:5.2,ey:5.2,lid:7,smile:.8,yaw:1.6,nod:1.6,tilt:1.15,weep:.8,jaw:1.15,hair:1.3,hollow:2.2,sway:1.4,drop:1.5,hand:1.6,curl:1.6,tap:22,breath:1.5,gone:9}
 // Merdivenin tepesindeki kapı, onun gözünden: izleyicinin solunda, arkasında, yukarıda.
 const DOOR={ex:-1,ey:-.85,yaw:-1.45,nod:-.35,tilt:-.13,sway:-1.05}
-// Oyuncuyu gövdesiyle izler: yürüdükçe baş ve omuz da onunla döner.
-const follow=(g,k=1)=>({ex:g.ex,ey:g.ey,yaw:g.ex*1.25*k,sway:g.ex*.95*k})
+const blink=(d,at)=>d>at&&d<at+.17?1:0
 
-// Her sahne: from bakış başlamadan önceki duruş, play(süre, oyuncunun yönü) bakarken
-// yaklaşılan hedef. Oyuncu gözünü kaçırmadan yeni sahneye geçilmez.
+// Kural: büyük kımıltı görülmeden olur. Bakarken önce yalnız gözler, sonra baş, en sonda
+// boyun insanın dönemeyeceği yere kadar. Her sahne: from bakıştan önceki duruş,
+// play(süre, oyuncunun yönü) bakarken yaklaşılan hedef, cues o sahnenin sesleri.
 const SCENES=[
- // Özgün resim. İlk saniyede gözleri, sonra başı ve omuzları seni bulur.
- {from:()=>({}),play:(d,g)=>d<.7?{breath:.5}:d<1.3?{breath:1,ex:g.ex,ey:g.ey}:{breath:1,...follow(g),tilt:.22,near:.32,nod:.2},sound:1.2},
- // Çoktan merdivendeki kapıya dönmüş. Ağır ağır sana döner ve gülümser.
+ // Özgün resim. Bir süre sonra gözleri sizi bulur ve bırakmaz. Bir kez kırpar.
+ {from:()=>({}),play:(d,g)=>d<1.1?{breath:.5}:{breath:1,ex:g.ex,ey:g.ey,lid:blink(d,3.6)},cues:[[1.1,'portre']]},
+ // Siz yokken başını merdivendeki kapıya çevirmiş. Önce gözleri kayar, baş arkadan gelir.
  {from:()=>({...DOOR,hand:-.09}),
-  play:(d,g)=>d<1.7?{breath:1,hand:-.09,...DOOR}:{breath:1,hand:.07,curl:.9,...follow(g),tilt:.15,near:.3,nod:.15,smile:d>4.5?1:0},sound:1.7},
- // Doruk: gözleri kapalı, resimdeki yerinden kalkmış. Açar ve tuvalin yüzüne kadar gelir.
- {from:g=>({lid:1,nod:.4,near:.16,drop:.6}),
-  play:(d,g)=>d<1.4?{breath:.6,lid:1,nod:.4,near:.16,drop:.6}:{breath:1,...follow(g,.45),nod:.1,tilt:d>3?-.07:0,near:d>2.4?1:.16,smile:d>8?.6:0},sound:2.4,slow:.56,need:5},
- // Koltuk boş. Ne kadar bakılırsa bakılsın boş kalır.
- {from:()=>({gone:1}),play:()=>({gone:1}),sound:1.1},
- // Resim özgün hâlinde. Yalnız bir parmak sabırsız.
- {from:()=>({}),
+  play:(d,g)=>d<1.5?{breath:1,hand:-.09,...DOOR}:d<3.2?{breath:1,hand:-.09,...DOOR,ex:g.ex,ey:g.ey}:
+   {breath:1,hand:.07,curl:.9,ex:g.ex,ey:g.ey,yaw:g.ex*1.3,sway:g.ex*.8,nod:.3,smile:d>5?1.3:0},cues:[[1.5,'portre'],[3.2,'tablo-gerilme']]},
+ // Doruk: gövdesi size dönük, başı değil. Yüzün yerinde saç var. Saç ortadan ayrılır;
+ // altında iki kara çukur, sonra çene inmesi gerekenden aşağı iner.
+ {from:()=>({hair:1,nod:-.2}),
+  play:(d,g)=>({breath:d<2?1:0,ex:g.ex,ey:g.ey,hair:d<1.7?1:0,hollow:d<1.7?0:1,weep:d<2.4?0:1,
+   tilt:d<1.7?0:d<3.3?-.24:-.62,yaw:d<3.3?0:.35,jaw:d<3.3?0:1,nod:d<1.7?-.2:.2}),
+  cues:[[1.5,'boyun'],[1.8,'tablo-gerilme'],[3.2,'boyun'],[3.4,'vurus-2'],[4.8,'portre']],need:4.6},
+ // Koltuk boş. Ne kadar bakılırsa bakılsın boş kalır; o sırada evdeki başka bir tablodadır.
+ {from:()=>({gone:1}),play:()=>({gone:1}),cues:[[1.1,'portre']],need:1.2},
+ // Dönmüş. Gözleri kapalı, yanaklarında kurumuş iz. Yalnız bir parmağı sabırsız.
+ {from:()=>({lid:1,nod:.5,weep:.72,drop:.5}),
   play:(d,g)=>{
-   const beat=d>1.6&&d<4.6?(d-1.6)%1:1
-   return {breath:.6,tap:beat<.42?1:0,...d>5&&{...follow(g,.6),tilt:-.12}}
-  },taps:[2.06,3.06,4.06]}
+   const beat=d>1.4&&d<4.4?(d-1.4)%1:1
+   return {breath:.4,weep:.72,drop:.5,nod:.5,lid:d<5?1:0,hollow:d<5?0:1,tap:beat<.42?1:0,...d>5&&{ex:g.ex,ey:g.ey,nod:.2,tilt:.34,jaw:d>6.2?.45:0}}
+  },cues:[[1.86,'tirnak'],[2.86,'tirnak'],[3.86,'tirnak'],[5,'boyun']]}
 ]
 const PEAK=2,EMPTY=3,BACK=4
+export const PORTRAIT={PEAK,EMPTY,BACK}
 
 export function portrait(princess,leblanc){
  const under=new T.TextureLoader().load(window.embedded?.['portre-zemin.jpg']||'/portre-zemin.jpg')
@@ -157,7 +210,7 @@ export function portrait(princess,leblanc){
  const face=new T.Vector3(3.745,2.486,-1.04),middle=new T.Vector3(3.745,2.12,-1.05)
  const p=new T.Vector3(),frame=new T.Sphere(middle,.93),frame2=new T.Sphere(new T.Vector3(-3.745,1.9,2.46),.63)
  const vp=new T.Matrix4(),view=new T.Frustum()
- let step=0,scene=SCENES[0],dwell=0,away=0,clock=0,last=-1
+ let step=0,dark=false,scene=SCENES[0],dwell=0,away=0,clock=0,last=-1
  // İlk beş bakış sırayla tırmanır. Sonra karışır; yine de doruğun ardından hep boş
  // koltuk, boş koltuğun ardından hep özgün resim gelir.
  const pick=()=>{
@@ -173,13 +226,20 @@ export function portrait(princess,leblanc){
   u.uFace.value.set(now.ex,now.ey,now.lid,now.smile*k)
   u.uTurn.value.set(now.yaw*k,now.nod*k,now.tilt*k,0)
   u.uHand.value.set(now.hand*k,now.curl*k,now.tap*k,now.breath*Math.sin(clock*1.35)*k)
-  u.uBody.value.set(now.near*k,now.sway*k,now.gone,now.drop*k)
+  u.uMore.value.set(now.jaw*(comfort?.75:1),now.hair,now.hollow,0)
+  // Fener ışığında koltuk boştur.
+  u.uBody.value.set(now.weep*(comfort?.8:1),now.sway*k,dark?1:now.gone,now.drop*k)
  }
  return {
-  now,
+  now,canvas:princess,
+  // Olaylar ve sınama: belirli duruşa geç.
+  jump(n){step=n;last=n;scene=SCENES[n];dwell=0;Object.assign(now,REST,scene.from(gaze));Object.assign(speed,REST);write(false)},
+  get gone(){return now.gone>.5},
   get state(){return {step,scene:SCENES.indexOf(scene),dwell,away}},
-  update(dt,cam,{seen,comfort,sfx}){
+  update(dt,cam,{seen,comfort,sfx,power=true}){
    if(!dt)return
+   if(dark===power){dark=!power;write(comfort)}
+   if(dark)return
    dt=Math.min(dt,.05);clock+=dt
    vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse.copy(cam.matrixWorld).invert());view.setFromProjectionMatrix(vp)
    const dist=cam.position.distanceTo(face),visible=seen&&view.intersectsSphere(frame)
@@ -205,11 +265,10 @@ export function portrait(princess,leblanc){
    away=0
    if(!looking)return
    const before=dwell;dwell+=dt
-   if(scene.sound&&before<scene.sound&&dwell>=scene.sound)sfx('portre')
-   if(scene.taps)for(const t of scene.taps)if(before<t&&dwell>=t)sfx('tirnak')
+   for(const [t,name] of scene.cues)if(before<t&&dwell>=t)sfx(name)
    Object.assign(goal,REST,scene.play(dwell,gaze))
    for(const key in now){
-    const w=PACE[key]*(key==='near'?scene.slow??1:1)*(comfort&&key!=='tap'?.75:1)
+    const w=PACE[key]*(comfort&&key!=='tap'?.75:1)
     speed[key]+=((goal[key]-now[key])*w*w-2*w*speed[key])*dt
     now[key]+=speed[key]*dt
    }

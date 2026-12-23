@@ -32,7 +32,7 @@ try{
    return`)
   await route.fulfill({response:r,body})
  })
- await page.goto(server.resolvedUrls.local[0])
+ await page.goto(server.resolvedUrls.local[0]+'#isikli')
  await page.waitForFunction(()=>window.testGame!=null,null,{timeout:45000})
  const results=await page.evaluate(async()=>{
   const {trace,teeth,rings,samples}=await import('/graft.js')
@@ -69,7 +69,7 @@ try{
   const root=[1.11,-17.26,2.2,.84,-18.7],tin=[1.11,-17.26,2.2,.62,-18.7]
   const door=[.35,3.75,.35,1.45,4.95],lock=[1.32,3.75,1.32,1.45,4.9]
   check(walk.inside(...root.slice(0,2)),'Serada durulabilir')
-  use(door,'Aç');check(!testGame.ended,'Kapı kilitli')
+  use(door,'Dalları çek');check(!testGame.ended,'Kapı sarmaşıkla bağlı')
   use(root,'İncele',42);check(!s.root,'Basınç varken kesilmez')
   for(const c of layout.paintings)use([...c.stand,c.at[0],1.45,c.at[1]],'İncele')
   check(puzzle.lock.count===0,'Tablolardan kart çıkmamalı')
@@ -141,7 +141,7 @@ try{
   use(valve,'Tahliyeyi aç');check(s.sprayed,'Su geri püskürür')
   use(valve,'Tahliyeyi kapat')
   use(feed,'Kes',18);use(feed,'Beslemeyi kapat')
-  use(valve,'Tahliyeyi aç');step(125)
+  use(valve,'Tahliyeyi aç');step(200);check(s.pressure>0,'Boşalma on saniyeden uzun');step(90)
   check(s.pins===2&&s.pressure===0,'İkinci pim')
   use(root,'Kes',10);check(!s.root,'Yarım kesim')
   use([-.6,-17.5,-2,1,-18.6],'Kes',42)
@@ -166,7 +166,8 @@ try{
   check(!puzzle.lock.active&&s.unlocked&&!s.key,'Ayarlar korundu, mandal açıldı')
   step(20)
   use(tin,'Anahtarı al');check(s.key&&!aim(...tin),'Anahtar yalnız bir kere alınır')
-  use(door,'Aç');check(!testGame.ended,'Anahtarı çevirmeden çıkış yok')
+  use(door,'Aç');check(!testGame.ended,'Dallar çekilmeden açılmaz');step(200)
+  check(puzzle.vines.at===1,'Dallar kapıyı bırakır');use(door,'Aç');check(!testGame.ended,'Anahtarı çevirmeden çıkış yok')
   use(lock,'Anahtarı tak');check(s.turned,'Anahtar döndü')
   use(door,'Aç');check(testGame.ended,'Çıkış')
   return {connected,different,solutions,cards:puzzle.lock.count,exit:testGame.ended}

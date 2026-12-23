@@ -25,7 +25,7 @@ try{
    }
    return`)})
  })
- await p.goto(s.resolvedUrls.local[0]);await p.waitForFunction(()=>!!window.shot,null,{timeout:100000})
+ await p.goto(s.resolvedUrls.local[0]+'#isikli');await p.waitForFunction(()=>!!window.shot,null,{timeout:100000})
  await p.addStyleTag({content:'#panel,#hint,#act,#logged{display:none}'})
  const poses=[
  ['kasa',-3.04,-8.46,-3.74,1.41,-9.11,60],['esik',-7.8,-13.1,-7.13,1.29,-12.15,66],

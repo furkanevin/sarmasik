@@ -45,12 +45,11 @@ function lineup(gap,half,right){
 // kişiyi odaya koyar. s sahnenin saniyesi, f.you oyuncunun yerel konumu.
 export const SCENES=[
  {name:'eski kayıt',len:5.5,osd:'OYNAT ►',
-  log:'Kasetin altında eski bir kayıt kalmış: sera. Bank hâlâ yerinde.',
   frame(f,s){
    f.kind='arsiv';f.blue=1-ramp(.9,1.5,s);f.snow=.9*bump(s,1.1,1.6,.5)+.95*ramp(4.6,5.4,s)
    f.zoom=1+.16*ramp(0,7,s);f.glitch=.5*bump(s,1.2,2.2,.5)+.3+.7*ramp(4.2,5.4,s)
   }},
- {name:'birinci gece',len:7.5,stamp:'12 KAS 1994',cap:[1.3,'Birinci gece. Kamera televizyonun üstünde. Odada benden başka kimse yok.',5.2],
+ {name:'birinci gece',len:7.5,stamp:'12 KAS 1994',cap:[1.3,'Birinci gece. Kamera televizyonun üstünde. Odada benden başka kimse yok.',5.2,'kaset-1'],
   frame(f,s){
    // Kamera televizyonun üstüne bırakılıyor: önce eğik, sonra yerine oturuyor.
    const set=1-ramp(0,1.05,s)
@@ -59,7 +58,7 @@ export const SCENES=[
    // Kaseti ikinci kez izleyen, kendini ilk geceden beri kapıda bulur.
    if(f.again)f.put(YOU,4.35,.02,{cold:.05,warm:.5,top:.22})
   }},
- {name:'fotoğraf, altı kişi',len:6,stamp:'12 KAS 1994',cap:[.8,'Fotoğrafta altı kişi var. Saydım.',3.4],
+ {name:'fotoğraf, altı kişi',len:6,stamp:'12 KAS 1994',cap:[.8,'Fotoğrafta altı kişi var. Saydım.',3.4,'kaset-2'],
   frame(f,s){
    f.wall([2.02+.36*ramp(1.6,6,s),1.62],mix(35,31,ramp(0,6,s)));f.hand=1
    f.torch=[.05*Math.sin(s*1.1),.05*Math.cos(s*.8),.95,1]
@@ -71,14 +70,14 @@ export const SCENES=[
    if(s<6.4)f.put(5,5.7,.08,{warm:.04+.055*ramp(1.5,5,s),cold:.008,top:.012})
   }},
  {name:'fotoğraf, dört kişi',len:9,stamp:'14 KAS 1994',cuts:s=>s<5.2?[5]:[5,4],
-  cap:[.7,'Sabah kızı kesilmiş buldum. Ben yapmadım.',3.6],
+  cap:[.7,'Sabah kızı kesilmiş buldum. Ben yapmadım.',3.6,'kaset-3'],
   frame(f,s){
    // Fener fotoğraftan boş duvara kayar, döndüğünde bir kişi daha eksiktir.
    const away=bump(s,4.6,5.7,.75)
    f.wall([2.36+.42*away,1.56-.05*away],33);f.hand=1.2
    f.torch=[.16+.9*away,.02-.2*away,.72,1];f.breath=1
   }},
- {name:'kapı',len:9.5,stamp:'14 KAS 1994',cap:[6.9,'Buradaydı.',2.4],
+ {name:'kapı',len:9.5,stamp:'14 KAS 1994',cap:[6.9,'Buradaydı.',2.4,'kaset-4'],
   frame(f,s){
    f.plate='kapi';f.hand=1.5;f.breath=1
    const go=ramp(.3,4.6,s),a=ramp(1.2,3.1,s),b=ramp(4,5.6,s),c=ramp(6.2,7.6,s)
@@ -88,7 +87,7 @@ export const SCENES=[
    if(s<5.1)f.put(4,6.05,-.52,{back:1,torch:.2})
    f.steps=s<4.4?.86:0
   }},
- {name:'beşinci gece',len:13.5,stamp:'16 KAS 1994',cap:[1.6,'Arkaları dönük bekliyorlar. Fotoğraf çektirir gibi.',4],
+ {name:'beşinci gece',len:13.5,stamp:'16 KAS 1994',cap:[1.6,'Arkaları dönük bekliyorlar. Fotoğraf çektirir gibi.',4,'kaset-5'],
   frame(f,s){
    // İki takip hatası, ikisinde de bir adım. Sonuncusunda biri dönmüştür.
    const n=s<6.1?0:s<10?1:2,L={back:1,warm:.2,cold:.035,top:.022}
@@ -100,8 +99,7 @@ export const SCENES=[
    f.put(3,[2.7,1.9,.55][n],[1.02,.86,.5][n],n===2?{...L,back:0,warm:.15}:L)
   }},
  {name:'fotoğraf, kimse',len:11,stamp:'17 KAS 1994',cuts:()=>[0,1,2,3,4,5],
-  cap:[1,'Altısı da çıktı.',2.4],cap2:[7.7,'Bunu ben çekmedim.',2.9],
-  log:'KASIM 94 · Fotoğraftaki altı kişi birer birer kesilmiş. Yanında, bu televizyona bakan birinin arkadan çekilmiş resmi asılı.',
+  cap:[1,'Altısı da çıktı.',2.4,'kaset-6'],cap2:[7.7,'Bunu ben çekmedim.',2.9,'kaset-7'],
   frame(f,s){
    // Çerçevenin yanındaki küçük baskı: bu televizyonun önünde duran biri, arkadan.
    const t=ramp(3.4,6.2,s),near=ramp(6,10.5,s)
@@ -119,8 +117,7 @@ export const SCENES=[
    f.aim=[-3,1.12,mix(.2,f.you[1],.35)]
    f.put(YOU,f.you[0],f.you[1],{back:1,cold:.1})
   }},
- {name:'bu gece',len:19,live:true,today:true,cap:[1.2,'Yedinci gece.',2.6],cap2:[13.4,'Hepimiz buradayız.',3],
-  log:'Kasetin son gecesi bu oda. Ekranda yedi kişiydik. Arkama baktığımda kimse yoktu.',
+ {name:'bu gece',len:19,live:true,today:true,cap:[1.2,'Yedinci gece.',2.6,'kaset-8'],cap2:[13.4,'Hepimiz buradayız.',3,'kaset-9'],
   frame(f,s){
    // Canlı görüntü: ekrandaki karartı oyuncunun adımlarını izler. Işık her çekildiğinde
    // arkasında biri daha vardır.

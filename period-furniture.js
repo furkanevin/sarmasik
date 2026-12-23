@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {arcLamp,floorLamp} from './period-lamps.js'
 import {dracaena,sheers,puddle} from './period-decor.js'
-import {stereo,rotaryPhone,television,workstation} from './period-devices.js'
+import {stereo,rotaryPhone,workstation} from './period-devices.js'
+import {television,tvStand,remote} from './tv-corner.js'
 
 const pi=Math.PI
 
@@ -156,7 +157,7 @@ export function furnish(k,images){
   add(new T.PlaneGeometry(2.78,4.096),rug,.01,.014,0,-pi/2,-.02)
   for(let i=0;i<128;i++)for(const s of [-1,1])box(ivory,-1.34+i*.021-s*.04,.01,s*2.072+.02*(-1.34+i*.021),.012,.004,.068+.021*k.rnd())
   place(-3.161,.24,pi/2,()=>{
-   mediaStand(2.224,.636);lace(0,0,.522,.639)
+   tvStand(k);lace(0,.02,.62,.6392)
    television(k)
   })
   place(.02,2.897,pi,()=>seat(2.37))
@@ -172,17 +173,7 @@ export function furnish(k,images){
     for(const side of [-1,1])for(const edge of [-1,1])
      box(trim,.047+side*.104,.491,edge*.078,.022,.003,.017,.49*side*edge)
    })
-   place(-.462,.102,.463,()=>{
-    round(dark,0,.462,0,.061,.032,.211,.011)
-    for(let x=-1;x<=1;x++)for(let j=0;j<9;j++){
-     if(!x&&j===4)continue
-     const ink=j===0&&x<0?accent:j===8?brass:j<4?steel:trim
-     ball(ink,x*.016,.48,-.08+j*.019,.0058,.0036,.005)
-    }
-    torus(steel,0,.479,-.004,.011,.0016)
-    ball(accent,0,.481,-.004,.006,.002,.006)
-    box(trim,0,.47,-.106,.037,.009,.003)
-   })
+   remote(k)
    // Lale biçimli camın duvarı, içindeki çay ve menisküs ayrı yüzeyler.
    place(-.116,0,-.4,()=>{
     const glaze=k.enamel(0xecd9aa,.04,.21),red=k.enamel(0x872922,.04,.22)

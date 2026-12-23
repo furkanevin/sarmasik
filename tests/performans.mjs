@@ -1,9 +1,10 @@
-// Çalıştırma: node tests/performans.mjs etiket [proje-kökü] [kare/açı] [tekrar]
+// Çalıştırma: node tests/performans.mjs etiket [proje-kökü] [kare/açı] [tekrar] [--fener]
 import {chromium} from 'playwright-core'
 import {createServer} from 'vite'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const [name='sonra',root='.',count='60',loops='1']=process.argv.slice(2)
+const [name='sonra',root='.',count='60',loops='1']=process.argv.slice(2).filter(a=>!a.startsWith('--'))
+const fener=process.argv.includes('--fener')
 const dir='tmp/perf-'+name
 mkdirSync(dir,{recursive:true})
 const server=await createServer({root,server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
@@ -18,15 +19,15 @@ try{
   const response=await route.fetch()
   const body=(await response.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    renderer.info.autoReset=false
-   window.lab={renderer,scene,cam,fx,layout,act,glassDoor,parts,moving,shutter,puzzle}
+   window.lab={renderer,scene,cam,fx,layout,act,glassDoor,parts,moving,shutter,puzzle,torch:typeof torch==='undefined'?null:torch}
    return`)
   await route.fulfill({response,body})
  })
- await p.goto(server.resolvedUrls.local[0])
+ await p.goto(server.resolvedUrls.local[0]+'#isikli')
  await p.waitForFunction(()=>!!window.lab,null,{timeout:140000})
  await p.addStyleTag({content:'#panel,#hint,#logged,#act{display:none!important}'})
- const info=await p.evaluate(()=>{
-  const {renderer:r,cam,scene,fx,layout,act,glassDoor,shutter,puzzle}=lab
+ const info=await p.evaluate(fener=>{
+  const {torch,renderer:r,cam,scene,fx,layout,act,glassDoor,shutter,puzzle}=lab
   const gl=r.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')
   const gpu=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL??gl.RENDERER)
   const views=[
@@ -48,6 +49,8 @@ try{
    layout.salon.update(still?2:t,false);layout.labels.visible=false
    if(!still)act.update(false,.016)
    puzzle.update(still?0:.016,still?2:t,{x,z})
+   // Fenerin gölgesi her karede yeniden çizilir; ölçülen budur.
+   if(fener&&torch){torch.toggle(true);torch.update(still?1:.016,cam,{});torch.shadows(r,view===11&&!still)}
    fx.stamp(still?0:t,!still)
    r.info.reset()
    fx.render(scene,still?2:10+t,false,still?1.45:null,shutter)
@@ -93,7 +96,7 @@ try{
    return r.domElement.toDataURL()
   }
   return {gpu,chrome:navigator.userAgent,timer:!!ext,width:gl.drawingBufferWidth,height:gl.drawingBufferHeight,lights:scene.children.filter(o=>o.isLight).length,views:views.map(v=>v[0])}
- })
+ },fener)
  console.log(info)
  const results={info,samples:[]}
  for(let i=0;i<info.views.length;i++){

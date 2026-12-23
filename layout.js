@@ -4,6 +4,12 @@ import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
 import {salon1950,clockFace} from './salon1950.js'
 import * as T from 'three'
+import {halls} from './hall.js'
+import {apparitions} from './apparition.js'
+import {breaker} from './breaker.js'
+import {exitVines} from './exit-vines.js'
+import {roomDoors} from './room-doors.js'
+import {vineCurtain} from './curtain.js'
 import {mergeGeometries} from './batches.js'
 import {periods} from './period-rooms.js'
 
@@ -99,10 +105,6 @@ export function house(scene,surfaces){
   if(repeat)t.wrapS=t.wrapT=T.RepeatWrapping
   return t
  }
- const tiles=solid(0x574c37)
- const beyond={wall:solid(0x96753c),floor:solid(0x58402c)}
- const plenum=solid(0x0d0c09,1)
- const lamp=new T.MeshBasicMaterial({color:0xfff2c4})
  const frame=solid(0x2b2b27,.5,{metalness:.5})
  // Cam: kir lekeleri ve dikey akıntılar onu görünür yapar; çıplak bir saydam düzlem
  // oyuncuya gidilebilir bir yer gibi görünüyordu.
@@ -111,7 +113,13 @@ export function house(scene,surfaces){
   for(let i=0;i<40;i++){const x=rnd()*w,y=rnd()*h,r=8+rnd()*30,g=c.createRadialGradient(x,y,0,x,y,r)
    g.addColorStop(0,'rgba(190,190,170,.22)');g.addColorStop(1,'rgba(190,190,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
   for(let i=0;i<26;i++){c.fillStyle='rgba(170,165,140,.16)';c.fillRect(rnd()*w,h*.55+rnd()*h*.2,1+rnd()*2,h)}
- }),roughness:.12,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide})
+ }),roughness:.3,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide})
+
+ // Salonlara bakan camlar daha saydam: arkada karanlık var, oda ışığı kiri ağartıp onu örtmesin.
+ const clear=glass.clone();clear.color.setHex(0x6d6a58);clear.opacity=.5
+ // Fenerin camdaki yansıması arkadaki salonu örtmesin: parlama yerinde kalır, tavanı düşük.
+ clear.customProgramCacheKey=()=>'salon-cami'
+ clear.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=reflectedLight.directSpecular*.12/(1.+3.*reflectedLight.directSpecular);reflectedLight.directDiffuse*=.5;')}
 
  // Duvar: sabit eksen üzerinde from→to boyunca, açıklıkları bırakarak. lower: alt kuşak
  // (lambri, ahşap kaplama) farklı malzemeyle.
@@ -233,7 +241,7 @@ export function house(scene,surfaces){
  // kadar; üstü seranın duvarı (sarı hücrelerin tavanı onu gizler).
  for(const g of GLASS){
   const len=g.to-g.from,mid=(g.from+g.to)/2,H=2.65
-  const pane=new T.Mesh(new T.PlaneGeometry(len,H-.1),glass);pane.renderOrder=2
+  const pane=new T.Mesh(new T.PlaneGeometry(len,H-.1),g.beyond?clear:glass);pane.renderOrder=2
   if(g.axis==='x'){pane.rotation.y=Math.PI/2;pane.position.set(g.at,.1+(H-.1)/2,mid)}else pane.position.set(mid,.1+(H-.1)/2,g.at)
   scene.add(pane)
   const bar=(a,b,y0,y1,t=.025)=>g.axis==='x'?box(frame,g.at-t,g.at+t,y0,y1,a,b):box(frame,a,b,y0,y1,g.at-t,g.at+t)
@@ -241,18 +249,7 @@ export function house(scene,surfaces){
   bar(g.from,g.to,0,.1,.05);bar(g.from,g.to,H-.05,H);bar(g.from,g.to,.95,1.0)
   for(let k=0;k<=n;k++){const p=g.from+k*len/n;bar(p-.025,p+.025,0,H)}
   if(g.upper)g.axis==='x'?box(tones.E,g.at-.1,g.at+.1,H,g.upper,g.from,g.to):box(tones.E,g.from,g.to,H,g.upper,g.at-.1,g.at+.1)
-  if(g.beyond){
-   // Camın ardında süren salon: geçilemez; yalnızca kolonlar, tavan ışıkları ve karanlık.
-   const era=beyond,D=22,a0=g.from-7.4,a1=g.to+7.4,far=g.at+g.beyond*D
-   const R=(u0,u1,y0,y1,w0,w1,m)=>g.axis==='x'?box(m,Math.min(w0,w1),Math.max(w0,w1),y0,y1,u0,u1):box(m,u0,u1,y0,y1,Math.min(w0,w1),Math.max(w0,w1))
-   R(a0,a1,-.13,0,g.at,far,era.floor);R(a0,a1,H,H+.04,g.at,far,tiles);R(a0,a1,0,H,far,far+g.beyond*.1,plenum)
-   R(a0-.1,a0,0,H,g.at,far,era.wall);R(a1,a1+.1,0,H,g.at,far,era.wall)
-   for(let d=1.8;d<D;d+=3.6)for(let u=mid-9;u<a1;u+=3.6){
-    const w=g.at+g.beyond*(d+.25),wl=g.at+g.beyond*(d+2.05)
-    if(u>a0+.3&&u<a1-.3)R(u-.3,u+.3,0,H,w-.3,w+.3,era.wall)
-    if(u+2.1<a1)R(u+1.5,u+2.1,H-.01,H+.005,wl-.6,wl+.6,lamp)
-   }
-  }
+  // g.beyond: camın ardındaki salon hall.js'te kurulur.
  }
 
  // İşlevli odalar
@@ -261,6 +258,8 @@ export function house(scene,surfaces){
  shell('E',tones.E,floors.E,null)
  shell('F',tones.F,floors.F,surfaces.ceil,{m:service.paint,y:1.02})
  const leaf=services(service,scene)
+ // Üç açıklık da aynı geceye bakar: revir penceresi, B4'ün penceresi, dış kapı.
+ salon.kit.vista.far.value=surfaces.outside.far.value=service.ward.panorama;surfaces.outside.night.uniforms.twigs.value=salon.kit.night
  // E: etrafı dolaşılabilen tezgâh ve birbirine benzeyen üç kalın kök (puzzles.js).
  // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
  greenhouse(service,ROOTS)
@@ -273,33 +272,12 @@ export function house(scene,surfaces){
   d.axis==='x'?box(floorOf(k),r[0],r[1],-.13,.004,a,b):box(floorOf(k),a,b,-.13,.004,r[0],r[1])
  }
 
- // Sarmaşık perdesi (E–B1): çapraz lifli örgü, iki boğum. Kesme mekaniği gelene kadar G ile gizlenir.
- const weave=canvasMap(256,288,(c,w,h)=>{
-  c.lineCap='round'
-  for(let i=0;i<34;i++){const x=rnd()*w*1.4-w*.2,d=(rnd()<.5?1:-1)*(60+rnd()*120)
-   c.strokeStyle=rnd()<.6?'#3f4a22':'#5a4a2a';c.lineWidth=3+rnd()*6
-   c.beginPath();c.moveTo(x,-10);c.bezierCurveTo(x+d*.3,h*.3,x+d*.7,h*.6,x+d,h+10);c.stroke()}
-  for(let i=0;i<260;i++){const x=rnd()*w,y=rnd()*h;c.fillStyle=['#2f4a1f','#3d5c26','#4f6e2c'][i%3]
-   c.beginPath();c.ellipse(x,y,5+rnd()*6,3+rnd()*3,rnd()*3,0,7);c.fill()}
-  for(const y of [h*.35,h*.68]){c.fillStyle='#4a3a22';c.beginPath();c.ellipse(w*.5,y,22,13,0,0,7);c.fill()}
- },false)
- const vineMat=solid(0xffffff,.85,{map:weave,alphaTest:.5,side:T.DoubleSide})
- const curtain=new T.Group()
- const kit=salon.kit
- kit.place(-kit.origin.x,z1+.134-kit.origin.z,0,()=>{
-  for(let j=-5;j<=5;j++){
-   kit.vine(j*.174,2.248,0,.144*Math.cos(j),-2.21,.041,.019)
-  }
- })
- for(const mesh of kit.finish())curtain.add(mesh)
- for(const [z,flip] of [[z1+.06,1],[z1-.06,-1]]){
-  const m=new T.Mesh(new T.PlaneGeometry(2.0,2.25),vineMat);m.scale.x=flip;m.position.set(0,1.12,z);m.castShadow=true;curtain.add(m)
- }
- scene.add(curtain)
+ // Sarmaşık perdesi (E–B1): iki boğumda düğümlenen gerçek dallar (curtain.js).
+ const curtain=vineCurtain(scene,surfaces,z1)
 
  for(const [m,gs] of groups){
   const mesh=new T.Mesh(mergeGeometries(gs),m)
-  mesh.castShadow=m!==tiles&&m!==lamp&&m!==plenum&&!m.transparent;mesh.receiveShadow=true
+  mesh.castShadow=!m.transparent;mesh.receiveShadow=true
   scene.add(mesh)
  }
  // İşlevli odalarda tek bir loş lamba. Gölgesizler: mesafe sınırı kısa tutuldu.
@@ -326,7 +304,10 @@ export function house(scene,surfaces){
  }
  scene.add(labels)
 
- return {service,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
+ return {halls:halls(scene,surfaces),apparitions:apparitions(scene,surfaces),breaker:breaker(scene,service,surfaces),exitVines:exitVines(scene,service,surfaces),doors:roomDoors(scene,service,surfaces),
+  // press: kol 0–1 iner. push: kanat sürgüye −1..1 dayanır, birkaç milimetre.
+  serviceDoor:{leaf:service.serviceLeaf,handle:service.serviceGrip,press(e){service.serviceGrip.rotation.z=-.6*e},push(e){service.serviceLeaf.rotation.y=.0052*e}},
+  service,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

@@ -12,6 +12,9 @@ export function prepareView(scene){
  const openings=DOORS.concat(GLASS.filter(g=>!g.beyond).map(g=>({
   ...g,id:g.axis==='x'?'B3-E':'B5-E',c:(g.from+g.to)/2,w:g.to-g.from,top:g.upper
  })))
+ // Kapalı ve opak kanat görüşü de keser. hole: kanatta yalnız bir göz açıksa [y0,y1,u0,u1].
+ const doors=new Map()
+ scene.traverse(o=>{if(o.userData.portal)doors.set(o.userData.portal.id,o.userData.portal)})
  for(const {id,axis,at,c,w,top,gate} of openings){
   const [a,b]=id.split('-').map(name=>cells.find(cell=>cell.id===name))
   const corners=[]
@@ -20,8 +23,10 @@ export function prepareView(scene){
     corners.push(axis==='x'?new T.Vector4(at,y,u,1):new T.Vector4(u,y,at,1))
    }
   }
+  const door=doors.get(id),hole=door?.hole&&[]
+  if(hole)for(const y of door.hole.slice(0,2))for(const u of door.hole.slice(2))hole.push(axis==='x'?new T.Vector4(at,y,u,1):new T.Vector4(u,y,at,1))
   for(const [from,to] of [[a,b],[b,a]]){
-   from.edges.push({axis,at,corners,to,sign:Math.sign(to.area.min[axis]-from.area.min[axis])})
+   from.edges.push({axis,at,corners,door,hole,to,sign:Math.sign(to.area.min[axis]-from.area.min[axis])})
   }
  }
  const meshes=[],points=[]
@@ -35,16 +40,21 @@ export function prepareView(scene){
     points.push({light:o,layer,pos:new T.Vector3()})
    }else o.shadow.camera.layers.enable(1)
   }
-  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!o.frustumCulled)return
-  const g=o.geometry
-  if(!g.boundingBox)g.computeBoundingBox()
+  // Sınırı elle verilen yapraklar (vines.js) da odalarıyla birlikte elenir.
+  if(!o.isMesh||o.isInstancedMesh&&!o.userData.bounds||o.isSkinnedMesh||!o.frustumCulled)return
+  const g=o.geometry,own=o.userData.bounds
+  if(!own&&!g.boundingBox)g.computeBoundingBox()
   const box=new T.Box3()
   // Küp gölgelerde de uzun ince grupların küresi çok fazla yüzle kesişiyor.
   o.intersectsFrustum=f=>f.intersectsBox(box)
-  meshes.push({o,box,last:new T.Matrix4(),rooms:[]})
+  // Kapı kanadı eşiğin iki yanındaki odaya da aittir; kutusu yalnız birine değse bile çizilir.
+  let up=o;while(up&&!up.userData.portal)up=up.parent
+  const m=o.material,sorted=!o.renderOrder&&!Array.isArray(m)&&!m.transparent
+  meshes.push({o,box,own,sorted,sides:up?.userData.portal.id.split('-'),last:new T.Matrix4(),rooms:[]})
  })
  const vp=new T.Matrix4(),crop=new T.Matrix4(),p=new T.Vector4(),eye=new T.Vector3()
  const queue=[]
+ let ranks=0
  function extend(cell,l,r,b,t){
   if(l>=r||b>=t)return
   if(cell.seen){
@@ -52,11 +62,13 @@ export function prepareView(scene){
    l=Math.min(cell.l,l);r=Math.max(cell.r,r)
    b=Math.min(cell.b,b);t=Math.max(cell.t,t)
   }
+  if(!cell.seen)cell.rank=ranks++
   cell.seen=true;cell.l=l;cell.r=r;cell.b=b;cell.t=t
   queue.push(cell)
  }
- function project(cell,{axis,at,sign,corners,to}){
+ function project(cell,{axis,at,sign,corners,door,hole,to}){
   if((eye[axis]-at)*sign>.32)return
+  if(door?.closed()){if(!hole)return;corners=hole}
   let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity,behind=0
   for(const v of corners){
    p.copy(v).applyMatrix4(vp)
@@ -78,7 +90,7 @@ export function prepareView(scene){
  scene.onBeforeRender=(renderer,world,camera)=>{
   eye.setFromMatrixPosition(camera.matrixWorld)
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-  queue.length=0
+  queue.length=0;ranks=0
   for(const cell of cells){
    cell.seen=false
    if(cell.area.containsPoint(eye))extend(cell,-1,1,-1,1)
@@ -95,14 +107,24 @@ export function prepareView(scene){
   }
   for(const {light,pos} of points)pos.setFromMatrixPosition(light.matrixWorld)
   const shadows=renderer.shadowMap.needsUpdate||renderer.shadowMap.autoUpdate
-  for(const {o,box,last,rooms} of meshes){
+  for(const {o,box,own,sorted,sides,last,rooms} of meshes){
    if(box.isEmpty()||!last.equals(o.matrixWorld)){
     last.copy(o.matrixWorld)
-    box.copy(o.geometry.boundingBox).applyMatrix4(last)
+    box.copy(own??o.geometry.boundingBox).applyMatrix4(last)
     rooms.length=0
-    for(const cell of cells)if(box.intersectsBox(cell.area))rooms.push(cell)
+    // Camın ardındaki salon ve pencerelerin dışındaki gece yalnız kendi odasından görünür.
+    const home=o.userData.cell??o.material.userData?.cell
+    for(const cell of cells)if(sides?.includes(cell.id)||(home?cell.id===home:box.intersectsBox(cell.area)))rooms.push(cell)
    }
-   o.layers.set(visible(box,rooms)?0:1)
+   const seen=visible(box,rooms)
+   o.layers.set(seen?0:1)
+   // Three saydam olmayanları malzemeye göre sıralıyor: arka odalar önce boyanıp üstü
+   // yeniden örtülüyordu. Bulunulan odadan dışa doğru çizince gizli yüzey hesaplanmaz.
+   if(sorted&&seen){
+    let rank=queue.length
+    for(const cell of rooms)if(cell.seen)rank=Math.min(rank,cell.rank)
+    o.renderOrder=-900+rank*30+Math.min(29,box.distanceToPoint(eye))
+   }
    // Küp kameranın köşeleri menzilin ötesine taşıyor.
    if(shadows&&o.castShadow)for(const {light,layer,pos} of points){
     if(box.distanceToPoint(pos)<=light.distance+.05)o.layers.enable(layer)

@@ -25,7 +25,7 @@ try{
     }}
    return`)})
  })
- await p.goto(s.resolvedUrls.local[0])
+ await p.goto(s.resolvedUrls.local[0]+'#isikli')
  await p.waitForFunction(()=>window.game,null,{timeout:160000})
  await p.addStyleTag({content:'#panel,#osd,#hint,#act,#logged{display:none!important}'})
  const shot=async(name,...pos)=>{
@@ -46,7 +46,7 @@ try{
  await shot('vana',8.6,-18.32,9.2,1.49,-19.71,53)
  await p.evaluate(()=>{
   const g=game
-  g.puzzle.state.sprayed=true
+  g.puzzle.state.drain=g.puzzle.state.sprayed=true
   for(let j=0;j<122;j++)g.puzzle.update(1/60,j/60,{x:8.56,z:-18.5})
  })
  await shot('su',7.67,-17.55,9.06,.788,-18.81,64)
@@ -161,7 +161,8 @@ try{
  const {DOORS}=await import('/layout.js')
  const gl=renderer.getContext(),w=1104,h=690,base=new Uint8Array(w*h*4),data=base.slice()
  const materials=new Set(),scores=[]
- scene.traverse(o=>{if(o.isMesh&&o.material.depthWrite&&!o.material.transparent)materials.add(o.material);if(o.isPoints)o.onBeforeRender=()=>{}})
+ // Camın ardındaki salon önce derinliğini, sonra rengini yazar: eşit derinlik orada bilerek var.
+ scene.traverse(o=>{if(o.isMesh&&!o.userData.cell&&o.material.depthWrite&&!o.material.transparent)materials.add(o.material);if(o.isPoints)o.onBeforeRender=()=>{}})
  function render(a,pose,func){
   for(const m of materials)m.depthFunc=func
   shot(pose)
@@ -185,7 +186,7 @@ try{
  return scores
  })
  const total=scores.reduce((sum,a)=>sum+a[4],0)
- console.log('Derinlik karşılaştırması',scores.length,total)
+ console.log('Derinlik karşılaştırması',scores.length,total,scores.filter(a=>a[4]>=100).join(' | '))
  if(!before)assert.ok(scores.every(a=>a[4]<100),'Aynı düzlemde yüzey şüphesi')
  assert.deepEqual(errors,[])
 }finally{await b.close();await s.close()}

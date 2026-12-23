@@ -34,7 +34,18 @@ export function stereo(k,{album,back}){
   add(cover,mesh,x,1.112,.186)
   for(const [h,r] of [[1.00,.134],[1.294,.073]])driver(k,x,h,.2,r)
   round(brass,x+.112,.802,.1985,.062,.014,.004,.0015)
+  // Arka yüz seradan görünüyor: çakılı sunta kapak, bas deliği, klemens ve kablo.
+  round(trim,x,1.112,-.2345,.334,.686,.008,.003)
+  for(const a of [-1,1])for(const b of [-.32,-.11,.11,.32])k.ball(steel,x+a*.153,1.112+b,-.2388,.005,.005,.002)
+  k.torus(dark,x,1.29,-.239,.043,.006,0);add(new T.CircleGeometry(.042,28),dark,x,1.29,-.2392,0,pi)
+  round(dark,x,.905,-.239,.09,.062,.006,.003)
+  for(const a of [-1,1])k.ball(a>0?k.accent:steel,x+a*.02,.905,-.245,.0085,.0085,.008)
+  tube(dark,[[x+.02,.9,-.246],[x+.03,.84,-.27],[x-s*.12,.775,-.262],[x-s*.4,.772,-.25],[x-s*.62,.6,-.262]],.0035,30)
  }
+ // Sehpanın arkası: havalandırma sıraları ve duvara inen fiş kablosu
+ for(const a of [-.72,.72])for(let i=0;i<7;i++)box(dark,a,.33+i*.026,-.2465,.36,.008,.002)
+ round(k.ivory,.2,.62,-.247,.12,.05,.003,.001)
+ tube(dark,[[.05,.5,-.246],[.02,.3,-.275],[-.1,.06,-.27],[-.5,.012,-.255]],.004,24)
  // Analog alıcı, ibreli göstergeler, çevirmeli ton kontrolleri.
  round(wood,0,.349,0,.628,.249,.447,.018)
  box(steel,0,.349,.222,.605,.22,.02)
@@ -62,6 +73,7 @@ export function stereo(k,{album,back}){
    // Karton kapak, içindeki plak zarfı ve pirinç telden sehpa.
    box(k.ivory,0,.956,0,.376,.386,.005,0,0,-.188)
    box(k.ivory,.006,.958,-.0045,.37,.38,.002,0,0,-.188)
+   add(new T.PlaneGeometry(.37,.38).rotateY(pi),art(back,.02),.006,.958,-.0058,-.188)
    add(new T.PlaneGeometry(.374,.384),art(i?back:album,.218),0,.9565,.0028,-.188)
    for(const s of [-1,1]){
     tube(brass,[[s*.12,.79,.056],[s*.12,.766,.055],[s*.12,.7605,.043],[s*.12,.7605,-.02],[s*.12,.7605,-.1],[s*.112,.775,-.103],[s*.1,.88,-.045],[s*.094,1.02,-.024]],.0027,40)
@@ -106,116 +118,6 @@ export function rotaryPhone(k){
   tube(dark,coil,.0024,220)
   tube(dark,[coil.at(-1),[-.238,.472,.166],[-.135,.482,.035]],.003)
  },0)
-}
-
-export function television(k){
- const {place,add,box,round,tube,torus,ball,texture,lit,dark,paint,steel,ivory,trim,contact}=k
- const plastic=k.enamel(0x343232,.04,.54),red=lit(.95,.047,.012)
- contact(0,0,1.33,.82,.644)
- round(dark,0,.688,0,.807,.087,.451,.031)
- round(plastic,0,1.048,-.046,.732,.636,.441,.087)
- round(plastic,0,1.046,.096,.913,.666,.282,.046)
- round(dark,0,1.07,.234,.769,.579,.058,.027)
- // Bombeli tüpün satırları camın UV'sine sabit. Parazit zamana göre yanıp sönmez.
- const signal=texture(960,720,(c,w,h)=>{
-  let n=93
-  const rand=()=> (n=Math.imul(n,48271)>>>0)/4294967296
-  const pixels=c.createImageData(w,h)
-  for(let j=0;j<h;j++){
-   const bar=(j%3===0?.7:1)*(.71+.18*Math.sin(.021*j)+.16*rand())
-   for(let i=0;i<w;i++){
-    const t=(j*w+i)*4,r=(2*i/w-1)**2+(2*j/h-1)**2
-    const l=(.28+.82*rand())*bar*(1.2-.44*r)
-    pixels.data.set([158*l,217*l,255*l,255],t)
-   }
-  }
-  c.putImageData(pixels,0,0)
-  c.font='bold 49px Courier New';c.fillStyle='#a8eebe';c.fillText('AV  1',75,93)
-  for(const y of [522,532,563])c.fillRect(0,y,w,2)
- })
- const g=new T.PlaneGeometry(.7,.51,44,30),p=g.attributes.position
- for(let i=0;i<p.count;i++){
-  const u=p.getX(i)/.35,v=p.getY(i)/.255
-  p.setXYZ(i,u*.35*(1-.066*v**6),v*.255*(1-.077*u**6),.054*(1-.53*u*u-.42*v*v))
- }
- g.computeVertexNormals()
- k.tv=k.mat(0x67869b,.29,{map:signal,emissiveMap:signal,emissive:0x96d4ff,emissiveIntensity:.98,envMap:k.patina.envMap,envMapIntensity:.56})
- add(g,k.tv,0,1.07,.267)
- for(const s of [-1,1]){
-  for(let i=0;i<50;i++)box(dark,s*.409,.899+.0068*i,.241,.043,.003,.004)
-  tube(dark,[[.035*s,1.37,0],[.36*s,1.81,-.149]],.003)
-  ball(steel,.36*s,1.81,-.149,.007)
- }
- box(steel,0,.749,.244,.356,.025,.008)
- add(new T.PlaneGeometry(.119,.022),label(k,'DURU'),0,.75,.251)
- for(let j=0;j<5;j++)box(dark,.234+.029*j,.749,.244,.021,.017,.015)
- ball(red,-.305,.748,.245,.006)
- // Kasetçalar ve sağ tarafta tarih atılmış kasetler.
- // VHS çaların baskılı ön paneli, havalandırma yarıkları ve kaset kapağı.
- const graphite=k.enamel(0x262c2f,.31,.36),rim=k.enamel(0x928b79,.77,.28)
- for(const x of [-.272,.272])for(const z of [-.121,.185])round(dark,x,.197,z,.051,.032,.043,.007)
- round(graphite,0,.289,.034,.639,.161,.428,.011)
- for(const side of [-1,1]){
-  for(let i=0;i<20;i++)box(dark,side*.212,.37,-.108+i*.013,.134,.002,.005)
-  for(const z of [-.129,.172])ball(rim,side*.296,.37,z,.004,.001,.004)
- }
- box(dark,0,.292,.252,.626,.144,.012)
- const print=texture(1536,352,c=>{
-  const g=c.createLinearGradient(0,0,0,352)
-  g.addColorStop(0,'#3d4143');g.addColorStop(.6,'#1d2125');g.addColorStop(1,'#333738')
-  c.fillStyle=g;c.fillRect(0,0,1536,352)
-  c.fillStyle='#d2cdba';c.font='bold italic 39px Georgia';c.fillText('DURU',28,58)
-  c.font='bold 19px Arial';c.fillText('V I D E O    C A S S E T T E    R E C O R D E R',200,47)
-  c.font='17px Arial';c.fillText('HQ     •     4 HEAD    /    Hi-Fi STEREO',677,48)
-  c.fillText('POWER',43,230);c.fillText('VIDEO     L   AUDIO   R',224,231)
-  c.fillText('PAL   /   SECAM       VR – 415',567,300)
-  c.fillStyle='#988772';c.fillRect(0,200,1536,3);c.fillRect(0,335,1536,3)
-  c.fillStyle='#0a1517';c.fillRect(983,34,498,143)
-  c.fillStyle='#78d9be';c.font='bold 62px monospace';c.fillText('0:12:48',1135,125)
-  c.font='bold 21px monospace';c.fillText('SP',1021,86);c.fillText('PLAY',1019,131)
-  c.fillStyle='#c3c4ba';c.font='19px Arial';c.textAlign='center'
-  ;['EJECT','REW','PLAY','FF','STOP','REC'].forEach((t,i)=>c.fillText(t,976+i*92,236))
- })
- add(new T.PlaneGeometry(.62,.142),k.art(print,.55),0,.293,.26)
- round(dark,-.098,.312,.263,.348,.053,.008,.003)
- round(graphite,-.098,.313,.268,.339,.046,.006,.002)
- box(rim,-.098,.293,.272,.323,.0015,.002)
- add(new T.PlaneGeometry(.05,.017),label(k,'VHS','#e5dec9','#23272a'),-.097,.313,.272)
- for(let i=0;i<6;i++){
-  const x=.084+.0372*i
-  round(i===5?k.accent:i===2?rim:graphite,x,.251,.266,.032,.019,.015,.003)
-  box(steel,x,.257,.274,.025,.001,.002)
- }
- ball(red,-.293,.307,.262,.004)
- round(rim,-.28,.251,.266,.036,.019,.014,.004)
- for(let i=0;i<3;i++){
-  const x=-.21+i*.038
-  torus([k.brass,ivory,k.accent][i],x,.252,.264,.009,.0028,0)
-  ball(dark,x,.252,.265,.006)
- }
- for(const [j,title] of ['YAZLIK','DÜĞÜN','KASIM 94','BAYRAM'].entries()){
-  place(.713,.04,.075*Math.sin(j*4),()=>{
-   const y=.662+j*.044
-   round(j===1?trim:dark,0,y,0,.296,.043,.166,.006)
-   add(new T.PlaneGeometry(.23,.03),label(k,title,'#352f28','#d7cca5'),0,y,.085)
-  })
- }
- // Seramik vazo ve ev telefonu.
- place(-.766,0,0,()=>k.accessories.vase(0,0),.637-.952*.55,.55)
- round(ivory,.726,.864,.066,.247,.084,.193,.022,.14)
- for(const s of [-1,1]){
-  round(ivory,.659,.926,.069+s*.082,.075,.059,.065,.023,.14)
-  for(let n=-2;n<=2;n++)box(trim,.659+n*.008,.955-s*.011,.069+s*.082,.003,.002,.027,0,0,.14)
- }
- tube(ivory,[[.659,.943,-.015],[.659,.961,.025],[.659,.951,.105],[.659,.925,.153]],.019)
- for(let i=0;i<3;i++)for(let n=0;n<4;n++){
-  const z=.02+.032*n,y=.918-.0045*n
-  round(n===3?graphite:rim,.723+i*.035,y,z,.028,.012,.024,.004,.14)
-  add(new T.PlaneGeometry(.026,.016),label(k,'123456789*0#'[n*3+i],'#eddfca','#493f31'),.723+i*.035,y+.0065,z,-pi/2+.14)
- }
- const cord=Array.from({length:143},(_,i)=>[.655-.00054*i+.006*Math.cos(i),.918-.0018*i,.173+.009*Math.sin(i)])
- tube(dark,cord,.0025,175)
- tube(dark,[cord.at(-1),[.568,.649,.161],[.595,.643,-.13],[.735,.855,-.049]],.004)
 }
 
 export function workstation(k,{archive}){

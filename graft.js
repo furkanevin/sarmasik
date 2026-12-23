@@ -8,22 +8,14 @@ export const rings=[
 ]
 export const teeth=rings[0].length*2
 export const names={flower:'çiçek',thorn:'dikenli dal',leaf:'çift yaprak',berry:'üç meyve',fern:'eğrelti',acorn:'palamut'}
+// Kart başına tek iz. Kural: en eski yıl en içteki halka, her yeni yıl bir dışarıda.
 export const samples=[
- {year:1957,marks:['flower','fern'],place:'Antre',hint:'Konsolun iki çekmecesi vardı.'},
- {year:1974,marks:['thorn','flower'],place:'Revir',hint:'Revirdeki dolabın içinde pirinç bir şey parlıyordu.'},
- {year:1992,marks:['thorn','leaf'],place:'Bakalit saatli oda',hint:'En eski saatin yanındaki daldan bir şey sarkıyordu.'},
- {year:2011,marks:['leaf','berry'],place:'Atölye',hint:'Atölye tezgâhında makas kutusunun yanında ne vardı?'}
+ {year:1957,mark:'flower',place:'Antre',hint:'Konsolun iki çekmecesi vardı.'},
+ {year:1974,mark:'thorn',place:'Revir',hint:'Revirdeki dolabın içinde pirinç bir şey parlıyordu.'},
+ {year:1992,mark:'leaf',place:'Bakalit saatli oda',hint:'En eski saatin yanındaki daldan bir şey sarkıyordu.'},
+ {year:2011,mark:'berry',place:'Atölye',hint:'Atölye tezgâhında alet kutusunun yanında ne vardı?'}
 ]
-export const scar=['acorn','berry']
-export const describe=marks=>marks.map(m=>names[m]).join(' ve ')
 export const wrap=n=>((n%teeth)+teeth)%teeth
-// Her aşıdan sonraki kayda geçen tek iz. Son kayıt, kesilen gövdenin kesiti.
-const survivors=samples.map(({marks},i)=>{
- const next=samples[i+1]?.marks??scar
- const common=marks.filter(m=>next.includes(m))
- if(common.length!==1)throw new Error('Her aşıdan tek iz kalmalı')
- return common[0]
-})
 
 export function trace(turns,pins){
  let tooth=0
@@ -36,7 +28,7 @@ export function trace(turns,pins){
  }
  const connected=path.length===rings.length
  const ready=samples.every(s=>pins.has(s.year))
- const opens=ready&&connected&&path.every((channel,i)=>rings[i][channel][0]===survivors[i])
+ const opens=ready&&connected&&path.every((channel,i)=>rings[i][channel][0]===samples[i].mark)
  return {path,connected,ready,opens}
 }
 
@@ -105,14 +97,10 @@ export function card(c,sample,stock){
  // Yaprak damarları ve çiçek ortası baskıda boş kalır.
  const stamp=document.createElement('canvas')
  stamp.width=stamp.height=256
- const ink=stamp.getContext('2d')
- sample.marks.forEach((mark,i)=>{
-  ink.clearRect(0,0,256,256)
-  specimen(ink,mark,128,128,224,'#291b14','#ffffff')
-  c.save();c.translate(45+i*70,41+rnd()*3);c.rotate((rnd()-.5)*.29)
-  c.globalAlpha=.9;c.drawImage(stamp,-26,-26,52,52);c.restore()
- })
- c.translate(80,82);c.rotate(-.063);c.transform(1,0,-.14,1,0,0)
+ specimen(stamp.getContext('2d'),sample.mark,128,128,224,'#291b14','#ffffff')
+ c.save();c.translate(79+rnd()*3,40+rnd()*2);c.rotate((rnd()-.5)*.22)
+ c.globalAlpha=.92;c.drawImage(stamp,-32,-32,64,64);c.restore()
+ c.translate(80,87);c.rotate(-.063);c.transform(1,0,-.14,1,0,0)
  c.fillStyle='#342420';c.textAlign='center';c.font='bold 20px "Segoe Print", Georgia'
  c.fillText(sample.year,0,0)
  c.beginPath();c.moveTo(-25,4);c.quadraticCurveTo(-4,2.1,23,4.5);c.strokeStyle='#382018b5';c.lineWidth=.75;c.stroke()

@@ -14,19 +14,20 @@ try{
  await p.route('**/main.js*',async route=>{
   const r=await route.fetch()
   await route.fulfill({response:r,body:(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
+   events.enabled=false
    window.game??={parts,scene,cam,clear,act,glassDoor,T,
     get p(){return {x,z,yaw,pitch,y:cam.position.y,active}},
     at(a,b,c,d,zoom=false){x=a;z=b;yaw=c;pitch=d;vx=vz=0;inspecting=zoom},
     turn(c,d=pitch){yaw=c;pitch=d}}
    fx.render(scene,t,comfort,exposure,shutter)`)})
  })
- await p.goto(s.resolvedUrls.local[0])
+ await p.goto(s.resolvedUrls.local[0]+'#isikli')
  await p.waitForFunction(()=>window.game,null,{timeout:160000})
  await p.click('#panel button')
  await p.waitForFunction(()=>game.p.active,null,{timeout:9000})
  const pos=()=>p.evaluate(()=>game.p),wait=ms=>p.waitForTimeout(ms)
  // Tuşa basılı tutup oyuncunun geçtiği her karede gövde ve tavan boşluğunu ölç.
- async function walk(key,done,ms=16000){
+ async function walk(key,done,ms=45000){
   await p.evaluate(()=>{
    const {scene,cam,T}=game,ray=new T.Raycaster();ray.layers.enableAll()
    const meshes=[];scene.traverse(o=>{if(o.isMesh&&o.visible&&!o.material.transparent)meshes.push(o)})
@@ -95,7 +96,7 @@ try{
  console.log('İniş',down.end,'tavan',range(down.t,3),'zemin',range(down.t,4))
  assert.ok(down.ok&&down.end.y<1.6,'Aşağı inilemedi')
  // Portre: beş bakış, 3 ve 2 metreden, yakınlaştırmadan. Göz kaçırınca duruş değişir.
- const PARTS=['ex','lid','yaw','tilt','near','sway','smile','gone']
+ const PARTS=['ex','lid','yaw','tilt','weep','hair','hollow','jaw','sway','smile','gone']
  async function looks(tag,count,pg){
   const states=[],see=(d,z=-1.05,zoom=false)=>pg.evaluate(([d,z,zoom])=>game.at(3.745-d,z,-Math.PI/2+Math.atan2(z+1.05,d),d>2.5?.17:.24,zoom),[d,z,zoom])
   const read=()=>pg.evaluate(()=>({...game.parts.portrait.now,...game.parts.portrait.state}))
@@ -112,7 +113,8 @@ try{
    await see(2,-1.05,true);await pg.waitForTimeout(700);await snap(`${tag}${n}-yakin`)
    if(n===0)for(const [k,z] of [['sol',-3.1],['sag',.9]]){
     await see(2.4,z);await pg.waitForTimeout(3200);const q=await read();await snap(`${tag}0-${k}`)
-    assert.ok(k==='sol'?q.yaw< -.3&&q.sway< -.2:q.yaw>.3&&q.sway>.2,'Yürüyen oyuncu izlenmiyor '+k+' '+q.yaw)
+    assert.ok(k==='sol'?q.ex< -.3:q.ex>.3,'Yürüyen oyuncu izlenmiyor '+k+' '+q.ex)
+    assert.ok(Math.abs(q.yaw)<.02&&Math.abs(q.sway)<.02,'İlk sahnede yalnız gözler oynar')
    }
    states.push([a,c])
    await pg.evaluate(()=>game.at(1.75,-1.05,Math.PI/2,0))
@@ -120,9 +122,10 @@ try{
   }
   for(const [a,c] of states)console.log(tag,a.step,a.scene,c.dwell.toFixed(1)+' sn',PARTS.map(k=>k+' '+a[k].toFixed(2)+'→'+c[k].toFixed(2)).join('  '))
   assert.deepEqual(states.map(v=>v[0].scene),[0,1,2,3,4].slice(0,count))
-  assert.ok(['ex','lid','yaw','tilt','near','sway','gone'].every(k=>Math.abs(states[0][0][k])<.02),'İlk bakışta özgün resim görünmeli')
-  assert.ok(states[0][1].tilt>.17&&states[0][1].near>.17)
-  assert.ok(states[2][0].lid>.9&&states[2][1].lid<.05&&states[2][1].near>.9,'Doruk tamamlanmadı')
+  assert.ok(['ex','lid','yaw','tilt','weep','hair','hollow','jaw','sway','gone'].every(k=>Math.abs(states[0][0][k])<.02),'İlk bakışta özgün resim görünmeli')
+  assert.ok(states[1][0].yaw< -1.3&&states[1][1].yaw> -.3,'Baş kapıdan oyuncuya dönmedi')
+  assert.ok(states[2][0].hair>.9&&states[2][0].jaw<.02&&Math.abs(states[2][0].tilt)<.05,'Dorukta önce başın arkası görünmeli')
+  assert.ok(states[2][1].hair<.05&&states[2][1].hollow>.95&&states[2][1].jaw>.9&&states[2][1].tilt< -.55&&states[2][1].weep>.85,'Doruk tamamlanmadı')
   if(count>3)assert.ok(states[3][0].gone===1&&states[3][1].gone===1)
   return states
  }

@@ -74,8 +74,8 @@ function palette(k,era,surfaces,maps){
  const cloth=(map,c=0xffffff)=>mat(c,.96,{map,bumpMap:map,bumpScale:.004})
  const wall=mat(vintage?0xedd1a3:0xece0b0,.92,{...worn,map:paper},vintage?1.34:1.68)
  if(!vintage)paper.wrapS=paper.wrapT=T.MirroredRepeatWrapping
- const floor=nineties?surface(surfaces.floor.clone(),3.2):mat(vintage?0xb9885b:0xb5ac86,vintage?.95:.48,
-  {map:flooring,bumpMap:flooring,bumpScale:.006,...(!vintage?{roughnessMap:flooring}:{})},vintage?.92:2.4)
+ const floor=nineties?surface(surfaces.floor.clone(),3.2):mat(vintage?0xb9885b:0xb5ac86,vintage?.95:.8,
+  {map:flooring,bumpMap:flooring,bumpScale:.006},vintage?.92:2.4)
  flooring.wrapS=flooring.wrapT=T.MirroredRepeatWrapping
  const fabric=era===2010?surface(surfaces.leather.clone()):cloth(upholstery)
  if(era===2010){
@@ -89,7 +89,7 @@ function palette(k,era,surfaces,maps){
  const ivory=enamel(0xd4c1a2),accent=enamel(vintage?0xb4310d:nineties?0x31515a:0x485657)
  const lit=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)})
  const art=(map,strength=.13)=>mat(0xdcd4c5,.78,{...worn,map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:strength})
- return {...k,mat,era,vintage,nineties,wall,wood,trim,cloth,floor,rug:cloth(flooring),fabric,paint,ceiling,
+ return {...k,surfaces,mat,era,vintage,nineties,wall,wood,trim,cloth,floor,rug:cloth(flooring),fabric,paint,ceiling,
   enamel,dark,steel,brass,ivory,accent,lit,art,glow:colors[0]}
 }
 

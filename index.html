@@ -16,26 +16,38 @@ p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #act[data-text="Aşı kartını al"]{top:70%}
 #act i{display:inline-block;width:84px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638}
 #act s{display:block;height:100%;width:0;background:#f2f0e6;text-decoration:none}
-#notes{position:absolute;left:6%;top:12%;max-width:40%;padding:16px 22px;background:#0b0d0ce0;border:1px solid #f2f0e640;font:14px/1.5 Georgia;color:#e9e4d2}
-#notes h3{margin:0 0 8px;font:600 13px Arial;letter-spacing:.12em}#notes ol{margin:0;padding-left:20px}#notes li{margin:4px 0}
-#logged{position:absolute;right:5%;top:8%;font:600 12px Arial;letter-spacing:.08em;color:#f2f0e6c0;text-shadow:0 1px 3px #000}
+#notes{position:absolute;left:4%;top:9%;width:min(1000px,66vw);padding:18px 22px;background:#0b0d0cec;border:1px solid #f2f0e640;font:16px/1.5 Georgia;color:#e9e4d2;letter-spacing:0}
+#notes h3{margin:0 0 9px;font:600 12px Arial;letter-spacing:.14em;color:#c9c2ab}
+#notes figure{margin:0;position:relative}#notes canvas{position:static;inset:auto;z-index:auto;display:block;width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.cards figure{aspect-ratio:1.6}.cards .bos{border:1.5px dashed #c9c2ab59;border-radius:4px}
+/* Kilit açıkken kartlar iki kat büyür: kadranın yanında, bir bakışta karşılaştırılır. */
+.gunluk:has(#graft:not([hidden])) #notes{width:auto;right:calc(min(76vh,46vw) + 5vw);left:2vw;top:12vh}
+.gunluk:has(#graft:not([hidden])) .cards{grid-template-columns:1fr 1fr;gap:14px}
+.gunluk:has(#graft:not([hidden])) .clocks,.gunluk:has(#graft:not([hidden])) .cards+h3{display:none}
+.clocks{display:flex;gap:16px;margin-bottom:16px}.clocks[hidden]{display:none}.clocks figure{width:88px;height:88px}
+.clocks .yuvarlak{border:7px solid;border-radius:50%}
+#notes ul{margin:0;padding:0;list-style:none}#notes li{margin:0;padding:7px 0;border-top:1px solid #f2f0e61f}
+#logged{position:absolute;left:3.5%;bottom:4%;font:600 12px Arial;letter-spacing:.08em;color:#f2f0e6c0;text-shadow:0 1px 3px #000}
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 3s;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 16px Arial;letter-spacing:.3em;color:#d8d4c6}
+#fade canvas{position:static;inset:auto;z-index:auto;width:min(58vw,90vh);height:auto;margin-bottom:3vh;opacity:0;transition:opacity 2.6s;transform:rotate(-1.2deg)}#fade canvas.on{opacity:1}
 #fade.on{opacity:1}#fade p{letter-spacing:.1em;font-weight:400;opacity:.7}
 #act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
 #graft:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vmin;padding-bottom:9vh;background:radial-gradient(ellipse,#0b1009a8,#040805ed);backdrop-filter:blur(5px)}
 #graft canvas{position:static;inset:auto;height:auto;z-index:auto;filter:drop-shadow(0 8px 12px #000b)}
 #graft .dial{width:min(78vh,94vw)}
+.gunluk #graft:not([hidden]){justify-content:flex-end;padding-right:3vw}.gunluk #graft .dial{width:min(76vh,46vw)}
 #graft footer{position:absolute;bottom:3%;text-align:center;font:14px Arial;color:#eee4c9;line-height:1.6}
 #graft kbd{font-weight:bold;border:1px solid #b59865;padding:2px 5px;margin:0 5px 0 12px}
 #notes{max-height:74vh;overflow:auto;z-index:1}
 #hint{z-index:1}
-body:has(#graft:not([hidden])) #act{display:none}
+body:has(#graft:not([hidden])) #act,.gunluk #act{display:none}
 </style></head><body>
 <section id="graft" hidden aria-label="Teneke kutunun aşı kilidi">
  <canvas class="dial" width="960" height="960" aria-label="Reçine kanalları ve dört döner halka"></canvas>
  <footer><kbd>W S</kbd>Halka seç <kbd>A D</kbd>Çevir <kbd>Boşluk</kbd>Mandalı dene <kbd>J</kbd>Günlük <kbd>E</kbd>Bırak</footer>
 </section>
 <div id="osd"></div>
-<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim (kesmek için basılı tut)　 J · Kamera günlüğü　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: L · Oda etiketleri</p></div>
-<div id="cut"></div><div id="call" role="status" hidden></div><div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3>KAMERA GÜNLÜĞÜ</h3><ol></ol></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
+<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim (kesmek için basılı tut)　 J · Kamera günlüğü　 F · Fener　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: L · Oda etiketleri</p></div>
+<div id="cut"></div><div id="call" role="status" hidden></div><div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3></h3><div class="cards"></div><h3>DURMUŞ SAATLER</h3><div class="clocks"></div><ul></ul></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
 <script type="module" src="/main.js"></script></body></html>

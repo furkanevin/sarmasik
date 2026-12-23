@@ -17,7 +17,7 @@ function pace(away,elapsed,tries){
  const speed=T.MathUtils.lerp(c.close,c.far,T.MathUtils.smoothstep(away,c.near,c.reach))*Math.min(1,c.start+(elapsed-wait)*c.ramp)
  return {wait,speed}
 }
-export function echoHall(surfaces,{say,note,sfx,move}){
+export function echoHall(surfaces,{say,sfx,move}){
  const scene=new T.Scene(),parts=new Map(),obstacles=[]
  scene.background=new T.Color(.002,.0025,.002)
  const threat={value:new T.Vector3()}
@@ -166,7 +166,6 @@ export function echoHall(surfaces,{say,note,sfx,move}){
   if(ok){
    escaped=true;sfx('pin')
    say('Telefonun öbür ucundaki ses benimmiş.',3600)
-   note('Plak · Camın ardındaki koridordan döndüm. Telefondaki ses bana aitti.')
   }else{
    say('Fotoğrafta bana yer ayırmışlar. Plak başa sardı. Zeminde sürtünme izleri vardı.',4800)
   }

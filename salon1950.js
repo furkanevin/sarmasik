@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {salonKit} from './salon-kit.js'
 import {furnishSalon} from './salon-furniture.js'
+import {salonWindow,OPENING} from './salon-window.js'
 
 const pi=Math.PI
 
@@ -69,6 +70,13 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
    box(cream,x,.41,-.05,w,.82,.1);rails(x,w)
   }
   if(!door){section(0,span);return}
+  // Pencere boşluğu: duvar kâğıdı çevresinden dolanır, lambri altında sürer.
+  if(door===OPENING){
+   const w=door.w/2
+   for(const k of [-1,1])box(paper,k*(half+w)/2,(H+.82)/2,-.05,half-w,H-.82,.1)
+   box(paper,0,(H+door.high)/2,-.05,door.w,H-door.high,.1);box(paper,0,(.82+door.low)/2,-.05,door.w,door.low-.82,.1)
+   box(cream,0,.41,-.05,span,.82,.1);rails(0,span);return
+  }
   const top=door.top
   for(const k of [-1,1]){
    section(k*(half+gap)/2,half-gap)
@@ -85,7 +93,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   box(cream,0,H-.055,.064,door.w,.11,.128)
  }
  place(0,-half,0,()=>wall())
- place(-half,0,pi/2,()=>wall())
+ place(-half,0,pi/2,()=>wall(OPENING))
  place(half,0,-pi/2,()=>wall(doors.find(d=>d.id==='B4-B5')))
  place(0,half,pi,()=>wall(doors.find(d=>d.id==='B3-B4')))
  for(const x of [-half/2,half/2])for(const z of [-half/2,half/2]){
@@ -173,19 +181,9 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
 }
 
 function windowBay(k,scene,origin,half){
- const {place,mat,add,box,ball,torus,tube,point,texture,rnd,night,cream,trim,brass,iron,velvet,vine}=k
- const glass=new T.MeshBasicMaterial({map:night,color:new T.Color(1.18,1.83,2.18)})
- const grime=mat(0x677576,1,{transparent:true,opacity:.25,map:k.plaster.map,depthWrite:false})
+ const {place,add,box,ball,torus,tube,point,texture,rnd,brass,iron,velvet,vine}=k
  place(-half,0,pi/2,()=>{
-  add(new T.PlaneGeometry(2.85,1.63),glass,0,1.68,.091)
-  add(new T.PlaneGeometry(2.85,1.63),grime,0,1.68,.097)
-  for(const u of [-1.45,-.95,-.47,0,.47,.95,1.45]){
-   box(cream,u,1.68,.128,u===0?.083:.039,1.65,.067)
-   box(trim,u,1.68,.167,.013,1.65,.02)
-  }
-  for(const y of [.88,1.42,1.96,2.46])box(cream,0,y,.122,2.95,.047,.055)
-  box(trim,0,.867,.164,3.09,.076,.27)
-  box(cream,0,.917,.19,3.01,.042,.293)
+  k.vista=salonWindow(k,origin,half)
   box(iron,0,2.471,.313,3.48,.026,.026)
   for(const side of [-1,1]){
    ball(brass,1.77*side,2.471,.313,.068,.047,.047)

@@ -24,6 +24,8 @@ const screen=new T.Scene(),flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
 const u={frame:{value:target.texture},depthTex:{value:target.depthTexture},inv:{value:cam.projectionMatrixInverse},world:{value:cam.matrixWorld},motion:{value:new T.Vector2()},clock:{value:0},strength:{value:1},expScale:{value:1},wb:{value:new T.Vector3(1,1,1)},hud:{value:hudTex},hudOn:{value:0},aspect:{value:1.6},door:{value:0}}
 u.bay={value:new T.Vector2()}
 u.bulb={value:new T.Vector3()}
+// Elektrikle sönenler: cam kapıdan gelen huzme ve B4'teki ampulün halesi. Fenerin tozdaki izi.
+u.mains={value:new T.Vector3(1,1,0)}
 u.fog={value:null};u.fogOn={value:0}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
@@ -33,7 +35,7 @@ uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
 uniform vec2 motion,bay;
-uniform vec3 wb,bulb;
+uniform vec3 wb,bulb,mains;
 uniform float clock,strength,expScale,hudOn,aspect;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
 float noise(vec2 p){
@@ -94,7 +96,7 @@ void main(){
   float endZ=z*length(ray)-along;
   float veil=exp(-radius2*8.)*smoothstep(-.49,.49,endZ);
   float core=exp(-radius2*53.)*smoothstep(-.17,.17,endZ);
-  color+=local*step(0.,along)*vec3(1.,.58,.22)*(.036*veil+.084*core);
+  color+=mains.y*local*step(0.,along)*vec3(1.,.58,.22)*(.036*veil+.084*core);
   // Küçük, simetrik optik saçılma. Parlak metalde tek bir örnek tüm kareyi yakmasın.
   vec2 scale=vec2(1./aspect,1.)*.009;
   vec3 blur=vec3(0.);
@@ -128,8 +130,14 @@ void main(){
   float lit=mix(smoothstep(.025,.14,bars.x)*smoothstep(.018,.13,bars.y),1.,door);
   mist+=(1.-smoothstep(.92,1.05,abs(window.x)))*smoothstep(.9*(1.-door),1.-.98*door,window.y)*(1.-smoothstep(3.35,3.45,window.y))*exp(-.34*max(0.,s.z+5.))*(.2+.8*lit);
  }
- color+=vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z*(1.-fogOn);
+ color+=mains.x*vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z*(1.-fogOn);
  color+=vec3(.012,.024,.04)*moon*z/16.;
+ // Fener göğüste: huzme ekranın sağ altından ortaya doğru tozu aydınlatır.
+ if(mains.z>.001){
+  vec2 f=(p-vec2(.5,.47))*vec2(aspect,1.);
+  float near=min(1.,z*.55);
+  color+=mains.z*vec3(1.,.86,.66)*near*(.0075*exp(-dot(f,f)*9.)+.003*exp(-dot(f,f)*2.2));
+ }
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
  // corners sink to roughly a quarter of the centre and the edges dim gently.
  color*=1.-.78*pow(smoothstep(.12,1.,r2),1.35);
@@ -316,6 +324,7 @@ render(scene,t,comfort,exposure,shutter){
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 },
 door(open){u.door.value=open},
+mains(hall,bulb,torch){u.mains.value.set(hall,bulb,torch)},
 salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},
 // Exposed for calibration in the console.
 get metering(){return {reading,exposure:2**ev,wb:wb.toArray()}}

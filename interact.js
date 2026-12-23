@@ -7,17 +7,29 @@ import * as T from 'three'
 // Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
 export function interactions(cam,prompt,walls=[]){
  const items=[],ray=new T.Raycaster(),center=new T.Vector2()
- const blockedByWall=wallTest(walls)
+ const blockedByWall=wallTest(walls),leaves=[]
+ // Kapalı ya da yarı açık kanat da duvar gibi örter; kanadın kendi hedefleri örtülmez.
+ function blockedByLeaf(it,distance){
+  for(const leaf of leaves){
+   if(!leaf.visible||it.targets.some(o=>{for(let p=o;p;p=p.parent)if(p===leaf)return true}))continue
+   const hit=ray.intersectObject(leaf,true)[0]
+   if(hit&&hit.distance<distance-.03)return true
+  }
+ }
  ray.layers.enable(1)
  let current=null,holding=null,progress=0,need=0
  function stop(){if(holding){const h=holding;holding=null;h.release?.(progress);progress=0}}
  return {
   add(spec){items.push(spec);return spec},
+  occlude(leaf){leaves.push(leaf)},
+  // Basılı tutulan eylem ve dolan pay: kol, çarkla birlikte hareket edebilsin.
+  progress:spec=>holding===spec?Math.min(1,progress/need):0,
+  get holding(){return !!holding},
   get current(){return current},
   update(blocked,dt=0,inspecting=false){
    current=null
    if(!blocked){
-    ray.setFromCamera(center,cam);ray.far=2.2
+    ray.setFromCamera(center,cam);ray.far=2.4
     let best=Infinity
     for(const it of items){
      if(it.enabled&&!it.enabled())continue
@@ -25,7 +37,7 @@ export function interactions(cam,prompt,walls=[]){
      if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
     }
     // Duvar ya da cam önündeyse hedef sayılmaz: E duvarın arkasındakine uzanmasın.
-    if(current&&blockedByWall(ray.ray,best-.02))current=null
+    if(current&&(blockedByWall(ray.ray,best-.02)||blockedByLeaf(current,best)))current=null
    }
    if(holding&&holding!==current)stop()
    if(holding){
@@ -62,14 +74,15 @@ export function proxy(scene,[x0,x1,y0,y1,z0,z1]){
 // Açılıp kapanan parça: menteşe (dönme) ya da ray (kayma). Değer yumuşak bir eğriyle
 // 0 ile 1 arasında ilerler; move(e) her karede parçayı yerine koyar.
 export function motion({speed=1.4,move,onChange}){
- const m={open:false,t:0,
+ // rate: olaylar parçayı ağır ya da hızlı oynatır. quiet: bu hareketin sesini olay çalar.
+ const m={open:false,t:0,rate:1,quiet:false,
   toggle(){m.open=!m.open;onChange?.(m,'start')},
   tick(dt){
    const goal=m.open?1:0
    if(m.t===goal)return false
-   m.t=goal>m.t?Math.min(goal,m.t+dt*speed):Math.max(goal,m.t-dt*speed)
+   m.t=goal>m.t?Math.min(goal,m.t+dt*speed*m.rate):Math.max(goal,m.t-dt*speed*m.rate)
    move(m.t*m.t*(3-2*m.t))
-   if(m.t===goal)onChange?.(m,'end')
+   if(m.t===goal){onChange?.(m,'end');m.quiet=false}
    return true
   }}
  return m

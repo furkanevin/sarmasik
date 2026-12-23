@@ -4,7 +4,7 @@ import * as T from 'three'
 // lamba, fenerin vurduğu yerden dönen loş ışık ve hepsini taşıyan duman.
 // Salonun malzemeleri three ışıklarını kullanmadığı için aynı parça her birine eklenir.
 export const LO=[-20,-89.2],SIZE=[40,49]
-const NX=320,NZ=392
+const AREA={lo:LO,size:SIZE,nx:320,nz:392}
 
 // Ortak arayüz: bütün değerler atmosphere(...).uniforms içinde, GLSL tarafı LIGHT ve SMOKE'ta.
 //  torchP dünya konumu (m), torchD birim yön, torchVP dünya→huzme (90°, xy = tan açı),
@@ -84,8 +84,10 @@ float smoke(vec3 p){
  return .045+.2*puff+low*(.02+.25*smoothstep(.43,.68,c*.65+b*.35));
 }`
 
-// Kendini tekrar eden, dört oktavlı üç boyutlu gürültü.
-function noiseTexture(){
+// Kendini tekrar eden, dört oktavlı üç boyutlu gürültü. Camın ardındaki salonlar da bunu kullanır.
+let shared
+export function noiseTexture(){
+ if(shared)return shared
  const N=48,data=new Uint8Array(N**3),raw=new Float32Array(N**3)
  let seed=91
  const rand=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
@@ -105,11 +107,11 @@ function noiseTexture(){
  const t=new T.Data3DTexture(data,N,N,N)
  t.format=T.RedFormat;t.minFilter=t.magFilter=T.LinearFilter
  t.wrapS=t.wrapT=t.wrapR=T.RepeatWrapping;t.unpackAlignment=1;t.needsUpdate=true
- return t
+ return shared=t
 }
 
 // Kuşbakışı bir harita. Kolonlar tavana kadar çıktığı için lambanın gölgesi iki boyutta tam.
-function grid(fill){
+function grid(fill,{lo:LO,size:SIZE,nx:NX,nz:NZ}=AREA){
  const data=new Uint16Array(NX*NZ*4),half=T.DataUtils.toHalfFloat,out=[0,0,0,0]
  for(let j=0,o=0;j<NZ;j++)for(let i=0;i<NX;i++,o+=4){
   fill(LO[0]+(i+.5)/NX*SIZE[0],LO[1]+(j+.5)/NZ*SIZE[1],out)
@@ -131,7 +133,7 @@ function enters(x,z,dx,dz,s){
  }
  return near
 }
-function bakeLamps(list,solids){
+export function bakeLamps(list,solids,area=AREA){
  const range=9.5
  const near=list.map(l=>solids.filter(([a,b,c,d])=>a<l.x+range&&b>l.x-range&&c<l.z+range&&d>l.z-range))
  const dir=[]
@@ -154,9 +156,9 @@ function bakeLamps(list,solids){
    u+=w*(l.x-x);v+=w*(l.z-z);sum+=w
   })
   dir.push(sum?u/sum:0,sum?v/sum:0)
- })
+ },area)
  let n=0
- return [map,grid((x,z,out)=>{out[0]=dir[n++];out[1]=dir[n++];out[2]=out[3]=0})]
+ return [map,grid((x,z,out)=>{out[0]=dir[n++];out[1]=dir[n++];out[2]=out[3]=0},area)]
 }
 // Zemindeki iz: r işaretli uzaklık, g yol boyunca mesafe. Çizgiyi shader keskinleştirir.
 function bakeTrail(points){
@@ -271,6 +273,7 @@ export function atmosphere(scene,{list,solids,trail,threat}){
 }
 
 // Salonun yüzeyi. uv verilmezse doku dünya koordinatından gelir.
+// air.glsl ve air.end: camın ardındaki salonlar (hall.js) aynı yüzeyi kendi ışığı ve sisiyle çizer.
 export function surface(air,{map,normal,tint=0xffffff,size=1,gloss=14,spec=.03,relief=1,sat=1,gain=1,grime,kind={},uniforms={},code='',main='',side}){
  const defines={SOFT:1}
  for(const [k,v] of Object.entries(kind))if(v)defines[k]=1
@@ -306,7 +309,7 @@ export function surface(air,{map,normal,tint=0xffffff,size=1,gloss=14,spec=.03,r
    float rust(vec2 p){return smoothstep(.08,.37,texture2D(grime,p).r);}
    // Sıvanın çatlakları okunmasın diye bulanık katmanından.
    float damp(vec2 p){return smoothstep(.13,.3,textureLod(grime,p,6.).r);}
-   ${LIGHT}
+   ${air.glsl??LIGHT}
    ${kind.FLOOR?'uniform sampler2D trailMap;uniform float trailEnd;':''}
    ${code}
    void main(){
@@ -360,5 +363,6 @@ export function surface(air,{map,normal,tint=0xffffff,size=1,gloss=14,spec=.03,r
     col+=base*shade*WARM*(.12+.5*fill.w)*pow(max(0.,dot(n,torchD)*.75+.35),2.);
     #endif
     gl_FragColor=vec4(col,1.);
+    ${air.end??''}
    }`})
 }

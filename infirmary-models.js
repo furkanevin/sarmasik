@@ -9,6 +9,7 @@ const pi=Math.PI
 // D · Revir. Her grup kurulduktan sonra settle() parçaların birbirine düşürdüğü gölgeyi köşelere işler.
 export function infirmary(kit,scene){
  const shapes=forms(kit),k={...shapes,...infirmaryMaterials(shapes)}
+ kit.ward=k // revirin kapısı (room-doors.js) aynı boyayı ve parçaları kullanır
  const {start,place,flush,block,contact,settle,point,poster,vine,wire}=k
  const leaf=new T.Group()
  leaf.position.set(8.785,0,0);scene.add(leaf)

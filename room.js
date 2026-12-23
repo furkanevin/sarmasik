@@ -3,6 +3,7 @@ import {journal} from './journal.js'
 import {growIvy} from './ivy.js'
 import {stairway,wellLit,WELL} from './landing.js'
 import {portrait} from './portrait.js'
+import {nightVista} from './salon-window.js'
 import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import {mergeGeometries,batches} from './batches.js'
@@ -118,14 +119,20 @@ function slab(m,x0,x1,y0,y1,z0,z1,uv){
 }
 // low/crown: lambrinin ve kornişin bu duvarda kapladığı aralık. Çizilmeyen parça da
 // rastgele kaydırmasını harcar, böylece sonraki yüzeylerin dokusu yerinde kalır.
-function side(len,center=0,{low,crown,open}={}){
+// gap: lambrinin de kesildiği kapı boşluğu. Bölünen parçanın ikinci yarısı rastgele dizi harcamaz.
+function side(len,center=0,{low,crown,open,gap}={}){
  const a=center-len/2,b=center+len/2,[l0,l1]=low??[a,b],[c0,c1]=crown??[a,b]
  if(open)open(rand());else box(wall,center,2.2,-.08,len,H,.16)
- for(let [y,h,d] of [[.09,.18,.12],[.2,.04,.09],[1.04,.1,.11],[1.13,.05,.14]])box(trim,(l0+l1)/2,y,d/2,l1-l0,h,d)
+ for(let [y,h,d] of [[.09,.18,.12],[.2,.04,.09],[1.04,.1,.11],[1.13,.05,.14]]){
+  if(!gap){box(trim,(l0+l1)/2,y,d/2,l1-l0,h,d);continue}
+  const keep=seed;box(trim,(l0+gap[0])/2,y,d/2,gap[0]-l0,h,d)
+  const next=seed;seed=keep;box(trim,(gap[1]+l1)/2,y,d/2,l1-gap[1],h,d);seed=next
+ }
  for(let [y,h,d] of [[4.18,.13,.11],[4.27,.055,.19],[4.36,.13,.27]])box(trim,(c0+c1)/2,y,d/2,c1-c0,h,d)
  let count=Math.round(len/.78),dx=len/count
  for(let i=0;i<count;i++){
-  const p0=Math.max(l0,a+i*dx),p1=Math.min(l1,a+(i+1)*dx)
+  let p0=Math.max(l0,a+i*dx),p1=Math.min(l1,a+(i+1)*dx)
+  if(gap){if(p0<gap[0])p1=Math.min(p1,gap[0]);else p0=Math.max(p0,gap[1])}
   if(p1-p0<.2){for(let j=0;j<5;j++)rand();continue}
   panel(oak,(p0+p1)/2,.6,.028,p1-p0-.012,.79)
  }
@@ -148,7 +155,11 @@ place(3.8,0,-pi/2,()=>{
  box(trim,1.5,2.27,.03,1.38,.1,.07)
 })
 seed=wallSeed;for(let i=0;i<73;i++)rand()
-place(0,5,pi,()=>side(7.6))
+// Dış kapının boşluğu: kanat açılınca arkasında duvar değil, gece görünür.
+place(0,5,pi,()=>side(7.6,0,{gap:[-.85,.85],open:o=>{
+ const uv=(x,y)=>[(x+3.8)/2.9+o,y/2.9]
+ slab(wall,-3.8,-.85,0,H,-.16,0,uv);slab(wall,.85,3.8,0,H,-.16,0,uv);slab(wall,-.85,.85,3.03,H,-.16,0,uv)
+}}))
 place(0,-5,0,()=>{
  box(trim,0,3.475,0,2.28,.099,.29);
  side(2.7,-2.45,{crown:[WELL.x+.2,-1.1],open:o=>{
@@ -179,6 +190,8 @@ function casing(w,h){
 }
 // İki menteşe, tek doğrama. Cam ve ahşap kayıtlar ortak, yalnız çıta ve
 // pirinç aksam iki yüze işleniyor. Ölçüler kanadın orta düzlemine göre.
+// Kanatlar 2010 salonunun 2,65 m'lik tavanında biter; üstünde aynı doğramadan sabit bir
+// vasistas var. Kapı açıkken asma tavanın üstü hiçbir açıdan görünmez.
 const leaves=[new Map(),new Map()],hingeZ=-4.88,hingeX=1.085
 place(0,-5,0,()=>{
  casing(2.2,3.45)
@@ -192,11 +205,12 @@ place(0,-5,0,()=>{
  box(trim,0,.016,.002,2.173,.032,.54)
  box(oak,0,.036,.058,2.17,.035,.031)
 })
+const leafSeed=seed
 for(const s of [-1,1])into(leaves[s>0?1:0],()=>{
  place(s*.543,hingeZ,0,()=>{
-  const w=1.079,h=3.35,low=.036,stile=.144,inner=w-2*stile
+  const w=1.079,h=2.606,low=.036,stile=.144,inner=w-2*stile
   for(const side of [-1,1])box(oak,side*(w-stile)/2,low+h/2,0,stile,h,.078)
-  const rails=[[low,.174],[.84,.981],[1.532,1.588],[2.126,2.182],[2.719,2.822],[3.265,low+h]]
+  const rails=[[low,.174],[.84,.981],[1.532,1.588],[2.126,2.182],[2.571,low+h]]
   for(const [a,b] of rails)box(oak,0,(a+b)/2,0,inner+.012,b-a,.069)
   box(oak,0,.507,0,inner+.014,.683,.037)
   // Yatay kayıtların arasına ayrı dikmeler ve cam bölmeler oturur.
@@ -224,16 +238,62 @@ for(const s of [-1,1])into(leaves[s>0?1:0],()=>{
     }
    }
    box(oak,0,.507,.021,inner-.18,.486,.008)
-   for(const k of [-1,1])box(trim,k*.405,1.71,.041,.013,3.31,.008)
+   for(const k of [-1,1])box(trim,k*.405,low+h/2,.041,.013,h-.04,.008)
    knob(-s*face*.466,1.219,.039)
   })
-  if(s===1)box(trim,-.539,1.706,.044,.036,3.338,.012)
-  for(const y of [.29,1.71,3.115]){
+  if(s===1)box(trim,-.539,low+h/2,.044,.036,h-.012,.012)
+  for(const y of [.29,1.34,2.4]){
    lathe(brass,s*.54,y,0,[[0,-.091],[.013,-.091],[.019,-.082],[.015,-.063],[.015,.063],[.019,.082],[.013,.091],[0,.091]])
    for(const dy of [-.038,.038])lathe(black,s*.54,y+dy,0,[[.016,-.002],[.016,.002]])
   }
  })
 })
+place(0,hingeZ,0,()=>{
+ // Vasistas: orta kayıt, dört göz, iki yüzde çıta; arkası dolu.
+ const a=2.655,b=3.392,bar=.098
+ box(oak,0,a+bar/2,-.012,2.172,bar,.12);box(trim,0,a+.012,.055,2.172,.02,.02);box(trim,0,a+bar-.012,.052,2.172,.02,.018)
+ for(const x of [-1.03,1.03])box(oak,x,(a+bar+b)/2,0,.112,b-a-bar,.078)
+ box(oak,0,b-.05,0,1.95,.104,.069)
+ const y0=a+bar,y1=b-.1
+ for(const [x,w] of [[-.5105,.046],[0,.29],[.5105,.046]])box(oak,x,(y0+y1)/2,0,w,y1-y0+.01,.066)
+ for(const [l,r] of [[-.974,-.5335],[-.4875,-.145],[.145,.4875],[.5335,.974]]){
+  const x=(l+r)/2,w=r-l,y=(y0+y1)/2
+  box(glass,x,y,0,w+.012,y1-y0+.012,.009)
+  for(const f of [-1,1])for(const k of [-1,1]){box(trim,x+k*(w-.015)/2,y,f*.016,.015,y1-y0+.004,.022);box(trim,x,y+k*(y1-y0-.015)/2,f*.016,w-.022,.015,.017)}
+ }
+ box(black,0,(a+b)/2,-.12,2.2,b-a+.06,.02)
+})
+place(0,-5,0,()=>{
+ // Kayıtla salonun tavanı arasını kapatan alınlık
+ box(oak,0,2.688,-.12,2.29,.066,.32);box(trim,0,2.662,-.27,2.29,.024,.03)
+})
+seed=leafSeed;for(let i=0;i<231;i++)rand()
+function scars(k,j,h){
+ const cv=document.createElement('canvas'),H=Math.round(300*h/.55);cv.width=300;cv.height=H
+ const c=cv.getContext('2d');let n=(k+2)*71+j*13
+ const r=()=>(n=Math.imul(n,48271)>>>0)/4294967296
+ c.lineCap='round'
+ for(let i=0;i<4+3*j;i++){
+  let x=r()<.5?-8:308,y=r()*H,a=(x<0?0:pi)+(r()-.5)*1.4
+  const w=5+r()*13,pts=[[x,y]]
+  for(let q=0;q<16;q++){a+=(r()-.5)*.35;x+=Math.cos(a)*24;y+=Math.sin(a)*24;pts.push([x,y])}
+  const line=(dx,dy,wide,col)=>{c.strokeStyle=col;c.lineWidth=wide;c.beginPath();pts.forEach(([u,v],q)=>q?c.lineTo(u+dx,v+dy):c.moveTo(u+dx,v+dy));c.stroke()}
+  line(0,0,w*1.7,'#0b060314');line(0,0,w,'#0c070438');line(w*.42,w*.42,1.3,'#b08a5a30');line(-w*.4,-w*.4,1.6,'#05020155')
+  for(const [u,v] of pts)for(let q=0;q<5;q++){const b=r()*6.3,l=4+r()*12;c.strokeStyle='#0a050366';c.lineWidth=.8+r();c.beginPath();c.moveTo(u,v);c.lineTo(u+Math.cos(b)*l,v+Math.sin(b)*l);c.stroke()}
+ }
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+ const m=new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:.95});noShadow.add(m);return m
+}
+const outside={far:{value:null}}
+{
+ // Eşiğin ötesi: taş basamak, karanlık yan duvarlar, arkada revirin penceresinden görünen bahçe.
+ const m=nightVista({far:outside.far,twigs:null,base:[0,5.2],south:true});m.userData.mains=false;m.userData.cell='A';outside.night=m;noShadow.add(m)
+ add(new T.PlaneGeometry(4.6,4.2),m,0,1.5,6.35,0,pi)
+ const dark=new T.MeshBasicMaterial({color:0x020303});dark.userData.mains=false;dark.userData.cell='A';noShadow.add(dark)
+ for(const s of [-1,1])add(new T.PlaneGeometry(1.4,4.2),dark,s*1.02,1.5,5.75,0,-s*pi/2)
+ add(new T.PlaneGeometry(2.3,1.4),dark,0,3.06,5.75,pi/2)
+ slab(ceil,-1.1,1.1,-.14,-.02,5.0,6.4,(x,y,z)=>[x*.6,z*.6]);slab(ceil,-1.1,1.1,-.3,-.16,5.9,6.9,(x,y,z)=>[x*.6+.4,z*.6])
+}
 const drawers=[new Map(),new Map()],drawerWood=solid(0x4a3524,0,.8)
 // Front door on the opposite wall
 const frontLeaf=new Map()
@@ -245,6 +305,8 @@ place(0,4.84,pi,()=>{
  box(oak,.724,1.504,.119,.17,2.974,.097)
  knob(.72,1.16,.1675)
  add(new T.BoxGeometry(.13,.13,.09),oak,0,1.6,.121);steady(()=>letterbox(0,1.6,.166));rand();rand()
+ // Sarmaşığın göbeklerde bıraktığı izler: ezik kabuk yolları ve kökçük tırnakları.
+ for(const k of [-1,1])for(const [y,h,j] of [[.54,.6,0],[1.86,1.46,1]])add(new T.PlaneGeometry(.55,h),scars(k,j,h),k*.375,y,.1262)
  })
 })
 // Merdiven ve üst sahanlık landing.js içinde kurulur. Eski modelin 85 kaydırması
@@ -274,7 +336,7 @@ place(3.8,0,-pi/2,()=>{
  for(let z of [.18,.64])lathe(oak,x,0,z,[[.065,0],[.055,.07],[.031,.18],[.041,.38],[.074,.49],[.043,.54],[.072,.6],[.072,.82]])
  into(drawers[k>0?1:0],()=>{
  panel(oak,-1+k*.49,.735,.718,.95,.254,.028)
- ball(brass,-1+k*.49,.74,.811,.038)
+ fittings.bail(-1+k*.49,.722,.742)
  // The tray behind the front: plain boxes, no random offsets.
  const cx=-1+k*.49
  for(const [w,h,d,y,z,xo] of [[.86,.012,.3,.63,.55,0],[.012,.09,.3,.68,.55,-.43],[.012,.09,.3,.68,.55,.43],[.86,.09,.012,.68,.405,0]])
@@ -287,7 +349,7 @@ place(3.8,0,-pi/2,()=>{
 // Keep the approved vegetation layout independent of furniture variations.
 seed=1002293325
 // Creeping tendrils
-const {vine,ivyMap,bark}=growIvy({rand,add,surface})
+const {vine,ivyMap,bark,leaf:ivy}=growIvy({rand,add,surface})
 // The journal is built in its own frame so it can be lifted and turned in the hand.
 const book=into(new Map(),()=>{
  journal({add,rand,leather,box,ivyMap})
@@ -316,7 +378,8 @@ place(3.8,0,-pi/2,()=>{
  for(let i=0;i<12;i++)vine(-4.7+rand()*1.6,.02,.16,1.3*rand(),rand()*3,.07,.023)
 })
 place(0,4.8,pi,()=>{
- for(let i=0;i<13;i++)vine(-1.53+rand(),.08,.29,rand()*2,rand()*1.06,.09,.012+rand()*.026)
+ // Kapının önündeki dallar artık exit-vines.js'te kımıldıyor; buradakiler yalnız rastgele diziyi harcar.
+ into(new Map(),()=>{for(let i=0;i<13;i++)vine(-1.53+rand(),.08,.29,rand()*2,rand()*1.06,.09,.012+rand()*.026)})
  for(let i=0;i<13;i++)vine(1.8+rand()*2,4.4,.2,-rand()*1.3,-rand()*3.75,.05,.017)
 })
 for(let j=0;j<13;j++)vine(3.4,.014,-4.78,-rand()*3.22,.01,rand()*3.44,.013+rand()*.028,0,true)
@@ -435,6 +498,7 @@ function part(map,pivot,rot=0){
  scene.add(g);return g
 }
 const door=[part(leaves[0],new V(-hingeX,0,hingeZ)),part(leaves[1],new V(hingeX,0,hingeZ))]
+door[0].userData.portal=door[1].userData.portal={id:'A-B1',closed:()=>Math.abs(door[0].rotation.y)+Math.abs(door[1].rotation.y)<.004}
 const drawer=drawers.map(d=>part(d,new V(0,0,0)))
 // The front door swings on its hinge, on the side away from the knob.
 const frontDoor=part(frontLeaf,new V(.83,0,4.84))
@@ -461,5 +525,5 @@ light.position.set(-.48,2.55,-8.8);light.target.position.set(.36,.05,-.23)
 // A negative bias let the beam leak onto the undersides of the door-head mouldings.
 light.castShadow=true;light.shadow.mapSize.set(2048,2048);light.shadow.bias=.0002;light.shadow.normalBias=.012;light.shadow.radius=3
 scene.add(light,light.target)
-return {door,drawer,journal:journalPart,photo,front:frontDoor,upper,portrait:portrait(princess,leblanc),surfaces:{wall,ceil,floor,oak,trim,leather,bark}}
+return {door,drawer,journal:journalPart,photo,front:frontDoor,outside,upper,portrait:portrait(princess,leblanc),surfaces:{wall,ceil,floor,oak,trim,leather,bark,ivy,outside}}
 }

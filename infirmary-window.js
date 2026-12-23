@@ -92,8 +92,18 @@ export function bayWindow(k){
 
 // Kirli cam: kenarda birikmiş toz, yağmur izi, buğu ve odanın ışıklarının yansıması.
 // Ortam haritası yerine oda kutusu kullanılıyor; flüoresanlar kamerayla doğru yerde kayar.
-function pane(k){
- const {texture,rnd}=k
+// room: yansıyan odanın kutusu ve o yöndeki rengi hesaplayan parça (B4'ün penceresi de kullanır).
+const WARD={lo:[4.06,0,-5.06],hi:[10,3,3],body:`
+    vec3 room=mix(vec3(.021,.027,.024),vec3(.0065,.0105,.0105),step(1.32,h.y));
+    room*=.35+.65*smoothstep(0.,.9,h.y);
+    if(h.y>2.97){
+     room=vec3(.02,.022,.018)+vec3(.16,.19,.16)*exp(-length((h.xz-vec2(7.2,-1.2))*vec2(.8,1.1)));
+     room+=vec3(.9,1.2,1.1)*(bar(h.xz-vec2(7.23,-1.47),vec2(.76,.085),.0011)+.55*bar(h.xz-vec2(6.351,1.46),vec2(.61,.085),.0011));
+    }
+    if(h.z>2.9)room+=vec3(1.2,.72,.3)*bar(vec2(h.x-6.8,h.y-1.97),vec2(.42,.03),.003)+vec3(.09,.055,.024)*exp(-length(h.xy-vec2(6.7,1.7))*1.3);
+    if(h.x<4.2)room+=vec3(.07,.042,.018)*bar(vec2(h.z-1.5,h.y-1.),vec2(.5,1.),.03);`}
+export function pane(k,{lo,hi,body}=WARD,broken=0){
+ const {texture,rnd}=k,v3=a=>`vec3(${a.map(v=>v.toFixed(3)).join()})`
  const dirt=texture(512,512,(c,w,h)=>{
   c.fillStyle='#000';c.fillRect(0,0,w,h)
   c.globalCompositeOperation='lighter'
@@ -134,19 +144,12 @@ function pane(k){
     N=normalize(N+.35*vec3(0.,slope.y,slope.x)+vec3(0.,.004*sin(p.y*31.+p.z*9.),.004*sin(p.z*23.)));
     vec3 R=reflect(V,N);
     // Oda kutusunda ışının vardığı nokta.
-    vec3 lo=vec3(4.06,0.,-5.06),hi=vec3(10.,3.,3.);
+    vec3 lo=${v3(lo)},hi=${v3(hi)};
     vec3 t=(mix(lo,hi,step(0.,R))-p)/R;
     float d=min(t.x,min(t.y,t.z));
     if(d<0.)d=0.;
     vec3 h=p+R*d;
-    vec3 room=mix(vec3(.021,.027,.024),vec3(.0065,.0105,.0105),step(1.32,h.y));
-    room*=.35+.65*smoothstep(0.,.9,h.y);
-    if(h.y>2.97){
-     room=vec3(.02,.022,.018)+vec3(.16,.19,.16)*exp(-length((h.xz-vec2(7.2,-1.2))*vec2(.8,1.1)));
-     room+=vec3(.9,1.2,1.1)*(bar(h.xz-vec2(7.23,-1.47),vec2(.76,.085),.0011)+.55*bar(h.xz-vec2(6.351,1.46),vec2(.61,.085),.0011));
-    }
-    if(h.z>2.9)room+=vec3(1.2,.72,.3)*bar(vec2(h.x-6.8,h.y-1.97),vec2(.42,.03),.003)+vec3(.09,.055,.024)*exp(-length(h.xy-vec2(6.7,1.7))*1.3);
-    if(h.x<4.2)room+=vec3(.07,.042,.018)*bar(vec2(h.z-1.5,h.y-1.),vec2(.5,1.),.03);
+    ${body}
     float f=.045+.955*pow(1.-clamp(-dot(V,N),0.,1.),5.);
     vec3 col=room*f*1.5;
     vec3 lit=vec3(.030,.037,.033);
@@ -175,7 +178,7 @@ function pane(k){
   const local=new Float32Array(12),tx=(rnd()-.5)*.022,ty=(rnd()-.5)*.03
   for(let j=0;j<4;j++){
    const a=uv.getX(j),b=uv.getY(j)
-   local.set([a,b,i===0?1:0],j*3)
+   local.set([a,b,i===broken?1:0],j*3)
    uv.setXY(j,a*w/.9+o,b*h/.9+q);n.setXYZ(j,tx,ty,1)
   }
   g.setAttribute('color',new T.BufferAttribute(local,3))
@@ -225,7 +228,8 @@ function night(k,low){
   }
   c.fillStyle='#fff0c8';c.beginPath();c.ellipse(lx,ly,3.4,5,0,0,7);c.fill()
  })
- const basic=(o)=>{const m=new T.MeshBasicMaterial(o);k.noShadow.add(m);return m}
+ k.panorama=far // B4'ün penceresi aynı geceye bakar
+ const basic=(o)=>{const m=new T.MeshBasicMaterial(o);m.userData.cell='D';k.noShadow.add(m);return m}
  const sky=basic({map:far,side:T.DoubleSide,color:new T.Color(.62,.72,.78)})
  // Yarım silindir. Kuzey ucu atölyenin dış köşesinden önce biter.
  const R=7.2,g=new T.PlaneGeometry(1,1,40,1),p=g.attributes.position

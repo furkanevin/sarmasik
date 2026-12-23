@@ -52,7 +52,7 @@ await p.route('**/main.js*',async route=>{
  window.capture([.38,3.82,.024,-.035,79]);return`)
  await route.fulfill({response:r,body:code})
 })
-await p.goto(server.resolvedUrls.local[0])
+await p.goto(server.resolvedUrls.local[0]+'#isikli')
 await p.waitForFunction(()=>window.capture!=null,null,{timeout:90000})
 await p.addStyleTag({content:'#panel,#osd{display:none}'})
 for(const [name,...pose] of shots){

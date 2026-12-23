@@ -98,6 +98,38 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   add(g,brass,x,y,z+.065)
   ball(brass,x-.107,y+.007,z+.065,.0062,.0062,.0052)
  }
+ // Dönem çekmece kulpu: oymalı döküm ayna, iki tomurcuk mil, aşağı sarkan kulp ve üstünde
+ // kalkan biçimli anahtar deliği. Orijin aynanın ortasında, z çekmecenin yüzünde.
+ function bail(x,y,z){
+  const half=[[0,.036],[.012,.031],[.022,.0345],[.034,.028],[.046,.0305],[.058,.021],[.0665,.0225],[.074,.009],[.0715,0]]
+  const shape=new T.Shape(),pts=[...half,...half.slice(0,-1).reverse().map(([a,b])=>[a,-b*.92]),...half.slice(1).map(([a,b])=>[-a,-b*.92]),...half.slice(1,-1).reverse().map(([a,b])=>[-a,b])]
+  shape.moveTo(...pts[0]);for(let i=1;i<pts.length;i+=2){const c=pts[i],e=pts[(i+1)%pts.length];shape.quadraticCurveTo(c[0]*1.03,c[1]*1.04,e[0],e[1])}
+  const slab=(s,d,m,zz,k=1)=>{const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:.0011,bevelSize:.0012,bevelOffset:-.0012,bevelSegments:2,curveSegments:8});g.scale(k,k,1);add(g,m,x,y,zz)}
+  slab(shape,.0016,bronze,z);slab(shape,.0014,brass,z+.0022,.9)
+  // Kazınmış iç çizgi ve ortadaki rozet
+  const line=pts.map(([a,b])=>[x+a*.72,y+b*.7,z+.0049]);tube(bronze,[...line,line[0]],.0006,80)
+  bead(gilt,x,y,z+.0052,.0105,.0011,0);ball(brass,x,y,z+.005,.0072,.0072,.0024)
+  for(let i=0;i<8;i++){const a=i*pi/4;ball(gilt,x+.0168*Math.cos(a),y+.0135*Math.sin(a),z+.0048,.0021,.0021,.0011)}
+  for(const s of [-1,1]){
+   turned(brass,x+s*.047,y+.004,z+.0045,[[0,0],[.0115,0],[.0115,.0018],[.0085,.0034],[.0062,.0045],[.0058,.0115],[.0082,.0135],[.0098,.0175],[.0086,.0225],[.0045,.0255],[0,.0262]],pi/2,24)
+   bead(gilt,x+s*.047,y+.004,z+.0068,.0098,.0009,0)
+  }
+  const c=new T.CatmullRomCurve3([[-.0395,.004,.0175],[-.0505,.001,.0182],[-.0545,-.014,.0212],[-.046,-.031,.0252],[-.021,-.0365,.0272],[0,-.0345,.0278],[.021,-.0365,.0272],[.046,-.031,.0252],[.0545,-.014,.0212],[.0505,.001,.0182],[.0395,.004,.0175]].map(p=>new T.Vector3(...p)))
+  const n=72,k=12,g=new T.TubeGeometry(c,n,1,k),a=g.attributes.position,q=new T.Vector3()
+  for(let i=0;i<=n;i++){
+   const f=i/n;c.getPointAt(f,q)
+   // Ortada parmağın oturduğu boğumlu şişkinlik
+   const w=.0027+.0021*Math.exp(-(((f-.5)/.13)**2))+.0009*Math.exp(-(((Math.abs(f-.5)-.17)/.012)**2))
+   for(let j=0;j<=k;j++){const m=i*(k+1)+j;a.setXYZ(m,q.x+(a.getX(m)-q.x)*w,q.y+(a.getY(m)-q.y)*w,q.z+(a.getZ(m)-q.z)*w)}
+  }
+  g.computeVertexNormals();add(g,brass,x,y,z)
+  // Anahtar deliği
+  const ky=y+.071,shield=new T.Shape();shield.moveTo(0,-.0235);shield.quadraticCurveTo(.0145,-.013,.0135,.004);shield.quadraticCurveTo(.0165,.0125,.0085,.0145);shield.quadraticCurveTo(.005,.021,0,.0215);shield.quadraticCurveTo(-.005,.021,-.0085,.0145);shield.quadraticCurveTo(-.0165,.0125,-.0135,.004);shield.quadraticCurveTo(-.0145,-.013,0,-.0235)
+  const e=new T.ExtrudeGeometry(shield,{depth:.0014,bevelEnabled:true,bevelThickness:.001,bevelSize:.0011,bevelOffset:-.0011,bevelSegments:2,curveSegments:10});add(e,brass,x,ky,z)
+  ball(recess,x,ky+.0035,z+.0028,.0036,.0036,.0004);rounded(recess,x,ky-.004,z+.0028,.0034,.0125,.0006,.0002)
+  bead(gilt,x,ky+.0035,z+.0028,.0049,.0007,0)
+  for(const s of [-1,1])ball(brass,x,ky+(s>0?.0158:-.0168),z+.0024,.0017,.0017,.001)
+ }
  // Mektup ağzı: çerçeve, menteşeli kapak ve iki vida
  function letterbox(x,y,z){
   rounded(bronze,x,y,z+.003,.352,.098,.008,.003)
@@ -331,7 +363,7 @@ export function furnishings({add,box,tube,ball,oak,trim,leather,wall,ceil,point,
   return canvas
  }
  return {sconce,knob,tableLamp,chandelier,vase,luggage,plate,noShadow,envMap,
-  steady,escutcheon,lever,letterbox,rounded,turned,bead,screw,bronze,iron,recess,brassWorn:brass,gilt,lampMetal:[gold,old,dark,patina]}
+  steady,bail,escutcheon,lever,letterbox,rounded,turned,bead,screw,bronze,iron,recess,brassWorn:brass,gilt,lampMetal:[gold,old,dark,patina]}
 }
 
 

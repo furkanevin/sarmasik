@@ -1,10 +1,10 @@
 import * as T from 'three'
-import {card,describe,samples} from './graft.js'
+import {card,names,samples} from './graft.js'
 
 // Her karttaki pirinç pim, kutunun dört köşe yuvasından birini kapatır.
 // Kartlar çekmece ve dolabın kendi ışın hedefinden ayrı tutulur.
 export function placeCards(g,lock,{mesh,mat,canvas,progress,onChange}){
- const {scene,act,parts,cabinet,note,say,sfx,dirty}=g
+ const {scene,act,parts,cabinet,notes,say,sfx,dirty}=g
  const drawer=parts.drawer[0]
  const pin=mat(0xce944e,.46,{metalness:.54,roughnessMap:parts.surfaces.wall.roughnessMap})
  const paper=mat(0xc5ac76)
@@ -36,8 +36,8 @@ export function placeCards(g,lock,{mesh,mat,canvas,progress,onChange}){
    if(!item.visible||!accessible())return
    item.visible=false;lock.collect(sample);onChange();dirty();progress()
    sfx('pick');sfx('pin')
-   const log=sample.place+' · '+sample.year+' — '+describe(sample.marks)
-   note(log);say(log+'. Pirinç pim alındı ('+lock.count+'/'+samples.length+').',4200)
+   notes.card(sample.year)
+   say(`Aşı kartı, ${sample.year}: ${names[sample.mark]}. Üstündeki pirinç pim de sende (${lock.count}/${samples.length}).`,4200)
   }})
   return item
  }

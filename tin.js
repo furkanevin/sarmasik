@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {scar,specimen} from './graft.js'
+import {samples} from './graft.js'
 
 // Kilit ve anahtar, kesilince açığa çıkan kütüğün üstünde kalır.
 export function makeTin(parent,face,mesh,mat,motion,moving,kit){
@@ -44,20 +44,23 @@ export function makeTin(parent,face,mesh,mat,motion,moving,kit){
  return {tin,key,hinge,map}
 }
 
+// Taze kesit. Dört koyu halka dört kaydın yılı: özde 1957, kabuğa yakın 2011.
 export function growth(c,w,h){
  c.fillStyle='#bf925b';c.fillRect(0,0,w,h)
- c.save();c.translate(w*.49,h*.48)
- for(let i=1;i<53;i++){
-  c.beginPath()
-  for(let j=0;j<=128;j++){
-   const a=j*Math.PI/64,r=(5*i+Math.sin(i*2))*(1+.03*Math.sin(a*5+i*.09)+.025*Math.cos(a*3))
-   c.lineTo(r*Math.cos(a),r*Math.sin(a))
+ const wave=a=>1+.03*Math.sin(a*5+1)+.025*Math.cos(a*3)
+ const ring=r=>{c.beginPath();for(let j=0;j<=128;j++){const a=j*Math.PI/64;c.lineTo(r*wave(a)*Math.cos(a),r*wave(a)*Math.sin(a))}}
+ c.translate(w*.5,h*.5);c.rotate(.58)
+ for(let i=1;i<53;i++){ring(5*i+Math.sin(i*2));c.strokeStyle=i%4?'#502c1990':'#edd09e99';c.lineWidth=i%4?1:3;c.stroke()}
+ samples.forEach(({year},i)=>{
+  const r=46+i*57
+  ring(r);c.strokeStyle='#2a1409';c.lineWidth=7;c.stroke();ring(r+5);c.strokeStyle='#e8c48b66';c.lineWidth=2;c.stroke()
+  // Yıl, halkanın üstüne kızgın demirle yazılmış. Kutunun kapamadığı kenarlarda da tekrar eder.
+  for(const a of [Math.PI/2,-Math.PI/2,0,Math.PI]){
+   if(!i&&a!==Math.PI/2)continue
+   c.save();c.rotate(a-Math.PI/2);c.translate(0,r);c.fillStyle='#c79a62';c.fillRect(-36,-14,72,28)
+   c.fillStyle='#260f06';c.textAlign='center';c.textBaseline='middle';c.font='bold 27px Georgia';c.fillText(year,0,1);c.restore()
   }
-  c.strokeStyle=i%4?'#502c1990':'#edd09e99';c.lineWidth=i%4?1:3;c.stroke()
- }
- c.restore()
- c.translate(w/2,h/2);c.rotate(.58)
- scar.forEach((mark,i)=>specimen(c,mark,100*i-50,185,74,'#351b0f','#dba969'))
+ })
 }
 
 // Dalgalı lifler ve kabuk çatlakları. Aynı kabuk üç ağacı da sarar.

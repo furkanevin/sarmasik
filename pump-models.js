@@ -9,6 +9,9 @@ export const VALVE={x:9.2,y:1.5,z:-19.77,stem:.27,wheel:.16}
 // Ağızlığın ucu ve yönü. Su buradan çıkar (water.js).
 export const MOUTH={at:[9.2,1-tilt*.31,-19.77+out[2]*.31],dir:out,r:.031}
 
+// Kapıdan girince görünen uzak köşede sızdıran boru. dir: suyun çıkış yönü.
+export const LEAK={at:[4.262,1.655,-13.115],dir:[.68,-.24,-.69],r:.012}
+
 export function pumpRoom(k,scene){
  const {start,flush,place,contact,shade,poster,vine,point,block:solid,fit}=k
  const {S,lathe,rod,bolt,nut,screw,rivet,ring,flange,run,tee,clamp,hanger,rosette,valve,wheel,plank,block,put,turned,union,stain}=fit
@@ -51,6 +54,7 @@ export function pumpRoom(k,scene){
   }
   rosette([9.73,2.683,-12.665],[0,0,-1],.064);hanger([9.73,2.683,-13.61],Z,.064,top)
   waterLine()
+  leakingPipe()
   place(5.8,-17.4,0,pump)
   // Basma borusu, sürgülü vana, tavandaki toplayıcıya bağlantı
   const px=6.06,pz=-17.22
@@ -82,7 +86,15 @@ export function pumpRoom(k,scene){
  const leaf=new T.Group();leaf.name='Servis kapısı kanadı';leaf.position.set(10.915,0,-16.56);scene.add(leaf)
  start(()=>place(0,0,-pi/2,()=>place(-.54,-.085,0,serviceLeaf)))
  flush('Servis kapısı',leaf)
- k.serviceLeaf=leaf
+ // Kol ayrı grup: mili kanada dik, tıklanınca iner (layout.serviceDoor.press).
+ const grip=new T.Group();grip.name='Servis kapısı kolu';leaf.add(grip)
+ {
+  const m=new T.Matrix4().makeRotationY(-pi/2),p=new T.Vector3(-.43-.54,1.09+.04,.085+.007-.085).applyMatrix4(m)
+  grip.position.copy(p);grip.rotation.y=-pi/2
+ }
+ start(()=>lever(0,-.04,0))
+ flush('Servis kolu',grip)
+ k.serviceLeaf=leaf;k.serviceGrip=grip
 
  function floorFlange(x,z,r,y=0){
   lathe(S.cast,[x,y,z],Y,[[r*2,0],[r*2,.012],[r*1.3,.014],[r*1.16,.03],[r*1.12,.055],[r*.98,.057]],28)
@@ -150,6 +162,69 @@ export function pumpRoom(k,scene){
   // Kireç ve pas: contaların altında, ağızlığın çevresinde, duvarda.
   streak(vx,.86,.46,.92,3);streak(vx,1.99,.26,.5,8);streak(8.52,.94,.17,.4,5);streak(4.39,2.14,.62,.5,11)
   solid(vx,-19.65,.42,.42)
+ }
+ // Uzak köşede sızdıran kolon: tavandaki kazan borusundan ayrılıp yere iner. Ek yeri çatlamış,
+ // üstüne kelepçe vurulmuş, kelepçe de atmış; bez sarılmış, o da çürümüş. Ağzı LEAK.
+ function leakingPipe(){
+  const x=4.23,z=-13.08,r=.046,y=LEAK.at[1]
+  tee([x,2.683,z],Z,neg(Y),.072,S.cast,r)
+  run(S.cast,[[x,2.6,z],[x,y+.085,z]],r)
+  run(S.cast,[[x+.004,y-.075,z-.003],[x+.004,.02,z-.003]],r)
+  floorFlange(x+.004,z-.003,r)
+  for(const v of [2.2,.62])clamp([x+(v<1?.004:0),v,z],Y,[-1,0,0],r,x-3.8)
+  flange([x,2.36,z],Y,r)
+  // Geçme manşon: iki yarısı birbirinden kaymış, arada kara bir çatlak
+  lathe(S.cast,[x,y+.012,z],Y,[[r*1.05,0],[r*1.42,.002],[r*1.46,.02],[r*1.46,.07],[r*1.36,.088],[r*1.02,.092]],30)
+  lathe(S.cast,[x+.004,y-.012,z-.003],[.05,-1,-.03],[[r*1.05,0],[r*1.4,.002],[r*1.46,.016],[r*1.46,.066],[r*1.3,.082],[r*1.02,.086]],30)
+  lathe(S.dark,[x+.002,y-.014,z-.002],Y,[[r*1.34,0],[r*1.3,.028]],30)
+  const d=new T.Vector3(LEAK.dir[0],0,LEAK.dir[2]).normalize()
+  // Çatlağın ağzı: dudakları dışa kıvrılmış ince yarık
+  for(const s of [-1,1]){const a=Math.atan2(d.x,d.z)+s*.2;block(S.cast,x+Math.sin(a)*r*1.44,y+s*.004,z+Math.cos(a)*r*1.44,.012,.05,.009,.002,{ry:a,rz:s*.3})}
+  block(S.dark,x+d.x*r*1.42,y,z+d.z*r*1.42,.014,.044,.006,.001,{ry:Math.atan2(d.x,d.z),rz:.12})
+  // Atmış kelepçe: bir cıvatası kopuk, bilezik yana düşmüş
+  const tilt=[.26,1,.16],c=[x+.006,y-.132,z+.004]
+  lathe(S.steel,c,tilt,[[r+.006,-.017],[r+.0105,-.017],[r+.0105,.017],[r+.006,.017]],26)
+  for(const s of [-1,1])block(S.steel,c[0]+.02+s*.012,c[1]+.012,c[2]-r-.022,.005,.034,.034,.001,{rz:-.25+s*.12})
+  rod(S.bolt,[c[0]-.012,c[1]+.012,c[2]-r-.026],[c[0]+.062,c[1]+.004,c[2]-r-.028],.0042,8);nut([c[0]+.04,c[1]+.007,c[2]-r-.028],X,.0075)
+  // Ek yerine dolanmış bez; ucu sarkıyor
+  const cloth=fit.skin(0x6a6048,{map:k.floors.C.map,rust:.1,under:0x2a2114,photo:.5,rough:.96,metal:0,env:0,size:.3,bump:2.2})
+  for(let i=0;i<3;i++){
+   const pts=Array.from({length:30},(_,j)=>{const a=j/29*2*pi*1.15+i*2,q=r*1.5+.004*Math.sin(j*1.9+i*3);return new T.Vector3(x+q*Math.cos(a),y+.066+i*.019+.014*Math.sin(a*1.4+i)+.004*Math.sin(j*2.7),z+q*Math.sin(a))})
+   const g=new T.TubeGeometry(new T.CatmullRomCurve3(pts),70,.0125,8),p=g.attributes.position
+   for(let e=0;e<p.count;e++){const o=pts[Math.min(29,Math.round(Math.floor(e/9)/70*29))];p.setY(e,o.y+(p.getY(e)-o.y)*1.35)}
+   g.computeVertexNormals();k.add(g,cloth)
+  }
+  {
+   const g=new T.PlaneGeometry(.075,.3,6,16),p=g.attributes.position
+   for(let e=0;e<p.count;e++){const u=p.getX(e),v=.15-p.getY(e);p.setXYZ(e,u*(1-.35*v)+.012*Math.sin(v*21),-v,.012*Math.sin(u*90+v*9)+.05*v*v+.008*Math.sin(v*33))}
+   g.computeVertexNormals();cloth.side=T.DoubleSide;k.add(g,cloth,x-.03,y+.09,z-r*1.52-.012,0,pi+.35)
+  }
+  // Kovaya yetişilememiş: devrik bir teneke, altında kireç halkası
+  lathe(S.steel,[4.72,.105,-13.33],[.94,.07,.33],[[0,0],[.1,0],[.104,.005],[.121,.235],[.126,.238],[.126,.246],[.117,.244],[.1,.012],[0,.01]],30)
+  // Duvarda kireç ve pas: arkadaki ve yandaki yüz
+  const smear=(w,h,p,ry,seed)=>stain((c,a,b)=>{
+   let n=seed*7919;const rnd=()=>(n=Math.imul(n,1664525)+1013904223>>>0)/4294967296
+   for(let i=0;i<95;i++){
+    const t=(rnd()+rnd()+rnd()+rnd())/4,u=a*(.5+(t-.5)*1.35),top=b*(.02+.6*rnd()*Math.abs(t-.5)*2),len=b*(.35+rnd()*.62),wide=1.5+rnd()*a*.05,lime=rnd()<.45,col=lime?'206,199,170':rnd()<.55?'112,52,18':'38,26,18'
+    const g=c.createLinearGradient(0,top,0,len);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.3,`rgba(${col},${lime?.035:.24})`);g.addColorStop(1,`rgba(${col},0)`)
+    c.fillStyle=g;c.beginPath();c.moveTo(u-wide,top);c.quadraticCurveTo(u-wide*.5,len*.6,u+(rnd()-.5)*7,len);c.quadraticCurveTo(u+wide*.6,len*.55,u+wide,top);c.fill()
+   }
+  },w,h,p,{ry,size:384})
+  smear(.95,1.72,[4.22,.87,-12.6625],pi,3);smear(.8,1.72,[3.8025,.87,-13.1],pi/2,8)
+  stain((c,a,b)=>{const g=c.createRadialGradient(a/2,b/2,a*.08,a/2,b/2,a*.5);g.addColorStop(0,'rgba(24,20,14,.62)');g.addColorStop(.72,'rgba(34,24,14,.5)');g.addColorStop(.82,'rgba(168,150,112,.3)');g.addColorStop(1,'rgba(120,80,40,0)');c.fillStyle=g;c.fillRect(0,0,a,b)},1.7,1.4,[4.72,.004,-13.4],{rx:-pi/2,size:384})
+  // Köşeyi kafesli bir duvar lambası aydınlatır; boru kapıdan görünsün.
+  place(3.8,-14.02,pi/2,()=>{
+   const c=[0,2.28,0]
+   lathe(S.cast,c,Z,[[.092,0],[.092,.02],[.084,.034],[.07,.038],[0,.038]],32)
+   ring([0,2.28,.036],Z,.08,3,p=>screw(p,Z,.005))
+   lathe(k.warm,[0,2.28,.036],Z,[[.05,0],[.052,.03],[.043,.062],[.024,.08],[0,.085]],26)
+   for(let i=0;i<3;i++){const a=i*pi/3,pts=[[.07,.03],[.07,.075],[.05,.115],[0,.13],[-.05,.115],[-.07,.075],[-.07,.03]].map(([u,v])=>new T.Vector3(u*Math.cos(a),2.28+u*Math.sin(a),v));k.add(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.0034,7),S.steel)}
+   k.add(new T.TorusGeometry(.071,.0035,7,36),S.steel,0,2.28,.072)
+   run(S.steel,[[0,2.37,.018],[0,3,.018]],.009,{seg:12})
+  })
+  point(0xffbf78,1.75,4.16,2.24,-14.0,2.9)
+  contact(x,z,.4,.4)
+  solid(4.12,-12.98,.42,.42)
  }
  function streak(x,y,w,h,seed){
   stain((c,a,b)=>{
@@ -417,16 +492,19 @@ export function pumpRoom(k,scene){
   }
   handle(-.43,1.09,f+.007)
  }
- function handle(x,y,z){
-  const s=new T.Shape();s.absarc(0,.1,.026,0,pi);s.absarc(0,-.1,.026,pi,2*pi);s.closePath()
-  fit.plate(S.steel,s,.007,[x,y,z+.0035],{bevel:.002})
-  for(const t of [-1,1])screw([x,y+t*.106,z+.007],Z,.006)
+ // Orijin kol yatağında değil levhanın ortasında: çağıran y−.04 verir.
+ function lever(x,y,z){
   lathe(S.brass,[x,y+.04,z+.007],Z,[[.019,0],[.019,.003],[.0145,.006],[.0125,.03],[.0125,.042],[0,.043]],20)
   // Kolun kalınlığı uca doğru azalır, ucu kapıya döner.
   const c=new T.CatmullRomCurve3([[0,.04,.037],[.012,.04,.047],[.05,.038,.05],[.1,.034,.049],[.126,.033,.043],[.132,.033,.026]].map(p=>new T.Vector3(...p))),g=new T.TubeGeometry(c,26,.0095,12),p=g.attributes.position,o=new T.Vector3()
   for(let i=0;i<=26;i++){c.getPointAt(i/26,o);for(let j=0;j<=12;j++){const n=i*13+j;p.setY(n,o.y+(p.getY(n)-o.y)*(1.2-.35*i/26))}}
   g.computeVertexNormals();k.add(g,S.bright,x,y,z)
   put(new T.SphereGeometry(.0092,12,8),S.bright,[x+.132,y+.033,z+.026])
+ }
+ function handle(x,y,z){
+  const s=new T.Shape();s.absarc(0,.1,.026,0,pi);s.absarc(0,-.1,.026,pi,2*pi);s.closePath()
+  fit.plate(S.steel,s,.007,[x,y,z+.0035],{bevel:.002})
+  for(const t of [-1,1])screw([x,y+t*.106,z+.007],Z,.006)
   // Anahtar deliği ve yana dönmüş kapağı
   lathe(S.dark,[x,y-.04,z+.0072],Z,[[.0065,0],[0,.0004]],14);block(S.dark,x,y-.053,z+.0071,.005,.02,.0008,0)
   rivet(S.brass,[x+.004,y-.018,z+.007],Z,.0045)

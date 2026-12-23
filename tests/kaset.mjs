@@ -17,12 +17,13 @@ try{
   const r=await route.fetch()
   await route.fulfill({response:r,body:(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    let now=0
-   window.game={act,extras,layout,scene,T,ROOMS,walk,notes,
+   window.captions=new Set();window.game={act,extras,layout,scene,T,ROOMS,walk,
     // Bir oyun karesi: hikâye ilerler, kamera (u,w) yerel konumundan ekrana bakar.
     step(id,u,w,dt=1/30,fov=44,look=[-3.2,1.04,.24],comfort=false,draw=true){
      const r=ROOMS[id],c=Math.cos(r.rot),cx=(r.x[0]+r.x[1])/2,cz=(r.z[0]+r.z[1])/2
      const X=cx+u*c,Z=cz+w*c
      extras.update(dt,X,Z,comfort)
+     const said=document.querySelector('#call').textContent;if(said)captions.add(said)
      if(!draw)return
      now+=1/30
      cam.position.set(X,1.46,Z);cam.lookAt(cx+look[0]*c,look[1],cz+look[2]*c);cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()
@@ -32,7 +33,7 @@ try{
     }}
    return`)})
  })
- await page.goto(server.resolvedUrls.local[0])
+ await page.goto(server.resolvedUrls.local[0]+'#isikli')
  await page.waitForFunction(()=>window.game,null,{timeout:160000})
  await page.addStyleTag({content:'#panel,#osd,#hint,#act,#logged{display:none!important}'})
  const run=(f,a)=>page.evaluate(f,a)
@@ -67,9 +68,9 @@ try{
   await roll(t-s.s,'B2',...move);await shot(String(++count).padStart(2,'0')+'-'+i+'-'+t)
  }
  await roll(2.5);await shot(String(++count).padStart(2,'0')+'-iz')
- const end=await run(()=>[game.extras.kaset.state.mode,game.step('B2',-1.45,.2)[1],game.extras.kaset.glow,document.querySelector('#notes').textContent,document.querySelector('#call').hidden])
- assert.equal(end[0],'bitti');assert.equal(end[1],'Kaseti başa sar');assert.ok(end[2]<.3);assert.ok(end[4])
- for(const text of ['Bank hâlâ yerinde','arkadan çekilmiş','yedi kişiydik'])assert.ok(end[3].includes(text),text)
+ const end=await run(()=>[game.extras.kaset.state.mode,game.step('B2',-1.45,.2)[1],game.extras.kaset.glow,[...captions].join('|'),game.extras.kaset.finished,document.querySelector('#call').hidden])
+ assert.equal(end[0],'bitti');assert.equal(end[1],'Kaseti başa sar');assert.ok(end[2]<.3);assert.equal(end[4],1);assert.ok(end[5])
+ for(const text of ['Birinci gece','altı kişi var','Ben yapmadım','Buradaydı','Arkaları dönük','Altısı da çıktı','Bunu ben çekmedim','Yedinci gece','Hepimiz buradayız'])assert.ok(end[3].includes(text),text)
  // İkiz odadaki televizyonda da aynı iz var. İleri sarma sonraki sahneye, durdurma ize döner.
  await roll(1.2,'B6');await shot(String(++count).padStart(2,'0')+'-ikiz')
  const flow=await run(()=>{

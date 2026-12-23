@@ -464,6 +464,840 @@
       "takes": [
         0
       ]
+    },
+    "fener": {
+      "prompt": "One single tiny mechanical click of a handheld flashlight push button, short 0.15 second crisp plastic snap, dry close mic, isolated.",
+      "node": "t8p5Rd2Fgo0Tt5nvHrmU",
+      "sessions": [
+        "SxgWfSl5eHwSm5U9wc2X"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi"
+    },
+    "kaset-1": {
+      "prompt": "[quiet, composed, speaking softly to myself, briskly] Birinci gece. Kamera televizyonun üstünde. Odada benden başka kimse yok.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "mc2TA0l1FE7Dz8fEpOu3",
+      "sessions": [
+        "WFKi8XeCnPxi85XxhwNr"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 5.5
+    },
+    "kaset-2": {
+      "prompt": "[low, uneasy, under my breath] Fotoğrafta altı kişi var. Saydım.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "nEfnUtq3jVmSfWvCOjtz",
+      "sessions": [
+        "tqBxIgGun8h0I1miIIlN"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 4
+    },
+    "kaset-3": {
+      "prompt": "[hushed, defensive, shaken] Sabah kızı kesilmiş buldum. Ben yapmadım.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "Ui4TaGOFhUG6RsuOCOWV",
+      "sessions": [
+        "XgOdgOmPcxEevdsfYX0u"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 4.5
+    },
+    "kaset-4": {
+      "prompt": "[breathless, hushed] Buradaydı.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "epTYSAsiyRSNgfu2TJG2",
+      "sessions": [
+        "wYp0xl6tTC6MvXCzuGyQ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2
+    },
+    "kaset-5": {
+      "prompt": "[whispering, terrified] Arkaları dönük bekliyorlar. Fotoğraf çektirir gibi.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "POUA7NjA7WH3HsVgTl9t",
+      "sessions": [
+        "2nbfLAZm4yA3n1OOn6To"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 5
+    },
+    "kaset-6": {
+      "prompt": "[quiet, numb, flat] Altısı da çıktı.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "6zRrakvTkQrHMKb2G2I1",
+      "sessions": [
+        "DNStm6UE6XGNxdWNLqki"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2.5
+    },
+    "kaset-7": {
+      "prompt": "[low, disoriented, exhausted] Bunu ben çekmedim.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "P4oXfRZESMuHhBiUH1KN",
+      "sessions": [
+        "bLtssWAZJp306WLfXd70"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2.8
+    },
+    "kaset-8": {
+      "prompt": "[exhausted, barely audible, detached] Yedinci gece.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "cz1Z8C3UQcxawRjt6mJv",
+      "sessions": [
+        "w9TVBk2KBxmlARfZqPd5"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2.5
+    },
+    "kaset-9": {
+      "prompt": "[hushed, vacant] Hepimiz buradayız.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "E80GzsXvAnvEN5ksf197",
+      "sessions": [
+        "VTc3lPKc5wEo73GRJ7Dw"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 3,
+      "layers": [
+        {
+          "key": "kaset-9-dede",
+          "offset": 0.067,
+          "gain": 0.77,
+          "prompt": "[low, grave, frail] Hepimiz buradayız.",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "bF2g74wsAFyRXc139uxG",
+          "sessions": [
+            "ahMEeBZcQ6BNgEMBF2sc"
+          ],
+          "takes": [
+            0
+          ],
+          "review": "pending",
+          "seconds": 3
+        },
+        {
+          "key": "kaset-9-kadin",
+          "offset": 0.113,
+          "gain": 0.75,
+          "prompt": "[soft, distant, deadpan] Hepimiz buradayız.",
+          "voice_id": "5Sv4oz4UmgctrUXTqWne",
+          "node": "Q00Qor0wZdVnqI4NSksW",
+          "sessions": [
+            "LIUBZe2vd1342hLswcLC"
+          ],
+          "takes": [
+            0
+          ],
+          "review": "pending",
+          "seconds": 3
+        },
+        {
+          "key": "kaset-9-kiz",
+          "offset": 0.162,
+          "gain": 0.68,
+          "prompt": "[small childlike voice, softly] Hepimiz buradayız.",
+          "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+          "node": "mvY02erjBLovvi4LjqEt",
+          "sessions": [
+            "y4agWF4PQbdEPMgFd7Hi"
+          ],
+          "takes": [
+            0
+          ],
+          "review": "pending",
+          "seconds": 3
+        }
+      ]
+    },
+    "olay-yedi": {
+      "prompt": "[whispering into the ear, little girl voice] Yedi.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "Qsnshlwy80oSu3kw84Xi",
+      "sessions": [
+        "weUKMpvTT0fN0VppPDrm"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1
+    },
+    "olay-arkani": {
+      "prompt": "[whispering, frail, urgent] Arkanı dönme.",
+      "voice_id": "5Sv4oz4UmgctrUXTqWne",
+      "node": "nvR5oJd1XilRWPdawa5y",
+      "sessions": [
+        "lypSNPdDTmspSptz9INu"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
+    },
+    "olay-say": {
+      "prompt": "[childlike high voice, slowly, calm, even pauses] Bir. İki. Üç. Dört. Beş. Altı.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "7speql1JETjmSInDs5dH",
+      "sessions": [
+        "DzvTFu3cuVpXcO9c1ozL"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 7
+    },
+    "olay-radyo": {
+      "prompt": "[formal, measured, vintage Turkish radio newsreader] Ağustos bin dokuz yüz elli yedi. Aile hâlâ aranıyor.",
+      "voice_id": "MuOq11XzQTthwLhmGZ2V",
+      "node": "y22rAQFZUuMmB7sYnQnd",
+      "sessions": [
+        "t1ZrVzjqeeXihIlS24iW"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 6
+    },
+    "salter": {
+      "prompt": "Heavy mains breaker lever pushed up once with a solid metallic clack. Close dry isolated foley.",
+      "loop": false,
+      "node": "c4OVkfkZeteNu3E9gAUJ",
+      "sessions": [
+        "cZHaTFZZXuqRLLfo0MZg"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.8
+    },
+    "role": {
+      "prompt": "Distant bank of lighting relays clunks once followed by faint ballast buzz. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "vCk23tT1SiuJO4hg7u96",
+      "sessions": [
+        "cttioqDlBhEFKWAZF477"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1,
+      "source": "voices/kurgu.py"
+    },
+    "otomat": {
+      "prompt": "Apartment door electric strike buzzes then bolt drops with a clack. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "Gc5dRUHYRUgnb0fJZYeq",
+      "sessions": [
+        "9VAXjD4wYbNOpeJ0u2Dw"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.4,
+      "source": "voices/kurgu.py"
+    },
+    "cokus": {
+      "prompt": "One power transformer shutting down 2 metres away. Steady low winding hum drops in pitch and fades to silence as power drains, zero clicks. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "tMCzyVEjNvJVLHScTu97",
+      "sessions": [
+        "9KxdjGIOYb3N3Up9RPOR"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.8
+    },
+    "uhultu": {
+      "prompt": "Very low tense air rumble inside empty house, steady unpitched room tone, seamless. Realistic isolated field recording, no score.",
+      "loop": true,
+      "node": "yJKGpjL2oIwgWkpdfPqd",
+      "sessions": [
+        "m6MOBw3L9AnYxO6CWFHg"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 20
+    },
+    "kalp": {
+      "prompt": "One muffled human heartbeat, just two close thuds lub dub then silence. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "RnDlPFrqbmhGW7DyyjS8",
+      "sessions": [
+        "2mlhUHk7AlYh3mj08XKi"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.9
+    },
+    "nefes-ense": {
+      "prompt": "One quiet shaky human exhale 3 cm from the ear. Only soft trembling air through parted lips, unvoiced, zero impacts. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "NcUQ6ybjXmcKv46c24tx",
+      "sessions": [
+        "HcFwWJ7cclP6IKraF0KI"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
+    },
+    "fisilti-aile": {
+      "prompt": "Several people whispering over one another, unintelligible dry murmurs. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "qIWk0DgJdKMNgCRjSij4",
+      "sessions": [
+        "3zOUrdKAsFdEFan88uj0"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 4
+    },
+    "cocuk-gulus": {
+      "prompt": "One short joyless little girl giggle muffled from the next room. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "EKNOF3tPxpQQIY3noKHm",
+      "sessions": [
+        "97iplBJPAd2HLIwAcUvN"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.8
+    },
+    "cocuk-mirilti": {
+      "prompt": "Little girl humming exactly five sustained notes A3 E4 Eb4 G3 E3, closed mouth, solo unaccompanied, no words. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "9OBzrxdo2jyCYj2TJb7P",
+      "sessions": [
+        "FS2TAxoCAh4R8i3HL3hA"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 5
+    },
+    "kosu-bos": {
+      "prompt": "Bare feet running fast past microphone on soaked carpet. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "rn8RF2bR9FOnvaM5HmuA",
+      "sessions": [
+        "1DZr7Xfbw0exiA8bVi7Z"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.8
+    },
+    "adim-ust": {
+      "prompt": "Exactly three slow heavy leather shoe steps on wooden floorboards 2 metres overhead, heard through the ceiling. Separate heel thumps with a scuff and wood flex on each. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "LevjIjQo2r3zd2tW4I2H",
+      "sessions": [
+        "DfyMjgVnzZWSg6glaavd"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 3.2
+    },
+    "adim-su": {
+      "prompt": "One barefoot step splashing in shallow water. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "x1TFQ3Xj7AM4UlMhJTv7",
+      "sessions": [
+        "t0ldohI1yMlsxHfZSKLy"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.5
+    },
+    "adim-su2": {
+      "prompt": "Single bare heel slapping into a shallow puddle with a small splash. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "bzSoCMir7qc7i9KnRUV3",
+      "sessions": [
+        "VmfvBpMZQ6PlEWNqU1mZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.5
+    },
+    "cam-tik": {
+      "prompt": "Exactly three light fingernail taps on a thin windowpane 20 cm away, spaced apart. Tiny bright glass resonance after each tick. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "C3IFtq7DKtAnzyxyIT2w",
+      "sessions": [
+        "wEzid0hBudQEqIDGQh2D"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.2
+    },
+    "cam-el": {
+      "prompt": "One wet open palm slap on window glass. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "IA4G52IIkwkvqD4NTgrw",
+      "sessions": [
+        "de33sgjbwvuubLeGwYF6"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.7
+    },
+    "cam-kayma": {
+      "prompt": "One wet bare palm sliding downward on a window pane 15 cm away. Short irregular rubbery squeaks of damp skin sticking and slipping, zero hits. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "SXgPH1zkMoGwrP9Vwwrb",
+      "sessions": [
+        "d2DUtrqW632QrPhW5qBg"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.8
+    },
+    "tablo-gerilme": {
+      "prompt": "Canvas straining taut and wooden picture frame creaking. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "5p8u411t4vlRjTIA1ZAd",
+      "sessions": [
+        "H7dTslP8EAvAB0w9hNcm"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2
+    },
+    "tablo-dusus": {
+      "prompt": "Heavy framed painting crashes onto wooden floor with a rattle. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "BYtpXNUWIGtw0mGbq79p",
+      "sessions": [
+        "JPt5xUeECh0x6CfKModi"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.4
+    },
+    "boyun": {
+      "prompt": "One human neck stretch 15 cm away, exactly four short dry joint pops in quick uneven succession, close bone clicks. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "mDwCB1CVq9yYCwRCGA3q",
+      "sessions": [
+        "4RqFmFxQNRdxrKNE4UFT"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.1
+    },
+    "dolap-icinden": {
+      "prompt": "Exactly three spaced heavy hollow knocks from inside sheet metal locker. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "JsMnhTDHVULHKus5o7Gm",
+      "sessions": [
+        "HhR18kygXNadkq1rQglG"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.8
+    },
+    "dolap-kapi": {
+      "prompt": "Thin steel locker door creaks slowly then shuts. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "Q7bYkmLSUNWg0CBfJ4XJ",
+      "sessions": [
+        "78Dp3AJyH8Vr39xxL7uI"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2.2
+    },
+    "tepsi": {
+      "prompt": "Enamel tray and metal instruments fall together clattering onto tile. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "wnZrd5zoGdj6KdJUzd3i",
+      "sessions": [
+        "ER4g1iYt3lISzz1Tla7U"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
+    },
+    "karyola": {
+      "prompt": "Iron bed springs groan as someone sits down. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "1aV8ORFpvrQsaVp1xH6g",
+      "sessions": [
+        "3xJzU4YLJki7TBUscAP2"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.4,
+      "source": "voices/kurgu.py"
+    },
+    "kapi-ahsap": {
+      "prompt": "Heavy wooden door swings open with gritty hinge creak. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "UgfhKrjZWZilWAtv3wpG",
+      "sessions": [
+        "bjwkPjqMlNx6Rw5hf32e"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6,
+      "source": "voices/kurgu.py"
+    },
+    "kapi-ahsap-kapan": {
+      "prompt": "Heavy wooden door closes firmly once with latch. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "DodMV2ljKJxog2wUNmeB",
+      "sessions": [
+        "ZOvMNAnp0vmJpwLNR9fk"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.7
+    },
+    "kapi-metal": {
+      "prompt": "One slow opening of a rusty steel door, 40 cm from the hinge. Corroded pin grinding against its sleeve, low gritty metal friction, zero impacts. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "0ZvDC5nCm0MxdmoS9eVy",
+      "sessions": [
+        "IkzwtgClQ1H8z3Q2AwkX"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
+    },
+    "kapi-metal-kapan": {
+      "prompt": "Heavy steel door closes with a hollow clang. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "OXq1HqEcKODyMdUgqcOa",
+      "sessions": [
+        "07C5Nu1jISgeBBDRqgJ1"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.9
+    },
+    "carpma": {
+      "prompt": "Door slams violently once, brief echo through house. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "f6IKmrm4uKvLoYuyIdKK",
+      "sessions": [
+        "Gs0lqgtvsE8H5NSGzaV0"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
+    },
+    "servis-kol": {
+      "prompt": "Locked metal door handle forced twice, two distinct rattles. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "lSao6EiGkEwXPQafNmWs",
+      "sessions": [
+        "b3DXA8aYqLr64guPMlb2"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1
+    },
+    "servis-vurus": {
+      "prompt": "One shoulder slams into the outside of a thick steel service door. Mic 1 metre inside. Single muffled impact followed by sheet steel panel vibration. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "fPOLusn7qX7JGEd6pAlN",
+      "sessions": [
+        "3rT9QgeEVwybSGWj2Fs6"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.3
+    },
+    "su-sizinti": {
+      "prompt": "Continuous thin trickle of water leaking from cracked pipe onto concrete, steady seamless. Realistic isolated field recording, no score.",
+      "loop": true,
+      "node": "D1N2iCvbbYW7FgnacCj4",
+      "sessions": [
+        "29nRWEz0aV2FeJpFnYwn"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 8
+    },
+    "su-bosalma": {
+      "prompt": "One continuous thick stream of water falling from a wide open drainpipe into a puddle on concrete 1 metre away. Heavy splashing, bubbling and liquid glugs, zero discrete hits, seamless loop. no voice, no scream, no monster, no music, foley recording",
+      "loop": true,
+      "node": "Rk4HoJVmd7ZTriQ01lQW",
+      "sessions": [
+        "tTNWLhI4saOWrYD8KkxU"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 8
+    },
+    "boru-inleme": {
+      "prompt": "Old plumbing pipes groaning under water pressure. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "EYYVL6paUP1NwDRL8A46",
+      "sessions": [
+        "rCeaybHWxr5XpmN1JG6F"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 3
+    },
+    "sarmasik-cekil": {
+      "prompt": "Thick ivy vines ripping off wooden boards and recoiling, fibrous strands snapping. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "aPxz4846qaKQA8k1Ink7",
+      "sessions": [
+        "eHthB1w0k6CFgMDXFdjs"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 5
+    },
+    "kok-cigligi": {
+      "prompt": "Giant root being severed, organic pained groan between animal moan and splitting tree. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "KAVqS6veDQkPdUJpu8nM",
+      "sessions": [
+        "otMKj3skQXujirZhdOVg"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 3
+    },
+    "sarmasik-kipir": {
+      "prompt": "Subtle twitching ivy leaves and stems rustling in place. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "5FEplvvwFxYBnEJSGHJs",
+      "sessions": [
+        "skS8cIRdrrs1ogNJek3Z"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.5,
+      "source": "voices/kurgu.py"
+    },
+    "monitor": {
+      "prompt": "CCTV monitor signal glitches with short bursts of analog static. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "k53y6T5bq5WqNLC7TzPl",
+      "sessions": [
+        "yKgqSYnEXvu9BRoP4sL7"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.2
+    },
+    "radyo-ara": {
+      "prompt": "Analog radio tuning between stations, drifting static interference, no speech. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "vVjwjumPPQcQc4ZGV85H",
+      "sessions": [
+        "f2TTEHp96hRdcVdyNDuq"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 3
+    },
+    "top": {
+      "prompt": "One hollow rubber ball bouncing down wooden stairs 2 metres away. Seven springy hollow bounces with progressively shorter gaps and softer impacts. no voice, no scream, no monster, no music, foley recording",
+      "loop": false,
+      "node": "M2AynzaIqvf2bv2CCefG",
+      "sessions": [
+        "vjTKEJoExmIh09EPwVmM"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlenemedi",
+      "seconds": 3.5
+    },
+    "saat-tik": {
+      "prompt": "Heavy wall clock tick then tock, two distinct mechanical clicks only. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "yTVasIOIJg3P7ndTMkWs",
+      "sessions": [
+        "FpowDVssEtj5NrXwi7I6"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1
+    },
+    "vurus-1": {
+      "prompt": "Abrupt startling short dry spring screech and metallic scrape. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "N6L0zULOSiQEYmKJww3R",
+      "sessions": [
+        "Z9OGniTD0ntaegdi24YZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.2
+    },
+    "vurus-2": {
+      "prompt": "Reversed human breath swelling sharply then cutting off abruptly. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "3yZ4b4eapgACoPvzFNhh",
+      "sessions": [
+        "SbnyarSi95h03ae1th0t"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6,
+      "source": "voices/kurgu.py"
+    },
+    "sessizlik": {
+      "prompt": "Room air sucked inward, sudden pressure loss, muted vacuum rush. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "SlESWAx5RYbZHPvrk4O3",
+      "sessions": [
+        "fR0GUilJIVYx0MNG3crn"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 2.2
+    },
+    "pano-kapak": {
+      "prompt": "Sheet metal electrical panel cover squeaks open. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "GNCe1Rv4veYiYmlL3Ldb",
+      "sessions": [
+        "xttsEnpcUap4eyJY6CcK"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 0.9
+    },
+    "cekmece-kendi": {
+      "prompt": "Old wooden drawer slowly slides open with friction. Realistic isolated field recording, no score.",
+      "loop": false,
+      "node": "NfozPvMFME7KuRx54fog",
+      "sessions": [
+        "zYvTDX0Sc1N74zrIcW2D"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "seconds": 1.6
     }
   }
 }

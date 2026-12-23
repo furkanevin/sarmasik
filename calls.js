@@ -18,7 +18,7 @@ const lines={
   ['Ben','Bu… benim sesim.']
  ]
 }
-export function telephone({note,sfx}){
+export function telephone({sfx}){
  const caption=document.querySelector('#call')
  let conversation=null,index=0,left=0,clip=null
  function stop(){
@@ -30,7 +30,6 @@ export function telephone({note,sfx}){
   if(!line){sfx('line');stop();return}
   const [speaker,text]=line
   caption.hidden=false;caption.textContent=speaker+'  ·  '+text
-  note('Telefon · '+speaker+' — '+text)
   left=Math.max(2.6,text.length*.061+1)
   const key=conversation==='donus'&&index===2?'ev-1':conversation+'-'+index
   const url=voices['./voices/'+key+'.mp3']

@@ -145,6 +145,17 @@ const ROW=[-1.62,-1.08,-.54,.54,1.02,1.5]
 const SLOTS=[[2.7,2.9,2.7],[3.1,-3.0,2.9],[5.6,1.3,3.7],[4.9,-4.3,3.4],[6.6,4.4,4.1]]
 const LEAD=[3,1,5,0,2,4]
 const START=[[0,0],[2.35,.1],[-2.5,0],[4.9,-.2],[-5.3,.1],[-3.9,-2.6]]
+// Baskı sayfaları iki sahnede ortak: aynı resim iki kez yüklenmesin.
+const sheets=new Map()
+export function sheetOf(i){
+ if(!sheets.has(i)){
+  const file='ruh-'+['dede','abla','amca','anne','oglan','kiz'][i]+'.jpg'
+  const t=new T.TextureLoader().load(window.embedded?.[file]||'/'+file)
+  t.anisotropy=8;sheets.set(i,t)
+ }
+ return sheets.get(i)
+}
+export const SPAN=[1.8,1.72,1.9,1.68,1.58,1.42]
 const table=list=>{
  const a=new Float32Array(BONES.length*3)
  for(const [n,x,y,z] of list)a.set([x,y,z],BONES.indexOf(n)*3)
@@ -154,11 +165,8 @@ const table=list=>{
 export function ghostFamily({air,line,clear,aim,sfx,origin}){
  const group=new T.Group(),chaser=new T.Object3D(),hush={value:0},clock={value:0}
  group.visible=false
- const loader=new T.TextureLoader()
  const ghosts=FAMILY.map((o,i)=>{
-  const id=['dede','abla','amca','anne','oglan','kiz'][i],file='ruh-'+id+'.jpg'
-  const sheet=loader.load(window.embedded?.[file]||'/'+file)
-  sheet.anisotropy=8
+  const sheet=sheetOf(i)
   const {geometry,joints}=body(o),thin=body(o,.42).geometry
   const bones=BONES.map((n,k)=>{
    const b=new T.Bone(),p=joints[k],q=PARENT[k]<0?[0,0,0]:joints[PARENT[k]]
@@ -166,7 +174,7 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
   })
   bones.forEach((b,k)=>{if(k)bones[PARENT[k]].add(b)})
   const node=new T.Group();node.add(bones[0]);node.updateMatrixWorld()
-  const skeleton=new T.Skeleton(bones),span=[1.8,1.72,1.9,1.68,1.58,1.42][i],k=o.head/.225
+  const skeleton=new T.Skeleton(bones),span=SPAN[i],k=o.head/.225
   const uniforms={...air.uniforms,clock,shade:hush,sheet:{value:sheet},flow:{value:new T.Vector3(0,0,.01)},seed:{value:i*1.7+.4},calm:{value:1},
    span:{value:new T.Vector2(span,o.chin+o.head)},chin:{value:o.chin},eye:{value:new T.Vector3(.031*k*(o.full||1),o.chin+.1155*k,0)},reveal:{value:0}}
   const look=(more)=>new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:fragment,transparent:true,...more})
