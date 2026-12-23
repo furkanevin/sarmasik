@@ -38,6 +38,8 @@ export function houseDoors({scene,layout,act,moving,blockers,where,say}){
     m.toggle();speed=rate;press=1;quiet=false
     if(sfx)sound.at('kapi-'+KIND[id],mid,{volume:.5});return true
    },
+   // Kapalı kanadı zorlamak: v kanadın dayanması (-1..1), e kolun inişi (0-1).
+   force(v,e){if(m.t===0){model.strain(v);model.press(e)}},
    // Olaylar için: kendi kendine çarpar ya da aralanır.
    slam(){if(!m.open||inside(.42,shut))return false;m.toggle();speed=3.4;quiet=true;sound.at('carpma',mid,{volume:.85,delay:.27});return true},
    set(open){if(m.open!==open){m.open=open}m.t=open?1:0;model.open(m.t);blockers.set(id,open?model.blocker:shut)}

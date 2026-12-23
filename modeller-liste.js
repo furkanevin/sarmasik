@@ -88,6 +88,7 @@ export const GROUPS=[
   {id:'makas',name:'Budama makası',node:g=>[g.shears],yaw:-pi/2,pitch:1.2,hang:true},
   {id:'besleme',name:'Besleme vanası',at:[10.86,-11.5,-pi/2],box:[-.3,.3,0,2.36,-.2,.55],node:g=>[g.puzzle.wheel],yaw:.5},
   {id:'raf',name:'Malzeme rafı',at:[3.8,-10.74,pi/2],box:[-1.08,1.08,0,1.5,.0,.72],yaw:.45,not:[[-1,1,1.2,1.6,0,.13]]},
+  {id:'soyunma-dolaplari',name:'Beş soyunma dolabı',at:[3.812,-6.46,pi/2],box:[-1.06,1.06,0,2.07,-.01,.53],node:g=>g.layout.lockers.doors.map(d=>d.leaf),yaw:.45},
   {id:'kayit-arabasi',name:'Makaralı kayıt arabası',at:[-1.24+0,-8.37,-.18],box:[-.56,.56,0,1.2,-.38,.38],yaw:.45,pitch:.35},
   {id:'atolye-lamba',name:'Emaye tavan lambası',at:[7.29,-8.96,0],box:[-.4,.4,2.36,3.02,-.4,.4],yaw:.2,pitch:-.12,hang:true},
  ]],
@@ -112,6 +113,7 @@ export const GROUPS=[
   {id:'kok-kap',name:'Kök · sulama kabı',node:g=>[g.near(-2.5,0,-14.2)],vines:true,yaw:2.17,top:2.5},
   {id:'kok-kutu',name:'Kütük ve aşı kutusu',node:g=>g.stump,vines:true,yaw:-.4,pitch:.55},
   {id:'anahtar',name:'Pirinç anahtar',node:g=>[g.key],yaw:0,pitch:1.1,hang:true},
+  {id:'bakim-cekmecesi',name:'Bakım çekmecesi',at:[3.6,-14.86,-pi/2],box:[-.3,.3,.5,2.25,0,.3],node:g=>[g.layout.arms.slide],yaw:.5,pitch:.3,hang:true},
   {id:'sera-lamba',name:'Sarkıt lamba',at:[.12,-16.26,0],box:[-.34,.34,2.1,3.3,-.34,.34],pitch:-.12,hang:true},
   {id:'sera-kapi',name:'Sera kapısı',node:g=>[g.layout.doors['F-E'].leaf],vines:true,yaw:pi/2+.4,hang:true},
   {id:'perde',name:'Sarmaşık perdesi',node:g=>[g.layout.curtain],vines:true,yaw:.35,hang:true},
@@ -128,6 +130,8 @@ export const GROUPS=[
  ['Yankı salonu ve elde taşınanlar',[
   {id:'yanki-kapi',name:'Çıkış kapısı',echo:'door'},
   {id:'el-feneri',name:'El ve fener',node:g=>[g.torch],yaw:-.6,pitch:.5,hang:true},
+  {id:'sise',name:'Gazoz şişesi',node:g=>[g.layout.arms.bottles[2].group],yaw:.4,hang:true},
+  {id:'bayiltici',name:'Bayıltıcı ok cihazı',node:g=>[g.layout.arms.gun.model],yaw:-pi/2+.5,pitch:.6,hang:true},
   {id:'top',name:'Lastik top',node:g=>[g.ball],yaw:.4},
  ]],
 ]

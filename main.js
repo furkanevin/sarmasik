@@ -25,6 +25,7 @@ import {lastPhoto} from './ending.js'
 import {gardener} from './gardener.js'
 import {carpet} from './gardener-nav.js'
 import {hiding} from './hiding.js'
+import {armoury} from './defense.js'
 import {wounds} from './wound.js'
 import {captivity} from './captive.js'
 
@@ -44,7 +45,7 @@ function resize(){
 }
 resize();window.onresize=resize
 const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),hint=document.querySelector('#hint'),osd=document.querySelector('#osd')
-let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=5,elapsed=0,exhausted=false
+let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false
 const keys=new Set()
 let inspecting=false
 window.addEventListener('mousedown',event=>{if(active&&!puzzle.lock.active&&event.button===2)inspecting=true})
@@ -124,10 +125,10 @@ function loop(){
  if(!welcomed&&time>.7)welcome()
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
- if(energy>=1)exhausted=false
+ if(energy>=1.5)exhausted=false
  const run=keys.has('ShiftLeft')&&!exhausted&&(a||b)
  if(run)energy=Math.max(0,energy-dt)
- else energy=Math.min(5,energy+dt*((a||b) ? .45 : 1))
+ else energy=Math.min(7,energy+dt*((a||b) ? .6 : 1.2))
  const speed=(run?3.95:1.86)/Math.max(1,Math.hypot(a,b)),s=Math.sin(yaw),c=Math.cos(yaw),damp=T.MathUtils.damp
  vx=damp(vx,(a*c+b*s)*speed,15,dt);vz=damp(vz,(b*c-a*s)*speed,15,dt)
  if(echo.cine){vx=-s*echo.cine.walk;vz=-c*echo.cine.walk}
@@ -165,6 +166,7 @@ function loop(){
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
  torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A'});sound.listen(cam)
+ arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed(),caught:wound.down||captive.bound,gap:torch.gap})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
@@ -175,7 +177,7 @@ function loop(){
  prompt.classList.toggle('held',held.holding)
  if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
  if(!echo.active){
-  torch.hide(()=>cctv.draw(renderer,dt,P.room==='B1',P,time))
+  torch.hide(()=>arms.hide(()=>cctv.draw(renderer,dt,P.room==='B1',P,time)))
   torch.shadows(renderer,shadowsDirty);shadowsDirty=false
  }
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
@@ -358,7 +360,7 @@ const wound=wounds({torch})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
 // Evin sahibi ve ondan kaçmanın yolları.
-const hide=hiding({scene,act,torch})
+const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
 // Yaralıyken yakalanmak: ekran kararmıştır, düğme oyunu baştan başlatır.
 function lost(){
  ended=dead=true;keys.clear()
@@ -366,9 +368,13 @@ function lost(){
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
 const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,
- pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=5;inspecting=false}}))
+ pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
+// Elde taşınan şişe ya da ok. Sol tık, eller ve bakış boştayken fırlatır.
+const arms=armoury(Object.assign(stage,{act,moving,notes}))
+function armed(){return !ended&&!held.holding&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down&&!inspecting}
+window.addEventListener('mousedown',event=>{if(event.button===0&&active&&armed())arms.use(cam)})
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 // Oda önizlemelerinde saat işlemez: gezerken kimse gelmez.
@@ -379,7 +385,7 @@ function welcome(){
  torch.toggle(true);click()
  say('Elektrik kesik.  F · Fener',4200)
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound,captive,arms}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

@@ -2,6 +2,8 @@ import {BAY} from './infirmary-window.js'
 import {greenhouse} from './greenhouse.js'
 import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
+import {lockerRow} from './lockers.js'
+import {arsenal} from './defense-models.js'
 import {salon1950} from './salon1950.js'
 import {wallClock} from './clocks.js'
 import * as T from 'three'
@@ -241,6 +243,8 @@ export function house(scene,surfaces){
  // Biri 1957'de dikilen fidan: gövdesinden bankın demir kolu çıkar, dibinde saksının pirinç halkası.
  greenhouse(service,ROOTS)
  for(const [x,z] of ROOTS)obstacles.push([x-.6,x+.6,z-.6,z+.6])
+ // Atölyedeki soyunma dolapları, elle alınan şişeler ve seradaki bakım çekmecesi
+ const lockers=lockerRow(service,scene),arms=arsenal(service,scene)
  // Eşikler: iki odanın döşemesi arasındaki duvar boşluğunu kapatır.
  const floorOf=k=>ROOMS[k].era?periodFloors[ROOMS[k].era]:floors[k]
  for(const d of DOORS){
@@ -284,7 +288,7 @@ export function house(scene,surfaces){
  return {halls:halls(scene,surfaces),apparitions:apparitions(scene,surfaces),breaker:breaker(scene,service,surfaces),exitVines:exitVines(scene,service,surfaces),doors:roomDoors(scene,service,surfaces),
   // press: kol 0–1 iner. push: kanat sürgüye −1..1 dayanır, birkaç milimetre.
   serviceDoor:{leaf:service.serviceLeaf,handle:service.serviceGrip,press(e){service.serviceGrip.rotation.z=-.6*e},push(e){service.serviceLeaf.rotation.y=.0052*e}},
-  service,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
+  service,lockers,arms,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

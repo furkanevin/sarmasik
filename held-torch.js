@@ -40,7 +40,7 @@ const LEATHER=`
  diffuseColor.rgb=mix(diffuseColor.rgb,nylon,strap);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.020,.021,.020)*(.75+.5*grain*4.),smoothstep(.0214,.0224,s));`
 
-function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
+export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
  const m=new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,...env&&{envMap:env,envMapIntensity:.45}})
  if(kind==='kumas'){m.map=map;m.bumpMap=map;m.bumpScale=.35;m.side=T.DoubleSide}
  m.defines={...m.defines,HELD:1}

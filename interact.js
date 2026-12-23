@@ -2,7 +2,8 @@ import * as T from 'three'
 
 // Etkileşim çekirdeği: kameranın baktığı nesneyi bulur, ekranda "E · Aç" gibi bir ipucu
 // gösterir ve E'ye basılınca o nesnenin eylemini çalıştırır. Her nesne kendini bir
-// tanımla kaydeder: {targets, label(), use(), enabled?(), range?, hold?()}.
+// tanımla kaydeder: {targets, label(), use(), enabled?(), range?, hold?(), low?}.
+// low: geri planda kalır; aynı bakışta başka bir hedef varsa seçilmez.
 // hold() saniye döndürürse eylem E basılı tutulunca, çubuk dolunca olur (kesmek gibi).
 // Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
 export function interactions(cam,prompt,walls=[]){
@@ -22,6 +23,8 @@ export function interactions(cam,prompt,walls=[]){
  return {
   add(spec){items.push(spec);return spec},
   occlude(leaf){leaves.push(leaf)},
+  // Işın bu uzaklığa varmadan sabit bir yüzeye çarpıyor mu (fırlatılan eşya)
+  blocked:blockedByWall,
   // Basılı tutulan eylem ve dolan pay: kol, çarkla birlikte hareket edebilsin.
   progress:spec=>holding===spec?Math.min(1,progress/need):0,
   get holding(){return !!holding},
@@ -29,15 +32,19 @@ export function interactions(cam,prompt,walls=[]){
   update(blocked,dt=0,inspecting=false){
    current=null
    if(!blocked){
-    ray.setFromCamera(center,cam);ray.far=2.4
-    let best=Infinity
+    ray.setFromCamera(center,cam);ray.far=2.95
+    let best=Infinity,spare=null,wide=Infinity
     for(const it of items){
      if(it.enabled&&!it.enabled())continue
      const hit=ray.intersectObjects(it.targets,true)[0]
-     if(hit&&hit.distance<(it.range??2)&&hit.distance<best){best=hit.distance;current=it}
+     if(!hit||hit.distance>=(it.range??2))continue
+     if(it.low){if(hit.distance<wide){wide=hit.distance;spare=it}}
+     else if(hit.distance<best){best=hit.distance;current=it}
     }
     // Duvar ya da cam önündeyse hedef sayılmaz: E duvarın arkasındakine uzanmasın.
-    if(current&&(blockedByWall(ray.ray,best-.02)||blockedByLeaf(current,best)))current=null
+    const hidden=(it,d)=>blockedByWall(ray.ray,d-.02)||blockedByLeaf(it,d)
+    if(current&&hidden(current,best))current=null
+    if(!current&&spare&&!hidden(spare,wide))current=spare
    }
    if(holding&&holding!==current)stop()
    if(holding){
