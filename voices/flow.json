@@ -5278,6 +5278,337 @@
         "peak": 0.50126,
         "onset_ms": 12.9932
       }
+    },
+    "olay-son-1": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        0.092,
+        6.88
+      ],
+      "seconds": 6.788,
+      "metrics": {
+        "rms": 0.1301,
+        "peak": 0.78583,
+        "onset_ms": 11.26984
+      },
+      "gap_after": 0.6,
+      "review": "dinlendi",
+      "heard": "O yaz sen bendeydin. Geceleri korkunca elimi tutardın.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-2": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        7.201,
+        16.12
+      ],
+      "edit": "12.72–13.34 sn arasındaki nefes 14.46 sn konumuna taşındı. 14.60 sn noktasında ara 0.22 sn uzatıldı.",
+      "seconds": 9.139,
+      "metrics": {
+        "rms": 0.12567,
+        "peak": 0.7875,
+        "onset_ms": 10.49887
+      },
+      "gap_after": 1.15,
+      "review": "dinlendi",
+      "heard": "Sonra ablandan mektup geldi. Bu yaz eve gel, diyordu. Sana okumadım. Ağlarsın diye.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-3": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        17.299,
+        25.565
+      ],
+      "seconds": 8.26599,
+      "metrics": {
+        "rms": 0.12905,
+        "peak": 0.78614,
+        "onset_ms": 12.94785
+      },
+      "gap_after": 0.95,
+      "review": "dinlendi",
+      "heard": "On bir ağustosta o eve tek başıma gittim. Ateşi var, dedim. Yine de sana çay koydular.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-4": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        26.49,
+        30.5
+      ],
+      "seconds": 4.01,
+      "metrics": {
+        "rms": 0.1463,
+        "peak": 0.78689,
+        "onset_ms": 5.53288
+      },
+      "gap_after": 1.05,
+      "review": "dinlendi",
+      "heard": "Hepsini serada yan yana dizdim. Gülümseyin, dedim.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-5": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        31.467,
+        33.61
+      ],
+      "seconds": 2.14311,
+      "metrics": {
+        "rms": 0.13864,
+        "peak": 0.78587,
+        "onset_ms": 11.95011
+      },
+      "gap_after": 1.2,
+      "review": "dinlendi",
+      "heard": "Bahçıvan arkamda bekliyordu.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-6": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        34.72,
+        42.405
+      ],
+      "seconds": 7.68499,
+      "metrics": {
+        "rms": 0.12339,
+        "peak": 0.7861,
+        "onset_ms": 13.60544
+      },
+      "gap_after": 1.02,
+      "review": "dinlendi",
+      "heard": "Gece döndüğümde uyuyordun. Saçını okşadım. Artık seni kimse benden alamazdı.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-7": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        43.254,
+        46.47
+      ],
+      "seconds": 3.21601,
+      "metrics": {
+        "rms": 0.13108,
+        "peak": 0.78537,
+        "onset_ms": 14.60317
+      },
+      "gap_after": 1.12,
+      "review": "dinlendi",
+      "heard": "Büyüdün. Bir gün bana anne dedin.",
+      "confidence": "Orta"
+    },
+    "olay-son-8": {
+      "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "2rU7uTA6ffEYAv28xN2r",
+      "sessions": [
+        "Ad7zx1VYQBDk2zSXZgOt",
+        "4NRhF9NaDngoPCWjOvpZ"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-c",
+      "takes": [
+        1
+      ],
+      "generation_id": "Wb53pFjzIFK40046b9uB",
+      "source": "elle",
+      "cut": [
+        47.506,
+        52.855
+      ],
+      "seconds": 5.349,
+      "metrics": {
+        "rms": 0.13966,
+        "peak": 0.78751,
+        "onset_ms": 13.94558
+      },
+      "gap_after": 1.18,
+      "review": "dinlendi",
+      "heard": "Bir kere o eve gittin. Yanlış ismi söyledin, yine bana döndün.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-9": {
+      "prompt": "[a loving Turkish mother speaking gently to her grown child, very slowly, clear, natural and warm] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice quivers slightly with emotion] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[regretful, clear resonant speaking voice] Keşke sormasaydın, filizim.\n[long pause]\n[innocent, tender, very slowly and clearly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[with a soft smile, very slowly] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "JnmKxEzaNidpLJEXBdo7",
+      "sessions": [
+        "gaiNRcc10nN0KM6B3LuR",
+        "VM8YAnzuLbiWqV8uXKXm"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-e",
+      "takes": [
+        0
+      ],
+      "generation_id": "StAx1PDlwuqmm39vyLXo",
+      "source": "elle",
+      "cut": [
+        18.199,
+        20.59
+      ],
+      "seconds": 2.391,
+      "metrics": {
+        "rms": 0.12161,
+        "peak": 0.78458,
+        "onset_ms": 14.82993
+      },
+      "gap_after": 0.84,
+      "review": "dinlendi",
+      "heard": "Keşke sormasaydın, filizim.",
+      "confidence": "Yüksek"
+    },
+    "olay-son-10": {
+      "prompt": "[a loving Turkish mother speaking gently to her grown child, very slowly, clear, natural and warm] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice quivers slightly with emotion] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[regretful, clear resonant speaking voice] Keşke sormasaydın, filizim.\n[long pause]\n[innocent, tender, very slowly and clearly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[with a soft smile, very slowly] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "JnmKxEzaNidpLJEXBdo7",
+      "sessions": [
+        "gaiNRcc10nN0KM6B3LuR",
+        "VM8YAnzuLbiWqV8uXKXm"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-e",
+      "takes": [
+        0
+      ],
+      "generation_id": "StAx1PDlwuqmm39vyLXo",
+      "source": "elle",
+      "cut": [
+        21.385,
+        26.65
+      ],
+      "seconds": 5.26499,
+      "metrics": {
+        "rms": 0.13205,
+        "peak": 0.7863,
+        "onset_ms": 12.3356
+      },
+      "gap_after": 1.16,
+      "review": "dinlendi",
+      "heard": "Ben senden hiçbir şey saklamadım. Fotoğrafın arkasına bile yazdım.",
+      "confidence": "Orta"
+    },
+    "olay-son-11": {
+      "prompt": "[maternal and tender, full voice, slow, warm, very clear Turkish diction] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[moved, slight tremble] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[smiling, at ease] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[wistful, speaking aloud, slowly, clear and heartfelt] Keşke sormasaydın, filizim.\n[long pause]\n[gently, reassuringly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[smiling, taking her time] Hepimiz buradayız.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "sbD66NhPbQHe9kTv75ya",
+      "sessions": [
+        "WRb44SNJEi0FVsbooOz3",
+        "0SIgLghyBDXJjOH5vYhy"
+      ],
+      "model": "eleven_v4",
+      "raw": "anlatici-f",
+      "takes": [
+        1
+      ],
+      "generation_id": "GlM4zX0RLhVb83IKNvs5",
+      "source": "elle",
+      "cut": [
+        27.086,
+        28.64
+      ],
+      "tail_silence": 0.8,
+      "seconds": 2.35399,
+      "metrics": {
+        "rms": 0.13166,
+        "peak": 0.78635,
+        "onset_ms": 4.71655
+      },
+      "review": "dinlendi",
+      "heard": "Hepimiz buradayız.",
+      "confidence": "Yüksek"
     }
   },
   "theme": {

@@ -187,6 +187,8 @@ export function duck(seconds=2,depth=.08){
 // Kayıtlı söz. Duraklatılabilir; konumu ve sesi oynarken değişir. Kayıt yoksa null.
 const live=new Set()
 const speechLevels={
+ 'olay-son-1':.95,'olay-son-2':.96,'olay-son-3':1,'olay-son-4':.9,'olay-son-5':.98,'olay-son-6':1,
+ 'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
  'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-sekiz':1.45,
  'olay-amca':.93,'olay-teyze':1,'tel-bakar-1':.85,'tel-bakar-2':.85,'tel-bakar-3':.85,
  'bahce-son-1':.96,'bahce-sardim-1':1,'bahce-vuruldu-1':1,'bahce-vuruldu-2':1.22,
