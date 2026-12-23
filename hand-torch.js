@@ -101,7 +101,7 @@ function seam(x,y,z){
  return value
 }
 // Yüzey ağı: işaret değiştiren her hücreye bir köşe, her kenara bir dörtgen.
-function polygonise(f,lo,hi,h){
+function polygonise(f,lo,hi,h,cutAt=seam,contact=(x,y,z)=>z<.09?Math.hypot(x,y)-ROD:9){
  const n=lo.map((a,i)=>Math.ceil((hi[i]-a)/h)+1),[X,Y,Z]=n,at=(i,j,k)=>i+X*(j+Y*k)
  const v=new Float32Array(X*Y*Z).fill(1),B=5
  // Uzak blokları tek örnekle geç.
@@ -142,9 +142,9 @@ function polygonise(f,lo,hi,h){
   let open=1
   for(const r of [.002,.007,.018]){
    const px=x+a*r,py=y+b*r,pz=z+c*r
-   open-=.62*max(0,r-min(f(px,py,pz),pz<.09?Math.hypot(px,py)-ROD:9))/r/1.6
+   open-=.62*max(0,r-min(f(px,py,pz),contact(px,py,pz)))/r/1.6
   }
-  ao.push(max(.12,open));cut.push(seam(x,y,z))
+  ao.push(max(.12,open));cut.push(cutAt(x,y,z))
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3))
@@ -159,7 +159,7 @@ const HEM=.034
 let seed=77
 const rnd=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
 const folds=Array.from({length:26},(_,i)=>({s:HEM+.014+i*.0096+.010*rnd(),a:rnd()*6.28,k:(rnd()<.5?-1:1)*(.012+.040*rnd()),h:.0014+.0040*rnd()**1.5,w:.0042+.0070*rnd(),r:.02+rnd()*.34}))
-function cloth(s,a,off=0){
+function clothRadius(s,a,off=0){
  // s manşet ağzından geriye metre
  const t=sat(s/.27)
  let r=.0372+.0205*t+off,crest=0
@@ -172,6 +172,10 @@ function cloth(s,a,off=0){
  r+=loose*(.0016*sin(a*2+s*21+.6)+.0010*sin(a*3-s*47))
  // Manşet bandının iki dikişi ve bandın kalınlığı
  if(s<HEM)r+=.0013*step(-.001,.0008,s)*(1-step(HEM-.0026,HEM,s))-.0006*(exp(-(((s-.0032)/.0006)**2))+exp(-(((s-HEM+.0052)/.0006)**2)))+.0006*sin(a*4+1)*sin(s*90)
+ return [r,crest]
+}
+function cloth(s,a,off){
+ const [r,crest]=clothRadius(s,a,off)
  const p=new T.Vector3(...out(.036+s,0)).addScaledVector(side,cos(a)*r*.96).addScaledVector(over,sin(a)*r*1.05)
  return [p,crest]
 }
@@ -186,15 +190,15 @@ function weave(N,M,at,shade){
  g.setAttribute('ao',new T.Float32BufferAttribute(ao,1));g.setIndex(ix);g.computeVertexNormals()
  return g
 }
-function sleeve(){
+function sleeve(at=cloth,dir=axis){
  const M=72,row=[-3,-2,-1]
  for(let s=0;s<HEM+.004;s+=.0011)row.push(s)
  for(let s=HEM+.004;s<.3;s+=.0024)row.push(s)
  const g=weave(row.length-1,M,(i,j)=>{
   const a=j/M*2*PI
   // İlk üç halka ağzın içe dönen payı
-  if(i<3){const [p]=cloth(0,a,[-.0085,-.0050,-.0018][i]);return [p.addScaledVector(axis,[.030,.004,.0002][i]),a*.045,-.01+i*.004,[.12,.3,.6][i]]}
-  const s=row[i],[p,c]=cloth(s,a)
+  if(i<3){const [p]=at(0,a,[-.0085,-.0050,-.0018][i]);return [p.addScaledVector(dir,[.030,.004,.0002][i]),a*.045,-.01+i*.004,[.12,.3,.6][i]]}
+  const s=row[i],[p,c]=at(s,a)
   return [p,a*.045,s,(s<HEM?.86:sat(.70+.32*c))*(1-.45*exp(-(((s-HEM-.0006)/.0016)**2)))]
  })
  // Boydaki dikişte iki kenarın normali aynı olsun.
@@ -203,11 +207,14 @@ function sleeve(){
  // Manşeti sıkan şerit: elin üstünden dolanır, ucu yuvarlak.
  const strap=weave(16,46,(i,j)=>{
   const u=j/46,v=i/16*2-1,a=mix(.35,2.75,u),tip=u>.93?sqrt(max(0,1-((u-.93)/.07)**2)):1
-  const edge=max(abs(v)**6,u<.02?1:0,u>.985?1:0),[p]=cloth(HEM*.5+v*.0098*tip,a,.0004+.0021*(1-edge))
+  const edge=max(abs(v)**6,u<.02?1:0,u>.985?1:0),[p]=at(HEM*.5+v*.0098*tip,a,.0004+.0021*(1-edge))
   return [p,a*.045+.2,v*.0098+.3,mix(1.05,.5,edge)]
  })
  return mergeGeometries([g,strap])
 }
+
+// Kolçaktaki eldiven de aynı eklem, yüzey ağı ve mont kalıbını kullanır.
+export {bone,smin,wave,crease,JOINT,polygonise,clothRadius,weave,sleeve}
 
 let built
 // {deri,kumas,siyah,tirtik,celik,kaucuk,ayna,led,cam}: her malzeme için tek örgü. ao köşe gölgesi,

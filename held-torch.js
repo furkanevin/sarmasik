@@ -7,7 +7,7 @@ const dir=new T.Vector3(0,0,-1),glow={value:new T.Vector3()},lit={value:1},spot=
 const WARM=new T.Color(1,.83,.6)
 
 // Dimi dokuma: ince çapraz kabartma, yer yer solmuş.
-function twill(){
+export function twill(){
  const N=256,c=document.createElement('canvas');c.width=c.height=N
  const x=c.getContext('2d'),img=x.createImageData(N,N)
  let s=41;const r=()=>(s=Math.imul(1664525,s)+1013904223>>>0)/4294967296
@@ -22,7 +22,7 @@ function twill(){
 }
 const FADE=`
 float gone(float w){return 1.-smoothstep(.35,.9,w);}`
-const LEATHER=`
+export const LEATHER=`
  vec3 tw=pow(abs(normalize(vN0)),vec3(4.));tw/=tw.x+tw.y+tw.z;
  vec3 q=vAt/.115;
  vec3 hide=texture2D(skin,q.zy).rgb*tw.x+texture2D(skin,q.xz).rgb*tw.y+texture2D(skin,q.xy).rgb*tw.z;
@@ -39,6 +39,11 @@ const LEATHER=`
  vec3 nylon=vec3(.017,.018,.017)*(.7+.6*abs(sin(s*2600.))*gone(fwidth(s)*2600.*.3));
  diffuseColor.rgb=mix(diffuseColor.rgb,nylon,strap);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.020,.021,.020)*(.75+.5*grain*4.),smoothstep(.0214,.0224,s));`
+
+export const GRAIN=`{
+     float hgt=grain*.0042;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
+     vec3 grad=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2);normal=normalize(abs(det)*normal-grad*(1.-strap));
+    }`
 
 export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
  const m=new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,...env&&{envMap:env,envMapIntensity:.45}})
@@ -73,10 +78,7 @@ export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
     mavi:'roughnessFactor*=.7+1.35*dust;'
    }[kind]??''))
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+({
-    deri:`{
-     float hgt=grain*.0042;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
-     vec3 grad=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2);normal=normalize(abs(det)*normal-grad*(1.-strap));
-    }`,
+    deri:GRAIN,
     // Elmas tırtık: iki yönde çapraz oluklar
     tirtik:`{
      vec2 d=vec2(vLathe.x*46.+vLathe.y*2700./6.28,vLathe.x*46.-vLathe.y*2700./6.28),r=abs(fract(d)-.5)*2.,s=sign(fract(d)-.5);
