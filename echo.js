@@ -4,6 +4,8 @@ import {atmosphere,surface} from './echo-light.js'
 import {flashlight} from './echo-torch.js'
 import {exitDoor,DOOR} from './echo-door.js'
 import {ghostFamily} from './ghosts.js'
+import {intro} from './echo-intro.js'
+import * as sound from './sound.js'
 
 // Pikabın B yüzü. Cam arkasındaki salonun 3,6 m aralığı, kendi
 // koordinatlarında. Ana evde dolaşırken bu sahne hiç çizilmez.
@@ -11,9 +13,9 @@ const pitch=3.6,origin=-48,exit=-pitch*1,rows=[2,5,8],gaps=[-2,2,-1]
 const zAt=j=>origin-j*pitch
 // Kovalamanın bütün ayarı. Uzaktayken arayı kapatır, ensedeyken yürüyüşten (1,86 m/sn)
 // biraz yavaş kalır; duraklayan ya da çıkmaza giren yakalanır. Her denemede pay artar.
-export const CHASE={wait:5,retry:1.5,close:1.48,far:2.02,near:4,reach:16,start:.76,ramp:.004}
-function pace(away,elapsed,tries){
- const c=CHASE,wait=c.wait+Math.min(4,c.retry*(tries-1))
+export const CHASE={wait:5,after:1.5,retry:1.5,close:1.48,far:2.02,near:4,reach:16,start:.76,ramp:.004}
+function pace(away,elapsed,tries,shown){
+ const c=CHASE,wait=(shown?c.after:c.wait)+Math.min(4,c.retry*(tries-1))
  const speed=T.MathUtils.lerp(c.close,c.far,T.MathUtils.smoothstep(away,c.near,c.reach))*Math.min(1,c.start+(elapsed-wait)*c.ramp)
  return {wait,speed}
 }
@@ -150,19 +152,34 @@ export function echoHall(surfaces,{say,sfx,move}){
  }
  // Peşe düşen, 1957 fotoğrafındaki aile. Oyuncuyla aynı kutulara çarparlar.
  // Fener içlerinden geçer: gölge vermezler.
- const family=ghostFamily({air,line,clear,aim,sfx,origin})
+ const family=ghostFamily({air,line,clear,aim,origin})
  scene.add(family.group);air.hidden.push(family.group)
- let active=false,elapsed=0,saved,escaped=false,tries=0,told=0,ring=0,on=0,gap=9
- function enter(home){
+ let active=false,elapsed=0,saved,escaped=false,tries=0,told=0,ring=0,on=0,gap=9,scene1=null,shown=false,music=null
+ // cine: plaktan gelince açılış sahnesi oynar. İlkinde tamamı, sonrakilerde yalnız son saniyeleri.
+ function enter(home,{cine=false,comfort=false}={}){
   if(active)return
   saved=home;active=true;elapsed=told=on=0;ring=3;tries++
+  shown=cine
+  if(cine){
+   scene1=intro({family,origin,sfx,eye:comfort?0:1,from:tries>1?1:0})
+   scene1.update(0,0,origin,comfort);threat.value.copy(family.chaser.position)
+   move({x:0,z:origin,yaw:scene1.yaw,pitch:scene1.pitch});torch.reset();return
+  }
   family.enter(zAt(-2));threat.value.copy(family.chaser.position)
   move({x:0,z:origin,yaw:0,pitch:0});torch.reset()
   sfx('needle');say('İğne takıldı. Bir yerde camlı bir kapı olmalı.',3200)
  }
+ function tension(){music?.stop();music=sound.loop('muzik-yanki-kovalama',null,{volume:0});music.volume(.6,.08)}
+ // Sahne biter: bir sütun aralığı gerinizdedirler ve yürümeye başlarlar.
+ function begin(){
+  scene1=null;elapsed=told=0;on=1;ring=3
+  family.enter(zAt(-1));threat.value.copy(family.chaser.position)
+  say(tries>1?'Zemindeki sürtünme izleri kapıya gidiyor.':'Koş. Bir yerde camlı bir kapı olmalı.',3200)
+ }
  function leave(ok){
   if(!active)return
   active=false;family.hide();move(saved);saved=null
+  scene1=null;music?.stop();music=null
   if(ok){
    escaped=true;sfx('pin')
    say('Telefonun öbür ucundaki ses benimmiş.',3600)
@@ -172,10 +189,18 @@ export function echoHall(surfaces,{say,sfx,move}){
  }
  function update(dt,x,z,yaw,comfort){
   if(!active||!dt)return
+  if(scene1){
+   scene1.update(dt,x,z,comfort);gap=9;threat.value.copy(family.chaser.position)
+   if(scene1.chased&&!music)tension()
+   if(scene1.done)begin()
+   return
+  }
   elapsed+=dt
-  const {wait,speed}=pace(family.away(x,z),elapsed,tries)
+  const {wait,speed}=pace(family.away(x,z),elapsed,tries,shown)
   const taken=family.update(dt,x,z,{speed,awake:elapsed>wait,yaw,comfort})
   threat.value.copy(family.chaser.position);gap=family.near
+  // Yaklaştıkça müzik öne çıkar; yakalanınca bir anda kesilir.
+  music?.volume(family.holding?0:T.MathUtils.lerp(.95,.45,T.MathUtils.smoothstep(gap,2,9)),family.holding?.05:.8)
   // Kapıya yaklaşınca arkasından boğuk bir telefon duyuluyor.
   ring-=dt
   if(ring<0&&Math.hypot(x-exit,z-end)<13){sfx('behind');ring=6.5}
@@ -186,9 +211,10 @@ export function echoHall(surfaces,{say,sfx,move}){
  // Kameranın bu karedeki pozundan sonra çağrılır: el, hüzme, duman ve lambalar.
  function look(dt,cam,state){
   const t=elapsed,soft=state.comfort
-  if(on===0&&t>.3)sfx('button')
+  if(on===0&&t>.3)sound.at('fener-ac',null,{volume:.9})
   if(t>.3||dt>1)on=Math.min(1,on+dt*2.2)
-  torch.update(dt,cam,{...state,t})
+  if(scene1)on=scene1.lamp
+  torch.update(dt,cam,{...state,t:t+(scene1?.time??0)})
   air.drift(Math.min(dt,.1)*(soft?.35:1))
   // Ruhlar yaklaştıkça pil çekiliyor; ışık ağır ağır alçalıp yükseliyor.
   // Yakaladıklarında bütünüyle sönüp yeniden geliyor.
@@ -196,5 +222,5 @@ export function echoHall(surfaces,{say,sfx,move}){
   air.power=140*on*(1-near*(.34+wave))*(1-family.hush.value)
   air.blink=soft?.6:.62+.3*Math.sin(t*1.13)*Math.sin(t*.47+1.7)
  }
- return {scene,family,enter,update,look,torch,chaser:family.chaser,clear:(x,z)=>!family.holding&&clear(x,z),get active(){return active},get escaped(){return escaped}}
+ return {scene,family,enter,update,look,torch,chaser:family.chaser,clear:(x,z)=>!family.holding&&clear(x,z),skip:()=>scene1?.skip(),get cine(){return scene1},get tries(){return tries},get active(){return active},get escaped(){return escaped}}
 }

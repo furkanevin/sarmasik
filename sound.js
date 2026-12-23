@@ -5,14 +5,20 @@ const bank=new Map()
 // Kazançlar, kaydın en gür 100 ms'sinin ölçülen gürlüğünü rolünün hedefine getirir.
 const levels={
  'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:.38,portre:.29,tirnak:.32,
- whisper:.16,linen:.15,breath:.17,gather:.32,
+ whisper:.16,
  valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:.29,tear:.4,hiss:.33,rustle:.32,fall:.4,
  // Darbeler ve gerilim efektleri
  carpma:.68,'servis-vurus':.65,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya
  'kapi-ahsap':1.1,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
  karyola:.52,'sarmasik-cekil':.68,'servis-kol':.85,otomat:.58,role:.55,cokus:.93,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
- 'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,fener:.35,
+ 'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,'fener-ac':.8,'fener-kapa':.75,
+ // Ruhlar, açılış sahnesi ve kaçış müziği
+ 'ruh-surunme':2.2,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
+ 'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
+ // Bahçıvan ve saklanma
+ 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.5,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
 let ctx,master,ring,ambience
@@ -85,7 +91,7 @@ export function sfx(name){
 
 // ── Yeri olan sesler ───────────────────────────────────────────────────────────
 // Kulaklar kameradadır. Dosyası olmayan ses sessizce geçer: çağıran ayrıca bakmaz.
-const speech=import.meta.glob(['./voices/kaset-*.mp3','./voices/olay-*.mp3'],{eager:true,query:'?inline',import:'default'})
+const speech=import.meta.glob(['./voices/kaset-*.mp3','./voices/olay-*.mp3','./voices/bahce-*.mp3'],{eager:true,query:'?inline',import:'default'})
 const V=['X','Y','Z']
 export function listen(cam){
  if(!ctx)return
@@ -133,13 +139,15 @@ export function at(name,pos,{rate=1,delay=0,...o}={}){
  if(import.meta.env.DEV){heard.push(name);if(heard.length>400)heard.shift()}
  if(!has(name))return false
  const out=route(pos,{...o,volume:(o.volume??.8)*(levels[name]??.42)})
+ let s=null,dead=false
  const go=()=>{
-  const s=ctx.createBufferSource();s.buffer=bank.get(name);s.playbackRate.value=rate
+  if(dead)return
+  s=ctx.createBufferSource();s.buffer=bank.get(name);s.playbackRate.value=rate
   s.connect(out);s.start(ctx.currentTime+delay)
  }
  if(bank.has(name))go();else pending.get(name)?.then(go,()=>{})
  // Kaynak yürüyorsa ses de onunla yürür.
- return {move:to=>out.move?.(to)}
+ return {move:to=>out.move?.(to),stop(){dead=true;out.gain.setTargetAtTime(0,ctx.currentTime,.06);s?.stop(ctx.currentTime+.4)}}
 }
 // Sürekli ses. volume(0) sesi susturur ama döngüyü kaybetmez.
 export function loop(name,pos,o={}){
@@ -147,7 +155,8 @@ export function loop(name,pos,o={}){
  function begin(){
   if(dead||gain||!bank.has(name))return
   gain=route(pos,{...o,volume:0});source=ctx.createBufferSource()
-  source.buffer=bank.get(name);source.loop=true;source.connect(gain);source.start();set(want,.2)
+  source.buffer=bank.get(name);source.loop=true;source.playbackRate.value=o.rate??1
+  source.connect(gain);source.start(0,(o.offset??0)%source.buffer.duration);set(want,.2)
  }
  function set(v,time=.25){
   want=v

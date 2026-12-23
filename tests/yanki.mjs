@@ -25,7 +25,7 @@ try{
     }}
    return`)})
  })
- await p.goto(s.resolvedUrls.local[0]+'#isikli')
+ await p.goto(s.resolvedUrls.local[0]+'#isikli',{timeout:90000})
  await p.waitForFunction(()=>window.game,null,{timeout:160000})
  await p.addStyleTag({content:'#panel,#osd,#hint,#act,#logged{display:none!important}'})
  const shot=async(name,...pos)=>{

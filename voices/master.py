@@ -24,23 +24,6 @@ def render(key, take, name):
     else:
         raw = ff(['-i',src,'-af',filters if voice else 'highpass=f=35',*pcm,'-'])
     x = np.frombuffer(raw,dtype='<f4').copy()
-    if key=='fener':
-        # Isolate the first switch contact and tame its short transient.
-        start = max(0, np.flatnonzero(abs(x) > .025*abs(x).max())[0]-400)
-        x = x[start:start+6615]
-        x[:128] *= np.linspace(0,1,128)
-        x[-1100:] *= np.linspace(1,0,1100)
-        x /= (np.convolve(x*x,np.ones(300)/300,'same')+.0001)**.30
-        x /= np.sqrt(np.mean(x*x))
-        lo,hi = 0,5
-        for _ in range(30):
-            gain = (lo+hi)/2
-            y = .62*np.tanh(x*gain)
-            if np.sqrt(np.mean(y*y)) < .158:
-                lo = gain
-            else:
-                hi = gain
-        return ff([*pcm,'-i','-','-b:a','160k',root/'fx/fener.mp3'],y.tobytes())
     if key!='room':
         active = np.where(abs(x)>abs(x).max()*(.003 if voice else .025))[0]
         x=x[max(0,active[0]-(2205 if voice else 400)):active[-1]+4410]
@@ -239,8 +222,8 @@ if __name__=='__main__':
     import sys
     for key in sys.argv[1:] or assets:
         asset=assets[key]
-        if asset.get('source')=='voices/kurgu.py':
-            print(key, '-> voices/kurgu.py')
+        if 'source' in asset:
+            print(key, '->', asset['source'])
             continue
         if 'seconds' in asset:
             for index in range(len(asset['takes'])):

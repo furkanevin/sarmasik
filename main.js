@@ -61,12 +61,14 @@ btn.onclick=async()=>{
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
 onmousemove=e=>{if(active){
- if(puzzle.lock.active)return
+ if(puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
 }}
 let left=0
+// Düğmenin basılışı ile bırakılışı ayrı kayıtlardır; her basış bir öncekinden biraz farklı duyulur.
+function click(){sound.at(torch.on?'fener-ac':'fener-kapa',null,{volume:.8,rate:.97+Math.random()*.06})}
 // Yazı oyunun saatiyle kalkar: duraklatılan oyunda beklenen cümle kaybolmaz.
 function say(text,ms=3200){hint.textContent=text;left=ms/1000}
 onkeydown=e=>{
@@ -78,9 +80,10 @@ onkeydown=e=>{
   return
  }
  keys.add(e.code)
+ if(e.code==='KeyE'&&active&&echo.cine){echo.skip();return}
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
- if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();sound.at('fener',null,{volume:.6})}
+ if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
  if(e.code==='KeyC'){comfort=!comfort;say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
  if(e.code==='KeyH')osd.hidden=!osd.hidden
  // Kaba yerleşim: L oda etiketlerini gizler.
@@ -111,7 +114,7 @@ function loop(){
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
- const free=!held.holding&&!ended&&!puzzle.lock.active
+ const free=!held.holding&&!ended&&!puzzle.lock.active&&!echo.cine
  if(!welcomed&&time>.7)welcome()
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
@@ -121,6 +124,7 @@ function loop(){
  else energy=Math.min(5,energy+dt*((a||b) ? .45 : 1))
  const speed=(run?3.95:1.86)/Math.max(1,Math.hypot(a,b)),s=Math.sin(yaw),c=Math.cos(yaw),damp=T.MathUtils.damp
  vx=damp(vx,(a*c+b*s)*speed,15,dt);vz=damp(vz,(b*c-a*s)*speed,15,dt)
+ if(echo.cine){vx=-s*echo.cine.walk;vz=-c*echo.cine.walk}
  if(clear(x+vx*dt,z))x+=vx*dt;else vx=0
  if(clear(x,z+vz*dt))z+=vz*dt;else vz=0
  const vel=Math.hypot(vx,vz)
@@ -133,6 +137,9 @@ function loop(){
  extras.update(active&&!ended?dt:0,x,z,comfort)
  if(active)locate(dt)
  if(active)echo.update(dt,x,z,yaw,comfort)
+ // Açılış sahnesinde bakışı sahne yönetir.
+ if(echo.cine)({yaw,pitch}=echo.cine)
+ document.body.classList.toggle('sinema',!!echo.cine)
  const targetFov=inspecting?44:79
  if(Math.abs(cam.fov-targetFov)>.01){
   cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
@@ -162,7 +169,7 @@ function loop(){
   torch.shadows(renderer,shadowsDirty);shadowsDirty=false
  }
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
- fx.stamp(time,!osd.hidden)
+ fx.stamp(time,!osd.hidden&&!echo.cine)
  if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
  else {fx.render(scene,t,comfort,exposure,shutter)}
  torch.release()
@@ -335,14 +342,14 @@ const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,note
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
 const stage={P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,guest:null}
-const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter:()=>echo.enter({x,z,yaw,pitch})})
+const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 let welcomed=lit
 function welcome(){
  welcomed=true
- torch.toggle(true);sound.at('fener',null,{volume:.6})
+ torch.toggle(true);click()
  say('Elektrik kesik.  F · Fener',4200)
 }
 if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing}}

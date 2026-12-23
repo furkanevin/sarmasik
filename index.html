@@ -9,6 +9,8 @@ button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #fff
 button:hover{background:#e3e7dd;color:#14211b}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #call{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;background:#0b110fea;color:#f2f0de;font:18px/1.48 Georgia;padding:.54em 1em;max-width:78%;text-align:center;pointer-events:none}
+body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .7s ease;pointer-events:none}
+body::before{top:0}body::after{bottom:0}.sinema::before,.sinema::after{height:8.5vh}
 #cut{position:fixed;inset:0;background:#030504;pointer-events:none;opacity:0}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}

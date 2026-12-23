@@ -323,6 +323,8 @@ render(scene,t,comfort,exposure,shutter){
  plane.material=encoder
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 },
+// Kesmeyle başka yere geçince diyafram oranın ışığına açılmış olur.
+adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
 door(open){u.door.value=open},
 mains(hall,bulb,torch){u.mains.value.set(hall,bulb,torch)},
 salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},

@@ -4,9 +4,19 @@ import {albumCover} from './album.js'
 import {ROOMS} from './layout.js'
 import {tape} from './tape.js'
 
-export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter}){
+// game: bulmacaların, bahçıvanın ve oyuncunun o anki hâli; telefon konuşmayı buna göre seçer.
+export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter,game}){
  const albums=[]
- const calls=telephone({sfx}),devices=layout.salon.devices
+ const calls=telephone({sfx,
+  state(){
+   const s=game.puzzle.state
+   return {dark:!power.on,tries:echo.tries,escaped:echo.escaped,shears:s.shears,dry:s.pressure===0,key:s.key,met:!!game.gardener?.met}
+  },
+  cue(name){
+   if(name!=='kapi'){sfx(name);return}
+   const {x,z,yaw}=game.P
+   sound.at('kapi-ahsap',[x+Math.sin(yaw)*2.4,1.1,z+Math.cos(yaw)*2.4],{volume:.6})
+  }}),devices=layout.salon.devices
  let signal=false,tuned=false,ring=0,first=true,calling=0
  // Aynı on yıldaki odalar yerel hedefleri ve modeli birlikte döndürür.
  function register(id,u,y,v,w,h,d,label,use,hold,enabled){
@@ -21,7 +31,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
  const wired=(id,use,text='Düğme boşa tıkladı. Elektrik yok.')=>()=>{if(power.at(id)<.5){sfx('button');say(text,2200);return}use()}
  function answer(id){
   first=false
-  calls.answer(echo.escaped?'donus':id)
+  calls.answer(id)
  }
  const phoneLabel=()=>calls.active?'Görüşmeyi bitir':'Telefona cevap ver'
  register('B1',2.888,.81,-2.612,.239,.083,.181,phoneLabel,()=>answer('ev'))

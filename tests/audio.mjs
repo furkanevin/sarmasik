@@ -17,6 +17,7 @@ try{
  const stats=await page.evaluate(async([effects,total])=>{
   const sound=await import('/sound.js')
   const {telephone}=await import('/calls.js')
+  const {TALKS}=await import('/conversations.js')
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
   let decoded=0,starts=0
   const recordings=new WeakSet()
@@ -47,15 +48,18 @@ try{
   window.Audio=class extends Audio{
    constructor(url){super(url);this.muted=true;this.playbackRate=8;clips.push(this)}
   }
-  const calls=telephone({note(){},sfx(){}})
-  for(const key of ['ev','salon','donus']){
-   calls.answer(key)
-   for(let i=0;i<400&&calls.active;i++){await wait(25);calls.update(.12)}
+  // Görüşmeler yan yana sınanır; her biri kendi telefonunda sonuna dek çalar.
+  const talk=async key=>{
+   const calls=telephone({sfx(){}})
+   calls.play(key)
+   for(let i=0;i<1600&&calls.active;i++){await wait(25);calls.update(.12)}
    if(calls.active)throw Error(key)
   }
-  return {decoded,starts,ended:clips.filter(x=>x.ended).length,repeat:clips[0].src===clips[8].src}
+  for(let i=0;i<TALKS.length;i+=5)await Promise.all(TALKS.slice(i,i+5).map(t=>talk(t.id)))
+  return {decoded,starts,ended:clips.filter(x=>x.ended).length,lines:TALKS.reduce((n,t)=>n+t.lines.length,0),repeat:clips.filter(x=>x.src===clips[0].src).length===2}
  },[effects,files.length])
- assert.deepEqual(stats,{decoded:files.length,starts:effects.length+4+5+8+4,ended:10,repeat:true})
+ const {lines,...rest}=stats
+ assert.deepEqual(rest,{decoded:files.length,starts:effects.length+4+5+8+4,ended:lines,repeat:true},'Her satırın kaydı sonuna dek çalmalı')
  console.log(stats)
 }finally{
  await browser.close()

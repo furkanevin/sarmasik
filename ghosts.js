@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {LIGHT} from './echo-light.js'
+import * as sound from './sound.js'
 import {BONES,FAMILY,PARENT,body} from './ghost-bodies.js'
 
 // Yankı salonunda peşe düşen altı kişi: 1957 fotoğrafındaki aile. Gövdeler
@@ -162,7 +163,7 @@ const table=list=>{
  return a
 }
 
-export function ghostFamily({air,line,clear,aim,sfx,origin}){
+export function ghostFamily({air,line,clear,aim,origin}){
  const group=new T.Group(),chaser=new T.Object3D(),hush={value:0},clock={value:0}
  group.visible=false
  const ghosts=FAMILY.map((o,i)=>{
@@ -198,7 +199,7 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
   return {o,i,node,bones,passes,uniforms,flow:uniforms.flow.value,x:0,y:0,z:0,yaw:0,vx:0,vz:0,tx:0,tz:0,think:0,stare:0,hold:0,mix:1,near:0,turn:0,nod:0,
    chase:table([...HANG,...CHASE[i]]),rest:table([...REST,...PORTRAIT[i]])}
  })
- let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,voice=0,soft=false,cloth=0,dared=0,near=9
+ let order=ghosts,turn=0,time=0,still=0,lastX=0,lastZ=0,caught=0,soft=false,dared=0,near=9,hem=[],creak=2,sigh=3,last=0
 
  function enter(z){
   const first=LEAD[turn++%6]
@@ -208,7 +209,8 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
    g.x=g.tx=x;g.z=g.tz=z+b;g.vx=g.vz=0;g.yaw=PI2(Math.atan2(-x,origin-g.z));g.think=n*.04;g.stare=g.hold=0;g.mix=1;g.uniforms.reveal.value=0
    g.flow.set(0,.02,.05)
   })
-  time=still=caught=cloth=dared=0;voice=2.4;hush.value=0;group.visible=true
+  time=still=caught=dared=0;creak=1.6;sigh=2.6;hush.value=0;group.visible=true
+  drag()
   chaser.position.set(order[0].x,0,order[0].z)
   for(const g of ghosts)place(g,0,0,origin)
  }
@@ -232,6 +234,34 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
   bones[3].rotation.y+=g.turn*.72;bones[2].rotation.y+=g.turn*.28
   bones[3].rotation.x+=g.nod-(bones[0].rotation.x+bones[1].rotation.x)*.85
   g.uniforms.calm.value=sway
+ }
+ // Sesleri de kendileri taşır. Etek ucu yalnız yürürken sürünür: baktığınız ruh durur ve susar.
+ // Ağır çalınıp tizi kısılınca kayıt, ahşaba sürünen kalın kumaş gibi duyulur.
+ function drag(){
+  silence()
+  hem=order.slice(0,4).map((g,n)=>({g,v:0,loop:sound.loop('ruh-surunme',[g.x,.1,g.z],{near:1.5,roll:1.3,muffle:1800,rate:[.74,.68,.79,.71][n],offset:n*3.1})}))
+ }
+ function silence(){for(const h of hem)h.loop.stop();hem=[]}
+ // Aynı kayıt art arda gelmez.
+ const pick=()=>last=(last+1+Math.floor(Math.random()*2))%3
+ function noises(dt){
+  let moving=null
+  for(const h of hem){
+   const go=Math.hypot(h.g.vx,h.g.vz)
+   h.v=T.MathUtils.damp(h.v,Math.min(1,go/1.3),go>.15?4:7,dt)
+   h.loop.volume(h.v<.03?0:h.v);h.loop.move([h.g.x,.1,h.g.z])
+  }
+  for(const g of ghosts)if(Math.hypot(g.vx,g.vz)>.3&&(!moving||g.near<moving.near))moving=g
+  creak-=dt;sigh-=dt
+  if(creak<0){
+   creak=2.2+Math.random()*3.4
+   if(moving)sound.at('ruh-tahta-'+(pick()+1),[moving.x,.05,moving.z],{volume:.9,near:1.6,rate:.92+Math.random()*.16})
+  }
+  if(sigh<0){
+   sigh=(near<4.5?2.8:4.5)+Math.random()*3.5
+   const g=ghosts.reduce((a,b)=>b.near<a.near?b:a)
+   sound.at('ruh-nefes-'+(pick()+1),[g.x,g.o.chin+.1,g.z],{volume:.85,near:1.3,rate:g.i>3?1.12:.94+Math.random()*.1})
+  }
  }
  // Uzaktan yakına çizim sırası: her beden kendi derinliğiyle bir bütün kalır.
  function sort(x,z){
@@ -351,15 +381,27 @@ export function ghostFamily({air,line,clear,aim,sfx,origin}){
   let close=99
   for(const g of ghosts)close=Math.min(close,g.near)
   near=close
-  voice-=dt;cloth-=dt
-  if(voice<0){sfx(close<4.5?'breath':'whisper');voice=T.MathUtils.clamp(close*.24,.9,3.2)}
-  if(cloth<0){sfx('linen');cloth=T.MathUtils.clamp(close*.2,.7,2.6)}
-  if(touch){caught=.0001;sfx('gather')}
+  noises(dt)
+  if(touch){caught=.0001;silence();sound.at('ruh-toplan',null,{volume:1})}
   return false
  }
- return {group,chaser,hush,enter,update,ghosts,place,sort,
+ // Açılış sahnesi: yerleri echo-intro.js söyler, duruş ve bakış burada uygulanır.
+ function stage(i,x,z,{mix=1,reveal=0,look=true}={}){
+  const g=ghosts[i];g.x=g.tx=x;g.z=g.tz=z;g.vx=g.vz=0;g.mix=mix;g.look=look;g.uniforms.reveal.value=reveal
+ }
+ // dark: fener sönükken kendi solgunlukları da çekilir.
+ function pose(dt,x,z,comfort,dark=0){
+  clock.value+=dt;soft=comfort;hush.value=dark;group.visible=true
+  for(const g of ghosts){
+   g.yaw=Math.atan2(x-g.x,z-g.z);pull(g,dt,0,0)
+   // Bakmayan, önündeki boşluğa döner.
+   if(g.look)place(g,dt,x,z);else place(g,dt,g.x+Math.sin(g.yaw+1.2),g.z+Math.cos(g.yaw+1.2))
+  }
+  sort(x,z);near=Math.min(...ghosts.map(g=>g.near));chaser.position.set(ghosts[5].x,0,ghosts[5].z)
+ }
+ return {group,chaser,hush,enter,update,ghosts,place,sort,stage,pose,
   away:(x,z)=>Math.hypot(x-chaser.position.x,z-chaser.position.z),
   get near(){return near},
   get holding(){return caught>0},
-  hide(){group.visible=false;hush.value=0;caught=0}}
+  hide(){silence();group.visible=false;hush.value=0;caught=0}}
 }

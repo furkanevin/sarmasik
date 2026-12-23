@@ -479,17 +479,6 @@
         0
       ]
     },
-    "fener": {
-      "prompt": "One single tiny mechanical click of a handheld flashlight push button, short 0.15 second crisp plastic snap, dry close mic, isolated.",
-      "node": "t8p5Rd2Fgo0Tt5nvHrmU",
-      "sessions": [
-        "SxgWfSl5eHwSm5U9wc2X"
-      ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi"
-    },
     "kaset-1": {
       "prompt": "[quiet, composed, speaking softly to myself, briskly] Birinci gece. Kamera televizyonun üstünde. Odada benden başka kimse yok.",
       "voice_id": "k8jGgBJdwuz3ndWOZtfP",
@@ -1472,53 +1461,6 @@
       "review": "dinlendi",
       "raw": "new-whisper"
     },
-    "linen": {
-      "prompt": "Close microphone rustling real coarse cotton clothing as a person turns in place, multiple delicate folds rubbing against each other, dry textured sound. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 0.85,
-      "loop": false,
-      "node": "oN4AsO5uJS9ZQ5BbCmA5",
-      "sessions": [
-        "iyWk6GGdquDd5dv5igHA",
-        "7o3svCQyxX5XCQO5vIZp",
-        "x0T9u0G2RE4q90npRTbQ"
-      ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "raw": "new-linen"
-    },
-    "breath": {
-      "prompt": "One quick frightened human inhalation through parted lips very close, subtle and airy, no words. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 1.1,
-      "loop": false,
-      "node": "J1fDvyQewLb5FtMP7ceY",
-      "sessions": [
-        "s8WLUPjzCsfhCiJhtnQa",
-        "lsVCALrVuAIWDznK0edi",
-        "LIIf7ZNttj3NfA9reLqA"
-      ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi"
-    },
-    "gather": {
-      "prompt": "A cluster of people take two fast shuffling steps toward us on a wood floor then stop, heavy coats brushing together, a sharp gasp, intimate physical foley. No speech. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 2.3,
-      "loop": false,
-      "node": "D0BXnmrtQ0gSx9lpqwoM",
-      "sessions": [
-        "F1DC1mlwLhaHayME4yX0",
-        "fCHdZANxwzifK6rxKrEG",
-        "96ryNdfBzHsPMgqyLnq6"
-      ],
-      "takes": [
-        2
-      ],
-      "review": "dinlendi",
-      "raw": "new-gather"
-    },
     "kaset-motor": {
       "prompt": "Steady low soft whir of a VHS player capstan motor running in playback, gentle even hum of spinning tape reels under faint tape hiss, no rattling or changes. Natural isolated field recording, no score, no synthesizer.",
       "seconds": 9,
@@ -1625,6 +1567,2615 @@
       ],
       "review": "dinlendi",
       "raw": "new-kaset-perde"
+    },
+    "bahce-ara-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Buralarda bir yerdesin.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "7pKOcUv1wFEkfgmKRrvC",
+      "sessions": [
+        "4xBFKvtelcsdgV8qbldh"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Buralarda bi yerdesin.",
+      "source": "elle"
+    },
+    "bahce-ara-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Halıya basmışsın. Akıllıca.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "BOP5H4g5gi4alXoPS4GS",
+      "sessions": [
+        "HuZ2eVRVQ2oBkUrbcnPL"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Halıya basmışsın. Akıllıca.",
+      "source": "elle"
+    },
+    "bahce-ara-3": {
+      "prompt": "[muttering softly, gravelly older man, calm and certain] Işığın duvara vuruyor.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "qAfCRBf1ArYiHQGiiWB5",
+      "sessions": [
+        "C8Kifvb66LcQwsQXLc6m",
+        "U53obgjFmfK7RQhFLloa"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Işığın duvara vuruyor.",
+      "attempts": [
+        {
+          "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Işığın duvara vuruyor.",
+          "voice_id": "RVA2BqRR4pXnnydAyOpv",
+          "node": "sagtuXrHOHVYxX5eBtjM",
+          "sessions": [
+            "C8Kifvb66LcQwsQXLc6m"
+          ]
+        },
+        {
+          "prompt": "[muttering softly, gravelly older man, calm and certain] Işığın duvara vuruyor.",
+          "voice_id": "RVA2BqRR4pXnnydAyOpv",
+          "node": "qAfCRBf1ArYiHQGiiWB5",
+          "sessions": [
+            "U53obgjFmfK7RQhFLloa"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "bahce-ara-4": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Çıkarsan canını yakmam. Çok yakmam.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "psBcHNrRbKh976T5eIiR",
+      "sessions": [
+        "rqtRdHjUs3aLahmZrg7Y"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Çıkarsan canını yakmam. Çok yakmam.",
+      "source": "elle"
+    },
+    "bahce-cam-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] O kapı bana kapanmaz.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "g9KIAn6FbHCXNX12EtIM",
+      "sessions": [
+        "MgXYPX80IPWebsDfA40c"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "O kapı bana kapanmaz.",
+      "source": "elle"
+    },
+    "bahce-gordu-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Hah. Oradasın.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "abdra7oLT5qamEFXhUDQ",
+      "sessions": [
+        "CKj8yWtkG5q4EG3bE271"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Hah. Ordasın.",
+      "source": "elle"
+    },
+    "bahce-gordu-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kıpırdama. Düzgün keseyim.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "dhRimzhds5gteAMPiCRP",
+      "sessions": [
+        "iwohZ9k15wfcmW4oy0RE"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kıpırdama. Düzgün keseyim.",
+      "source": "elle"
+    },
+    "bahce-gordu-3": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Koşma, ter kokuyorsun.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "ZK4rBs9p28kafQRvh4sN",
+      "sessions": [
+        "wbRcboXJNFBtVdQ39TGs"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Koşma, ter kokuyorsun.",
+      "source": "elle"
+    },
+    "bahce-kayip-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Neyse. Kökler bulur seni.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "8rqd5m8Q9rNiod2irR7n",
+      "sessions": [
+        "kzdr8JBigAvjCxbPPVU2"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Neyse. Kökler bulur seni.",
+      "source": "elle"
+    },
+    "bahce-kayip-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Acelem yok benim.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "yimb900nYNRGBFneAhEt",
+      "sessions": [
+        "ycNZo9P9Vnv87Rm0o2xL"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Acelem yok benim.",
+      "source": "elle"
+    },
+    "bahce-kok-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, quietly hurt] Köküme mi dokundun?",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "LucxRLjJIPy1G51uCDvn",
+      "sessions": [
+        "R0oALo5afTE3wDCzVchg"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Köküme mi dokundun?",
+      "source": "elle"
+    },
+    "bahce-mirilti": {
+      "prompt": "[slow low nasal humming a simple five note tune, mouth closed] Mmmm… mmmm… mmmm… mmmm… mmmmm…",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "WEwygyqsOD6GnC5rlFHa",
+      "sessions": [
+        "r59SYAfslszD75bSUt6L"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "[Sözsüz mırıltı, La2 Mi3 Mi♭3 Sol2 Mi2]",
+      "source": "elle"
+    },
+    "bahce-sakli-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Orası küçük gelmiyor mu sana?",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "8DspjodJOT9IlPWsjeDH",
+      "sessions": [
+        "8QMrzY3eK0wZbIWtKwqu"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Orası küçük gelmiyor mu sana?",
+      "source": "elle"
+    },
+    "bahce-vurdu-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Bu ilk budama.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "AqgEqUKt0pJ3bmd0KBZQ",
+      "sessions": [
+        "tyCJq9bvHGBYwUkrLIZ7"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Bu ilk budama.",
+      "source": "elle"
+    },
+    "bahce-yem-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kim açtı bunu?",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "SgwHT4uskbXaznmpuyR4",
+      "sessions": [
+        "NZSrcJ9vZO5LBjKA0ggU"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kim açtı bunu?",
+      "source": "elle"
+    },
+    "tel-abi-1": {
+      "prompt": "[young sister, worried, natural, conversational] Abi? Üç gündür telefonu açmıyorsun.",
+      "voice_id": "yLicw52DLpAN2Snhr13z",
+      "node": "saIrOBLMSaj3mJzLtHl5",
+      "sessions": [
+        "yqmPpLMPrTDYxLRJR9eZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Abi? Üç gündür telefonu açmıyorsun.",
+      "source": "elle"
+    },
+    "tel-abi-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Buradayım! Evden çıkamıyorum.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "NyT9n7rimXCfDy2AvQL7",
+      "sessions": [
+        "WaSy8GV1LJ2mQcz7mUs9"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Burdayım! Evden çıkamıyorum.",
+      "source": "elle"
+    },
+    "tel-abi-3": {
+      "prompt": "[young sister, worried, natural, conversational] Şaka yapma. Az önce kapıdan girdin.",
+      "voice_id": "yLicw52DLpAN2Snhr13z",
+      "node": "jAX1syZab3OAzdsvp29v",
+      "sessions": [
+        "2kLXjK4GePTNtbtC2pkK"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Şaka yapma. Az önce kapıdan girdin.",
+      "source": "elle"
+    },
+    "tel-anahtar-1": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Anahtarı aldın. Kapıya gitme.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "XbXiIPcvb4M6Ujt5j2dp",
+      "sessions": [
+        "zp8kfzilHOpXNo6wAb7m"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Anahtarı aldın. Kapıya gitme.",
+      "source": "elle"
+    },
+    "tel-anahtar-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Neden?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "cPNX5QGlS4idBYgJp5hf",
+      "sessions": [
+        "C8rJltlCnx0v7yruUCRf"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Neden?",
+      "source": "elle"
+    },
+    "tel-anahtar-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Ben gittim. Sonra bu telefon çaldı.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "jrWvvImF17h3vKsQwclU",
+      "sessions": [
+        "tDqpWGNbDlzeqHPrPxAS"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Ben gittim. Sonra bu telefon çaldı.",
+      "source": "elle"
+    },
+    "tel-ariza-1": {
+      "prompt": "[weary, dry, flat, matter of fact] Arıza servisi. Hattınızı yerinde kontrol ettik.",
+      "voice_id": "j7muYRsIHo28KxuIfZjf",
+      "node": "iSNcMy2MziYq0DZD5J21",
+      "sessions": [
+        "xzsSdwbHKMp8cHsbydj2",
+        "1XZasXdIN6G4CVc2dhlJ"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Arıza servisi. Hattınızı yerinde kontrol ettik.",
+      "attempts": [
+        {
+          "prompt": "[bored, tired civil servant, flat, casual, unremarkable] Arıza servisi. Hattınızı yerinde kontrol ettik.",
+          "voice_id": "j7muYRsIHo28KxuIfZjf",
+          "node": "IPw4xmNSRa70xmeqitHi",
+          "sessions": [
+            "xzsSdwbHKMp8cHsbydj2"
+          ]
+        },
+        {
+          "prompt": "[weary, dry, flat, matter of fact] Arıza servisi. Hattınızı yerinde kontrol ettik.",
+          "voice_id": "j7muYRsIHo28KxuIfZjf",
+          "node": "iSNcMy2MziYq0DZD5J21",
+          "sessions": [
+            "1XZasXdIN6G4CVc2dhlJ"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "tel-ariza-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Ne zaman geldiniz? Kapı kilitli.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "bsTSG7XZU0gNapKRMar3",
+      "sessions": [
+        "3fXidOy095CgH8LfGfbC"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Ne zaman geldiniz? Kapı kilitli.",
+      "source": "elle"
+    },
+    "tel-ariza-3": {
+      "prompt": "[bored, tired civil servant, flat, casual, unremarkable] Bin dokuz yüz elli yedide, ağustosta. Arkadaşımız hâlâ içeride.",
+      "voice_id": "j7muYRsIHo28KxuIfZjf",
+      "node": "SXm6Er4QRWsN7fKdetXn",
+      "sessions": [
+        "sgByyhwwZsq4js18ouaw"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Bin dokuz yüz elli yedide, ağustosta. Arkadaşımız hâlâ içerde.",
+      "source": "elle"
+    },
+    "tel-dede-1": {
+      "prompt": "[frail elderly grandfather, weathered and raspy, soft, kindly] Evladım… [pause] sular kesildi mi?",
+      "voice_id": "V6jwrhELTameIoMZ1qOx",
+      "node": "5XyMt5nTOncKdjTpEZ7u",
+      "sessions": [
+        "c9cxaB0Gkycbqc1cyeZ3",
+        "Y7rh5Xe77X0KI4IjbgSB"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Evladım… sular kesildi mi?",
+      "attempts": [
+        {
+          "prompt": "[elderly, warm, slightly absent minded, gentle] Evladım… [pause] sular kesildi mi?",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "ry6SlagDK0bnjrWxTSJ8",
+          "sessions": [
+            "c9cxaB0Gkycbqc1cyeZ3"
+          ]
+        },
+        {
+          "prompt": "[frail elderly grandfather, weathered and raspy, soft, kindly] Evladım… [pause] sular kesildi mi?",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "5XyMt5nTOncKdjTpEZ7u",
+          "sessions": [
+            "Y7rh5Xe77X0KI4IjbgSB"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "tel-dede-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Hangi sular?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "VLwAHeDRC6M7nyiLw5IK",
+      "sessions": [
+        "MO4u2DkEJcoBgUhxdvJq"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Hangi sular?",
+      "source": "elle"
+    },
+    "tel-dede-3": {
+      "prompt": "[elderly, soft, slightly distracted, kindly, quiet speaking voice] Kökler susayınca kapıya yürür. Önce beslemeyi kapat.",
+      "voice_id": "V6jwrhELTameIoMZ1qOx",
+      "node": "dL05dR5SGBz8slRuN4W0",
+      "sessions": [
+        "aD7yvIirFiPCj24U5oTZ",
+        "e1SpzWCjX0y9RLAZxrID",
+        "hk5KuthIuvzJQ6n76wkB"
+      ],
+      "takes": [
+        2
+      ],
+      "review": "dinlendi",
+      "heard": "Kökler susayınca kapıya yürür. Önce beslemeyi kapat.",
+      "attempts": [
+        {
+          "prompt": "[elderly, warm, slightly absent minded, gentle] Kökler susayınca kapıya yürür. Önce beslemeyi kapat.",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "I2uCUkKl7tBWRtDUBsE1",
+          "sessions": [
+            "aD7yvIirFiPCj24U5oTZ"
+          ]
+        },
+        {
+          "prompt": "[frail elderly grandfather, weathered and raspy, soft, kindly] Kökler susayınca kapıya yürür. Önce beslemeyi kapat.",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "qhRa0gDZDXM3AIK5ZAF0",
+          "sessions": [
+            "e1SpzWCjX0y9RLAZxrID"
+          ]
+        },
+        {
+          "prompt": "[elderly, soft, slightly distracted, kindly, quiet speaking voice] Kökler susayınca kapıya yürür. Önce beslemeyi kapat.",
+          "voice_id": "V6jwrhELTameIoMZ1qOx",
+          "node": "dL05dR5SGBz8slRuN4W0",
+          "sessions": [
+            "hk5KuthIuvzJQ6n76wkB"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "tel-foto-1": {
+      "prompt": "[sweet little girl, soft, calm, innocent, gently playful] Fotoğraf çekiliyoruz. Kıpırdama.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "qKFnwQrNYlKGdrgyn5Lg",
+      "sessions": [
+        "Gr0Em1NVxqqq3gI2uQed"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Fotoğraf çekiliyoruz. Kıpırdama.",
+      "source": "elle"
+    },
+    "tel-foto-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Hangi fotoğraf?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "ZgKjDFFgiHMFHIJjmmN6",
+      "sessions": [
+        "ftMBnBYxysn7qAlBjeTE"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Hangi fotoğraf?",
+      "source": "elle"
+    },
+    "tel-foto-3": {
+      "prompt": "[sweet little girl, soft, calm, innocent, gently playful] Gülümse. Arkandan çekiyorlar.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "TW18AbHh6qmgCDwYRJIX",
+      "sessions": [
+        "BoZ0Ph54nvS4CmtHXSzl"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Gülümse. Arkandan çekiyorlar.",
+      "source": "elle"
+    },
+    "tel-karanlik-1": {
+      "prompt": "[whispering, tense] Işığı açma.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "L7nxE450m8AjbHbo2vvt",
+      "sessions": [
+        "3yQvH9vshvvPVgjS0NAx"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Işığı açma.",
+      "source": "elle"
+    },
+    "tel-karanlik-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Şalter nerede?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "1FknkCjk0qyHTSH5ODy7",
+      "sessions": [
+        "ZueXZ3UXCfGHYE2nocVZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Şalter nerede?",
+      "source": "elle"
+    },
+    "tel-karanlik-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Antrede. Ama açarsan o da seni görür.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "VhNTaok3RwNOkWf9Lhad",
+      "sessions": [
+        "cheaO05LGZiIhJzq8Vdf"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Antrede. Ama açarsan o da seni görür.",
+      "source": "elle"
+    },
+    "tel-kiz-1": {
+      "prompt": "[little girl, clear playful enunciation, sweet and calm] Saklandın mı? Altıya kadar saydım.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "MUaXswdxre9lZ4caxV9s",
+      "sessions": [
+        "e7ue0PSD2hypHr1vbJ7N",
+        "WskHJgbnX7boGo0qMqv2"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Saklandın mı? Altıya kadar saydım.",
+      "attempts": [
+        {
+          "prompt": "[sweet little girl, soft, calm, innocent, gently playful] Saklandın mı? Altıya kadar saydım.",
+          "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+          "node": "FUEwgiHRKhe3dBBUd8La",
+          "sessions": [
+            "e7ue0PSD2hypHr1vbJ7N"
+          ]
+        },
+        {
+          "prompt": "[little girl, clear playful enunciation, sweet and calm] Saklandın mı? Altıya kadar saydım.",
+          "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+          "node": "MUaXswdxre9lZ4caxV9s",
+          "sessions": [
+            "WskHJgbnX7boGo0qMqv2"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "tel-kiz-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Kimsin sen? Neredesin?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "BFuPvtg7mpwrRumFCaBS",
+      "sessions": [
+        "aClgS3xlpkxPm8GPdnu2"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kimsin sen? Nerdesin?",
+      "source": "elle"
+    },
+    "tel-kiz-3": {
+      "prompt": "[sweet little girl, soft, calm, innocent, gently playful] Söylersem oyun biter. Işığını söndür, ayakların gözüküyor.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "itb5JVlB6DMUWSQwH50F",
+      "sessions": [
+        "IMKZiGzhO4TXFZvQypyd"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Söylersem oyun biter. Işığını söndür, ayakların gözüküyor.",
+      "source": "elle"
+    },
+    "tel-makas-1": {
+      "prompt": "[close, calm older man, gravelly, slow, matter of fact, speaking softly] Makasımı almışsın.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "htvJMxTB8pL5E60ulZwx",
+      "sessions": [
+        "3lL3Mph2CZWqp61d8ApH",
+        "AjK4EMHI4MFvFXjFp6uq"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Makasımı almışsın.",
+      "attempts": [
+        {
+          "prompt": "[very close, calm older man, gravelly, slow, matter of fact, understated] Makasımı almışsın.",
+          "voice_id": "RVA2BqRR4pXnnydAyOpv",
+          "node": "eGA2MFZQTUBuXA391w8K",
+          "sessions": [
+            "3lL3Mph2CZWqp61d8ApH"
+          ]
+        },
+        {
+          "prompt": "[close, calm older man, gravelly, slow, matter of fact, speaking softly] Makasımı almışsın.",
+          "voice_id": "RVA2BqRR4pXnnydAyOpv",
+          "node": "htvJMxTB8pL5E60ulZwx",
+          "sessions": [
+            "AjK4EMHI4MFvFXjFp6uq"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "tel-makas-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Kim bu?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "recWWePgy8trukaf9xI2",
+      "sessions": [
+        "o1R746jLn0XlWaItZ1qu"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kim bu?",
+      "source": "elle"
+    },
+    "tel-makas-3": {
+      "prompt": "[very close, calm older man, gravelly, slow, matter of fact, understated] Uzayanı keserim ben. Sen de bu evde fazla uzadın.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "tBl4ggL5UOdAKqgQ5M6M",
+      "sessions": [
+        "WgvO5imkVqypsbQGnB5A"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Uzayanı keserim ben. Sen de bu evde fazla uzadın.",
+      "source": "elle"
+    },
+    "tel-nefes-1": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Alo? Orada mısın?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "z8osOTzls5VQy4wxp2eA",
+      "sessions": [
+        "DVisxVKbdUJqR4LxRc6L"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Alo? Orada mısın?",
+      "source": "elle"
+    },
+    "tel-nefes-2": {
+      "prompt": "[slow deep inhale] ... [breathes out slowly]",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "2jrV1fAb6nXM0pOGY3iL",
+      "sessions": [
+        "BQwUK1wXNfJGxvVGed2s"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "[Yavaş nefes alış ve veriş]",
+      "source": "elle"
+    },
+    "tel-nefes-3": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Nefesini duyuyorum.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "pDdXU20JB0tnFl0jfZCk",
+      "sessions": [
+        "a3EQN84GhZHXQJc5vbZW"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Nefesini duyuyorum.",
+      "source": "elle"
+    },
+    "tel-nefes-4": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] O benim nefesim değil.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "pai1Fju9FSjqc4AhGBua",
+      "sessions": [
+        "EqdyFIzl6IZ9ZeoviyOM"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "O benim nefesim değil.",
+      "source": "elle"
+    },
+    "tel-once-1": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Alo? Kim var orada?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "ppnja4RwXLzMbz25SLZF",
+      "sessions": [
+        "TCcY5qzHsV5A4yS3l8Z5"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Alo? Kim var orda?",
+      "source": "elle"
+    },
+    "tel-once-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Alo? Kim var orada?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "9klwjheRgcygdj11JmS7",
+      "sessions": [
+        "xaYjLVOvWrcwC63T6r7S"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Alo? Kim var orda?",
+      "source": "elle"
+    },
+    "tel-once-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Kes şunu.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "cjCZQHvcLIGSjof71dAj",
+      "sessions": [
+        "6sJssCze4WUwlqTRIzGO"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kes şunu.",
+      "source": "elle"
+    },
+    "tel-once-4": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Kes şunu.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "DOO2M3vDbv2fFZTDVC5j",
+      "sessions": [
+        "7W9gE40IjqaEUQQdkKIy"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kes şunu.",
+      "source": "elle"
+    },
+    "tel-once-5": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Bu sefer sen önce söyle.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "voSOtfhqwb9TIPuL4LoT",
+      "sessions": [
+        "mZUjvjojR5NHfMXylbo0"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Bu sefer sen önce söyle.",
+      "source": "elle"
+    },
+    "tel-saat-1": {
+      "prompt": "[flat monotone, automated Turkish time announcement, even cadence, emotionless throughout] Sinyal sesiyle birlikte saat, üçü yedi geçiyor.",
+      "voice_id": "BxCViLAxox0EqpBjvqwR",
+      "node": "fUG73ms3npmLWycD75aP",
+      "sessions": [
+        "JcFRu1Q6RmeidM6DcHLv"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sinyal sesiyle birlikte saat, üçü yedi geçiyor.",
+      "source": "elle"
+    },
+    "tel-saat-3": {
+      "prompt": "[flat monotone, automated Turkish time announcement, even cadence, emotionless throughout] Sinyal sesiyle birlikte… [pause] arkanızdaki kapı açılıyor.",
+      "voice_id": "BxCViLAxox0EqpBjvqwR",
+      "node": "C54NovVMjkInYOlnYTdo",
+      "sessions": [
+        "3HoZ4rXOg0ZDbEEpli32"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sinyal sesiyle birlikte… arkanızdaki kapı açılıyor.",
+      "source": "elle"
+    },
+    "tel-saatler-1": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Saatlere bak. Her oda başka bir gece durmuş.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "MBEAsYydFGmHQFRJjZCi",
+      "sessions": [
+        "dmj4XL0UkB3GxiP1ce32"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Saatlere bak. Her oda başka bir gece durmuş.",
+      "source": "elle"
+    },
+    "tel-saatler-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Saatleri ne yapayım?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "B6cYIroredmEkc3MVCBm",
+      "sessions": [
+        "38JIkylLo12NezW56yNX"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Saatleri napayım?",
+      "source": "elle"
+    },
+    "tel-saatler-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Atölyedeki kutuda dört kadran var. Renklerini hatırla.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "WqWmY42rEhXbcABq0rgJ",
+      "sessions": [
+        "vkX1QoiUDpHKmM9U7Kjx"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Atölyedeki kutuda dört kadran var. Renklerini hatırla.",
+      "source": "elle"
+    },
+    "tel-santral-1": {
+      "prompt": "[brisk, formal, polite, neutral switchboard operator, quick precise diction] Santral, buyurun. Hangi numarayı istemiştiniz?",
+      "voice_id": "3TVN4XRI2DCgooGeRXCC",
+      "node": "R8nTRGyodCHBS09dskFv",
+      "sessions": [
+        "FFZ7uhVlPTHjfJckclsf"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Santral, buyurun. Hangi numarayı istemiştiniz?",
+      "source": "elle"
+    },
+    "tel-santral-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Polisi bağlayın. Çabuk.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "bvIAMfyak8zXkfUOcDdP",
+      "sessions": [
+        "66Pa7TSQrx4ZtIl1KE7R"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Polisi bağlayın. Çabuk.",
+      "source": "elle"
+    },
+    "tel-santral-3": {
+      "prompt": "[brisk, formal, polite, neutral switchboard operator, quick precise diction] Hat dolu efendim. Bu evden altı kişi daha arıyor.",
+      "voice_id": "3TVN4XRI2DCgooGeRXCC",
+      "node": "17fi1sNLoY7E61m6ZITM",
+      "sessions": [
+        "pefO78SCNkVKPAiqbe7r"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Hat dolu efendim. Bu evden altı kişi daha arıyor.",
+      "source": "elle"
+    },
+    "tel-santral-4": {
+      "prompt": "[brisk, formal, polite, neutral switchboard operator, quick precise diction] Sizi sıraya alıyorum. Yedincisiniz.",
+      "voice_id": "3TVN4XRI2DCgooGeRXCC",
+      "node": "etSMLvcMy3Kmt9n9ILDH",
+      "sessions": [
+        "7bQh6v6yWhcS8iDUcgbd"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sizi sıraya alıyorum. Yedincisiniz.",
+      "source": "elle"
+    },
+    "tel-sofra-1": {
+      "prompt": "[warm mother, casual, everyday conversation] Sofrayı kurdum. Geç kaldın.",
+      "voice_id": "5Sv4oz4UmgctrUXTqWne",
+      "node": "ol5IB2xNMkuapkTsjSIp",
+      "sessions": [
+        "e3lmNKMPzqjGMjq9flpV"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sofrayı kurdum. Geç kaldın.",
+      "source": "elle"
+    },
+    "tel-sofra-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Yanlış numara.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "YG9bzi5UswWUaGhdtIun",
+      "sessions": [
+        "AjNe0sikmIiWbM0dYhSd"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yanlış numara.",
+      "source": "elle"
+    },
+    "tel-sofra-3": {
+      "prompt": "[warm mother, casual, everyday conversation] Yanlış değil. Sandalyeni çektim. Arkanda duruyor.",
+      "voice_id": "5Sv4oz4UmgctrUXTqWne",
+      "node": "o6BqXDeTn5O2cmh9Gx6d",
+      "sessions": [
+        "bPGjORfVaUiHarxw0ZHC"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yanlış değil. Sandalyeni çektim. Arkanda duruyor.",
+      "source": "elle"
+    },
+    "tel-tahta-1": {
+      "prompt": "[very close, calm older man, gravelly, slow, matter of fact, understated] Halıda duyamıyorum seni.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "IXnwZtOWN7DsuNzDlrQF",
+      "sessions": [
+        "BnRkarkqTZt6GHmhkvZ8"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Halıda duyamıyorum seni.",
+      "source": "elle"
+    },
+    "tel-tahta-2": {
+      "prompt": "[very close, calm older man, gravelly, slow, matter of fact, understated] Ama tahtaya bastın mı… [pause] duyuyorum.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "QbdtSglrm5o7WZ5ejCK9",
+      "sessions": [
+        "Ic8ZoDcNItoHvqf3d2Vt"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Ama tahtaya bastın mı… duyuyorum.",
+      "source": "elle"
+    },
+    "tel-tahta-3": {
+      "prompt": "[very close, calm older man, gravelly, slow, matter of fact, understated] Telefonu da duyuyorum.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "YjB0Wawsh99rAcZP4v7q",
+      "sessions": [
+        "dFaO4FOThEADxSkJzQXt"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Telefonu da duyuyorum.",
+      "source": "elle"
+    },
+    "tel-takildin-1": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Yine yakaladılar, değil mi?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "Q780i76vxkOx2RqVTuqn",
+      "sessions": [
+        "rz3PaNOZHqWMOywYydz4"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yine yakaladılar, değil mi?",
+      "source": "elle"
+    },
+    "tel-takildin-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Nereye kaçacağım?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "DsAiliudnIFAeaVyw88d",
+      "sessions": [
+        "kLRMW3poQBwM1c0ts3sB"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Nereye kaçacağım?",
+      "source": "elle"
+    },
+    "tel-takildin-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Yerdeki sürtünme izlerini takip et. Duman da o kapıya çekiliyor.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "7PBPcQBmVsW4y8ShwfSU",
+      "sessions": [
+        "AkoWAQKk2nl1YXB34tC6"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yerdeki sürtünme izlerini takip et. Duman da o kapıya çekiliyor.",
+      "source": "elle"
+    },
+    "tel-yine-1": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Sen… [pause] bensin, değil mi?",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "RuOu2UXRmBenGVXEAvYu",
+      "sessions": [
+        "jdfvBXntRyhrXUmJgz33"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Sen… bensin, değil mi?",
+      "source": "elle"
+    },
+    "tel-yine-2": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Daha değil.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "nbmqJjAAPVwAGz3dwwO4",
+      "sessions": [
+        "UHjiQN5iNIro7hD7r1Q8"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Daha değil.",
+      "source": "elle"
+    },
+    "tel-yine-3": {
+      "prompt": "[low, hushed, tense, mysterious, holding back fear] Plağı yine çevireceksin. Hepimiz çevirdik.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "ZPJZ5lZYgcp8L46OYfkv",
+      "sessions": [
+        "HF7COsej9x8OVUjfMtNe",
+        "tX1fXwsmU0f4HtrDJpJq",
+        "6nP8zClz6yBn6ygbrMA1"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Plağı yine çevireceksin. Hepimiz çevirdik.",
+      "attempts": [
+        {
+          "prompt": "[low, hushed, tense, mysterious, holding back fear] Plağı yine çevireceksin. Hepimiz çevirdik.",
+          "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+          "node": "ZPJZ5lZYgcp8L46OYfkv",
+          "sessions": [
+            "HF7COsej9x8OVUjfMtNe"
+          ]
+        },
+        {
+          "prompt": "[low, hushed, deliberately clear Turkish diction, tense] Plağı yine çevireceksin. Hepimiz çevirdik.",
+          "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+          "node": "MBBFlST4uD9iwahx0G2v",
+          "sessions": [
+            "tX1fXwsmU0f4HtrDJpJq"
+          ]
+        },
+        {
+          "prompt": "[low, serious, speaking slowly and distinctly] Plâğı yine çevireceksin. Hepimiz çevirdik.",
+          "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+          "node": "gqgnoVNAZ5vmF16yK1Eh",
+          "sessions": [
+            "6nP8zClz6yBn6ygbrMA1"
+          ]
+        }
+      ],
+      "source": "elle"
+    },
+    "bahce-adim-1": {
+      "prompt": "One single heavy rubber work boot footfall, heel then flat sole on a loose oak board, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.54,
+      "loop": false,
+      "node": "ZeahIUaCbAq3hF9PRcOp",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "SlemkYqsQexXGAXACAY9",
+        "gXZEdQv09wpqHnZmPL9q"
+      ],
+      "raw": "bahce-adim-1",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One slow heavy man taking a single step in rubber boots on old creaking wooden planks, heel knock then sole scuff, indoor hall 70 cm. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.3,
+          "loop": false,
+          "node": "icN1rKi9YRHChejkpefh",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "llqsOYdakJsuO1HPAABp",
+            "0wLgM7pPuQTtHnQafuGy"
+          ],
+          "raw": "bahce-adim-1b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1.3
+        }
+      ],
+      "heard": "Tok topuk, arkadan hafif tahta sesi",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.08636,
+        "peak": 0.73046,
+        "onset_ms": 0.045
+      },
+      "source": "elle"
+    },
+    "bahce-adim-2": {
+      "prompt": "One single heavy rubber work boot footfall, heel plants then rubber sole slaps aged pine, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.54,
+      "loop": false,
+      "node": "lED0CVHU2hJ03VYqgy7g",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "GionXfdlTRx2OlO43zlH",
+        "Xr9J7A268bawxJYTk4OI"
+      ],
+      "raw": "bahce-adim-2",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One single heavy rubber work boot footfall, low heel thud and soft sole on worn parquet, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+          "seconds": 0.55,
+          "loop": false,
+          "node": "ZJHo42Aa7Ktt1TFHYx4p",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "UPvxc8N3ql9XniHtFzj8",
+            "4f6dfk2pKkuwEga4ZT7V"
+          ],
+          "raw": "bahce-adim-4",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 0.72
+        },
+        {
+          "prompt": "Weighty work boot sole scuffs then plants firmly on wooden stair tread with one resonant hollow thud, empty room 1 metre. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.2,
+          "loop": false,
+          "node": "DVQotGC5mLEftlErpZnh",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "4LAxY8kY7Ai7H1EfQARo",
+            "M5g2bqfpwE1WzDWsOULR"
+          ],
+          "raw": "bahce-adim-2b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.2
+        }
+      ],
+      "heard": "Daha gevşek bir tahtada kısa sürtme ve basış",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.11698,
+        "peak": 0.73149,
+        "onset_ms": 0.068
+      },
+      "source": "elle"
+    },
+    "bahce-adim-3": {
+      "prompt": "One single heavy rubber work boot footfall, heel to sole weight transfer on hollow timber, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.54,
+      "loop": false,
+      "node": "8KDOMvQIbd2Ply0XjAuT",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "d5OTBfqSpSWzexyvTYgb",
+        "fSsB476Biu6nNOVuTsTz"
+      ],
+      "raw": "bahce-adim-3",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One shuffling boot footfall on loose wooden boards 1m inside old room, leather flex and slight floor creak. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.2,
+          "loop": false,
+          "node": "EcyRjfjoMljuqZFwjQ4B",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "ngMdeOGWFjsIa7VUbx5P",
+            "jeUhcZ5gXQflXtbHF7vC"
+          ],
+          "raw": "bahce-adim-4b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.2
+        }
+      ],
+      "heard": "Taban biraz gecikerek oturuyor",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.08869,
+        "peak": 0.73149,
+        "onset_ms": 0.091
+      },
+      "source": "elle"
+    },
+    "bahce-adim-4": {
+      "prompt": "One single heavy rubber work boot footfall, low heel thud and soft sole on worn parquet, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.54,
+      "loop": false,
+      "node": "ZJHo42Aa7Ktt1TFHYx4p",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "UPvxc8N3ql9XniHtFzj8",
+        "4f6dfk2pKkuwEga4ZT7V"
+      ],
+      "raw": "bahce-adim-4",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One shuffling boot footfall on loose wooden boards 1m inside old room, leather flex and slight floor creak. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.2,
+          "loop": false,
+          "node": "EcyRjfjoMljuqZFwjQ4B",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "ngMdeOGWFjsIa7VUbx5P",
+            "jeUhcZ5gXQflXtbHF7vC"
+          ],
+          "raw": "bahce-adim-4b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1.2
+        }
+      ],
+      "heard": "Kısa ağır çift temas, sert bir tahta tınısı",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.08794,
+        "peak": 0.73154,
+        "onset_ms": 0.068
+      },
+      "source": "elle"
+    },
+    "bahce-anahtar-1": {
+      "prompt": "Four heavy brass keys on a leather belt 50 cm from mic in quiet hall, one short muted clinking swing during a step, no footstep. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.56,
+      "loop": false,
+      "node": "EDuxyw78jZ4dOsz4t6NH",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "ZCMvMfVNZBtThuLUNciP",
+        "zPO3qYgnQRLN6nkSNWtj"
+      ],
+      "raw": "bahce-anahtar-1",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 0.63,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Kısa ve toplu şıngırtı",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.06225,
+        "peak": 0.70431,
+        "onset_ms": 4.376
+      },
+      "source": "elle"
+    },
+    "bahce-anahtar-2": {
+      "prompt": "Four heavy brass keys on a leather belt 50 cm from mic in quiet hall, one short loose metallic jangle against buckle during a step, no footstep. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.56,
+      "loop": false,
+      "node": "9DbTj2Jrs7MLr96eFXXO",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "9BNHtOALpbPRpqOa0ygw",
+        "nOar9ObFOl7013EufSe8"
+      ],
+      "raw": "bahce-anahtar-2",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.63,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Daha gevşek birkaç metal teması",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.0646,
+        "peak": 0.72434,
+        "onset_ms": 0.181
+      },
+      "source": "elle"
+    },
+    "bahce-duvar": {
+      "prompt": "One slow scrape of a dull iron nail along dry stiff paper, scratchy fibre tearing up close 30cm in silent room, no ringing. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.68,
+      "loop": false,
+      "node": "0Qq2TjZOJvvQ02lJ8Bhj",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "OsxpxHR1nf2vD2xONL0D",
+        "AaoTqNUY05CIDm052WGx"
+      ],
+      "raw": "bahce-duvar-b",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 1.7,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Sharp metal hook tip drags once along rough old wallpaper for one metre at walking speed, 70cm away in quiet hall. Papery scratching texture. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.64,
+          "loop": false,
+          "node": "IJOcNP17TCY3Yq8orGj0",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "etlGSuP37EFsXjIxdWCo"
+          ],
+          "raw": "bahce-duvar",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1.64
+        }
+      ],
+      "heard": "Pütürlü kazıma, kâğıt yüzeyi belirsiz",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.03955,
+        "peak": 0.74061,
+        "onset_ms": 0.227
+      },
+      "source": "elle"
+    },
+    "bahce-hali-1": {
+      "prompt": "One single heavy rubber work boot footfall, muffled squash into damp thick carpet, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.48,
+      "loop": false,
+      "node": "W7yvJzpNfr5vNTNj84dp",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "6FT8iAT4YM5gdbNuPopB",
+        "63baBnuHKip5uOdTbnqR"
+      ],
+      "raw": "bahce-hali-1",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One boot compressing a saturated thick bath mat with a short watery squelch in a hallway, close 40cm. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1,
+          "loop": false,
+          "node": "kIOhMY7tJsEnJV48CpYl",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "8p8P1ww8cV440Omfm7Cp",
+            "HRijFVNIG3MsiT2bepuI"
+          ],
+          "raw": "bahce-hali-1b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1
+        }
+      ],
+      "heard": "Boğuk basışa yayılan ıslak ezilme",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.12926,
+        "peak": 0.73199,
+        "onset_ms": 0.113
+      },
+      "source": "elle"
+    },
+    "bahce-hali-2": {
+      "prompt": "One single heavy rubber work boot footfall, soft wet compression of soaked rug pile, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.48,
+      "loop": false,
+      "node": "3Oc1A4mhuuk5l3tVe9rm",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "XAObh3aL9ZQwzlvZ1slw",
+        "g1ACGDqcX0HnyDVsh07z"
+      ],
+      "raw": "bahce-hali-2",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Single wet shoe landing on soggy carpet with soft splash then damp suction 50cm away in a hallway. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1,
+          "loop": false,
+          "node": "NmY0JiNUCAUQrZqgzSuR",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "2JZmKc5lTGm7Gj6IVK8K",
+            "HqxQGWLwvM322ROPoehT"
+          ],
+          "raw": "bahce-hali-2b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1
+        }
+      ],
+      "heard": "Kısa tok basış ve emilme",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.0704,
+        "peak": 0.73141,
+        "onset_ms": 1.701
+      },
+      "source": "elle"
+    },
+    "bahce-hali-3": {
+      "prompt": "One single heavy rubber work boot footfall, dull moist squish on threadbare wet carpet, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.48,
+      "loop": false,
+      "node": "HQISw5AhKtkn0fa0Ut4G",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "UfwT3IRtaKnhPbLD9P2d",
+        "vhvfnRrdYvVZOa9Qzxnx"
+      ],
+      "raw": "bahce-hali-3",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 0.72,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One single heavy rubber work boot footfall, muffled squash into damp thick carpet, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+          "seconds": 0.48,
+          "loop": false,
+          "node": "W7yvJzpNfr5vNTNj84dp",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "6FT8iAT4YM5gdbNuPopB",
+            "63baBnuHKip5uOdTbnqR"
+          ],
+          "raw": "bahce-hali-1",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 0.72
+        }
+      ],
+      "heard": "Topuk arkasından nemli çıtırtı",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.1075,
+        "peak": 0.73153,
+        "onset_ms": 0.204
+      },
+      "source": "elle"
+    },
+    "bahce-kanca": {
+      "prompt": "One very short natural low airy swoosh as a heavy stick sweeps rapidly past a microphone at 10 cm in a quiet room, only displaced air in a single pass, no strike, no ringing. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.61,
+      "loop": false,
+      "node": "E7pLXHwR4cgJIaNrRjJd",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "iIFgP7LGxVQOG14G2W38"
+      ],
+      "raw": "bahce-kanca-c",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 0.8,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Hızlı hava geçişi",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.06229,
+        "peak": 0.73311,
+        "onset_ms": 1.293
+      },
+      "source": "elle"
+    },
+    "bahce-kes": {
+      "prompt": "One decisive pruning hook chop through a thick green wet tree branch half a metre away in quiet shed, woody crunch and moist fibres separating. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.83,
+      "loop": false,
+      "node": "nUMDAuHFFHJaHf81HYHk",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "lYoBAj7CQeRsGwMI31y4"
+      ],
+      "raw": "bahce-kes",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 0.88,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One single heavy rubber work boot footfall, heel plants then rubber sole slaps aged pine, one metre away inside a quiet old house. Just one step, no walking sequence. no voice, no music, no synth, close dry foley recording",
+          "seconds": 0.55,
+          "loop": false,
+          "node": "lED0CVHU2hJ03VYqgy7g",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "GionXfdlTRx2OlO43zlH",
+            "Xr9J7A268bawxJYTk4OI"
+          ],
+          "raw": "bahce-adim-2",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 0.72
+        }
+      ],
+      "heard": "Tek darbeyle liflerin kırılması ve ıslak çıtırtı",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.0366,
+        "peak": 0.7365,
+        "onset_ms": 2.109
+      },
+      "source": "elle"
+    },
+    "bahce-kilit": {
+      "prompt": "Heavy iron key in a lock on far side of steel door one metre away in still hall. Two deliberate turns, clunk clunk, then a heavy deadbolt slides back. no voice, no music, no synth, close dry foley recording",
+      "seconds": 2.28,
+      "loop": false,
+      "node": "DiUxbsGvCzoxBiDqq8X4",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "pNR7o9Xy4H9iEZjXAwuX"
+      ],
+      "raw": "bahce-kilit",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 2.35,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Turning a large brass key twice in a heavy steel lock then pulling bolt open once, muffled through a door 1m inside hallway. no voice, no music, no synth, close dry foley recording",
+          "seconds": 2.4,
+          "loop": false,
+          "node": "KOJemhsAv1JiniEdhZXR",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "fNhFbdi5VEQ1FMGOZuyC",
+            "OQjq8emTGyanqiXOK1SK"
+          ],
+          "raw": "bahce-kilit-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 2.4
+        }
+      ],
+      "heard": "İki metal dönüş ve sert sürgü",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.03,
+        "peak": 0.7314,
+        "onset_ms": 4.671
+      },
+      "source": "elle"
+    },
+    "bahce-nefes": {
+      "prompt": "Large man aged sixty breathing heavily and calmly through his nose, two slow nasal breaths in and out 40cm from microphone in quiet hallway, no snoring or words. no voice, no music, no synth, close dry foley recording",
+      "seconds": 7.52,
+      "loop": true,
+      "node": "3jlwMpB9ZnvnIyp6Lxjb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "bdwyeuf9cYQFBokzNkSk"
+      ],
+      "raw": "bahce-nefes",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 8,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Aralıklı ağır burun soluğu, ikinci alış daha kısa",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.06646,
+        "peak": 0.74614,
+        "onset_ms": 0.0
+      },
+      "source": "elle"
+    },
+    "bahce-vurus": {
+      "prompt": "One blunt wooden tool handle hits a padded work vest and hard plastic chest camera at mic distance indoors, thick muffled fabric thud and little plastic crackle, no flesh. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.87,
+      "loop": false,
+      "node": "XcyphOEarxkiEH56tuSO",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "diM0ppHH96DUkNWJRvQZ"
+      ],
+      "raw": "bahce-vurus",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 0.93,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Body worn microphone knocked hard once through thick clothing in a room, cloth rub and plastic casing cracks against wooden stick at point blank range. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.2,
+          "loop": false,
+          "node": "BHqr2S8ly8STIrxRTOQQ",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "WnZQ6QezWgwHxpI3cXvU",
+            "A2KdZfwdqEdDK3yfQaL9"
+          ],
+          "raw": "bahce-vurus-b",
+          "takes": [
+            0,
+            1
+          ],
+          "generated_seconds": 1.2
+        }
+      ],
+      "heard": "Boğuk çarpma ve mikrofon dibinde plastik çatırdaması",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.07016,
+        "peak": 0.73364,
+        "onset_ms": 4.989
+      },
+      "source": "elle"
+    },
+    "bahce-zil": {
+      "prompt": "One prolonged rasping ring from a rusty hand cranked mechanical service bell in the next room 8 metres away, metal clapper rattles rapidly then dies away muffled through doorway. no voice, no music, no synth, close dry foley recording",
+      "seconds": 3.4,
+      "loop": false,
+      "node": "f7cl3bFmyyxUUw3PzubS",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "pk8pW6NfISvPQDpbiDsJ",
+        "AP5U7GeSjjnFQbL6Aoka"
+      ],
+      "raw": "bahce-zil",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 3.4,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Single continuous old hand wound mechanical bell ringing down a long corridor 12m away for two seconds then decaying behind a closed door. no voice, no music, no synth, close dry foley recording",
+          "seconds": 3.5,
+          "loop": false,
+          "node": "mC78KBERlzMJEZrkQIeU",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "J91Vx4tdRUVpvPif5w4E",
+            "kCwZlKNhHk0P2y7jd9fd"
+          ],
+          "raw": "bahce-zil-b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 3.5
+        }
+      ],
+      "heard": "Düzensiz hızlanan paslı zil ve kısa çınlama",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.1345,
+        "peak": 0.73047,
+        "onset_ms": 2.29
+      },
+      "source": "elle"
+    },
+    "fener-ac": {
+      "prompt": "One thumb flick forward on the stiff metal slide switch of an old heavy aluminum flashlight held 15 cm from the mic in a quiet room. Skin friction then a short low two-part spring detent ka-chunk with a tiny hollow metal tube resonance damped by the palm. One action only, no plastic or pen. no voice, no music, no synth, close dry foley recording",
+      "seconds": 0.41,
+      "loop": false,
+      "model": "eleven_text_to_sound_v2",
+      "node": "H0UBAjwHrYaREViRS5v6",
+      "sessions": [
+        "xvQ8fYNiW9DJZGMuKBpG",
+        "hxqdnp94GJvbBo6GqHQt",
+        "TyzJFQoanANTxRXxqe55",
+        "yzAcOjdJwY6bl0AC4QA8"
+      ],
+      "raw": "fener-ac",
+      "takes": [
+        3,
+        1
+      ],
+      "generated_seconds": 0.65,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Tok ilk temasın ardından kısa, içi boş metal tınısı",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.05633,
+        "peak": 0.75022,
+        "onset_ms": 9.592
+      },
+      "source": "elle"
+    },
+    "fener-kapa": {
+      "raw": "fener-kapa-r3",
+      "prompt": "One off click of a vintage metal flashlight button under a thumb. Little soft mechanical return, palm settling around metal tube with short natural resonant tail. Room mic at 10cm. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.75,
+      "node": "Gmgcs4katJ8n5OEqNQKW",
+      "sessions": [
+        "acoasSOxcms8vNvh5GDw"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 0.4,
+      "review": "dinlendi",
+      "loop": false,
+      "layers": [
+        {
+          "prompt": "One thumb flick forward on the stiff metal slide switch of an old heavy aluminum flashlight held 15 cm from the mic in a quiet room. Skin friction then a short low two-part spring detent ka-chunk with a tiny hollow metal tube resonance damped by the palm. One action only, no plastic or pen. no voice, no music, no synth, close dry foley recording",
+          "seconds": 0.41,
+          "loop": false,
+          "model": "eleven_text_to_sound_v2",
+          "node": "H0UBAjwHrYaREViRS5v6",
+          "sessions": [
+            "xvQ8fYNiW9DJZGMuKBpG",
+            "hxqdnp94GJvbBo6GqHQt",
+            "TyzJFQoanANTxRXxqe55",
+            "yzAcOjdJwY6bl0AC4QA8"
+          ],
+          "raw": "fener-ac",
+          "takes": [
+            3,
+            1
+          ],
+          "generated_seconds": 0.65
+        },
+        {
+          "prompt": "Man drops to elbows on floor once and slides under wooden furniture, coat scuffs and short elbow thump against wood 30cm in bedroom. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.4,
+          "loop": false,
+          "node": "qpuBpxTK3JS5pMsPfQJa",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "4EdgyjMR7rkSRAJDHi7x",
+            "oUO5mgeGa0rcnCvzo89J"
+          ],
+          "raw": "sakla-gir-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.4
+        }
+      ],
+      "heard": "Kısa metal geri atma, ardından avuç içinde sönen hafif sürtme",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.04729,
+        "peak": 0.74895,
+        "onset_ms": 7.211
+      },
+      "source": "elle"
+    },
+    "igne-vur": {
+      "prompt": "One tiny glass ampoule neck snaps, needle pricks through cotton sleeve, a short caught breath, 15cm from mic in silent room, intimate medical handling. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.79,
+      "loop": false,
+      "node": "gNBebOkGzprSIK86GqFY",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "BerkbQr2kCGSdwrvSfTD"
+      ],
+      "raw": "igne-vur",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 1.95,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Close 20cm inside quiet room, one glass vial breaks cleanly in fingers, fabric gets punctured once, patient gasps briefly. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.9,
+          "loop": false,
+          "node": "C2dou6jo6O8EoPl0HKiJ",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "SB8siEUcbZMiF2aSdNR5",
+            "p9xoYtvHFYN3SNApmBfZ"
+          ],
+          "raw": "igne-vur-b",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1.9
+        },
+        {
+          "prompt": "One slow scrape of a dull iron nail along dry stiff paper, scratchy fibre tearing up close 30cm in silent room, no ringing. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.7,
+          "loop": false,
+          "node": "0Qq2TjZOJvvQ02lJ8Bhj",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "OsxpxHR1nf2vD2xONL0D",
+            "AaoTqNUY05CIDm052WGx"
+          ],
+          "raw": "bahce-duvar-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.7
+        },
+        {
+          "prompt": "One soft sharp inhale of air through parted lips, frail elderly person 30 cm from room mic. Pure breath intake held at the top, no vocal cords, no exhale. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.75,
+          "loop": false,
+          "node": "W9Q2VU9cWoUkzerzu7tF",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "Nplhv8goJ3SORvdaRGXo",
+            "HkOKqKFJhRPL8eho8Iin"
+          ],
+          "raw": "ruh-nefes-2b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.75
+        }
+      ],
+      "heard": "Cam çıtı, kısa sürtme ve tutulan soluk. İğne tek başına ayırt edilmiyor",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.02729,
+        "peak": 0.72694,
+        "onset_ms": 4.376
+      },
+      "source": "elle"
+    },
+    "muzik-bahce": {
+      "prompt": "Original acoustic horror pursuit loop. A minor 88 bpm, implacable heavy separated repeated low bowed double bass strokes like a large man walking, faint rotating scrape of steel against a whetstone. Dry intimate room. No melody, no high strings, no drums, no music box, no vocals, no synth. Constant slow stalking pulse from beat one to end without resolution or fade.",
+      "seconds": 43.636372,
+      "loop": true,
+      "node": "SEDj8vS48tBMUPTX86Oj",
+      "model": "eleven_music_v2",
+      "sessions": [
+        "E5kEsgosyTk24yvmndpM"
+      ],
+      "raw": "muzik-bahce",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 50,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Acoustic upright double bass playing a strict repeated quarter note ostinato on low A, 88 BPM. Short separated heavy marcato bowed notes like a slow march, gritty steel strings. Menacing minimalist chamber score in A minor. No melody, no other instruments, no voice, no synth. Constant tempo throughout.",
+          "seconds": 48,
+          "loop": true,
+          "node": "uXU8pKRpJTj9IKk5UWwZ",
+          "model": "eleven_music_v2",
+          "sessions": [
+            "eFUa2ZvCLGgSIzMphnoR"
+          ],
+          "raw": "muzik-bahce-yay",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 48
+        }
+      ],
+      "heard": "Ağır adımlı bas ve dönerek kabaran pürüzlü sürtünme",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.12123,
+        "peak": 0.74781,
+        "onset_ms": 0.181
+      },
+      "source": "elle"
+    },
+    "muzik-yanki-giris": {
+      "prompt": "Original acoustic bodycam horror score, A minor. Start immediately with one bowed cello A and one piano string bowed by horsehair close in a small wooden room. Two wavering tones within one octave slowly tightening toward E flat. Abrupt dead silence at 8.8 seconds, first muffled hollow wood heartbeat at 9.4 seconds leads into frantic tremolo cello 104 bpm. No vocals, synth, drums or trailer effects.",
+      "seconds": 11.5,
+      "loop": false,
+      "node": "QyokQhuikXQoyrIHqq1e",
+      "model": "eleven_music_v2",
+      "sessions": [
+        "r31D6cG0U3aoiwAKb9yz"
+      ],
+      "raw": "muzik-yanki-giris",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 11.5,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Original relentless acoustic pursuit underscore in A minor 104 bpm steady 4/4 from first beat to last. Muted deep hollow wooden soundboard heartbeat, nervous low tremolo cello and creaky bow, very rare broken music box fragments A E E-flat G E. Unresolved cyclic ostinato. Dark close wood room recording with sparse 1-4 kHz for footsteps. No drum kit, drop, choir, synth, trailer hits, intro or outro.",
+          "seconds": 52,
+          "loop": true,
+          "node": "fJBeUAZXoDmMzrsM6BEF",
+          "model": "eleven_music_v2",
+          "sessions": [
+            "kj9bsWa5O687sd0lJr9u"
+          ],
+          "raw": "muzik-yanki-kovalama",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 59
+        },
+        {
+          "prompt": "Solo acoustic cello playing frantic continuous measured bowed tremolo in A minor. Relentless 104 bpm, short nervous repeated bow strokes on low A with fragments E Eb G E. Raw horsehair on string, uncomfortable dissonant minor seconds, restrained dynamics. Same ostinato throughout. No percussion, no heartbeat, no other instruments, no voice or synth.",
+          "seconds": 56,
+          "loop": true,
+          "node": "dczBvp8XjSqUP0clKDdZ",
+          "model": "eleven_music_v2",
+          "sessions": [
+            "70N6vPTpRdmYc0rvIDCG"
+          ],
+          "raw": "muzik-yanki-yay",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 56
+        }
+      ],
+      "heard": "İki tel geriliyor, sessizlikten nabza giriyor. Piyano teli ayrı seçilmiyor",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.11035,
+        "peak": 0.59531,
+        "onset_ms": 4.422
+      },
+      "source": "elle"
+    },
+    "muzik-yanki-kovalama": {
+      "prompt": "Original relentless acoustic pursuit underscore in A minor 104 bpm steady 4/4 from first beat to last. Muted deep hollow wooden soundboard heartbeat, nervous low tremolo cello and creaky bow, very rare broken music box fragments A E E-flat G E. Unresolved cyclic ostinato. Dark close wood room recording with sparse 1-4 kHz for footsteps. No drum kit, drop, choir, synth, trailer hits, intro or outro.",
+      "seconds": 50.769229,
+      "loop": true,
+      "node": "fJBeUAZXoDmMzrsM6BEF",
+      "model": "eleven_music_v2",
+      "sessions": [
+        "kj9bsWa5O687sd0lJr9u"
+      ],
+      "raw": "muzik-yanki-kovalama",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 59,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Solo acoustic cello playing frantic continuous measured bowed tremolo in A minor. Relentless 104 bpm, short nervous repeated bow strokes on low A with fragments E Eb G E. Raw horsehair on string, uncomfortable dissonant minor seconds, restrained dynamics. Same ostinato throughout. No percussion, no heartbeat, no other instruments, no voice or synth.",
+          "seconds": 56,
+          "loop": true,
+          "node": "dczBvp8XjSqUP0clKDdZ",
+          "model": "eleven_music_v2",
+          "sessions": [
+            "70N6vPTpRdmYc0rvIDCG"
+          ],
+          "raw": "muzik-yanki-yay",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 56
+        },
+        {
+          "prompt": "A single detuned antique mechanical music box plucks five isolated delicate high notes A5 E6 E-flat6 G5 E5 with ample space between each note. Bare metallic tines, slow and fragile, room silence, no accompaniment, no voice, no synth.",
+          "seconds": 15,
+          "loop": false,
+          "node": "AjXsntwPBy2DBhB22D3b",
+          "model": "eleven_music_v2",
+          "sessions": [
+            "AGu01HvLDGuyrhcjTSE4"
+          ],
+          "raw": "muzik-kutu",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 15
+        }
+      ],
+      "heard": "Çift nabız altında hızlanan yay, aralıklı metal notalar",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.08496,
+        "peak": 0.75222,
+        "onset_ms": 0.454
+      },
+      "source": "elle"
+    },
+    "ruh-nefes-1": {
+      "prompt": "One elderly woman breathes out with a slight trembling dry throat flutter, human airy and quiet, 35 cm from mic in an empty room, no wheezing or growling. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.48,
+      "loop": false,
+      "node": "EVOAizcv7Ps3VD03KSBQ",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "shUQzdN2lNa8qUuC41Pb",
+        "a6lbruEjmX2TDzZwA2fP"
+      ],
+      "raw": "ruh-nefes-1",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 2,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Hafif titreyerek sönen havalı veriş",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.07601,
+        "peak": 0.56043,
+        "onset_ms": 4.83
+      },
+      "source": "elle"
+    },
+    "ruh-nefes-2": {
+      "prompt": "One soft sharp inhale of air through parted lips, frail elderly person 30 cm from room mic. Pure breath intake held at the top, no vocal cords, no exhale. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.52,
+      "loop": false,
+      "node": "W9Q2VU9cWoUkzerzu7tF",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "Nplhv8goJ3SORvdaRGXo",
+        "HkOKqKFJhRPL8eho8Iin"
+      ],
+      "raw": "ruh-nefes-2b",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 1.75,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Kuru ve dar bir iç çekiş, sonra duruyor",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.0761,
+        "peak": 0.49095,
+        "onset_ms": 3.22
+      },
+      "source": "elle"
+    },
+    "ruh-nefes-3": {
+      "prompt": "Two elderly people breathe out together slightly staggered, two overlapping dry fragile breaths, human airy and quiet, 35 cm from mic in an empty room, no wheezing or growling. no voice, no music, no synth, close dry foley recording",
+      "seconds": 2.0,
+      "loop": false,
+      "node": "ncUd2MfC8d3bbliPObMP",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "exW1eamT7RxtwkvmY585",
+        "PRqWg6nJPWsIF7MqA2Ee"
+      ],
+      "raw": "ruh-nefes-3",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 2,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One elderly woman breathes out with a slight trembling dry throat flutter, human airy and quiet, 35 cm from mic in an empty room, no wheezing or growling. no voice, no music, no synth, close dry foley recording",
+          "seconds": 2,
+          "loop": false,
+          "node": "EVOAizcv7Ps3VD03KSBQ",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "shUQzdN2lNa8qUuC41Pb",
+            "a6lbruEjmX2TDzZwA2fP"
+          ],
+          "raw": "ruh-nefes-1",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 2
+        }
+      ],
+      "heard": "İlk soluğun üstüne binen daha pes veriş",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.07585,
+        "peak": 0.52909,
+        "onset_ms": 4.717
+      },
+      "source": "elle"
+    },
+    "ruh-surunme": {
+      "raw": "ruh-surunme-r3",
+      "prompt": "Body wrapped in heavy coarse linen pulled very slowly along wooden floor. One sustained low fabric drag over uneven boards through scattered grains of sand, several irregular hesitations under tension. Quiet room 40 cm, no impacts or footfalls. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 20,
+      "node": "jjTSO8Qy2Lh0L2Cyg9Jz",
+      "sessions": [
+        "JraCDiYt7CkEHpHuXFTw"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 12.57,
+      "review": "dinlendi",
+      "loop": true,
+      "layers": [],
+      "heard": "Kesintisiz çekişte lifler yer yer takılıyor, arada ince taneli çıtırtı var",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.05936,
+        "peak": 0.73309,
+        "onset_ms": 0.045,
+        "envelope_acf_max": 0.1048,
+        "lag_ms": 1360,
+        "window_ms": 20
+      },
+      "source_range": [
+        6,
+        18.85
+      ],
+      "crossfade_seconds": 0.28,
+      "source": "elle"
+    },
+    "ruh-tahta-1": {
+      "raw": "ruh-tahta-r7",
+      "prompt": "Old wooden floorboards creaking slowly underfoot in an empty mansion, one prolonged deep resonant creak trailing away across a large room at 3 meters, no knocks or footsteps. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 3.6,
+      "node": "In0MeAqkp38KUjDwJYWV",
+      "sessions": [
+        "abBN0heV3kH2HNIJFstg"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.57771,
+      "review": "dinlendi",
+      "loop": false,
+      "layers": [
+        {
+          "raw": "ruh-tahta-r2",
+          "prompt": "Single deep floor joist flexing under a heavy standing man, timber fibres creak briefly then settle, resonant hollow floor in a vacant wooden ballroom 4 metres away. No metal or door. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.7,
+          "node": "Xmrn64T0C3xJMgohKozE",
+          "sessions": [
+            "fMGAR6T2lsGmWRM53r9r"
+          ],
+          "takes": [
+            0
+          ]
+        },
+        {
+          "raw": "ruh-tahta-r4",
+          "prompt": "Room mic three metres away in a bare old hall. Heavy weight settles onto a wooden floor once, broad planks rub together and flex with a low resonating creak. No foot strike or hinges. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.7,
+          "node": "yHdoQknwMEafiUWCqsaJ",
+          "sessions": [
+            "bI4gYU8nvW9A8pdRk9vr"
+          ],
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "heard": "Tok yüklenme altında kısa ve alçak esneme",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.08295,
+        "peak": 0.73165,
+        "onset_ms": 2.313
+      },
+      "source": "elle"
+    },
+    "ruh-tahta-2": {
+      "raw": "ruh-tahta-r7",
+      "prompt": "Old wooden floorboards creaking slowly underfoot in an empty mansion, one prolonged deep resonant creak trailing away across a large room at 3 meters, no knocks or footsteps. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 3.6,
+      "node": "In0MeAqkp38KUjDwJYWV",
+      "sessions": [
+        "abBN0heV3kH2HNIJFstg"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.543764,
+      "review": "dinlendi",
+      "loop": false,
+      "layers": [
+        {
+          "raw": "ruh-tahta-r8",
+          "prompt": "One slow deep wood creaking sound as heavy weight strains a thick wooden beam overhead. Creaky timber slowly bending and settling with subtle echo in empty hall 4 metres from recorder, no impact. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 3.2,
+          "node": "jXBIBLr1QCCWwcnqZ4cN",
+          "sessions": [
+            "NswZ4ArLLbCHeisVLDzY"
+          ],
+          "takes": [
+            0
+          ]
+        },
+        {
+          "raw": "ruh-tahta-r4",
+          "prompt": "Room mic three metres away in a bare old hall. Heavy weight settles onto a wooden floor once, broad planks rub together and flex with a low resonating creak. No foot strike or hinges. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.7,
+          "node": "yHdoQknwMEafiUWCqsaJ",
+          "sessions": [
+            "bI4gYU8nvW9A8pdRk9vr"
+          ],
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "heard": "Daha uzun, pürüzlü bir ahşap gerilmesi ve salon kuyruğu",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.06225,
+        "peak": 0.73147,
+        "onset_ms": 4.467
+      },
+      "source": "elle"
+    },
+    "ruh-tahta-3": {
+      "raw": "ruh-tahta-r7",
+      "prompt": "Old wooden floorboards creaking slowly underfoot in an empty mansion, one prolonged deep resonant creak trailing away across a large room at 3 meters, no knocks or footsteps. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 3.6,
+      "node": "In0MeAqkp38KUjDwJYWV",
+      "sessions": [
+        "abBN0heV3kH2HNIJFstg"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.538005,
+      "review": "dinlendi",
+      "loop": false,
+      "layers": [
+        {
+          "raw": "ruh-tahta-r5",
+          "prompt": "Real old house floor shifting slowly under load, short irregular little wood cracks over a deep soft hollow board groan. One event heard from across empty room 4 m away with brief room tail. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.7,
+          "node": "cygFoBVJPqQJIAEAQdrT",
+          "sessions": [
+            "0u8kXPpQb4eMb3TvLIMu"
+          ],
+          "takes": [
+            0
+          ]
+        },
+        {
+          "raw": "ruh-tahta-r4",
+          "prompt": "Room mic three metres away in a bare old hall. Heavy weight settles onto a wooden floor once, broad planks rub together and flex with a low resonating creak. No foot strike or hinges. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.7,
+          "node": "yHdoQknwMEafiUWCqsaJ",
+          "sessions": [
+            "bI4gYU8nvW9A8pdRk9vr"
+          ],
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "heard": "Önce lif çıtırtısı, sonra kalınlaşan ahşap sesi",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.06143,
+        "peak": 0.73166,
+        "onset_ms": 4.966
+      },
+      "source": "elle"
+    },
+    "ruh-toplan": {
+      "prompt": "Six people in stiff wool coats stop suddenly within 30 cm of microphone in an empty timber room. One collective flurry of fabric stops, floorboards flex with a low creak, one startled group inhale then still silence. No stomping. no voice, no music, no synth, close dry foley recording",
+      "seconds": 2.36,
+      "loop": false,
+      "node": "OoOvWXJwYU4E1WB3lZuW",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "ORVFmVMXBbhQTwudvVaW",
+        "4h41CxmoGKUPq1oheBBm"
+      ],
+      "raw": "ruh-toplan",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 2.5,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "A group of six adults in long coats suddenly draw one breath together and hold it after a brief rustle of clothing right by the mic in a wooden hall. No feet, silence follows. no voice, no music, no synth, close dry foley recording",
+          "seconds": 2.5,
+          "loop": false,
+          "node": "kqGZvKG0qywRx7PhuqFE",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "sSsBtsjzZBTwd7nZZ6Md",
+            "EDCrf5q7YZOtGql3zrbF"
+          ],
+          "raw": "ruh-toplan-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 2.5
+        },
+        {
+          "prompt": "Real antique floorboards strained under one slow shift of body weight. Wood fibres crackle and squeak irregularly once in a large bare room three meters away. No rumble. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.5,
+          "loop": false,
+          "node": "Vdc3ApkOI0rBgKGyGstt",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "2Yjp8fbZ5IBnJ6GJeVQd",
+            "Uuir6lmvqDM1Vumjet9j"
+          ],
+          "raw": "ruh-tahta-1b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.5
+        },
+        {
+          "prompt": "One soft sharp inhale of air through parted lips, frail elderly person 30 cm from room mic. Pure breath intake held at the top, no vocal cords, no exhale. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.75,
+          "loop": false,
+          "node": "W9Q2VU9cWoUkzerzu7tF",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "Nplhv8goJ3SORvdaRGXo",
+            "HkOKqKFJhRPL8eho8Iin"
+          ],
+          "raw": "ruh-nefes-2b",
+          "takes": [
+            0,
+            1
+          ],
+          "generated_seconds": 1.75
+        },
+        {
+          "prompt": "Two elderly people breathe out together slightly staggered, two overlapping dry fragile breaths, human airy and quiet, 35 cm from mic in an empty room, no wheezing or growling. no voice, no music, no synth, close dry foley recording",
+          "seconds": 2,
+          "loop": false,
+          "node": "ncUd2MfC8d3bbliPObMP",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "exW1eamT7RxtwkvmY585",
+            "PRqWg6nJPWsIF7MqA2Ee"
+          ],
+          "raw": "ruh-nefes-3",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 2
+        }
+      ],
+      "heard": "Yakın kumaş savrulması, altta esneme, toplu iç çekiş ve duruş",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.11281,
+        "peak": 0.72285,
+        "onset_ms": 2.766
+      },
+      "source": "elle"
+    },
+    "sakla-cik": {
+      "prompt": "One hurried body movement getting up from wooden floor, close rustling jacket and palms pushing off in quiet room at 20cm. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.17,
+      "loop": false,
+      "node": "wS9EQPzRgZi0DPkIv1KO",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "YjVkac3sfohB0xSjqU44",
+        "h24NjYIvZakzhyUtHpsS"
+      ],
+      "raw": "sakla-cik-b",
+      "takes": [
+        1
+      ],
+      "generated_seconds": 1.2,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "One rapid scramble out from under a couch, sleeve slides on wood then clothes rustle upward against upholstery 20cm from a body mic in quiet room. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.16,
+          "loop": false,
+          "node": "ICwgV8HneYqGv1COJ7W4",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "wUOpxuyibpgvuVYseFUN"
+          ],
+          "raw": "sakla-cik",
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1.16
+        }
+      ],
+      "heard": "Kumaş hızla sıyrılıyor, hafif destek darbesi",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.0699,
+        "peak": 0.72979,
+        "onset_ms": 0.385
+      },
+      "source": "elle"
+    },
+    "sakla-gir": {
+      "prompt": "Chest mic on a man hastily crouching and sliding under a low couch on a wooden floor indoors. One rush of jacket fabric and elbow bumps the floor at 20 cm. no voice, no music, no synth, close dry foley recording",
+      "seconds": 1.31,
+      "loop": false,
+      "node": "ogQwVMNOcJmm0PUaRWXR",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "TgnO2ahBOIrL8H03JFor"
+      ],
+      "raw": "sakla-gir",
+      "takes": [
+        0
+      ],
+      "generated_seconds": 1.34,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "prompt": "Man drops to elbows on floor once and slides under wooden furniture, coat scuffs and short elbow thump against wood 30cm in bedroom. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.4,
+          "loop": false,
+          "node": "qpuBpxTK3JS5pMsPfQJa",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "4EdgyjMR7rkSRAJDHi7x",
+            "oUO5mgeGa0rcnCvzo89J"
+          ],
+          "raw": "sakla-gir-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.4
+        }
+      ],
+      "heard": "Boğuk dirsek teması ve kumaş kayışı",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.08598,
+        "peak": 0.73002,
+        "onset_ms": 2.562
+      },
+      "source": "elle"
+    },
+    "sin-nefes": {
+      "raw": "sin-nefes-r1",
+      "prompt": "Bodycam on a cotton jacket picks up a nervous adult man breathing, one long quiet take. At first calm, at 3s catches his breath, uneven shallow breaths then at 9s one sharp intake. Constant faint empty room tone and movement of clothes at chest mic, no speech. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 11,
+      "node": "D3eo8BaAypr03ojHiyOM",
+      "sessions": [
+        "nRoqYMOnK5IKAlrjW46G"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 10.8,
+      "review": "dinlendi",
+      "loop": false,
+      "layers": [
+        {
+          "raw": "sin-nefes-r2",
+          "prompt": "One anxious man trying to breathe quietly in an empty old room, chest microphone 20cm below chin. Uneven soft nasal breathing, a brief held breath then quivering exhale and sudden gasp. Low room ambience and shirt friction throughout. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 11,
+          "node": "YYH9SIXeVDCsaOx1Pmd8",
+          "sessions": [
+            "pjfPurce1BD8xXeT7AXv"
+          ],
+          "takes": [
+            0
+          ]
+        },
+        {
+          "raw": "sin-oda-r1",
+          "prompt": "Continuous quiet interior room tone from a body worn recorder against a cotton shirt in a large empty wooden hall, occasional tiny soft fabric shifts at the microphone as the wearer turns slightly, low steady air, no breathing or footsteps. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 12,
+          "node": "5c5qZVeztExOzzZAuSlA",
+          "sessions": [
+            "Q1LHIiGh9tfFvGamQcpg"
+          ],
+          "takes": [
+            0
+          ]
+        },
+        {
+          "prompt": "One hurried body movement getting up from wooden floor, close rustling jacket and palms pushing off in quiet room at 20cm. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.2,
+          "loop": false,
+          "node": "wS9EQPzRgZi0DPkIv1KO",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "YjVkac3sfohB0xSjqU44",
+            "h24NjYIvZakzhyUtHpsS"
+          ],
+          "raw": "sakla-cik-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.2
+        },
+        {
+          "prompt": "Man drops to elbows on floor once and slides under wooden furniture, coat scuffs and short elbow thump against wood 30cm in bedroom. no voice, no music, no synth, close dry foley recording",
+          "seconds": 1.4,
+          "loop": false,
+          "node": "qpuBpxTK3JS5pMsPfQJa",
+          "model": "eleven_text_to_sound_v2",
+          "sessions": [
+            "4EdgyjMR7rkSRAJDHi7x",
+            "oUO5mgeGa0rcnCvzo89J"
+          ],
+          "raw": "sakla-gir-b",
+          "takes": [
+            1
+          ],
+          "generated_seconds": 1.4
+        }
+      ],
+      "heard": "Değişken soluklar, aralarda oda sesi ve göğüste kumaş hareketi, sonda sert alış",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.06998,
+        "peak": 0.73154,
+        "onset_ms": 0.635
+      },
+      "source": "elle"
     }
   },
   "theme": {
