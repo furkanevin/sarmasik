@@ -13,7 +13,7 @@ Tarayıcıda `http://127.0.0.1:5386` adresini aç.
 
 ## Kontroller
 
-WASD yürü · Fare bak · E etkileşim (kesmek ve şalteri kaldırmak için basılı tut) · F fener · J kamera günlüğü · Sağ tık yakınlaş · Shift koş · C kamera konforu · H gösterge · Esc duraklat
+WASD yürü · Fare bak · E etkileşim (kesmek ve şalteri kaldırmak için basılı tut) · F fener · J kamera günlüğü · Sağ tık yakınlaş · Sol tık eldekini fırlat · Shift koş (7 saniyelik nefes) · C kamera konforu · H gösterge · Esc duraklat
 
 Kayıt elektriksiz başlar. Işıklar açık denemek için adresin sonuna `#isikli` ekle. Geliştirme sürümünde tarayıcı konsolundan `oyun.events.fire('saklambac')` gibi bir çağrı istenen korku olayını hemen başlatır; adların listesi `oyun.events.names`.
 
@@ -23,14 +23,21 @@ Evin sahibi. Elektrik gelmeden gelmez; makası 4 dakikada bulamazsan ya da makas
 
 - **Gözü:** Duvar, kapalı kapı ve kolon görüşünü keser. Yanan fener seni uzaktan ele verir.
 - **Kulağı:** Tahtada ve fayansta koşu 9 m, yürüyüş 4 m; halıda koşu 4,5 m, yürüyüş sessiz. Telefon görüşmesi 12 m.
-- **Kaçmak:** İki köşe dön, kapıyı arkandan kapat, saklan (revirdeki yatak, B1'deki masa, pompadaki depo, seradaki kök; `E` ile gir ve çık) ya da televizyonu veya radyoyu açık bırakıp onu oraya çek.
+- **Hızı:** Kovalarken 2,7 m/sn, en çok 2,9; sen koşarken 3,95, yürürken 1,86. Koşan arayı açar, duran ya da çıkmaza giren yakalanır.
+- **Kapılar:** Arkandan kapattığın kapıda durur, kolu zorlar, omuz atar; geçmesi üç saniyeye yakın sürer.
+- **Saklanmak:** `E` ile gir ve çık. Yalnız girerken gerçekten gördüyse çeker. Görmediyse yanından geçer, boş yerlere eğilip bakar. Yerler ilk uyarıdan sonra günlükte (`J`) yazar: antrede konsolun altı, revirde yatağın altı, pompada deponun arkası, serada pencere yanındaki kök, 2010'larda masanın altı, 1990'larda kanepenin arkası, 1970'lerde köşedeki saksının arkası, 1950'lerde kadife perdenin arkası.
+- **Atölyedeki beş dolap:** Seni orada kaybederse rastgele ikisini açar, hangisinde olduğunu bilmez. Başkasına bakarken çıkıp kaçabilirsin; kapağın sesini yakından duyar.
+- **Şişe:** Evin altı yerinde durur, bir tane taşınır. Değerse 2,5 saniye sendeler, sonra 6 saniye ağır yürür. Iskalarsa kırıldığı yere bakmaya gider.
+- **Bayıltıcı ok:** Seradaki bakım çekmecesinde. Çekmece su basıncı sıfırlanınca açılır. Tek atım, beş metreden; 12 saniye baygın kalır.
+- **Arkasına bakması:** Devriyede 7-12 saniyede bir omzunun üstünden bakar. Yarım saniye önce mırıltısı kesilir ve adımı ağırlaşır: dur ve kıpırdama.
+- **Yem:** Televizyonu veya radyoyu açık bırakıp onu oraya çekebilirsin.
 - **Darbe:** Kancayı kaldırdığını görünce koşarak açıl. İlk darbe öldürmez: bayılır, üst kattaki odasında bağlı ve yaralı uyanırsın; bulmacalardaki ilerleme korunur. Yaralıyken yakalanmak ölümdür, oyun baştan başlar. Revirdeki iğne bir kez iyileştirir; iyileşmişken yakalanan yine üst kata çıkar.
 
 **Üst kat.** Bahçıvan tezgâhta çalışırken `E`’yi basılı tutup ipi kırık kolçağa sürt. Makasın sesi kesilince dur: omzunun üstünden bakacak; sürterken görürse ipi sıkar. İp çözülünce aşağı iner ve kapıyı dışarıdan kilitler. Yedek anahtar kapının yanındaki dört tamburlu dolapta. Tamburların üstündeki bitkinin levhasını bul, daldaki kesikleri say; sayılar her yakalanışta değişir. Yaklaşık bir dakika sonra bir kez yukarı çıkar: ayak sesini duyunca sandalyeye geri otur ya da yatağın altına gir. Ayakta yakalarsa yeniden bağlar, bulduğun rakamlar kalır; odada ölüm yoktur. Kapı açıldığında o antrede, sırtı dönüktür. Merdivenin yarısında kapı arkandan kapanıp kilitlenir. Akış `captive.js`, oda `loft.js`, dolap `key-cabinet.js` içindedir; süreler `captive.js` başındaki `TIMES`’tadır.
 
-Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde çağırır, `oyun.bahce.git()` gönderir, `oyun.bahce.durum` ne düşündüğünü yazar. Süreler ve uzaklıklar `gardener.js` başındaki `RULES` içindedir.
+Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde çağırır, `oyun.bahce.git()` gönderir, `oyun.bahce.durum` ne düşündüğünü yazar. Süreler ve uzaklıklar `gardener.js` başındaki `RULES`, şişeyle okun sayıları `defense.js` başındaki `ARMS` içindedir.
 
-`npm run test:bahcivan` kuralları, yolu, kapıları, saklanmayı, sonu ve dengeyi sınar. Tek bölüm için: `node tests/bahcivan.mjs yol` (bölümler dosyanın başında).
+`npm run test:bahcivan` kuralları, yolu, kapıları, saklanmayı, dolap sırasını, şişeyi ve oku, sonu ve dengeyi sınar. Tek bölüm için: `node tests/bahcivan.mjs yol`, birkaçı için `'hiz|saklan'` (bölümler dosyanın başında).
 
 ## Modelleri değerlendirme
 

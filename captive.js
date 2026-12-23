@@ -182,7 +182,7 @@ export function captivity(g){
  const rest={pos:loft.cover.position.clone(),quat:loft.cover.quaternion.clone()},aside={pos:new T.Vector3(-3.47,FLOOR+1.046,-8.02),quat:new T.Quaternion().setFromEuler(new T.Euler(-PI/2,0,1.5))}
  act.add({targets:[loft.cover],range:2.3,enabled:free,label:()=>moved?'İncele':'Kâğıdı kaldır',use(){if(!moved)progress();held.pick(loft.cover,{distance:.42,home(){if(held.settled)moved=true;return moved?aside:rest},onStart(){sfx('page')},onEnd(){sfx('page')}})}})
  const box=(...b)=>proxy(g.scene,b)
- act.add({targets:[box(.1,.2,FLOOR+1.1,FLOOR+1.75,-7.6,-5.85)],enabled:free,label:()=>'Fotoğraflara bak',use(){sfx('page');say('Altı kişi. Salonlardaki fotoğraflardan kesilenler bunlar. Ortada bir kişilik yer boş.',4600)}})
+ act.add({targets:[box(.1,.2,FLOOR+1.1,FLOOR+1.75,-7.6,-5.85)],enabled:free,label:()=>'Fotoğraflara bak',use(){sfx('page');say(g.toy?.known?'Altı kişi. Yedincinin yerinde küçük bir teker asılı. Benim atımın tekeri.':'Altı kişi. Salonlardaki fotoğraflardan kesilenler bunlar. Yedincinin yerine küçük bir teker asılmış.',4800)}})
  act.add({targets:[box(-1.02,-.55,FLOOR+.42,FLOOR+1,-7.23,-6.77)],enabled:()=>free()&&!key,label:()=>'Bağlıymış gibi otur',use:sit})
  act.add({targets:[box(BED[0]+.15,BED[1]-.1,FLOOR+.25,FLOOR+.52,BED[3]-.16,BED[3]+.015)],range:2.3,enabled:()=>free()&&!key,label:()=>'Yatağın altına saklan',use:crawl})
  cab.drums.forEach((d,i)=>act.add({targets:[d.hit],range:1.7,enabled:()=>free()&&!cab.open,label:()=>'Çevir',use(){

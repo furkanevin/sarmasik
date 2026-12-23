@@ -43,7 +43,7 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
  const model=surfaces&&handModel(surfaces,env);let hand=null
  if(model)scene.add(model.group)
  const yaw={at:0,v:0},pitch={at:0,v:0},e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),dir=new T.Vector3(),offset=new T.Vector3()
- let on=false,level=0,fresh=true,t=0,sag=0,close=0
+ let on=false,level=0,far=4,fresh=true,t=0,sag=0,close=0
  function follow(s,goal,dt,w,z){
   const n=Math.max(1,Math.ceil(dt*160)),h=dt/n
   for(let i=0;i<n;i++){s.v+=((goal-s.at)*w*w-2*z*w*s.v)*h;s.at+=s.v*h}
@@ -56,6 +56,8 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
   // Kameralar oyuncunun elini boşlukta göstermesin.
   hide(draw){const v=model?.group.visible;if(model)model.group.visible=false;draw();if(model)model.group.visible=v},
   get raised(){return hand?.raise??0},
+  // Hüzmenin önündeki ilk engel (m)
+  get gap(){return far},
   // Olaylar pili kısa süre çektirir: 0 olağan, 1 sönmüş.
   sag(v){sag=v},
   update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,near=false,room=1,hall=true}={}){
@@ -78,7 +80,7 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
    TORCH.torchPos.value.copy(light.position);TORCH.torchDir.value.copy(dir);TORCH.torchOn.value=power
    if(!model)return
    hand??=carry(model,cam)
-   const gap=probe(dir)
+   const gap=far=probe(dir)
    hand.update(dt,{up:on&&!busy,yaw:yaw.at,pitch:pitch.at,phase,bob,k,t,gap})
    model.light({on:power,room,hall,aim:dir,bounce:power*(.08+1.5/(1+.4*gap*gap))})
   },

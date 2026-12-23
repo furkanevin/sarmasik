@@ -86,8 +86,8 @@ export async function gardenerBody(scene){
   reset(){actor.reset(0);ground=[true,true];steps.length=0;mix=1},
   blend:hold,
   // speed m/sn; look: başın dönüşü (rad); bend: yatağın altına eğilme; prune: dal budama;
-  // tuck: dar geçitte kancayı gövdeye çekme. Hepsi 0-1.
-  step(dt,{speed=0,reach=0,look=0,bend=0,prune=0,tuck=0,nod=0}={}){
+  // tuck: dar geçitte kancayı gövdeye çekme; lunge: kapıya omuz atma; daze: sersemleme. Hepsi 0-1.
+  step(dt,{speed=0,reach=0,look=0,bend=0,prune=0,tuck=0,nod=0,lunge=0,daze=0}={}){
    clock+=dt;zero()
    actor.update(dt,speed,max(reach,prune*(.62+.1*sin(clock*1.7))))
    if(tuck>0){
@@ -106,7 +106,18 @@ export async function gardenerBody(scene){
     add('Spine',.5*s,0,0);add('Chest',.44*s,.1*s,0);add('Neck',-.1*s,0,0);add('Head',-.42*s,0,.24*s)
     add('Arm.L',-.75*s,0,.12*s);add('Arm.R',-.5*s,0,-.06*s)
    }
-   if(look||nod){add('Chest',0,look*.16,0);add('Neck',0,look*.34,0);add('Head',nod,look*.5,0)}
+   if(lunge>0){add('Spine',.24*lunge,-.34*lunge,0);add('Chest',.16*lunge,-.3*lunge,.05*lunge);add('Head',-.2*lunge,.3*lunge,0)}
+   if(daze>0){
+    // Başı düşer, gövdesi ağır ağır savrulur.
+    const a=sin(clock*2.1),b=sin(clock*1.33+1)
+    add('Spine',(.2+.05*b)*daze,0,.13*a*daze);add('Chest',.12*daze,.1*b*daze,.07*a*daze);add('Neck',.24*daze,0,0);add('Head',(.3+.08*a)*daze,.12*b*daze,.16*b*daze)
+   }
+   if(look||nod){
+    // Boyun 1,2 radyana kadar döner; omzunun üstünden bakarken gerisini gövde tamamlar.
+    const near=T.MathUtils.clamp(look,-1.2,1.2),far=look-near
+    if(far)add('Spine',0,far*.5,0)
+    add('Chest',0,near*.16+far*.5,0);add('Neck',0,near*.34,0);add('Head',nod,near*.5,0)
+   }
    settle(dt,.26);contact()
   },
   // Hamle: t 0-2 sn. Ötelemeyi çağıran yapar (distanceToStrike).

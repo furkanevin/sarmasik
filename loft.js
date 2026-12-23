@@ -1,3 +1,4 @@
+import {looseWheel} from './toy-horse.js'
 import * as T from 'three'
 import {fittings} from './fittings.js'
 import {secateurs} from './puzzle-models.js'
@@ -310,6 +311,8 @@ export function loft({scene,layout,parts}){
   lathe(S.bright,[x1-.004,1.66,z],[-1,0,0],[[.0012,0],[.0012,.009],[.0052,.009],[.005,.0125],[0,.014]],12)
  })
  k.flush('Kesilmiş aile',root)
+ // Yedincinin iğnesinde bir resim değil, tahta atın eksik tekeri asılı (toy-horse.js).
+ const wheel=looseWheel();wheel.position.set(x1-.0065,FLOOR+1.66,-5.98-.235*3);wheel.rotation.y=-pi/2;root.add(wheel)
 
  // Kapının iç yüzü: dört ayna, kol, anahtar deliği. Kanatla birlikte döner.
  const back=-5.072

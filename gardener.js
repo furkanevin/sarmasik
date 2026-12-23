@@ -6,15 +6,20 @@ import * as sound from './sound.js'
 
 // Evin sahibi. Elektrik gelince saat işler; dolunca servis kapısından ya da merdivenden girer.
 // Oyuncunun yerini bilmez: yalnız gördüğünü, duyduğunu ve hatırladığını kullanır.
-//  yok → uyari → giris → devriye → suphe → kovalama → arama → cekilme, araya vurus ve toparlanma girer.
+//  yok → uyari → giris → devriye → suphe → kovalama → arama → cekilme, araya vurus, toparlanma ve sersem girer.
 // tutsak: oyuncu üst katta bağlı; gövdeyi captive.js yürütür (custody), sonra eve bırakır (free).
 export const RULES={
  first:240,second:300,last:6,warn:30,key:6,visit:100,again:[150,210],after:32,
- walk:1.2,curious:1.9,chase:3.2,most:3.45,
+ // Koşan oyuncu 3,95, yürüyen 1,86 m/sn: kovalama ikisinin arasındadır.
+ walk:1.2,curious:1.7,hurry:2,chase:2.7,most:2.9,slow:.6,
  // Görüş (m): çıplak göz, fener açıkken, karanlıkta kıpırdamayan
  cone:.96,see:9,torch:13,dark:3.5,
  // Kulak (m, yürünen yol): tahta ve halı
- run:9,walk_:4,softRun:4.5,phone:12,lure:14,
+ run:9,walk_:4,softRun:4.5,phone:12,lure:14,dolap:4.5,
+ // Kovalarken kapalı kapıda geçen süre (sn): kolu zorlar, omuz atar, açar. Cam kapının kanadı ağırdır.
+ force:1.62,glass:1.05,calm:.2,
+ // Devriyede omzunun üstünden bakışın arası (sn)
+ back:[7,12],
  search:12,rest:2.5,tired:.65
 }
 const {sin,cos,atan2,hypot,min,max,abs,PI}=Math,lerp=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
@@ -34,11 +39,11 @@ export function gardener(g){
  const S=puzzle.state,nav=navigation({antre,walk,pillars:layout.pillars,blockers,doors,glassDoor})
  const music=sound.loop('muzik-bahce',null),breath=sound.loop('bahce-nefes',[0,1.6,0],{near:1.1,roll:1.4})
  let body=null,state='yok',clock=0,dt=0,left=Infinity,stage=0,visits=0,home=false,enabled=true,sealed=false
- let entry=null,held=0,bell=0,lampAt=0,visit=0,t=0,since=0,met=false,looked=0,near=Infinity
+ let warned=false,entry=null,held=0,bell=0,lampAt=0,visit=0,t=0,since=0,met=false,looked=0,near=Infinity
  // Kendisi
- const me={x:0,z:0,yaw:0,v:0,want:0,path:null,i:0,goal:null,door:null,look:0,turn:0,bend:0,prune:0,tuck:0,stuck:0,plan:0,fast:false}
+ const me={x:0,z:0,yaw:0,v:0,want:0,path:null,i:0,goal:null,door:null,look:0,turn:0,bend:0,prune:0,tuck:0,stuck:0,plan:0,fast:false,slow:0,lunge:0,sway:0,daze:null}
  // Bildikleri: son görülen yer, duyulanlar, gezilen odalar
- const mind={meter:0,sees:false,lost:9,last:null,way:[0,0],guess:false,heard:[],rooms:{},kind:'',far:0,spot:null,check:null,dwell:0,carpet:false,lure:null,calm:0,grace:0,plan:0,miss:0}
+ const mind={meter:0,sees:false,lost:9,last:null,way:[0,0],guess:false,heard:[],rooms:{},kind:'',far:0,spot:null,check:null,dwell:0,carpet:false,lure:null,calm:0,grace:0,plan:0,miss:0,row:null,open:null,peek:false,back:9,tell:false,glance:false}
  const far=(x,z)=>hypot(me.x-x,me.z-z)
  // Üst kattaki sahne. puppet: {y, visible, lamp}. Sahne yokken null; o zaman evin kuralları geçer.
  let puppet=null
@@ -87,25 +92,43 @@ export function gardener(g){
   return null
  }
  function operate(f){
-  const d=me.door;d.t+=dt
-  me.turn=atan2(f.x?f.at-me.x:f.d.c-me.x,f.x?f.d.c-me.z:f.at-me.z)
-  if(!f.open&&d.t>(me.fast?.26:.42)){d.t=0;f.id==='A-B1'?glassDoor.toggle():doors[f.id].toggle({rate:me.fast?.98:.84});noise('bahce-anahtar-1',{y:1,volume:.35})}
-  if(nav.passed(f)&&(f.id!=='A-B1'||f.t===1)){me.door=null;if(me.goal)go(...me.goal,me.want)}
+  const d=me.door,was=d.t,glazed=f.id==='A-B1',at=[f.x?f.at:f.d.c,1.1,f.x?f.d.c:f.at];d.t+=dt
+  const cross=s=>was<s&&d.t>=s,shake=v=>{if(glazed)parts.door.forEach((l,i)=>{l.rotation.y=(i?1:-1)*.007*abs(v)});else doors[f.id].force(v,min(1,abs(v)*1.3))}
+  me.turn=atan2(at[0]-me.x,at[2]-me.z)
+  if(!f.open&&f.t===0&&me.fast&&!d.go){
+   // Önce kolu iki kez zorlar, sonra omuz atar; oyuncu bunu arkasından duyar.
+   const T1=glazed?RULES.glass:RULES.force,hit=T1-.16,o={near:2.4,roll:.85,muffle:muffled()}
+   if(cross(.12))sound.at('kol',at,{...o,volume:1})
+   if(cross(.68)&&!glazed)sound.at('kol',at,{...o,volume:1,rate:.9})
+   if(cross(hit-.12))noise('bahce-anahtar-2',{y:1,volume:.6})
+   if(cross(hit)){me.lunge=1;sound.at('servis-vurus',at,{...o,volume:.62,rate:1.12});noise('bahce-duvar',{y:1.2,volume:.5})}
+   shake(d.t<hit?sin(d.t*31)*max(0,sin(d.t*5.6))*.9:2.2*Math.exp(-(d.t-hit)*16))
+   if(d.t>=T1){d.go=true;shake(0);glazed?glassDoor.toggle():doors[f.id].toggle({rate:1.25});noise('bahce-anahtar-1',{y:1,volume:.35})}
+  }else if(!f.open&&me.fast){
+   // Yüzüne kapanan kanadı yetişirse tutar; yetişemezse kapanmasını bekler, baştan zorlar.
+   if(f.t>.8&&far(at[0],at[2])<.8)glazed?glassDoor.toggle():doors[f.id].toggle({rate:1});else{d.t=0;d.go=false}
+  }else if(!f.open&&d.t>RULES.calm){d.t=0;glazed?glassDoor.toggle():doors[f.id].toggle({rate:1.1});noise('bahce-anahtar-1',{y:1,volume:.35})}
+  // Kanat ona doğru açılıyorsa çekerken geriler.
+  if(f.open&&d.side&&far(at[0],at[2])<1.36){
+   const x=me.x-sin(me.yaw)*1.5*dt,z=me.z-cos(me.yaw)*1.5*dt;if(nav.fits(x,z)){me.x=x;me.z=z;d.step=.7}else d.step=0
+  }else d.step=0
+  if(nav.passed(f)&&(!glazed||f.t===1)){me.door=null;if(me.goal)go(...me.goal,me.want)}
  }
  function move(){
   // Eşikte dururken üstüne kapanan kanadı koluyla tutar.
-  for(const f of nav.leaves)if(!f.open&&f.t>0&&me.x>f.shut[0]-.42&&me.x<f.shut[1]+.42&&me.z>f.shut[2]-.42&&me.z<f.shut[3]+.42)f.id==='A-B1'?glassDoor.toggle():doors[f.id].toggle({rate:1.5})
+  for(const f of nav.leaves)if(!f.open&&f.t>0&&me.x>f.shut[0]-.24&&me.x<f.shut[1]+.24&&me.z>f.shut[2]-.24&&me.z<f.shut[3]+.24)f.id==='A-B1'?glassDoor.toggle():doors[f.id].toggle({rate:1})
   let want=me.want
   if(me.path&&!arrived()&&want){
-   if(me.door){operate(me.door.f);want=0}
+   if(me.door){operate(me.door.f);want=me.door?.step??0}
    else{
-    const a=ahead(),keep=a?.side?1.46:.62
-    if(a&&a.d<keep){me.door={f:a.f,t:0};want=0}
+    const a=ahead(),keep=me.fast&&a?.f.t===0?a.f.id==='A-B1'?.92:.68:a?.side?1.46:.62
+    if(a&&a.d<keep){me.door={f:a.f,t:0,side:a.side};want=0}
     else if(a&&a.d<keep+.5)want=min(want,1.4)
    }
   }else want=me.push??0
+  if(me.slow>0)want*=RULES.slow
   let aim=null
-  if(want&&!me.push){
+  if(want&&!me.push&&!me.door){
    const [a,b]=me.path[me.i];aim=atan2(a-me.x,b-me.z)
    want*=max(.3,cos(min(1.3,abs(wrap(aim-me.yaw)))))
   }
@@ -124,7 +147,7 @@ export function gardener(g){
    }
    me.x=x;me.z=z;run-=s;walked+=s
   }
-  if(want>.3&&!me.push&&walked<me.v*dt*.25)me.stuck+=dt;else me.stuck=max(0,me.stuck-dt)
+  if(want>.3&&!me.push&&!me.door&&walked<me.v*dt*.25)me.stuck+=dt;else me.stuck=max(0,me.stuck-dt)
   if(me.stuck>.6&&me.goal){me.stuck=0;const p=go(...me.goal,me.want);if(!p)stop()}
   const face=aim??me.turn,d=wrap(face-me.yaw),rate=me.fast?7.5:aim===null?2.4:4.6
   me.yaw=wrap(me.yaw+T.MathUtils.clamp(d*9*dt,-rate*dt,rate*dt));if(aim!==null)me.turn=me.yaw
@@ -144,7 +167,9 @@ export function gardener(g){
  // Kaynağı ve ölçeği belli bir ses. Uzaktan gelenin yeri tam seçilmez.
  function listen(x,z,r,kind){
   if(P.up)return
-  if(!home||state==='giris'||state==='vurus'||state==='toparlanma'||hypot(x-me.x,z-me.z)>r)return
+  if(!home||['giris','vurus','toparlanma','sersem','tutsak'].includes(state)||hypot(x-me.x,z-me.z)>r)return
+  // Kırılan cam yalnız aklı başka yerdeyken oyalar.
+  if(kind==='cam'&&(state==='kovalama'||mind.sees))return
   const d=nav.reach(me.x,me.z,x,z,r);if(d>r)return
   const e=min(1.4,d*.09),a=any(0,6.3),at=nav.near(x+e*cos(a),z+e*sin(a),2)??[x,z]
   mind.heard.push({room:roomAt(x,z),t:clock,w:kind==='adim'?1:1.6});if(mind.heard.length>12)mind.heard.shift()
@@ -153,9 +178,9 @@ export function gardener(g){
   if(state==='cekilme'&&kind==='adim'&&d>4)return
   // Yemin başına giderken uzaktaki tek adıma dönmez.
   if(mind.kind==='yem'&&kind==='adim'&&d>3)return
-  suspect(at[0],at[1],kind,d<5&&kind==='kosu')
+  suspect(at[0],at[1],kind,d<5&&kind==='kosu'||kind==='cam')
  }
- const was={x:0,z:0,step:0,call:0,phone:null,tv:null,play:false}
+ const was={x:0,z:0,step:0,call:0,phone:null,tv:null,play:false,clack:0}
  const counts=()=>[S.vine,S.feed,S.drain,S.curtain,S.wrong,S.root,cabinet.open,parts.drawer.map(d=>d.userData.motion.open).join(),puzzle.lock.active,S.shears,S.turned].map(String)
  let old=null,leafs=null
  const SCALE=[7,10,10,14,99,99,5,4,2,3,6],KIND=['kes','vana','vana','kes','kok','kok','dolap','cekmece','','','kilit']
@@ -168,6 +193,7 @@ export function gardener(g){
    const soft=carpet(P.x,P.z),run=was.v>2.5,r=run?soft?RULES.softRun:RULES.run:soft?0:RULES.walk_
    was.step=run?.34:.52;if(r)listen(P.x,P.z,r,run?'kosu':'adim')
   }
+  if(hide.clack!==was.clack){was.clack=hide.clack;const s=hide.spot;if(s)listen(...s.out,RULES.dolap,'dolap')}
   const now=counts();if(old)now.forEach((v,i)=>{if(v!==old[i])listen(P.x,P.z,SCALE[i],KIND[i])});old=now
   const open=nav.leaves.map(f=>f.open);if(leafs)open.forEach((v,i)=>{const f=nav.leaves[i];if(v!==leafs[i]&&me.door?.f!==f)listen(f.x?f.at:f.d.c,f.x?f.d.c:f.at,8,'kapi')});leafs=open
   // Telefon görüşmesi: ahizenin başında, açık kaldığı sürece.
@@ -184,14 +210,16 @@ export function gardener(g){
  }
  const running=l=>l.kind==='tv'?extras.kaset.playing:extras.tuned
  function eyes(){
-  const d=far(P.x,P.z),dark=power.at(P.room)<.35&&!torch.on,still=P.still>.6
+  const d=far(P.x,P.z)
+  if(state==='sersem'){mind.sees=false;mind.meter=0;mind.lost+=dt;mind.seenAt=null;return d}
+  const dark=power.at(P.room)<.35&&!torch.on,still=P.still>.6
   const range=torch.on?RULES.torch:dark&&still?RULES.dark:RULES.see
   const off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw-me.look)),clearly=hide.active||P.up||d>range?0:nav.sight(me.x,me.z,P.x,P.z)
-  const touch=d<1.15&&clearly
+  const touch=d<1.15&&clearly&&!mind.peek
   mind.sees=!!clearly&&(off<RULES.cone||!!touch)&&abs(heightAt(P.x,P.z)-heightAt(me.x,me.z))<2.9
   if(mind.sees){
    // Fark etmek uzaklıkla uzar; kenardan ve camın ardından yavaş.
-   const q=d/range,rate=lerp(6.5,.62,smooth(q,.12,.92))*(off>.6?.6:1)*(still?.7:1.1)*clearly*(1+.1*min(4,visits-1))
+   const q=d/range,rate=lerp(6.5,.62,smooth(q,.12,.92))*(off>.6?.6:1)*(still?.7:1.1)*clearly*(1+.1*min(4,visits-1))*(mind.glance?P.still>.3?.09:.7:1)
    mind.meter=min(1,mind.meter+dt*rate)
    mind.way=[lerp(mind.way[0],(P.x-(mind.seenAt?.[0]??P.x))/dt,min(1,dt*5)),lerp(mind.way[1],(P.z-(mind.seenAt?.[1]??P.z))/dt,min(1,dt*5))]
    mind.seenAt=[P.x,P.z];mind.lost=0
@@ -209,10 +237,13 @@ export function gardener(g){
  }
 
  // ── Kararlar ────────────────────────────────────────────────────────────────────
- function enter(s){state=s;t=0}
+ function enter(s){
+  state=s;t=0;mind.peek=mind.tell=mind.glance=false;mind.row=null
+  if(mind.open){hide.door(mind.open,false);mind.open=null}
+ }
  function suspect(x,z,kind,hurry=false){
   const again=state==='suphe'&&t<1.2;enter('suphe');mind.kind=kind;mind.dwell=0;mind.check=null
-  me.fast=false;mind.pause=again?0:any(.45,.85);mind.at=[x,z];mind.speed=hurry?2.3:RULES.curious
+  me.fast=false;mind.pause=again?0:any(.45,.85);mind.at=[x,z];mind.speed=hurry?RULES.hurry:RULES.curious
   stop();me.turn=atan2(x-me.x,z-me.z)
  }
  function chase(){
@@ -220,17 +251,28 @@ export function gardener(g){
   if(fresh){if(clock-(mind.quit??-99)>6)since=clock;const v=hypot(...mind.way);speak(v>2.6?'bahce-gordu-3':near<4.5&&v<.6?'bahce-gordu-2':'bahce-gordu-1',5)}
  }
  // Uzayan kovalamada o da yorulur: altıncı saniyeden sonra adımı ağırlaşır.
- const pace=()=>min(RULES.most,RULES.chase+.08*(visits-1)+(stage===3?.08:0))-RULES.tired*smooth(clock-since,6,11)
+ const pace=()=>min(RULES.most,RULES.chase+.05*(visits-1)+(stage===3?.05:0))-RULES.tired*smooth(clock-since,6,11)
  function search(){
   mind.quit=clock;enter('arama');me.fast=false;mind.guess=false;mind.points=[];mind.dwell=0
-  // Yakındaki bir saklanma yerine bakabilir; orada kim olduğunu bilmeden.
-  const from=mind.last??[me.x,me.z],spots=hide.spots.map(s=>({s,d:nav.reach(...from,...s.stand,6)})).filter(q=>q.d<6).sort((a,b)=>a.d-b.d)
-  mind.check=spots.length&&Math.random()<min(.55,.2+.1*visits)?spots[0].s:null
+  const from=mind.last??[me.x,me.z]
+  // Atölyede kaybettiyse rastgele iki dolabı açıp bakar. Hangisinde olduğunu bilmez.
+  if(rows(...from)){lookInside();return}
+  // Yakındaki boş bir saklanma yerine eğilip bakabilir. Oyuncu oradaysa görmemiştir: yanında durur, geçer.
+  const spots=hide.spots.filter(s=>s.door===undefined).map(s=>({s,d:nav.reach(...from,...s.stand,6)})).filter(q=>q.d<6).sort((a,b)=>a.d-b.d),empty=spots.filter(q=>q.s!==hide.spot)
+  mind.check=empty.length&&Math.random()<min(.55,.2+.1*visits)?empty[0].s:null
   const room=nav.posts[roomAt(...from)]??[];mind.points=room.filter(p=>hypot(p[0]-from[0],p[1]-from[1])>1&&!(sealed&&p[1]>-5)).sort(()=>Math.random()-.5).slice(0,3)
+  if(spots[0]&&spots[0].s===hide.spot&&Math.random()<.7)mind.points.unshift([...spots[0].s.stand])
   me.turn=me.yaw+any(-1,1)
   speak(mind.carpet&&carpet(...from)?'bahce-ara-2':pick(['bahce-ara-1','bahce-ara-4']),9)
  }
- function patrol(){enter('devriye');me.fast=false;mind.kind='';mind.check=mind.spot=null;mind.dwell=0;stop()}
+ // Son bilinen yer atölyenin içi ya da oraya açılan bir eşik mi
+ function rows(x,z){
+  const {x:[a,b],z:[c,d]}=ROOMS.C;if(x>a&&x<b&&z>c&&z<d)return true
+  if(x<a-1.1||x>b||z<c-1.1||z>d+1.1)return false
+  const [u,v]=mind.way;return u*((a+b)/2-x)+v*((c+d)/2-z)>.5
+ }
+ function lookInside(){enter('arama');me.fast=false;mind.check=null;mind.points=[];mind.dwell=0;mind.row=hide.spots.filter(s=>s.door!==undefined).sort(()=>Math.random()-.5).slice(0,2);stop();speak(pick(['bahce-ara-1','bahce-ara-4']),7)}
+ function patrol(){enter('devriye');me.fast=false;mind.back=max(mind.back,any(4,8));mind.kind='';mind.check=mind.spot=null;mind.dwell=0;stop()}
  // Oyuncunun ilerlediği bulmacanın odaları ve son gürültüler ağır basar.
  function choose(){
   const task=stage===3?S.key?{B1:1.8,C:1.4,F:1.2}:{E:1.7,F:1.5,B1:1.2,C:1.2}:!S.shears?{C:2.6,B1:1.5,B3:1.2,B4:1.2,D:1.3}:!S.vine||S.feed?{C:2.8,F:1.7}:!S.drain?{F:3,C:1.6}:{E:2.4,F:1.7,B3:1.2}
@@ -251,7 +293,8 @@ export function gardener(g){
 
  function think(){
   t+=dt;mind.grace-=dt;me.bow=0
-  const d=eyes(),busy=state==='vurus'||state==='toparlanma'||state==='giris'
+  const d=eyes(),busy=['vurus','toparlanma','giris','sersem'].includes(state)
+  if(me.slow>0&&state!=='sersem')me.slow-=dt
   // Kapı kapandı ve anahtar döndü: evde işi kalmadı, cama gider.
   const safe=sealed&&P.room==='A'
   if(safe&&(state==='kovalama'||state==='suphe'&&(S.turned||mind.kind==='goz')||state==='arama'))patrol()
@@ -278,7 +321,46 @@ export function gardener(g){
   if(d-free>1.12)return false
   return d<2.35&&d+v*.8-go<1.02||d<.8
  }
+ // Yürürken arada bir omzunun üstünden arkasına bakar. Yarım saniye önce susar ve ağırlaşır:
+ // peşinden gelen oyuncunun durup sinmesi için. Bakarken gerçekten arkasını görür.
+ function behind(){
+  if(!me.path||arrived()||me.door){if(mind.tell){mind.tell=mind.glance=false;mind.back=any(...RULES.back)}return false}
+  mind.back-=dt
+  if(!mind.tell){
+   if(mind.back>.5)return false
+   if(nav.narrow(me.x,me.z)||nav.leaves.some(f=>far(f.x?f.at:f.d.c,f.x?f.d.c:f.at)<1.2)){mind.back=.5;return false}
+   mind.tell=true;mind.side=Math.random()<.5?-1:1;mind.base=me.want;hum=max(hum,4)
+   if(voice?.name==='bahce-mirilti'){voice.stop();voice=null}
+  }
+  me.want=mind.base*(mind.back>0?.45:.3);const u=-mind.back
+  if(u<0){me.look=T.MathUtils.damp(me.look,0,5,dt);return true}
+  mind.glance=u<1.35;me.look=T.MathUtils.damp(me.look,mind.glance?mind.side*2.35:0,mind.glance?9:7,dt)
+  if(u>1.8){mind.tell=mind.glance=false;mind.back=any(...RULES.back);me.want=mind.base;me.look=0}
+  return true
+ }
+ // Dolap sırası: önüne gelir, kapağı açar, içeri bakar. O sırada sırtı odaya dönüktür.
+ function lockers(){
+  const s=mind.row[0]
+  if(!s){mind.row=null;t=RULES.search+1;return}
+  if(!mind.dwell&&far(...s.stand)>.3&&arrived()&&!go(...s.stand,1.5,.6)){mind.row.shift();return}
+  if(me.path&&!arrived()){me.look=.3*sin(t*1.7);return}
+  if(me.path)stop()
+  mind.dwell+=dt;me.turn=-PI/2;me.look=0
+  if(mind.dwell>.6&&!mind.open){mind.open=s;hide.door(s,true)}
+  mind.peek=mind.dwell>.5;me.bow=mind.dwell>.95&&mind.dwell<2.1?.3:0
+  if(hide.spot===s&&mind.dwell>1.5){drag(s);return}
+  if(mind.dwell>2.3){hide.door(s,false);mind.open=null;mind.peek=false;mind.dwell=0;mind.row.shift()}
+ }
  const STATES={
+  // Şişe ya da ok. Sendelerken göremez, duyamaz, vuramaz.
+  sersem(){
+   const z=me.daze;me.look=0;me.bow=z.kneel&&t<z.sec-1.1?1:0
+   if(t<z.sec)return
+   me.slow=z.slow??0
+   if(sealed)patrol()
+   else if(z.hunt&&mind.last&&!z.kneel){enter('kovalama');me.fast=true;mind.guess=true;mind.lost=.7;mind.plan=0}
+   else{mind.last=null;search()}
+  },
   giris(){
    // Kapıdan birkaç adım içeri; ilk hedefi olduğu yerden seçer.
    if(t>1.5&&!entry.shut){entry.shut=true;swing(entry,0)}
@@ -298,6 +380,7 @@ export function gardener(g){
    }
    if(me.path&&arrived()){stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}
    if(mind.dwell>0){sweep();if((mind.dwell-=dt)<=0){mind.dwell=0;me.look=0}}
+   else if(behind())return
    else me.look=T.MathUtils.damp(me.look,.22*sin(clock*.9),4,dt)
    if((hum-=dt)<0){hum=any(26,44);murmur()}
   },
@@ -316,6 +399,7 @@ export function gardener(g){
     return
    }
    me.look=.95*sin(mind.dwell*1.5);if(mind.dwell>2&&!mind.turned){mind.turned=true;me.turn=me.yaw+pick([-1.9,1.9])}
+   if(mind.dwell>4.2&&mind.kind==='dolap'&&clock-(mind.quit??-99)<30&&rows(me.x,me.z)){mind.turned=false;lookInside();return}
    if(mind.dwell>4.2){mind.turned=false;if(leaving())retreat();else patrol()}
   },
   kovalama(d){
@@ -323,9 +407,11 @@ export function gardener(g){
    // Girerken gördüyse eğilip çeker.
    if(mind.spot){
     if(!hide.active){mind.last=[...mind.spot.out];mind.spot=null;mind.lost=1;return}
-    if(!arrived()&&far(...mind.spot.stand)>.3)return
-    stop();const s=mind.spot;me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);mind.dwell+=dt
-    me.bow=1
+    const s=mind.spot;if(!mind.dwell&&far(...s.stand)>.8&&arrived()&&!go(...s.stand,pace(),.8)){mind.spot=null;return}
+    if(!arrived()&&far(...s.stand)>.3)return
+    stop();me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);mind.dwell+=dt
+    me.bow=s.door===undefined?1:mind.dwell>.9?.3:0
+    if(mind.dwell>.5&&s.door!==undefined&&!mind.open){mind.open=s;hide.door(s,true)}
     if(mind.dwell>.35&&!mind.said){mind.said=true;speak('bahce-sakli-1',2);noise('bahce-kanca',{y:.6,volume:.8})}
     if(mind.dwell>1.5)drag(s)
     return
@@ -349,14 +435,15 @@ export function gardener(g){
   },
   arama(){
    me.fast=false
+   if(mind.row){lockers();if(mind.row||state!=='arama')return}
+   // Baktığı yere bu arada oyuncu girdiyse bilmez: vazgeçer.
+   if(mind.check&&mind.check===hide.spot){mind.check=null;mind.dwell=0;if(me.path)stop()}
    const s=mind.check
    if(s){
     if(!me.path&&far(...s.stand)>.35&&!mind.dwell){if(!go(...s.stand,1.35)){mind.check=null;return}}
-    if(hide.spot===s&&far(...s.stand)<2.6&&!mind.said){mind.said=true;speak('bahce-sakli-1',0)}
     if(me.path&&!arrived())return
     if(me.path)stop()
     mind.dwell+=dt;me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);me.bow=mind.dwell<2?1:0
-    if(hide.spot===s&&mind.dwell>1.7){drag(s);return}
     if(mind.dwell>2.9){mind.check=null;mind.dwell=0;mind.said=false;t=max(t,5)}
     return
    }
@@ -416,11 +503,20 @@ export function gardener(g){
  }
  // Kancayla dışarı çeker: ışık kısılınca kendisi bir adım geri çekilmiştir.
  function drag(s){
-  noise('bahce-vurus',{y:.5,volume:.9});hide.leave({to:s.out});mind.spot=mind.check=null;mind.said=false;mind.dwell=0
+  mind.open=null;noise('bahce-vurus',{y:.5,volume:.9});hide.leave({to:s.out});mind.spot=mind.check=null;mind.said=false;mind.dwell=0
   const a=atan2(s.stand[0]-s.out[0],s.stand[1]-s.out[1])
   for(let l=1.25;l>.2;l-=.15){const p=[s.out[0]+sin(a)*l,s.out[1]+cos(a)*l];if(nav.fits(...p)&&nav.sight(...s.out,...p)){me.x=p[0];me.z=p[1];break}}
   stop();enter('toparlanma');me.rest=RULES.rest
   wound.hit(wrap(P.yaw-a+PI),ends)
+ }
+ // Savunma (defense.js). kneel: diz çöküp baygın kalır. Etki etmediyse false.
+ function stun(sec,{slow=0,kneel=false}={}){
+  if(!home||puppet||['tutsak','toparlanma','sahne'].includes(state)||entry?.gone>1)return false
+  if(entry){entry.shut=true;entry.gone=undefined;swing(entry,0)}
+  if(state==='vurus')body.blend()
+  const hunt=state==='kovalama'||state==='vurus'||state==='sersem'&&me.daze.hunt
+  voice?.stop();voice=null;stop();me.door=me.push=null;me.hit=me.v=0;me.landed=false;me.fast=false
+  enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false;me.daze={sec,slow,kneel,hunt};return true
  }
  // Oyuncunun odadan çıkan yollarından uzak, yakın bir köşe
  function aside(){
@@ -439,7 +535,7 @@ export function gardener(g){
  function custody(){
   home=true;stop();enter('tutsak');mind.meter=0;mind.sees=false;mind.last=mind.spot=mind.check=null;mind.queue=null;mind.dwell=0;mind.heard.length=0;mind.said=false
   me.door=null;me.push=null;me.fast=false;me.v=me.look=me.bend=me.prune=me.tuck=0;for(const s of Object.values(swings))s.to=0
-  body.reset();puppet={y:0,visible:false,lamp:1}
+  me.slow=me.lunge=me.sway=0;body.reset();puppet={y:0,visible:false,lamp:1}
   return {
    place(x,z,yaw,y=puppet.y){stop();me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;puppet.y=y;body.reset()},
    // points: [[x,z],…]
@@ -460,7 +556,7 @@ export function gardener(g){
  function watch(){
   // Kanatlar daha kapanmadıysa eşikte durur, içeri bakar.
   const open=glassDoor.t>.02,x=open?0:.74,z=-5.8;if(open!==mind.gap){mind.gap=open;me.path=null}
-  if(far(x,z)>.35){if(!me.path)go(x,z,me.want||RULES.curious,1);if(me.path)me.want=S.turned||open?3.2:RULES.curious
+  if(far(x,z)>.35){if(!me.path)go(x,z,me.want||RULES.curious,1);if(me.path)me.want=S.turned||open?RULES.most:RULES.curious
    // Kimse görmüyorken geç kalmaz.
    if(S.turned&&far(x,z)>5&&!nav.sight(P.x,P.z,me.x,me.z)&&!nav.sight(P.x,P.z,1,-9.4)){me.x=1;me.z=-9.4;me.path=null}
    return
@@ -494,6 +590,7 @@ export function gardener(g){
   body.reset();enter('giris');swing(entry,1)
  }
  function gone(next){
+  if(mind.open){hide.door(mind.open,false);mind.open=null}
   puppet=null;home=false;me.push=null;state='yok';left=next;held=0;entry=null;stop();me.bend=me.prune=0;mind.meter=0;mind.sees=false;mind.spot=null;body.group.visible=false;voice=null;lampAt=0
   for(const s of Object.values(swings))s.to=0
  }
@@ -520,7 +617,7 @@ export function gardener(g){
   const before=left;left-=dt
   if(left>RULES.warn&&state==='uyari'){state='yok';entry=null;if(lampAt){lampAt=0;power.fade('F',1,1)}}
   if(left<RULES.warn&&stage!==3&&left>0){
-   if(state==='yok'){state='uyari';bell=0}
+   if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;g.notes?.hides(hide.notes);say('Biri geliyor. Saklanacak bir yer bulmalıyım. J · Günlük',5200)}}
    // Uzak zil ve pompa odasının ağır ağır kısılan lambası
    if((bell-=dt)<=0&&left>RULES.key){bell=10;sound.at('bahce-zil',[10.4,2.2,-17.1],{volume:.9,near:3.4,roll:.75,muffle:P.room==='F'?0:900})}
    const down=(RULES.warn-left)%4.6<2.2&&left>RULES.key?1:0;if(down!==lampAt){lampAt=down;power.fade('F',down?.24:1,1.9)}
@@ -532,7 +629,7 @@ export function gardener(g){
    const e=door();left=RULES.key;state='uyari'
    if(!e){entry=null;return}
    entry=e;const p=e===SERVICE?[10.9,1.1,-17.1]:[-2.8,3.8,-4.9]
-   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+'.',3600);return
+   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+(warned?'.':'. Saklanmalıyım. J · Günlük'),warned?3600:5200);if(!warned){warned=true;g.notes?.hides(hide.notes)}return
   }
   if(left<=0){if(lampAt){lampAt=0;power.fade('F',1,1)}arrive(entry)}
  }
@@ -561,9 +658,10 @@ export function gardener(g){
   const w=me.stage||home;if(!w)return
   // Sağında duvar ya da eşya varsa kancayı da toplar.
   const narrow=puppet?0:nav.fits(me.x-cos(me.yaw)*.36,me.z+sin(me.yaw)*.36)?nav.narrow(me.x,me.z):1;me.tuck=T.MathUtils.damp(me.tuck,narrow,9,dt)
+  me.lunge=max(0,me.lunge-dt*2.8);me.sway=T.MathUtils.damp(me.sway,state==='sersem'?1:0,7,dt)
   if(state==='vurus')body.strike(me.hit,dt)
-  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck})
-  body.group.position.set(me.x,level(),me.z);body.group.rotation.y=me.yaw
+  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.sway})
+  const push=.13*me.lunge;body.group.position.set(me.x+sin(me.yaw)*push,level(),me.z+cos(me.yaw)*push);body.group.rotation.y=me.yaw
   body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*(puppet?puppet.lamp:power.at(roomAt(me.x,me.z)??'B1')),8,dt)
   // Duvarın arkasındayken çizilmez. Gövdenin iki yanı da yoklanır: köşeden birdenbire çıkmaz.
   if(puppet)seen=puppet.visible?.3:0
@@ -597,7 +695,7 @@ export function gardener(g){
  function score(on){
   const m=on&&home&&(state==='kovalama'||state==='vurus')&&!wound.down?.75:0
   if(m!==playing){playing=m;music.volume(m,m?1.1:2.6)}
-  const b=on&&home?+(.9*(1-smooth(near,1.5,5.5))*(puppet?puppet.visible?1:.35:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
+  const b=on&&home&&!(state==='sersem'&&me.daze.kneel)?+(.9*(1-smooth(near,1.5,5.5))*(puppet?puppet.visible?1:.35:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
   if(b!==puff){puff=b;breath.volume(b,.4)}
   if(b)breath.move([me.x,1.6+level(),me.z]);if(voice){if(voice.done)voice=null;else voice.move([me.x,1.6+level(),me.z])}
  }
@@ -608,6 +706,8 @@ export function gardener(g){
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},
   get home(){return home},get busy(){return home||state==='uyari'&&left<=RULES.key+.5},get absent(){return !home&&state==='yok'&&!me.stage},
+  // Savunma ve saklanma için: yeri, sersemletme, ses ve iki nokta arası açık mı (1 açık, .5 camdan).
+  get x(){return me.x},get z(){return me.z},get level(){return level()},stun,noise:listen,line:nav.sight,clearTo:(x,z)=>nav.sight(x,z,me.x,me.z)===1,
   get inHall(){return !puppet&&inside()},get sealed(){return sealed},pruning,custody,free,
   // over: oyun bitti; olduğu yerde durur, açılan kapıdan bakar.
   update(d,{quiet=false,over=false,reading=false}={}){
@@ -623,7 +723,7 @@ export function gardener(g){
     if(!sealed&&S.key&&stage===3&&P.room==='A'&&!inside())shut()
     hiding();think()
     // Ekrana bakarken yaklaşırsa ekran kapanır, darbe için pay kalır.
-    if(home&&reading&&(mind.meter>.25||near<8&&nav.sight(P.x,P.z,me.x,me.z)||state==='kovalama'&&near<7)){close();mind.grace=1.4}
+    if(home&&reading&&state!=='sersem'&&(mind.meter>.25||near<8&&nav.sight(P.x,P.z,me.x,me.z)||state==='kovalama'&&near<7)){close();mind.grace=1.4}
    }else if(!sealed&&S.key&&stage===3&&P.room==='A')shut()
    if(home||me.stage){move();draw()}
    shadow();score(true)
@@ -634,18 +734,22 @@ export function gardener(g){
   git(){if(home||me.stage)gone(any(...RULES.again));return true},
   set enabled(v){enabled=v},get enabled(){return enabled},set left(v){left=v},set visits(v){visits=v},
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
-  koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;enter(s);if(s==='dur')stop();return true},
+  koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},
   go,stop,nav,me,mind,body:()=>body,rules:RULES,strike:()=>strike(near)
  }
  function shut(){
-  sealed=nav.sealed=true;if(home){if(state==='kovalama')mind.meter=0;patrol()}else{left=min(left,8);entry=null}
+  sealed=nav.sealed=true;if(home){if(state==='kovalama')mind.meter=0;if(state!=='sersem')patrol()}else{left=min(left,8);entry=null}
   if(doors['A-D'].open)doors['A-D'].slam()
  }
  // Saklanma anı: girerken gördüyse bilir, görmediyse yalnız son gördüğü yeri bilir.
  let hid=false
  function hiding(){
   const h=hide.active;if(h===hid)return;hid=h
-  if(h&&(state==='kovalama'||mind.meter>.55)&&(mind.sees||mind.lost<.45)){enter('kovalama');me.fast=true;mind.spot=hide.spot;mind.dwell=0;mind.said=false;go(...hide.spot.stand,pace(),.8)}
+  // Son karede görüş hattı açık ve fark etmesi dolu olmalı; az önce görmüş olmak yetmez.
+  if(h&&mind.sees&&mind.meter>=1&&state!=='sersem'){
+   if(state!=='vurus'){enter('kovalama');me.fast=true;go(...hide.spot.stand,pace(),.8)}
+   mind.spot=hide.spot;mind.dwell=0;mind.said=false
+  }
   else if(h){mind.meter=0;mind.lost=max(mind.lost,1.2)}
  }
  // Açık kalan radyo cızırdar; Bahçıvan'ı çeken de budur.
