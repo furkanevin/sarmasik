@@ -103,7 +103,7 @@ export function puzzles(g){
   sfx('locked');say('Kilitli bir alet kutusu. Önünde dört kadran var: koyu bakalit, turuncu, gri ve beyaz.',4200);notes.box()}})
  act.add({targets:[shears],enabled:()=>openLid.t>.9&&!state.shears,label:()=>'Al',use(){
   state.shears=true;shears.visible=false;sfx('pick');progress()
-  say('Budama makası. Ağzı, fotoğraflardaki kesik izlerine tıpatıp uyuyor.',4200)}})
+  say('Budama makası. Ağzı, fotoğraflardaki kesik izlerine tıpatıp uyuyor. Altından bir kâğıt çıktı.',4800)}})
 
  // ── Pim 2 · Su ─────────────────────────────────────────────────────────────────
  // C: besleme çarkı ve onu tutan ince bağ
@@ -318,7 +318,7 @@ export function puzzles(g){
    say('Örgü çözüldü. Ses iki oda öteye kadar gitti.',3200)
   }})
 
- // ── Dış kapı ───────────────────────────────────────────────────────────────────
+ // ── Dış kapı (seçim secim.js'te, sonlar ending.js'te) ───────────────────────────────────────────────────────────────────
  const exit=motion({speed:.5,move:e=>{parts.front.rotation.y=-1.2*e}})
  moving.push(exit)
  act.add({targets:[parts.front],enabled:()=>!exit.open,label:()=>state.root?'Aç':'Dalları çek',use(){
@@ -332,7 +332,8 @@ export function puzzles(g){
    const why=[state.pins<2&&`Kilitten ${state.pins?'bir':'iki'} boş pim sesi geliyor.`,state.pins===2&&state.root&&'Anahtar deliği boş.']
    say('Kilitli. '+why.filter(Boolean).join(' '));return
   }
-  state.exit=true;sfx('latch');sfx('creak');exit.toggle();g.finish()
+  if(g.settled&&!g.settled())return
+  state.exit=true;g.finish(()=>exit.toggle())
  }})
 
  // ── İpucu: 100 sn ilerleme yoksa günlük yön gösterir, talimat vermez ─────────────

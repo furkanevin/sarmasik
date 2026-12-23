@@ -98,17 +98,20 @@ export function motion({speed=1.4,move,onChange}){
 // Elde inceleme: nesne yerinden kalkıp kameranın önüne gelir, fareyle her yöne döner,
 // bırakılınca yerine döner. base: nesnenin okunur durduğu yön (kameraya göre).
 export function inspector(cam){
- let item=null,t=0,dir=0
+ let item=null,t=0,dir=0,turn=0
  const user=new T.Quaternion(),q=new T.Quaternion(),hold=new T.Vector3(),holdQ=new T.Quaternion()
  const axisY=new T.Vector3(0,1,0),axisX=new T.Vector3(1,0,0)
  return {
   get holding(){return !!item},
   get settled(){return !!item&&t===1},
-  pick(obj,{base=new T.Quaternion(),distance=.45,home,onStart,onEnd}={}){
+  // back: arkasında da yazı var, tek tuşla çevrilir. verb: bırakmanın ekrandaki adı.
+  get back(){return !!item?.back},get verb(){return item?.verb??'Bırak'},get object(){return item?.obj??null},
+  flip(){if(item&&t===1&&!turn)turn=Math.PI},
+  pick(obj,{base=new T.Quaternion(),distance=.45,home,back,verb,onStart,onEnd}={}){
    if(item)return
-   item={obj,base,distance,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
+   item={obj,base,distance,back,verb,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
    obj.userData.homePos??=obj.position.clone();obj.userData.homeQuat??=obj.quaternion.clone()
-   user.identity();dir=1;onStart?.()
+   user.identity();turn=0;dir=1;onStart?.()
   },
   drop(){if(item)dir=-1},
   rotate(dx,dy){
@@ -119,6 +122,7 @@ export function inspector(cam){
   update(dt){
    if(!item)return false
    t=T.MathUtils.clamp(t+dir*dt*2.6,0,1)
+   if(turn>0){const a=Math.min(turn,dt*(2+turn*4));turn-=a;user.premultiply(q.setFromAxisAngle(axisY,a))}
    const e=t*t*(3-2*t),h=item.home()
    cam.updateMatrixWorld()
    hold.set(0,-.02,-item.distance).applyMatrix4(cam.matrixWorld)

@@ -393,7 +393,8 @@ export function director(g){
 
  // ── Son yürüyüş ─────────────────────────────────────────────────────────────────
  // Anahtar alınınca arkadaki odalar bir bir söner. Antrede cam kapı kapanır; anahtar
- // dönünce buzlu camın ardında altı kişi toplanır. Dış kapı onlar bakarken açılır.
+ // dönünce buzlu camın ardında altı kişi toplanır ve sorarlar. Dış kapı, seçim yapılınca
+ // onlar bakarken açılır (ending.js).
  function*finale(){
   const off=new Set();let last=P.room
   yield ()=>{
@@ -421,9 +422,11 @@ export function director(g){
   sound.at('fisilti-aile',[0,1.5,-5],{volume:.9,near:2})
   yield .6
   for(const [i,x,y,m] of [[0,-.33,1.42,1],[1,.3,1.36,-1],[2,.68,1.22,1]]){glass.palm[i].set(x,y,m,.95);sound.at('cam-el',[x,1.4,-4.85],{volume:.9,near:2});yield .55}
-  yield ()=>state.exit;sound.at('cam-kayma',[0,1.3,-4.85],{volume:.8,near:2.4})
-  if(!glassDoor.open){glassDoor.rate=.55;glassDoor.toggle()}
-  sound.voice('olay-yedi',{pos:back(.6),volume:1})
+  // Kızın sorusu ve kapının altından itilen dört resim (secim.js). Gerisi oyuncunun.
+  yield .9;const ask=sound.voice('olay-kim',{pos:[.68,1.2,-4.8],volume:1,near:2.6});say('“Bizi ona kim verdi?”',3600);let t=0
+  yield ()=>{t+=dt;return t>1.7&&(!ask||ask.done||t>6)};yield .5
+  for(let i=0;i<4;i++){g.secim.slide(i);yield [1.15,.95,1.05,1][i]}
+  yield ()=>state.exit
  }
 
  // ── Yönetim ─────────────────────────────────────────────────────────────────────

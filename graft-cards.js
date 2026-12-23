@@ -41,10 +41,9 @@ export function placeCards(g,lock,{mesh,mat,canvas,progress,onChange}){
   }})
   return item
  }
- const flat=-Math.PI/2
- // Kart, çekmecenin tabanındaki eski zarf destesinin üzerinde durur.
- mesh(new T.BoxGeometry(.175,.061,.31),mat(0x886947),3.232,.667,-1.49,drawer)
- const inside=place(samples[0],[3.232,.702,-1.49],[flat,flat+.05,0],.25,()=>drawer.userData.motion.t>.94)
+ const flat=-Math.PI/2,CARD=3.303
+ // Kart, çekmecedeki zarf destesinin (izler.js) üst kenarına yaslanır; altından adres okunur.
+ const inside=place(samples[0],[CARD,.6595,-1.49],[flat-.12,flat+.05,0],.25,()=>drawer.userData.motion.t>.94)
  // Dolabın arka tahtası, tezgâhtaki kutunun yanı.
  place(samples[1],[9.93,1.32,-.46],[0,flat,.09],.41,()=>cabinet.t>.94)
  place(samples[3],[10.32,.908,-9.67],[flat,flat-.12,0],.38)
@@ -81,7 +80,7 @@ export function placeCards(g,lock,{mesh,mat,canvas,progress,onChange}){
  }
  place(samples[2],[-8.28,1.70,-26.75],[.05,.11,-.12],.305)
  return ()=>{
-  inside.position.x=3.232+drawer.position.x
+  inside.position.x=CARD+drawer.position.x
   inside.updateMatrixWorld()
  }
 }

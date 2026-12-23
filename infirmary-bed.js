@@ -87,10 +87,11 @@ export function bed(k){
  // Ayak bileği kayışı çözülüp yan demirden sarkmış.
  strap([[.62,.40,z1-.012],[.62,.415,z1+.006],[.62,.36,z1+.016],[.618,.25,z1+.014],[.611,.15,z1+.02],[.606,.09,z1+.034]],.5)
  place(.605,z1+.036,0,()=>rod(chrome,bend([[-.027,.083,0],[.027,.083,0],[.025,.045,.006],[-.025,.045,.006],[-.027,.083,0]],.006,3),.0026,7))
- // Ayakucunda asılı hasta tabelası.
+ // Ayakucunda asılı hasta tabelası. Kâğıdı elde okunur (izler.js); eski kâğıdın rastgele payı
+ // burada harcanır ki odanın geri kalanı yerinden oynamasın.
+ for(let i=0;i<2200;i++)k.rnd()
  place(-1.04,mid+.02,-pi/2,()=>{
   slab(k.darkwood,0,.6,.012,.225,.315,.007,.003,.05)
-  put(new T.PlaneGeometry(.2,.27),record(k),0,.594,.0168,.05)
   slab(chrome,0,.737,.025,.07,.02,.009,.003,.05)
   wire(chrome,[[-.03,.745,.026],[-.02,.768,.032],[.02,.768,.032],[.03,.745,.026]],.002,10)
   for(const s of [-1,1])wire(steel,[[s*.075,.745,.022],[s*.075,.83,.028],[s*.075,.853,.004],[s*.075,.835,-.026],[s*.075,.815,-.03]],.0019,12)
@@ -137,27 +138,6 @@ function cushion(k,{nu,nv,point}){
  for(let i=nu-1;i>0;i--)edge.push(point(i,h-1))
  for(let j=h-1;j>0;j--)edge.push(point(0,j))
  k.rod(k.linen,edge,.0032,6,{closed:true})
-}
-
-function record(k){
- const {rnd}=k
- return k.mat(0xcfc6ab,.95,{vertexColors:true,map:k.texture(384,512,(c,w,h)=>{
-  c.fillStyle='#dccfa8';c.fillRect(0,0,w,h)
-  for(let i=0;i<500;i++){c.fillStyle='#6b4a1f14';c.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*3)}
-  c.fillStyle='#2b241a';c.textAlign='center';c.font='bold 24px Georgia';c.fillText('HASTA MÜŞAHEDE KÂĞIDI',w/2,42)
-  c.font='17px Georgia';c.textAlign='left';c.fillText('Adı:',28,82);c.fillText('Yatak: 4',250,82);c.fillText('Giriş: 11.VIII.1957',28,112)
-  // Adın üzeri kazınmış.
-  for(let i=0;i<40;i++){
-   c.strokeStyle=i%3?'#1b140dcc':'#efe3bdaa';c.lineWidth=1+rnd()*2
-   c.beginPath();c.moveTo(66+rnd()*20,70+rnd()*15);c.lineTo(200+rnd()*28,68+rnd()*17);c.stroke()
-  }
-  c.strokeStyle='#9a5a4a66';c.lineWidth=1
-  for(let x=28;x<=356;x+=20.5){c.beginPath();c.moveTo(x,135);c.lineTo(x,400);c.stroke()}
-  for(let y=135;y<=401;y+=19){c.beginPath();c.moveTo(28,y);c.lineTo(356,y);c.stroke()}
-  c.strokeStyle='#22345c';c.lineWidth=3;c.beginPath()
-  ;[310,282,296,238,262,214,226,180,196,166,172,160].forEach((y,i)=>c.lineTo(38+i*20.5,y));c.stroke()
-  c.font='italic 19px Georgia';c.fillStyle='#22345c';c.fillText('gece yatağında yok',30,438);c.fillText('pencere içeriden açılmış',30,466)
- })})
 }
 
 // Yatak boyundaki lambri, başucu lambası, zil düğmesi ve yatak numarası.

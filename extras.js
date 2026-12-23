@@ -29,8 +29,12 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
  const tell=(text,name='page')=>{sfx(name);say(text,3900)}
  // Fişe bağlı alet, odada elektrik yoksa düğmesine boşuna basılır.
  const wired=(id,use,text='Düğme boşa tıkladı. Elektrik yok.')=>()=>{if(power.at(id)<.5){sfx('button');say(text,2200);return}use()}
+ // Fotoğraf alınıp elektrik gelince B1'deki telefon bir kez kendiliğinden çalar. Açılmazsa susar;
+ // ahize sonradan kaldırılırsa yine o konuşma çıkar.
+ let incoming='bekliyor',patience=7,rings=0
  function answer(id){
   first=false
+  if(id==='ev'&&!calls.active&&['caliyor','cevapsiz'].includes(incoming)){incoming='duyuldu';calls.play('bakar');return}
   calls.answer(id)
  }
  const phoneLabel=()=>calls.active?'Görüşmeyi bitir':'Telefona cevap ver'
@@ -96,7 +100,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
  register('D',-1.43,.888,-3.16,.613,.16,.354,()=>wound?.ready?'İğneyi vur':'Şırıngayı kontrol et',()=>{if(wound?.ready)wound.heal();else tell(wound?.healed?'Şırınga boş.':'Koruyucu kapak yerinde. Yaralanırsam geri gelmeliyim.','pick')},()=>wound?.ready?2.5:0)
  register('C',-1.38,1.616,3.55,1.51,1.05,.16,'Bakım afişini incele',()=>{tell('Pompayı boşaltmadan önce atölyedeki beslemeyi kes.');notes.know('su')})
  register('F',-1.6,1.02,-1.14,1.215,1.62,1.19,'Pompayı dinle',()=>tell('Borudaki ses duvarın arkasından, seradan geliyor.','drain'))
- return {calls,kaset,wired,get tuned(){return tuned},untune(){tuned=false},get signal(){return signal},update(dt,x,z,comfort){
+ return {calls,kaset,wired,albums,get incoming(){return incoming},get tuned(){return tuned},untune(){tuned=false},get signal(){return signal},update(dt,x,z,comfort){
   calls.update(dt);watch(dt,x,z,comfort)
   for(const a of albums){
    a.t=T.MathUtils.clamp(a.t+(a.open?dt:-dt)*1.63,0,1)
@@ -105,10 +109,15 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   const phone=devices.B1.phone
   phone.color.setScalar(calls.active?.21:1)
   // Telefon hattı kendi akımını taşır: karanlıkta da çalar, evin öbür ucundan duyulur.
-  const away=Math.hypot(x-2.888,z+11.472)
-  if(first&&dt&&!calls.active&&(away<4.1||!power.on&&(calling+=dt)>16&&!echo.active)){
+  const away=Math.hypot(x-2.888,z+11.472),bell=()=>{if(away<4.1)sfx('phone');else sound.at('phone',[2.888,.8,-11.472],{volume:1.4,near:2.2,roll:.8,muffle:away<9?1500:700})}
+  const talking=game.mesaj?.active,calm=power.on&&game.izler?.photo.owned&&!calls.active&&!talking&&!echo.active&&!kaset.playing&&!game.P.up&&!game.puzzle.state.key
+  if(incoming==='bekliyor'&&dt&&calm&&!game.gardener?.home&&(patience-=dt)<=0){incoming='caliyor';ring=rings=0;say('İçeride bir telefon çalıyor.',3000)}
+  if(incoming==='caliyor'&&dt&&!calls.active&&(ring-=dt)<=0){
+   if(rings++>=9||game.gardener?.home)incoming='cevapsiz';else{bell();ring=5}
+  }
+  if(first&&dt&&!talking&&incoming!=='caliyor'&&!calls.active&&(away<4.1||!power.on&&(calling+=dt)>16&&!echo.active)){
    ring-=dt
-   if(ring<=0){if(away<4.1)sfx('phone');else sound.at('phone',[2.888,.8,-11.472],{volume:1.4,near:2.2,roll:.8,muffle:away<9?1500:700});ring=8}
+   if(ring<=0){bell();ring=8}
   }
  }}
 }

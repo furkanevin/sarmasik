@@ -11,12 +11,12 @@ const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.h
 // elinde kancasıyla Bahçıvan'dır (gardener.js).
 export function glassShadows(leaves){
  const fig=Array.from({length:7},()=>new T.Vector4(0,1.7,.2,0)),palm=Array.from({length:4},()=>new T.Vector4(0,1.3,0,0))
- const uniforms={fig:{value:fig},palm:{value:palm}}
+ const kanca={value:0},uniforms={fig:{value:fig},palm:{value:palm},kanca}
  for(const leaf of leaves)leaf.traverse(o=>{
   const m=o.material
   if(!m?.isShaderMaterial||!m.uniforms.rest)return
   Object.assign(m.uniforms,uniforms)
-  m.fragmentShader=`uniform vec4 fig[7],palm[4];
+  m.fragmentShader=`uniform vec4 fig[7],palm[4];uniform float kanca;
    float cap(vec2 p,vec2 a,vec2 b,float r){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-r;}
    float melt(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
    float someone(vec2 p,float h){
@@ -33,9 +33,11 @@ export function glassShadows(leaves){
    float keeper(vec2 p,float h){
     float d=someone(p,h);p.y*=1.72/h;
     d=melt(d,cap(p,vec2(-.2,1.3),vec2(.2,1.3),.1),.08);
-    d=melt(d,cap(p,vec2(-.22,1.3),vec2(-.35,1.12),.055),.06);d=melt(d,cap(p,vec2(-.35,1.12),vec2(-.33,1.4),.045),.05);
-    d=min(d,cap(p,vec2(-.33,1.4),vec2(-.325,1.66),.014));d=min(d,cap(p,vec2(-.325,1.66),vec2(-.27,1.76),.022));
-    return min(d,cap(p,vec2(-.27,1.76),vec2(-.185,1.735),.013));
+    // kanca 0: kol kalkık. 1: kol yanına inmiş, kancanın ucu yere bakar.
+    vec2 elbow=mix(vec2(-.35,1.12),vec2(-.29,1.04),kanca),fist=mix(vec2(-.33,1.4),vec2(-.3,.8),kanca),neck=mix(vec2(-.325,1.66),vec2(-.31,.56),kanca);
+    d=melt(d,cap(p,vec2(-.22,1.3),elbow,.055),.06);d=melt(d,cap(p,elbow,fist,.045),.05);
+    d=min(d,cap(p,fist,neck,.014));vec2 bow=neck+mix(vec2(.055,.1),vec2(-.055,-.1),kanca);d=min(d,cap(p,neck,bow,.022));
+    return min(d,cap(p,bow,bow+mix(vec2(.085,-.025),vec2(-.085,.025),kanca),.013));
    }
    float handAt(vec2 p){
     float d=length(p*vec2(1.,.9))-.042;
@@ -49,7 +51,7 @@ export function glassShadows(leaves){
    gl_FragColor.rgb*=dim;}`)
   m.needsUpdate=true
  })
- return {fig,palm,clear(){for(const f of fig)f.w=0;for(const p of palm)p.w=0}}
+ return {fig,palm,kanca,clear(){for(const f of fig)f.w=0;for(const p of palm)p.w=0}}
 }
 
 export function props({scene,layout,parts,cut}){

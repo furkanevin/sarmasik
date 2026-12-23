@@ -1,7 +1,8 @@
 // Telefondaki bütün görüşmeler. Her satır: [konuşan, altyazı, kayıt adı, sonrasında çalan ses].
 // Kayıtlar voices/ altındadır; adı verilmeyen satır tel-<görüşme>-<sıra>.mp3 dosyasını çalar.
 // where: hangi telefon (ev: B1, salon: B3 ve B5). when: oyunun o anki hâli.
-// now: koşulu tutan görüşme sıradakilerin önüne geçer.
+// now: koşulu tutan görüşme sıradakilerin önüne geçer. rings: sıraya girmez; telefon bunun için
+// bir kez kendiliğinden çalar (extras.js).
 export const TALKS=[
  // Hikâyenin üç sabit görüşmesi
  {id:'ev',where:'ev',first:true,lines:[
@@ -17,6 +18,12 @@ export const TALKS=[
   ['Ben','Kapıdan çıktım. Beni duyuyor musun?','donus-1'],
   ['Ahize','Alo? Masanın sağındaki ekranda hâlâ sera mı var?','ev-1'],
   ['Ben','Bu… benim sesim.','donus-3']]},
+
+ // Açılıştaki sesli mesajın sahibi. Fotoğraf alındıktan sonra arar.
+ {id:'bakar',where:'ev',rings:true,lines:[
+  ['Ses','Filizim? Buldun mu fotoğrafı?'],
+  ['Ben','Buldum. Ama kapı arkamdan kilitlendi.'],
+  ['Ses','Korkma. Bahçıvan hâlâ oradadır. O sana bakar.']]},
 
  // Duruma bağlı olanlar: evde ne olduysa hattın ucundaki de onu bilir.
  {id:'karanlik',when:c=>c.dark,now:true,lines:[
@@ -80,10 +87,6 @@ export const TALKS=[
   ['Arıza servisi','Arıza servisi. Hattınızı yerinde kontrol ettik.'],
   ['Ben','Ne zaman geldiniz? Kapı kilitli.'],
   ['Arıza servisi','Bin dokuz yüz elli yedide, ağustosta. Arkadaşımız hâlâ içeride.']]},
- {id:'abi',lines:[
-  ['Genç kadın','Abi? Üç gündür telefonu açmıyorsun.'],
-  ['Ben','Buradayım! Evden çıkamıyorum.'],
-  ['Genç kadın','Şaka yapma. Az önce kapıdan girdin.']]},
  {id:'nefes',lines:[
   ['Ben','Alo? Orada mısın?'],
   ['Ahize','(Nefes sesi)'],
@@ -100,7 +103,7 @@ export const recording=(talk,i)=>talk.lines[i][2]??`tel-${talk.id}-${i+1}`
 // duyulmayanlar. Hepsi bitince en eskiden duyulan döner; aynı konuşma üst üste gelmez.
 // heard: görüşme → kaçıncı sırada duyuldu. Önceki oyunlardan da taşınır.
 export function choose(place,c,heard,here,random=Math.random){
- const open=TALKS.filter(t=>(!t.where||t.where===place)&&(!t.when||t.when(c)))
+ const open=TALKS.filter(t=>!t.rings&&(!t.where||t.where===place)&&(!t.when||t.when(c)))
  const fresh=open.filter(t=>!here.has(t.id))
  // Bu oyunda: önce olan bitene cevap verenler, hikâye sırasıyla.
  const story=fresh.filter(t=>t.first&&!heard.has(t.id)),now=fresh.filter(t=>t.now)

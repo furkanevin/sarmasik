@@ -104,21 +104,6 @@ export function furnishSalon(k){
  const {cup,pot,dish}=porcelain(k)
  const cotton=mat(0xc7bca1,.96,{map:k.laceMap,bumpMap:k.laceMap,bumpScale:.0015,alphaTest:.32,side:T.DoubleSide})
  const pages=mat(0xc9b78e)
- const note=texture(600,832)
- k.stationery.then(stock=>{
-  const c=note.image.getContext('2d')
-  c.drawImage(stock,0,0,600,832)
-  c.fillStyle='#fff8da60';c.fillRect(0,0,600,832)
-  c.fillStyle='#342318';c.font='bold 37px "Segoe Print", Georgia'
-  c.rotate(-.02);c.fillText('Sevgili kardeşim,',56,126)
-  c.font='bold 31px "Segoe Print", Georgia'
-  const lines=['Dün akşam radyoda bizim','şarkımız çaldı. Annem her','zamanki gibi sana da çay','koydu. Kimse fincanı','kaldırmaya kıyamadı.','','Bu yaz eve gel.']
-  lines.forEach((line,i)=>c.fillText(line,55,219+59*i,480))
-  c.lineWidth=5;c.strokeStyle='#7c330845'
-  c.beginPath();c.arc(435,678,112,0,2*pi);c.stroke()
-  note.needsUpdate=true
- })
- const letter=mat(0xa59683,.96,{map:note,bumpMap:note,bumpScale:.0005})
  const books=k.books
  function doily(x,y,z,size){
   add(new T.PlaneGeometry(size,size),cotton,x,y+.002,z,-pi/2)
@@ -195,7 +180,7 @@ export function furnishSalon(k){
   for(let i=0;i<3;i++){
    box(pages,.013,.476+i*.005,-.372,.278,.003,.192,0,.13*i-.08)
   }
-  add(new T.PlaneGeometry(.191,.277),letter,.013,.489,-.372,-pi/2,pi/2+.18)
+  // Üstlerindeki mektup elde okunur (izler.js).
   place(.084,.357,-.55,()=>pot(0,.471,0))
  })
  // Halının saçakları tek çizimde birleştirilir.
