@@ -203,7 +203,7 @@ function ceilingLights(k,shift){
 
 // Çerçeve çıtaları köşede 45 derece birleşir. Kesit, dış kenardan içeri
 // [kenardan uzaklık, duvardan yükseklik] çiftleriyle verilir.
-function moulding(k,x,y,w,h,m,section){
+export function moulding(k,x,y,w,h,m,section){
  const pos=[],uv=[]
  const corner=([e,d],i)=>[(i===1||i===2?1:-1)*(w/2-e),(i<2?1:-1)*(h/2-e),d]
  let across=0
@@ -251,14 +251,6 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
    place(0,-3.6,0,()=>{
     frame(k,-2.65,1.45,.962,.751,art([seventy,ninety,ten][index],.26),casing)
     frame(k,2.2,1.55,.81,.629,photos[0],casing)
-    if(vintage)for(let i=0;i<12;i++){
-     const a=i*pi/6
-     box(k.brass,-1.45+.238*Math.sin(a),2+.238*Math.cos(a),.031,.016,.106,.019,-a)
-     k.ball(wood,-1.45+.289*Math.sin(a),2+.289*Math.cos(a),.031,.016)
-    }
-    torus(vintage?k.accent:casing,-1.45,2,.061,.193,.015,0)
-    torus(vintage?k.brass:steel,-1.45,2,.078,.176,.003,0)
-    k.ball(vintage?k.brass:steel,-1.45,2,.075,.009,.009,.005)
     k.vine(3.37,2.57,.138,-.46,-1.95,.026,.015)
     k.vine(-3.39,2.58,.123,.97,-.33,.04,.012)
    })

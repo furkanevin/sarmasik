@@ -2,7 +2,8 @@ import {BAY} from './infirmary-window.js'
 import {greenhouse} from './greenhouse.js'
 import {serviceKit} from './service-kit.js'
 import {services} from './service-rooms.js'
-import {salon1950,clockFace} from './salon1950.js'
+import {salon1950} from './salon1950.js'
+import {wallClock} from './clocks.js'
 import * as T from 'three'
 import {halls} from './hall.js'
 import {apparitions} from './apparition.js'
@@ -152,33 +153,10 @@ export function house(scene,surfaces){
   if(!skip.includes('s'))wall(wallMat,'z',z1,x0,x1,H,1,lower)
  }
  const obstacles=[],pillars=[],clocks=[],paintings=[]
- // Duvar saati: on yılın malzemesinden çerçeve, tam bir saatte durmuş akrep, 12'de yelkovan.
- const clockMats={}
+ // Duvar saati (clocks.js): on yılın malzemesinden kasa, tam bir saatte durmuş kollar.
+ const clockParts={}
  for(const [era,c] of Object.entries(CLOCKS)){
-  const face=era==='1950'?canvasMap(512,512,x=>clockFace(x,c.hour),false):canvasMap(512,512,x=>{
-   x.scale(2,2)
-   const old=era==='1970',grey=era==='1990'
-   const porcelain=x.createRadialGradient(128,134,58,128,128,129)
-   porcelain.addColorStop(0,old?'#f8d691':grey?'#d6ddd3':'#f2f1e8')
-   porcelain.addColorStop(.83,old?'#eaba73':grey?'#afc4c4':'#e5e2db')
-   porcelain.addColorStop(1,'#544c39')
-   x.fillStyle=porcelain;x.fillRect(0,0,256,256)
-   x.strokeStyle=old?'#561e0a':'#172023';x.fillStyle=x.strokeStyle;x.textAlign='center';x.textBaseline='middle'
-   for(let i=0;i<60;i++){
-    x.save();x.translate(128,128);x.rotate(i*Math.PI/30)
-    x.fillRect(-.8,-117,1.6,7);x.restore()
-   }
-   x.font=old?'bold 24px Georgia':grey?'bold 23px Arial':'25px Arial'
-   for(let k=1;k<=12;k++){const a=k/12*Math.PI*2-Math.PI/2
-    x.lineWidth=k%3?3:7;x.beginPath();x.moveTo(128+Math.cos(a)*112,128+Math.sin(a)*112);x.lineTo(128+Math.cos(a)*(k%3?100:92),128+Math.sin(a)*(k%3?100:92));x.stroke()
-    if(old||grey||k%3===0)x.fillText(String(k),128+Math.cos(a)*78,128+Math.sin(a)*78)}
-   x.font='10px Arial';x.fillText(old?'GÜNEŞ':grey?'QUARTZ':'',128,163)
-   const hand=(a,len,wid)=>{x.lineWidth=wid;x.lineCap='round';x.beginPath();x.moveTo(128-Math.cos(a)*14,128-Math.sin(a)*14);x.lineTo(128+Math.cos(a)*len,128+Math.sin(a)*len);x.stroke()}
-   hand(c.hour/12*Math.PI*2-Math.PI/2,58,10);hand(-Math.PI/2,92,6)
-   x.strokeStyle='#8b2111';hand(-Math.PI/2,109,1.6)
-   x.beginPath();x.arc(128,128,9,0,7);x.fill()
-  },false)
-  clockMats[era]={rim:solid(c.rim,c.rough,{metalness:c.metal}),face:solid(0xffffff,.5,{map:face})}
+  clockParts[era]=wallClock(+era,c,{solid,canvasMap})
  }
  // Yerel koordinat (u,v) → dünya: hücre ortası ve dönüşü. Aynı on yılın kopyaları
  // döndürüldüğünde kapılarına göre aynı görünür.
@@ -189,9 +167,8 @@ export function house(scene,surfaces){
    at,
    // Kuzey duvarına saat (yüzü yerel +v yönüne bakar)
    clock(era,u,y){
-    const [x,z]=at(u,-HALF+.04),m=clockMats[era]
-    add(new T.CylinderGeometry(.2,.2,.06,32).rotateX(Math.PI/2).rotateY(r.rot),m.rim,x,y,z)
-    const [fx,fz]=at(u,-HALF+.0705);add(new T.CircleGeometry(.175,32).rotateY(r.rot),m.face,fx,y,fz)
+    const [x,z]=at(u,-HALF+.008)
+    for(const [g,m] of clockParts[era])add(g.clone().rotateY(r.rot),m,x,y,z)
    },
   }
  }

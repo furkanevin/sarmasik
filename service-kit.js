@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {enamelShade} from './shades.js'
 import {atlas} from './salon-kit.js'
 
 const pi=Math.PI
@@ -83,12 +84,7 @@ export function serviceKit(salon,surfaces){
   }
  }
  function shade(x,y,z,r,finish=enamel,cable=3){
-  cyl(iron,x,(cable+y)/2,z,.009,cable-y)
-  cyl(iron,x,cable-.027,z,.084,.052)
-  lathe(finish,x,y,z,[[r,-.071],[r*.99,-.047],[r*.54,.021],[r*.31,.11],[.055,.117],[.05,.18],[0,.18]])
-  torus(gold,x,y-.071,z,r,.007)
-  lathe(warm,x,y,z,[[0,-.079],[r*.96,-.071],[r*.92,-.052],[0,-.05]])
-  ball(warm,x,y-.085,z,.067,.068,.067)
+  enamelShade(k,{iron,gold,warm,cyl},x,y,z,r,finish,cable)
  }
  function flue(x,z,len,y=2.89){
   box(nickel,x,y,z,len,.071,.315)

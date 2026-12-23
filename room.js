@@ -7,7 +7,7 @@ import {nightVista} from './salon-window.js'
 import * as T from 'three'
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js'
 import {mergeGeometries,batches} from './batches.js'
-import {familyPhoto,photoBack} from './photo.js'
+import {photoPrint} from './photo.js'
 export function room(scene){
 let seed=453
 const rand=()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
@@ -504,9 +504,7 @@ const drawer=drawers.map(d=>part(d,new V(0,0,0)))
 const frontDoor=part(frontLeaf,new V(.83,0,4.84))
 const journalPart=part(book,new V(3.25,.97,-1.055),-pi/2+.13)
 // The complete family photo, face up in the right-hand drawer.
-const photo=new T.Group(),front=new T.Mesh(new T.PlaneGeometry(.13,.092).rotateX(-pi/2),new T.MeshStandardMaterial({map:familyPhoto(-1),roughness:.55}))
-const rear=new T.Mesh(new T.PlaneGeometry(.13,.092).rotateX(pi/2).rotateY(pi),new T.MeshStandardMaterial({map:photoBack(),roughness:.8}))
-rear.position.y=-.0006;photo.add(front,rear)
+const photo=photoPrint()
 // A slightly larger invisible target: a 13 cm photo is hard to centre in the frame.
 const grab=new T.Mesh(new T.BoxGeometry(.22,.05,.17),new T.MeshBasicMaterial());grab.visible=false;photo.add(grab);photo.position.copy(new V(-.51,.643,.6).applyMatrix4(new T.Matrix4().makeRotationY(-pi/2).setPosition(3.8,0,0)));photo.rotation.y=-pi/2+.2
 scene.add(photo)

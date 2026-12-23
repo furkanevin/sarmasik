@@ -1,3 +1,4 @@
+import {settee} from './upholstery.js'
 import {porcelain} from './salon-porcelain.js'
 import * as T from 'three'
 
@@ -165,34 +166,15 @@ export function furnishSalon(k){
  })
 
  // Ahşap çıtalı, kumaş kaplı kanepe ve aynı takımın tek kişilik koltuğu.
- function sofa(w,n){
-  const a=w/2-.123
+ const piping=mat(0x7d5a2a,.85)
+ function sofa(w){
   contact(0,0,w*1.48,1.46)
-  for(const x of [-a,a])for(const z of [-.274,.278])turnedLeg(x,z,.26)
-  round(trim,0,.213,0,w-.09,.183,.792,.04)
-  round(cloth,0,.294,.018,w-.048,.145,.802,.059)
-  round(oak,0,.646,-.329,w-.038,.788,.172,.075,-.118)
-  round(cloth,0,.658,-.235,w-.104,.752,.224,.102,-.118)
-  for(let j=0;j<n;j++){
-   const dx=(w-.358)/n
-   const x=(j-(n-1)*.5)*dx
-   round(cloth,x,.417,.079,dx-.007,.165,.675,.072)
-   tube(aged,[[x-dx*.48,.415,.358],[x-dx*.396,.415,.416],[x,.415,.418],[x+dx*.396,.415,.416],[x+dx*.48,.415,.358]],.003)
-   for(const y of [.624,.821])for(const side of [-1,1]){
-    ball(aged,x+side*dx*.22,y,-.124-(y-.656)*.118,.016,.016,.013)
-   }
-  }
-  for(const s of [-1,1]){
-   round(cloth,s*a,.476,0,.217,.378,.8,.087)
-   round(oak,s*a,.673,-.007,.179,.054,.822,.026)
-   for(const z of [-.26,.312])lathe(trim,s*a,.289,z,[[.034,0],[.036,.027],[.022,.063],[.03,.262],[.044,.346],[.04,.38]])
-  }
-  round(velvet,-a+.266,.68,-.013,.427,.425,.147,.072,-.26,.08,.146)
+  settee(k,1950,w,{fabric:cloth,wood:oak,cushion:velvet,edge:piping,button:mat(0x8a5a2c,.7),leg:(x,z)=>turnedLeg(x,z,.225)})
  }
  place(-2.934,0,pi/2,()=>{
-  block(0,0,2.34,.822);sofa(2.34,3)
+  block(0,0,2.34,.822);sofa(2.34)
  })
- place(2.85,1.74,-1.89,()=>sofa(1.03,1))
+ place(2.85,1.74,-1.89,()=>sofa(1.03))
  block(2.85,1.74,1.01,1.22)
  // Sehpa ve altın yaldızlı fincanlar.
  place(-1.57,.04,.05,()=>{

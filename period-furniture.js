@@ -2,6 +2,9 @@ import * as T from 'three'
 import {arcLamp,floorLamp} from './period-lamps.js'
 import {dracaena,sheers,puddle} from './period-decor.js'
 import {stereo,rotaryPhone,workstation} from './period-devices.js'
+import {albumBody} from './album.js'
+import {recordCrate,cabinetShell} from './storage.js'
+import {settee} from './upholstery.js'
 import {television,tvStand,remote} from './tv-corner.js'
 
 const pi=Math.PI
@@ -12,7 +15,6 @@ export function furnish(k,images){
         steel,dark,wood,trim,paint,brass,ivory,accent,fabric,rug,vintage,nineties}=k
  const modern=!vintage&&!nineties
  const pillow=k.cloth(vintage?k.flowerMap:k.velvet.map,vintage?0xa98961:0x9d6f58)
- const fabricEdge=vintage?trim:nineties?accent:dark
 
  function foot(x,z,h,r=.034){
   lathe(wood,x,0,z,[[r*.65,0],[r*.77,.019],[r*.72,.04],[r,h-.02],[r*1.1,h]],0,20)
@@ -55,31 +57,9 @@ export function furnish(k,images){
    add(shawl,mat(0xb68a67,.96,{map:k.velvet.map,side:T.DoubleSide}))
    return
   }
-  const x=w/2-.129
-  for(const a of [-x,x])for(const z of [-.336,.336])foot(a,z,.213)
-  round(fabricEdge,0,.226,0,w-.066,.163,.854,.04)
-  round(fabric,0,.291,0,w,.15,.899,.047)
-  round(fabric,0,.635,-.37,w-.042,.724,.213,.079,-.096)
-  const n=w>2?3:2,d=(w-.398)/n
-  for(let i=0;i<n;i++){
-   const a=d*(i-(n-1)/2)
-   round(fabric,a,.419,.071,d-.016,.179,.735,.066)
-   round(fabric,a,.739,-.25,d-.006,.623,.262,.1,-.185)
-   for(let j=-1;j<=1;j++){
-    const s=a+j*d*.272
-    for(const y of [.653,.814])ball(fabricEdge,s,y,-.122-(y-.74)*.186,.013,.013,.01)
-    if(vintage)tube(fabricEdge,[[s,.52,-.095],[s,.739,-.114],[s,.96,-.161]],.003,6)
-   }
-   tube(fabricEdge,[[a-d*.476,.421,.386],[a-d*.376,.421,.438],[a,.421,.442],[a+d*.376,.421,.438],[a+d*.476,.421,.386]],.003)
-  }
-  for(const s of [-1,1]){
-   round(fabric,x*s,.492,0,.246,.437,.886,.1)
-   if(vintage){
-    round(wood,x*s,.703,0,.193,.056,.868,.022)
-    for(const z of [-.315,.316])box(wood,x*s,.453,z,.255,.45,.07)
-   }
-   round(pillow,(x-.276)*s,.691,.044,.421,.421,.168,.074,-.31,.18*s,-.217*s)
-  }
+  settee(k,vintage?1970:1990,w,{fabric,wood:vintage?wood:trim,cushion:pillow,edge:k.enamel(vintage?0x6b2a10:0x8d8064,0,.85),button:k.enamel(vintage?0x7a3414:0x74806f,0,.8),leg:(x,z)=>foot(x,z,.213)})
+  // Eski kol dikmelerinin doku payı: sonraki eşyanın dizisi kaymasın.
+  if(vintage)for(let i=0;i<4;i++)k.rnd()
  }
  function table(w,d,h){
   block(0,0,w,d);contact(0,0,w*1.4,d*1.63,.024)
@@ -119,17 +99,7 @@ export function furnish(k,images){
   // Sık kullanılan plaklar, pikabın önündeki eğimli kutuda.
   place(1.108,-.95,.29,()=>{
    block(0,0,.552,.54);contact(0,0,.875,.85)
-   for(const a of [-1,1]){
-    box(wood,a*.216,.206,0,.022,.362,.467)
-    for(let i=0;i<3;i++)box(trim,0,.077+i*.098,a*.227,.421,.083,.019)
-    for(const s of [-1,1])foot(s*.18,a*.186,.052)
-   }
-   box(wood,0,.06,0,.45,.045,.454)
-   for(let i=0;i<14;i++)place(.026*Math.cos(i),-.174+i*.025,.058*Math.sin(i),()=>{
-    const angle=-.238+.028*i,h=.452+.031*Math.cos(i)
-    box([ivory,accent,wood,trim][i%4],0,h/2+.07,0,.369,h,.014,0,0,angle)
-    if(i===13)add(new T.PlaneGeometry(.36,.37),art(images.album),0,h/2+.105,.017,angle)
-   })
+   recordCrate(k,images)
   })
   place(-1.295,.09,0,()=>{
    block(0,0,.824,.824);contact(0,0,1.29,1.29)
@@ -166,13 +136,7 @@ export function furnish(k,images){
   place(.03,1.44,-.076,()=>{
    table(1.481,.708,.44);lace(-.14,0,.54,.446)
    // Anı defteri, televizyon kumandası ve ince belli çay bardağı.
-   box(trim,.444,.465,0,.367,.037,.263,0,-.2)
-   place(.444,0,-.2,()=>{
-    box(ivory,0,.486,0,.355,.006,.245)
-    add(new T.PlaneGeometry(.206,.157),art(k.city),.047,.490,0,-pi/2)
-    for(const side of [-1,1])for(const edge of [-1,1])
-     box(trim,.047+side*.104,.491,edge*.078,.022,.003,.017,.49*side*edge)
-   })
+   place(.444,0,-.2,()=>albumBody(k,art(k.city)))
    remote(k)
    // Lale biçimli camın duvarı, içindeki çay ve menisküs ayrı yüzeyler.
    place(-.116,0,-.4,()=>{
@@ -245,11 +209,11 @@ export function furnish(k,images){
    for(let n=0;n<2;n++){
     const u=1.186+n*.657
     block(u,.374,.625,.579);contact(u,.4,.914,1.25)
-    round(paint,u,.791,.382,.631,1.573,.574,.023)
+    cabinetShell(k,u)
     for(let j=0;j<5;j++){
      const y=.197+j*.303
      box(dark,u,y,.671,.601,.292,.022)
-     box(steel,u,y,.695,.586,.275,.036)
+     round(steel,u,y,.695,.586,.275,.036,.007)
      box(dark,u,y+.052,.721,.157,.052,.021)
      box(ivory,u,y+.052,.735,.136,.036,.008)
      const paper=new T.PlaneGeometry(.134,.034),uv=paper.attributes.uv

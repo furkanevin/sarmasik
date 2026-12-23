@@ -1,0 +1,132 @@
+// Değerlendirme ekranının (modeller.html) listesi. Modeller oyunda oda oda tek örgüde birleşir;
+// burada her birinin yeri, kurulduğu dosyadaki place(x,z,açı) ile yazılır.
+//  at    [x,z,açı]. room verilirse o salonun ortasına göre, verilmezse dünya koordinatı.
+//  box   [x0,x1,y0,y1,z0,z1], at'e göre. Tümü bu kutuda kalan yüzeyler modele girer.
+//  not   kutuya düşen ama modele ait olmayan yüzeyler için aynı biçimde kutular.
+//  node  hareketli parçalar: sahnedeki nesneler doğrudan alınır.
+//  echo  yankı salonunun kendi ışığıyla çizilenler: kapı ve eldeki fener.
+//  yaw/pitch  bakış açısı (radyan), vines: sarmaşık da görünsün, hang: yere basmaz, top: kadraj bu yükseklikte biter.
+const pi=Math.PI
+const east=[3.8,0,-pi/2],west=[-3.8,0,pi/2],south=[0,5,pi],north=[0,-5,0]
+const benchC=[11,-8.9,-pi/2],bay=[10,-2.981,-pi/2],bedD=[6.83,2.99,pi]
+
+export const GROUPS=[
+ ['Varlıklar',[
+  {id:'basibos',name:'Başıboş',actor:true,yaw:.35},
+  ...['dede','abla','amca','anne','oğlan','kız'].map(who=>({id:'ruh-'+who,name:'Ruh · '+who,ghost:who,yaw:.3})),
+ ]],
+ ['Antre',[
+  {id:'dis-kapi',name:'Dış kapı',at:[0,4.84,pi],box:[-1.25,1.25,0,3.4,-.12,.5],node:g=>[g.parts.front,g.near(1.32,1.45,4.9)],yaw:-.4,hang:true},
+  {id:'dis-kapi-sarmasik',name:'Dış kapıyı saran dallar',node:g=>g.vines,yaw:pi-.3,vines:true,hang:true},
+  {id:'kilit-levhasi',name:'Bakım kilidi',node:g=>[g.near(1.32,1.45,4.9)],yaw:pi-.35,hang:true},
+  {id:'cam-kapi',name:'Cam kapı',at:north,box:[-1.35,1.35,0,3.8,-.4,.45],node:g=>g.parts.door,yaw:.4,hang:true},
+  {id:'merdiven',name:'Merdiven',at:[-2.76,-1.4,pi/2],box:[-3.6,3.4,.02,4,-1.06,1.05],yaw:.65,not:[[-3.6,3.4,0,4,-1.1,-.86],[-1.7,-.9,2.2,3.4,-1.1,-.4]]},
+  {id:'sahanlik-kapisi',name:'Üst kapı',at:[-2.84,-5,0],box:[-.8,.8,2.83,5.3,-.12,.3],node:g=>[g.parts.upper.door],yaw:.35,hang:true},
+  {id:'sigorta',name:'Sigorta panosu',node:g=>[g.named('Sigorta panosu')],yaw:pi/2+.4,hang:true},
+  {id:'konsol',name:'Çekmeceli konsol',at:east,box:[-2.1,.1,0,.955,.03,.82],node:g=>g.parts.drawer,yaw:.45},
+  {id:'gunluk',name:'Günlük',node:g=>[g.parts.journal],vines:true,yaw:-pi/2+.3,pitch:.9,hang:true},
+  {id:'aile-foto',name:'Aile fotoğrafı',node:g=>[g.parts.photo],yaw:-pi/2,pitch:1.25,hang:true},
+  {id:'vazo',name:'Vazo ve kuru çiçekler',at:[3.8-.42,-1.72,-pi/2],box:[-.36,.36,.952,1.9,-.27,.4],yaw:.3},
+  {id:'abajur-sehpa',name:'Abajur ve yuvarlak sehpa',at:[3.8-.64,2.78,-pi/2],box:[-.5,.5,0,1.7,-.5,.5],yaw:.3},
+  {id:'bavullar',name:'Bavullar',at:[-3.29,3.48,pi/2+.12],box:[-.85,.85,0,1.2,-.43,.6],not:[[.1,1,0,1.3,-.7,-.33]],yaw:.5},
+  {id:'avize',name:'Avize',at:[0,0,0],box:[-.85,.85,2.6,4.4,-.85,.85],hang:true,yaw:.2,pitch:-.08},
+  {id:'aplik',name:'Duvar apliği',at:[-3.8,-.1,pi/2],box:[-.3,.3,2.1,3.4,.01,.55],yaw:.5,hang:true},
+  {id:'portre',name:'Kadın portresi',at:[3.8,-1.05,-pi/2],box:[-.625,.625,1.15,3.05,0,.3],yaw:.3,hang:true},
+  {id:'antre-tablo',name:'Yaldızlı çerçeve',at:[-3.8,2.46,pi/2],box:[-.55,.55,1.25,2.55,.0,.2],yaw:.35,hang:true},
+ ]],
+ ["2010'lar salonu",[
+  {id:'is-istasyonu',name:'Bilgisayarlı masa ve koltuk',room:'B1',at:[3.102,-1.933,-pi/2],box:[-1.3,1.3,0,1.7,-.42,1.35],not:[[-1,1,1.28,1.7,-.45,-.33]],yaw:.5},
+  {id:'deri-kanepe',name:'Deri kanepe',room:'B1',at:[2.91,1.992,-pi/2],box:[-1.15,1.15,0,1.3,-.62,.65],yaw:.5},
+  {id:'lambader-2010',name:'Lambader',room:'B1',at:[-2.932,1.81,0],box:[-.32,.32,.0,1.75,-.32,.32]},
+  {id:'evrak-dolabi',name:'Evrak dolapları',room:'B1',at:[-3.6,-1.51,pi/2],box:[-.72,.72,0,2.1,.05,.8],yaw:.45},
+  {id:'bitki-2010',name:'Dracaena (küçük)',room:'B1',at:[-2.942,2.893,0],box:[-.65,.65,0,2.1,-.65,.65],not:[[-.7,-.52,0,2.2,-1.6,.7]]},
+  {id:'saat-2010',name:'Duvar saati',room:'B1',at:[-1.45,-3.6,0],box:[-.25,.25,1.75,2.25,.0,.12],yaw:.35,hang:true},
+  {id:'tavan-lambasi',name:'Floresan armatür',room:'B1',at:[-.3,0,0],box:[-.32,.32,2.4,2.632,-.62,.62],yaw:.6,pitch:-.6,hang:true},
+ ]],
+ ["1990'lar salonu",[
+  {id:'tv-sehpasi',name:'TV sehpası, video ve kasetler',room:'B2',at:[-3.161,.24,pi/2],box:[-1.2,1.2,0,1.05,-.4,.62],not:[[-.55,.55,.638,1.6,-.4,.4]],yaw:.4},
+  {id:'televizyon',name:'Tüplü televizyon',room:'B2',at:[-3.161,.24,pi/2],box:[-.58,.58,.638,1.75,-.39,.42],yaw:.45,hang:true},
+  {id:'kumanda',name:'Kumanda',room:'B2',at:[-.437,1.509,0],box:[-.14,.14,.448,.54,-.18,.18],pitch:.8,hang:true},
+  {id:'kanepe-1990',name:'Kumaş kanepe',room:'B2',at:[.02,2.897,pi],box:[-1.3,1.3,0,1.15,-.6,.62],yaw:.45},
+  {id:'sehpa-1990',name:'Orta sehpa',room:'B2',at:[.03,1.44,-.076],box:[-.8,.8,0,.452,-.42,.42],yaw:.5},
+  {id:'cay',name:'Çay bardağı',room:'B2',at:[-.086,1.431,-.4],box:[-.085,.085,.4475,.64,-.085,.085],pitch:.45,hang:true},
+  {id:'album',name:'Fotoğraf albümü',room:'B2',at:[.473,1.474,-.276],box:[-.21,.21,.4425,.52,-.16,.21],node:g=>[g.near(-7.4+.473,.495,-8.86+1.474)],pitch:.8,hang:true},
+  {id:'lambader-1990',name:'Lambader',room:'B2',at:[1.973,2.86,0],box:[-.34,.34,0,1.8,-.34,.34]},
+  {id:'dolap-1990',name:'Vitrinli dolap ve kitaplar',room:'B2',at:[3.132,1.934,-pi/2],box:[-1,1,0,1.75,-.32,.36],yaw:.45},
+  {id:'bitki-1990',name:'Dracaena (büyük)',room:'B2',at:[-2.992,2.278,0],box:[-.6,.75,0,2.35,-.7,.7]},
+  {id:'saat-1990',name:'Duvar saati',room:'B2',at:[-1.45,-3.6,0],box:[-.25,.25,1.75,2.25,.0,.12],yaw:.35,hang:true},
+ ]],
+ ["1970'ler salonu",[
+  {id:'kanepe-1970',name:'Ahşap kollu kanepe',room:'B3',at:[-2.863,0,pi/2],box:[-1.3,1.3,0,1.15,-.6,.62],yaw:.45},
+  {id:'ark-lamba',name:'Ark lamba',room:'B3',at:[-2.938,1.741,0],box:[-.6,2.2,.0,2.45,-1.6,.6],yaw:.4,not:[[-.6,.62,0,1.05,-1.7,-.44],[1.05,2.3,0,.85,-1.7,-1]]},
+  {id:'muzik-dolabi',name:'Müzik dolabı',room:'B3',at:[3.166,0,-pi/2],box:[-1.25,1.25,0,.765,-.32,.4],yaw:.4},
+  {id:'pikap',name:'Pikap, amfi ve hoparlörler',room:'B3',at:[3.166,0,-pi/2],box:[-1.25,1.25,.761,1.7,-.35,.4],yaw:.4,pitch:.5,hang:true},
+  {id:'plak-kutusu',name:'Plak kutusu',room:'B3',at:[1.108,-.95,.29],box:[-.36,.36,0,.75,-.36,.36],yaw:.5},
+  {id:'sehpa-1970',name:'Yuvarlak sehpa',room:'B3',at:[-1.295,.09,0],box:[-.45,.45,0,.47,-.45,.45],yaw:.3,not:[[-.4,.4,.4665,.8,-.4,.4]]},
+  {id:'telefon',name:'Çevirmeli telefon',room:'B3',at:[-1.277,.09,1.15],box:[-.3,.3,.4635,.8,-.3,.3],yaw:.3,pitch:.5,hang:true},
+  {id:'kure-lamba',name:'Küre tavan lambası',room:'B3',at:[0,0,0],box:[-.3,.3,1.7,2.66,-.3,.3],pitch:0,hang:true},
+  {id:'saat-1970',name:'Güneş saat',room:'B3',at:[-1.45,-3.6,0],box:[-.36,.36,1.65,2.35,.0,.16],yaw:.35,hang:true},
+  {id:'bitki-1970',name:'Dracaena (salon)',room:'B3',at:[2.91,2.825,0],box:[-.75,.6,0,2.4,-.75,.7],not:[[.42,.8,0,2.5,-.8,.8]]},
+ ]],
+ ["1950'ler salonu",[
+  {id:'radyo-konsolu',name:'Radyo konsolu',room:'B4',at:[.44,-3.236,0],box:[-1.02,1.02,0,.9125,-.3,.36],yaw:.4},
+  {id:'radyo',name:'Lambalı radyo',room:'B4',at:[.332,-3.236,-.064],box:[-.4,.4,.916,1.36,-.2,.26],yaw:.35,hang:true},
+  {id:'kanepe-1950',name:'Üçlü kanepe',room:'B4',at:[-2.934,0,pi/2],box:[-1.25,1.25,0,1.12,-.5,.56],yaw:.45},
+  {id:'koltuk-1950',name:'Tekli koltuk',room:'B4',at:[2.85,1.74,-1.89],box:[-.6,.6,0,1.12,-.5,.56],yaw:.45},
+  {id:'sehpa-1950',name:'Çay sehpası',room:'B4',at:[-1.57,.04,.05],box:[-.4,.4,0,.8,-.65,.65],yaw:.6,pitch:.5},
+  {id:'caydanlik',name:'Porselen çaydanlık',room:'B4',at:[-1.4686,.3924,-.5],box:[-.19,.19,.4765,.75,-.19,.19],pitch:.35,hang:true},
+  {id:'vitrin',name:'Kitaplı vitrin',room:'B4',at:[3.296,-2.117,-pi/2],box:[-1.02,1.02,0,2.2,-.27,.4],yaw:.4},
+  {id:'perde-1950',name:'Pencere ve kadife perde',room:'B4',at:[-3.6,0,pi/2],box:[-2.5,2.5,.02,2.56,-.35,.62],yaw:.35,hang:true,not:[[-1.26,1.26,0,1.15,.17,1.2]]},
+  {id:'lamba-1950',name:'Cam reflektörlü lamba',room:'B4',at:[0,0,0],box:[-.42,.42,1.9,2.66,-.42,.42],yaw:.2,pitch:-.12,hang:true},
+  {id:'saat-1950',name:'Bakalit saat',room:'B4',at:[-1.45,-3.6,0],box:[-.25,.25,1.75,2.25,.0,.12],yaw:.35,hang:true},
+  {id:'cerceve-1950',name:'Oyma çerçeve',room:'B4',at:[.36,-3.6,0],box:[-.62,.62,1.45,2.4,.0,.16],yaw:.35,hang:true},
+ ]],
+ ['Atölye',[
+  {id:'tezgah',name:'Takım tezgâhı ve pano',at:benchC,box:[-1.6,1.6,0,2.115,0,1.15],not:[[-.36,.36,.899,1.35,.2,.95]],yaw:.4},
+  {id:'alet-kutusu',name:'Dört kadranlı alet kutusu',node:g=>[g.near(10.45,.9,-8.9)],yaw:-pi/2+.45,pitch:.4,hang:true},
+  {id:'makas',name:'Budama makası',node:g=>[g.shears],yaw:-pi/2,pitch:1.2,hang:true},
+  {id:'besleme',name:'Besleme vanası',at:[10.86,-11.5,-pi/2],box:[-.3,.3,0,2.36,-.2,.55],node:g=>[g.puzzle.wheel],yaw:.5},
+  {id:'raf',name:'Malzeme rafı',at:[3.8,-10.74,pi/2],box:[-1.08,1.08,0,1.5,.0,.72],yaw:.45,not:[[-1,1,1.2,1.6,0,.13]]},
+  {id:'kayit-arabasi',name:'Makaralı kayıt arabası',at:[-1.24+0,-8.37,-.18],box:[-.56,.56,0,1.2,-.38,.38],yaw:.45,pitch:.35},
+  {id:'atolye-lamba',name:'Emaye tavan lambası',at:[7.29,-8.96,0],box:[-.4,.4,2.36,3.02,-.4,.4],yaw:.2,pitch:-.12,hang:true},
+ ]],
+ ['Revir',[
+  {id:'karyola',name:'Hasta karyolası',at:bedD,box:[-1.2,1.2,0,1.5,.06,1.32],yaw:.7,pitch:.4},
+  {id:'serum',name:'Serum askısı',at:[6.83-1.364,2.99-.531,pi],box:[-.32,.32,.0,2.3,-.32,.32],yaw:.4},
+  {id:'ilac-masasi',name:'İlaç masası',at:[5.6,-4.25,0],box:[-.75,.75,0,1.5,-.45,.45],yaw:.45,pitch:.35},
+  {id:'havlu-arabasi',name:'Havlu arabası',at:[4.06+.391,-1.84,pi/2],box:[-.62,.62,0,1.3,-.38,.4],yaw:.45,not:[[-.7,.7,1.05,1.4,-.4,-.26]]},
+  {id:'pansuman-arabasi',name:'Pansuman arabası',at:[6.43,-1.44,.32],box:[-.56,.56,0,1.3,-.38,.38],yaw:.45,pitch:.35},
+  {id:'dolap',name:'Metal dolap',at:[10,-.5,-pi/2],box:[-.6,.6,0,2.3,-.02,1.3],node:g=>[g.layout.cabinet],yaw:.45},
+  {id:'radyator',name:'Radyatör',at:bay,box:[-1,1,.0,1.2,.03,.36],yaw:.45},
+  {id:'revir-pencere',name:'Pencere',at:bay,box:[-1.15,1.15,1.2,2.85,-.4,.3],yaw:.35,hang:true},
+  {id:'goz-tablosu',name:'Göz tablosu',at:[6.83+1.66,2.99,pi],box:[-.35,.35,1.2,2.3,.0,.14],yaw:.35,hang:true},
+  {id:'revir-kapi',name:'Revir kapısı',node:g=>[g.layout.doors['A-D'].leaf],yaw:pi/2-.4,hang:true},
+ ]],
+ ['Sera',[
+  {id:'fidanlik',name:'Fidanlık tezgâhı',at:[1,-16.3,0],box:[-1.5,1.5,0,1.6,-.62,.62],yaw:.5,pitch:.35},
+  {id:'sulama-kabi',name:'Sulama kabı',at:[2.08,-16.32,-.5],box:[-.24,.36,.9025,1.4,-.15,.15],yaw:.3,pitch:.3,hang:true},
+  {id:'saksi-bitki',name:'Saksı bitkisi',at:[-2.98,-13.279,0],box:[-.55,.55,0,1.3,-.55,.55],yaw:.4},
+  {id:'kok-kova',name:'Kök · kova',node:g=>[g.near(-2,0,-18.6)],vines:true,yaw:.85,top:2.5},
+  {id:'kok-fidan',name:'Kök · 1957 fidanı',node:g=>[g.near(2.2,0,-18.7)],vines:true,yaw:-.6,top:2.5},
+  {id:'kok-kap',name:'Kök · sulama kabı',node:g=>[g.near(-2.5,0,-14.2)],vines:true,yaw:2.17,top:2.5},
+  {id:'kok-kutu',name:'Kütük ve aşı kutusu',node:g=>g.stump,vines:true,yaw:-.4,pitch:.55},
+  {id:'anahtar',name:'Pirinç anahtar',node:g=>[g.key],yaw:0,pitch:1.1,hang:true},
+  {id:'sera-lamba',name:'Sarkıt lamba',at:[.12,-16.26,0],box:[-.34,.34,2.1,3.3,-.34,.34],pitch:-.12,hang:true},
+  {id:'sera-kapi',name:'Sera kapısı',node:g=>[g.layout.doors['F-E'].leaf],vines:true,yaw:pi/2+.4,hang:true},
+  {id:'perde',name:'Sarmaşık perdesi',node:g=>[g.layout.curtain],vines:true,yaw:.35,hang:true},
+ ]],
+ ['Pompa odası',[
+  {id:'pompa',name:'Pompa ve motor',at:[5.8,-17.4,0],box:[-.75,.75,.0,1.3,-.8,.85],yaw:.6,pitch:.3},
+  {id:'depo',name:'Su deposu',at:[9.6,-14.2,0],box:[-.98,.98,.0,2.9,-.98,.98],yaw:-2.3},
+  {id:'servis-kapisi',name:'Servis kapısı',at:[11,-17.1,-pi/2],box:[-.85,.85,.0,2.3,-.06,.4],node:g=>[g.layout.serviceDoor.leaf],yaw:.4,hang:true},
+  {id:'tahliye',name:'Tahliye vanası ve gösterge kolu',at:[9.2,-19.86,0],box:[-1.25,.35,.5,2.5,-.03,.6],not:[[-1.3,-.12,2.15,2.55,-.1,.6]],node:g=>[g.near(9.2,1.5,-19.5),g.near(8.2,1.55,-19.82)],yaw:.5,hang:true},
+  {id:'gosterge',name:'Basınç göstergesi',node:g=>[g.near(8.2,1.55,-19.82)],yaw:.35,hang:true},
+  {id:'sizinti',name:'Sızdıran boru',at:[4.2,-13.1,pi*.75],box:[-.6,.6,0,2.75,-.45,.8],not:[[-.62,-.3,.6,2.4,-.5,.8]],yaw:0},
+  {id:'pompa-kapi',name:'Sac kapı',node:g=>[g.layout.doors['F-C'].leaf],yaw:.4,hang:true},
+ ]],
+ ['Yankı salonu ve elde taşınanlar',[
+  {id:'yanki-kapi',name:'Çıkış kapısı',echo:'door'},
+  {id:'el-feneri',name:'El ve fener',echo:'torch'},
+  {id:'top',name:'Lastik top',node:g=>[g.ball],yaw:.4},
+ ]],
+]

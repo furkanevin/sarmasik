@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {telephone} from './calls.js'
+import {albumCover} from './album.js'
 import {ROOMS} from './layout.js'
 import {tape} from './tape.js'
 
@@ -64,19 +65,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   const center=new T.Vector3(.473,.495,1.474).applyAxisAngle(new T.Vector3(0,1,0),r.rot)
   book.position.copy(center).add(new T.Vector3(r.x[0]+3.6,0,r.z[0]+3.6))
   pivot.position.x=-.178
-  const cover=new T.Mesh(new T.BoxGeometry(.355,.008,.249),layout.service.trim)
-  cover.position.x=.178;pivot.add(cover)
-  const map=layout.service.texture(512,352,c=>{
-   c.fillStyle='#49271a';c.fillRect(0,0,512,352)
-   c.strokeStyle=c.fillStyle='#c29959';c.lineWidth=3
-   for(const p of [15,23])c.strokeRect(p,p,512-2*p,352-2*p)
-   c.textAlign='center';c.font='italic 52px Georgia';c.fillText('Hatıralar',256,168)
-   c.font='26px Georgia';c.fillText('Ağustos   1957',256,219)
-  })
-  const title=new T.Mesh(new T.PlaneGeometry(.345,.24),new T.MeshBasicMaterial({map,color:0xb7a98c}))
-  title.position.set(.178,.0046,0);title.rotation.x=-Math.PI/2;pivot.add(title)
-  const photo=new T.Mesh(new T.PlaneGeometry(.267,.175),new T.MeshBasicMaterial({map:archive,color:0xb9a88d}))
-  photo.position.set(.18,-.0045,0);photo.rotation.x=Math.PI/2;pivot.add(photo)
+  albumCover(layout.service,pivot,archive)
   book.add(pivot);scene.add(book)
   const album={pivot,open:false,t:0};albums.push(album)
   register(id,.476,.50,1.471,.416,.111,.33,()=>album.open?'Albümü kapat':'Albümü aç',()=>{

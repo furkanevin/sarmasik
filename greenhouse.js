@@ -108,16 +108,40 @@ export function trunkShape(seed){
 }
 // Kütük, kesilen gövdenin aynı kabuk kıvrımlarını taşır. Kesit yüzü düzdür.
 export function stumpShape(seed){
- const g=new T.CylinderGeometry(1,1,.5,64,7),p=g.attributes.position
- for(let i=0;i<p.count;i++){
-  const h=p.getY(i)+.25,a=Math.atan2(p.getZ(i),p.getX(i)),q=Math.min(1,Math.hypot(p.getX(i),p.getZ(i)))
-  const [u,v]=trunkSurface(seed,a,h,.6-.05*h+.055*Math.exp(-h*9));p.setXYZ(i,u*q,h-.25,v*q)
-  // Kabuk lifleri gövdedeki gibi dikey aksın.
-  if(i<65*8)g.attributes.uv.setY(i,h*.24)
+ // Kabuk ince dilimli, kesit iç içe halkalardan: öze doğru yuvarlanır, birkaç yerinden çatlamıştır.
+ const N=176,rows=12,rings=26,pos=[],uv=[],side=[],face=[],{sin,cos,exp,min,abs}=Math,tau=2*Math.PI
+ const edge=(a,h)=>{
+  const [u,v]=trunkSurface(seed,a,h,.6-.05*h+.055*exp(-h*9)),d=1+.021*sin(a*31+sin(h*9)*1.3)+.014*sin(a*57+h*11)+.012*sin(a*17-h*23)
+  return [u*d,v*d]
  }
+ const lip=a=>.012*sin(a*9+1)+.009*sin(a*23)+.006*sin(a*41+2)
+ for(let j=0;j<=rows;j++)for(let i=0;i<=N;i++){
+  const a=i/N*tau,h=j/rows*.5,[u,v]=edge(a,h);pos.push(u,h-.25+(j===rows?lip(a):0),v);uv.push(i/N,h*.24)
+  if(i&&j){const e=j*(N+1)+i,d=e-N-1;side.push(d-1,e-1,e,d-1,e,d)}
+ }
+ // Kabuğun kalınlığı: üst dudaktan oduna iner
+ let base=pos.length/3
+ for(let j=0;j<3;j++)for(let i=0;i<=N;i++){
+  const a=i/N*tau,[u,v]=edge(a,.5),[m,n]=trunkSurface(seed,a,.5,.575),q=[0,.5,1][j],R=.53,x=(m*.8+R*cos(a)*.2)*.945,z=(n*.8+R*sin(a)*.2)*.945
+  pos.push(u+(x-u)*q,.25+[lip(a),lip(a)*.6+.003,-.004][j],v+(z-v)*q);uv.push(i/N,.12+j*.012)
+  if(i&&j){const e=base+j*(N+1)+i,d=e-N-1;side.push(d-1,e-1,e,d-1,e,d)}
+ }
+ base=pos.length/3
+ const cracks=[[.7,1],[2.15,.72],[3.4,.9],[4.6,.6],[5.7,.8]]
+ for(let j=0;j<=rings;j++)for(let i=0;i<=N;i++){
+  const a=i/N*tau,q=1-j/rings,[u,v]=trunkSurface(seed,a,.5,.575),R=.53,t=q**3.2*.8,x=(u*t+R*cos(a)*(1-t))*q*.945,z=(v*t+R*sin(a)*(1-t))*q*.945
+  let y=.246+.0022*sin(x*46+z*9)-.0015*sin(x*21-z*30)
+  for(const [c,l] of cracks)y-=.022*exp(-(((a-c-.05*sin(q*9+c))*q*R/.0085)**2))*min(1,abs(q-(1-l))*5)*(q>1-l?1:0)
+  pos.push(x,y,z);uv.push(.5+.5*q*sin(a),.5+.5*q*cos(a))
+  if(i&&j){const e=base+j*(N+1)+i,d=e-N-1;face.push(d-1,e-1,e,d-1,e,d)}
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex([...side,...face])
+ g.addGroup(0,side.length,0);g.addGroup(side.length,face.length,1)
  g.computeVertexNormals()
  return g
 }
+
 // Kesimden sonra gövdeyle beraber kaybolan ayrıntılar yerel koordinatlarda tutulur.
 export function rootDetail(kit,parent,i,bark,angle){
  const k=garden(kit),{start,place,flush,tube,add,vine,settle}=k

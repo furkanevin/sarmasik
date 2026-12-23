@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {brassKey} from './lock-plate.js'
 import {samples} from './graft.js'
 
 // Kilit ve anahtar, kesilince açığa çıkan kütüğün üstünde kalır.
@@ -36,29 +37,36 @@ export function makeTin(parent,face,mesh,mat,motion,moving,kit){
  moving.push(hinge)
  const key=new T.Group();tin.add(key)
  key.position.y=.12;key.rotation.y=.52
- mesh(new T.TorusGeometry(.06,.014,10,32).rotateX(Math.PI/2),brass,-.119,0,0,key)
- pin(.0115,.25,brass,.06,0,0,key,'x')
- for(const [x,r] of [[-.052,.019],[-.036,.0155],[.182,.0135]])pin(r,.009,brass,x,0,0,key,'x')
- // Dişli dil: iki diş, arası yivli.
- box(.05,.011,.05,brass,.148,0,.032,key);for(const x of [.128,.168])box(.012,.014,.022,brass,x,0,.064,key)
+ brassKey(kit,key)
  return {tin,key,hinge,map}
 }
 
 // Taze kesit. Dört koyu halka dört kaydın yılı: özde 1957, kabuğa yakın 2011.
 export function growth(c,w,h){
- c.fillStyle='#bf925b';c.fillRect(0,0,w,h)
- const wave=a=>1+.03*Math.sin(a*5+1)+.025*Math.cos(a*3)
- const ring=r=>{c.beginPath();for(let j=0;j<=128;j++){const a=j*Math.PI/64;c.lineTo(r*wave(a)*Math.cos(a),r*wave(a)*Math.sin(a))}}
- c.translate(w*.5,h*.5);c.rotate(.58)
- for(let i=1;i<53;i++){ring(5*i+Math.sin(i*2));c.strokeStyle=i%4?'#502c1990':'#edd09e99';c.lineWidth=i%4?1:3;c.stroke()}
+ const k=w/512;c.fillStyle='#8d6339';c.fillRect(0,0,w,h)
+ let n=1957;const r=()=>(n=n*16807%2147483647)/2147483647
+ const wave=(a,q)=>1+.03*Math.sin(a*5+1)+.025*Math.cos(a*3)+.006*Math.sin(a*11+q*.05)
+ const ring=q=>{c.beginPath();for(let j=0;j<=160;j++){const a=j*Math.PI/80;c.lineTo(q*wave(a,q)*Math.cos(a),q*wave(a,q)*Math.sin(a))}}
+ c.translate(w*.5,h*.5);c.scale(k,k);c.rotate(.58)
+ // Koyu öz, açık dış odun, kabuğun dibinde yaş ve kararmış kuşak
+ const tone=c.createRadialGradient(0,0,4,0,0,262)
+ for(const [t,x] of [[0,'#3f2110'],[.1,'#6d4020'],[.42,'#85552c'],[.6,'#a5743f'],[.88,'#b08350'],[.95,'#7c5a2c'],[1,'#3a2412']])tone.addColorStop(t,x)
+ c.fillStyle=tone;c.fillRect(-380,-380,760,760)
+ // Dar ve geniş yıllar: her halkanın dışı koyu, içi açık
+ for(let q=5;q<268;q+=2.1+r()*2.9){ring(q);c.strokeStyle=r()>.3?'#3e1f0e78':'#3e1f0ea0';c.lineWidth=.6+r()*1.1;c.stroke();ring(q+1.4);c.strokeStyle='#e0b27a30';c.lineWidth=1.2;c.stroke()}
+ // Özışınları, testere izi ve reçine lekesi
+ for(let i=0;i<520;i++){const a=r()*6.283,q=20+r()*210,l=8+r()*34;c.strokeStyle=i%3?'#e6bd8622':'#2c150a30';c.lineWidth=.5+r();c.beginPath();c.moveTo(q*Math.cos(a),q*Math.sin(a));c.lineTo((q+l)*Math.cos(a+.01),(q+l)*Math.sin(a+.01));c.stroke()}
+ for(let i=-40;i<41;i++){c.strokeStyle=i%2?'#1f0f0716':'#f3d2a014';c.lineWidth=1+r()*2;c.beginPath();c.moveTo(-300,i*8);c.quadraticCurveTo(0,i*8+14+r()*4,300,i*8);c.stroke()}
+ for(let i=0;i<9;i++){const a=r()*6.283,q=90+r()*150,s=10+r()*26,g=c.createRadialGradient(q*Math.cos(a),q*Math.sin(a),1,q*Math.cos(a),q*Math.sin(a),s);g.addColorStop(0,'#2a10066e');g.addColorStop(1,'#2a100600');c.fillStyle=g;c.fillRect(q*Math.cos(a)-s,q*Math.sin(a)-s,2*s,2*s)}
  samples.forEach(({year},i)=>{
-  const r=46+i*57
-  ring(r);c.strokeStyle='#2a1409';c.lineWidth=7;c.stroke();ring(r+5);c.strokeStyle='#e8c48b66';c.lineWidth=2;c.stroke()
+  const q=46+i*57
+  ring(q);c.strokeStyle='#1f0c05';c.lineWidth=5.5;c.stroke();ring(q+4.5);c.strokeStyle='#e6b97c70';c.lineWidth=1.6;c.stroke()
   // Yıl, halkanın üstüne kızgın demirle yazılmış. Kutunun kapamadığı kenarlarda da tekrar eder.
   for(const a of [Math.PI/2,-Math.PI/2,0,Math.PI]){
    if(!i&&a!==Math.PI/2)continue
-   c.save();c.rotate(a-Math.PI/2);c.translate(0,r);c.fillStyle='#c79a62';c.fillRect(-36,-14,72,28)
-   c.fillStyle='#260f06';c.textAlign='center';c.textBaseline='middle';c.font='bold 27px Georgia';c.fillText(year,0,1);c.restore()
+   c.save();c.rotate(a-Math.PI/2);c.translate(0,q)
+   const g=c.createRadialGradient(0,0,8,0,0,42);g.addColorStop(0,'#c0935c');g.addColorStop(.7,'#b5874fe0');g.addColorStop(1,'#b5874f00');c.scale(1,.5);c.fillStyle=g;c.beginPath();c.arc(0,0,42,0,7);c.fill();c.scale(1,2)
+   c.textAlign='center';c.textBaseline='middle';c.font='bold 27px Georgia';c.shadowColor='#4a1c08';c.shadowBlur=5*k;c.fillStyle='#1f0b04';c.fillText(year,0,1);c.shadowBlur=0;c.restore()
   }
  })
 }

@@ -10,6 +10,7 @@ import {PAINTINGS} from './photo.js'
 import * as sound from './sound.js'
 import {placeCards} from './graft-cards.js'
 import {graftLock} from './graft-lock.js'
+import {lockPlate,PIN} from './lock-plate.js'
 import {makeTin,growth} from './tin.js'
 
 // Üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde iki boş pim ve bir anahtar
@@ -30,8 +31,8 @@ export function puzzles(g){
  const {scene,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,dirty}=g
  const state={power:true,exit:false,code:[0,0,0,0],shears:false,vine:false,feed:true,drain:false,sprayed:false,pressure:1,root:false,wrong:0,unlocked:false,key:false,turned:false,pins:0,curtain:0}
  const mat=(color,rough=.7,extra={})=>new T.MeshStandardMaterial({color,roughness:rough,...extra})
- const metal=mat(0x5c6266,.45,{metalness:.6}),brass=mat(0xb08d48,.35,{metalness:.8}),olive=mat(0x3f4a2c,.6,{metalness:.3})
- const iron=mat(0x24221f,.5,{metalness:.6}),rust=mat(0x6e3a1e,.75,{metalness:.35}),zinc=mat(0x8d9290,.4,{metalness:.7}),vineMat=mat(0x3a4a22,.9),rootMat=mat(0x3b2a1a,.95)
+ const metal=mat(0x5c6266,.45,{metalness:.6}),olive=mat(0x3f4a2c,.6,{metalness:.3})
+ const rust=mat(0x6e3a1e,.75,{metalness:.35}),zinc=mat(0x8d9290,.4,{metalness:.7}),vineMat=mat(0x3a4a22,.9),rootMat=mat(0x3b2a1a,.95)
  const mesh=(geo,m,x,y,z,parent=scene)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
@@ -45,7 +46,7 @@ export function puzzles(g){
  // Kilitteki pimler. Her bulmaca birini kaldırır; ses evin her yerinden duyulur.
  const pins=[]
  function raisePin(){
-  pins[state.pins].position.y=.155;state.pins++;progress()
+  pins[state.pins].position.y=PIN.high;state.pins++;progress()
   sfx('pin');setTimeout(()=>sfx('latch'),260)
   setTimeout(()=>say(state.pins<2?'Antre tarafından metalik bir tık sesi geldi.':'Antreden ikinci tık sesi geldi.',3000),3300)
  }
@@ -240,7 +241,7 @@ export function puzzles(g){
   return {kind,g,trunk,thorns,sacs,embed,text,x:rx,z:rz}
  })
  const tree=roots.find(r=>r.kind==='fidan')
- const cut=mat(0xffffff,.92,{map:canvas(512,512,growth)})
+ const rings=canvas(1024,1024,growth),cut=mat(0xc4b59f,.88,{map:rings,bumpMap:rings,bumpScale:1.6})
  const stump=mesh(stumpShape(1),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
  const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving,kit)
@@ -282,25 +283,16 @@ export function puzzles(g){
  // ── Antre: dış kapının kilidi ───────────────────────────────────────────────────
  // İki pim yuvası, altında eski bir anahtar deliği.
  const lock=new T.Group();lock.position.set(1.32,1.45,4.9);lock.rotation.y=Math.PI;scene.add(lock)
- mesh(new T.BoxGeometry(.26,.34,.04),brass,0,0,0,lock)
- const face=mesh(new T.PlaneGeometry(.24,.32),mat(0xffffff,.45,{metalness:.5,map:canvas(150,200,(c,w,h)=>{
-  c.fillStyle='#8a6d3a';c.fillRect(0,0,w,h);c.strokeStyle='#5a4524';c.lineWidth=4;c.strokeRect(6,6,w-12,h-12)
-  for(const x of [57,93]){c.fillStyle='#2a2016';c.fillRect(x-11,30,22,80)}
-  c.fillStyle='#1a140d';c.beginPath();c.arc(75,138,10,0,7);c.fill();c.beginPath();c.moveTo(69,142);c.lineTo(81,142);c.lineTo(85,166);c.lineTo(65,166);c.fill()
-  c.fillStyle='#d9c79a';c.font='bold 15px Georgia';c.textAlign='center';c.fillText('BAKIM',w/2,188)
- })}),0,0,.021,lock)
- face.castShadow=false
- for(const x of [-.0288,.0288])pins.push(mesh(new T.BoxGeometry(.018,.05,.01),mat(0xd8d2c0,.3,{metalness:.8}),x,.055,.024,lock))
- const keyBow=mesh(new T.TorusGeometry(.022,.007,6,14),iron,0,-.06,.05,lock);keyBow.visible=false
- const keyStem=mesh(new T.BoxGeometry(.008,.008,.04),iron,0,-.074,.03,lock);keyStem.visible=false
- act.add({targets:[face],enabled:()=>!state.turned,label:()=>state.key?'Anahtarı tak':'İncele',use(){
+ const {pins:bolts,key:keyIn}=lockPlate(kit,lock)
+ pins.push(...bolts)
+ act.add({targets:[lock],enabled:()=>!state.turned,label:()=>state.key?'Anahtarı tak':'İncele',use(){
   if(!state.key){
    const t='Bakım levhası: iki pim yuvası ve altında eski bir anahtar deliği.'
    say(`${t}${state.pins?` ${state.pins} pim kalkmış.`:''}`,4200);notes.know('kapi');return
   }
-  keyBow.visible=keyStem.visible=true
+  keyIn.visible=true
   if(state.pins<2){sfx('locked');say('Anahtar girdi ama dönmüyor. Pimler hâlâ boş.',2600);return}
-  state.turned=true;keyBow.rotation.z=Math.PI/2;sfx('latch');progress()
+  state.turned=true;keyIn.rotation.z=0;sfx('latch');progress()
   say('Anahtar zorlanarak döndü. Kilit boşaldı.',3000)
  }})
  // Dış kapıyı saran dallar 1957 fidanının uzantısı. Kök kesilince önce gevşerler; kapıyı

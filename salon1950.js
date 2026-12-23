@@ -1,41 +1,11 @@
 import * as T from 'three'
+import {glassPendant} from './shades.js'
 import {salonKit} from './salon-kit.js'
+import {moulding} from './period-rooms.js'
 import {furnishSalon} from './salon-furniture.js'
 import {salonWindow,OPENING} from './salon-window.js'
 
 const pi=Math.PI
-
-// Kadran, saatin oyun mantığıyla aynı saati gösterir.
-export function clockFace(c,hour){
- c.translate(256,256)
- const rim=c.createRadialGradient(4,9,75,0,0,255)
- for(const [stop,color] of [[0,'#ebd6a7'],[.75,'#dbc79d'],[.92,'#ad8858'],[1,'#372114']])rim.addColorStop(stop,color)
- c.fillStyle=rim;c.fillRect(-256,-256,512,512)
- for(let i=1;i<1600;i++){
-  const r=246*Math.sqrt((i*197%1601)/1601)
-  c.fillStyle=i%2?'#6e391429':'#f6f2cf22'
-  c.beginPath();c.arc(Math.sin(i)*r,Math.cos(i)*r,1+i%3,0,2*pi);c.fill()
- }
- c.strokeStyle='#563620';c.lineWidth=2
- for(const r of [233,191,186,119]){c.beginPath();c.arc(0,0,r,0,2*pi);c.stroke()}
- c.textAlign='center';c.textBaseline='middle';c.fillStyle='#291915'
- for(let j=0;j<60;j++){
-  const a=j*pi/30
-  c.save();c.rotate(a)
-  if(j%5===0)c.fillRect(-5,-229,10,32)
-  else c.fillRect(-1,-228,2,14)
-  c.restore()
-  if(j%5===0){
-   c.font='bold 52px Georgia';c.fillText(j/5||12,153*Math.sin(a),-153*Math.cos(a))
-  }
- }
- c.font='16px Georgia';c.fillText('İSTANBUL',0,78)
- for(const [a,len,w] of [[hour*pi/6,129,11],[0,194,7]]){
-  c.save();c.rotate(a)
-  c.beginPath();c.moveTo(0,-len);c.lineTo(-w*1.38,-len*.63);c.lineTo(-w,0);c.lineTo(-w*.55,37);c.lineTo(w*.55,37);c.lineTo(w,0);c.lineTo(w*1.38,-len*.63);c.fill();c.restore()
- }
- c.beginPath();c.arc(0,0,16,0,2*pi);c.fill()
-}
 
 // B4'ün orta noktası yerel (0,0). Duvarlar içeriden bakıldığında +Z yönüne bakar.
 export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,half,pillar}){
@@ -110,27 +80,38 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
  }
 
  // Oyma çerçeve, pirinç şeritler ve içte derin bir görsel yuvası.
+ const gesso=mat(0x9f7434,.5,{...kit.patina,metalness:.42,envMapIntensity:.42,normalScale:new T.Vector2(.16,.16)})
  function frame(x,y,w,h,map){
   const art=mat(0xffffff,.75,{map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.15,
    normalMap:surfaces.wall.normalMap,normalScale:new T.Vector2(.11,.11)})
-  box(oak,x,y,.019,w,h,.044)
+  box(oak,x,y,.019,w-.02,h-.02,.044)
   add(new T.PlaneGeometry(w-.106,h-.106),art,x,y,.047)
-  for(const k of [-1,1]){
-   for(const [edge,d,b,m] of [[.031,.05,.056,trim],[.007,.066,.013,aged],[.022,.079,.013,brass],[.041,.082,.009,aged],[.055,.068,.012,brass]]){
-    box(m,x+k*(w/2-edge),y,d,b,h-2*edge+b,.025)
-    box(m,x,y+k*(h/2-edge),d,w-2*edge+b,b,.025)
-   }
-   for(const n of [-1,1])ball(brass,x+k*(w/2-.031),y+n*(h/2-.031),.087,.023,.023,.009)
+  // Gönyeli derin profil: dış silme, oluk ve resme inen iç dudak
+  moulding(kit,x,y,w,h,gesso,[[0,0],[0,.046],[.0025,.055],[.007,.063],[.0125,.0665],[.018,.065],[.0225,.059],[.025,.053]])
+  moulding(kit,x,y,w,h,aged,[[.025,.053],[.029,.0495],[.035,.0485],[.0405,.0505],[.0435,.054]])
+  moulding(kit,x,y,w,h,brass,[[.0435,.054],[.046,.0575],[.0495,.058],[.0525,.055],[.0545,.0515],[.0548,.046]])
+  const bead=(u,v,z,a,b,c,turn=0,m=brass)=>add(new T.SphereGeometry(1,9,6).scale(a,b,c).rotateZ(turn),m,x+u,y+v,z)
+  // Olukta boncuk dizisi; köşelerde ve kenar ortalarında akantus yaprakları
+  for(const s of [-1,1])for(const [len,off,flip] of [[w,h,0],[h,w,1]]){
+   const n=Math.round((len-.2)/.0155)
+   for(let i=0;i<=n;i++){const t=(i/n-.5)*(len-.2);if(Math.abs(t)<.04)continue;const o=s*(off/2-.0335);flip?bead(o,t,.0495,.0042,.0055,.0045):bead(t,o,.0495,.0055,.0042,.0045)}
+   const o=s*(off/2-.02);for(let i=-3;i<=3;i++){const a=i*.42,l=.021-.0022*Math.abs(i),u=Math.sin(a)*l*1.15,q=-s*Math.cos(a)*l*.75;flip?bead(o+q,u,.062,l*.72,.0052,.007,Math.atan2(u,q),gesso):bead(u,o+q,.062,l*.72,.0052,.007,Math.atan2(q,u),gesso)}
+   flip?bead(o+s*.004,0,.066,.0085,.0085,.0075):bead(0,o+s*.004,.066,.0085,.0085,.0075)
   }
+  for(const a of [-1,1])for(const b of [-1,1]){
+   const u=a*(w/2-.021),v=b*(h/2-.021),dir=Math.atan2(-b,-a)
+   for(let i=-4;i<=4;i++){const t=dir+i*.36,l=.034-.0021*Math.abs(i)**1.5;bead(u+Math.cos(t)*l*.68,v+Math.sin(t)*l*.68,.0635-.0012*Math.abs(i),l*.66,.0062,.0075,t,gesso)}
+   for(const i of [-1,1])bead(u+Math.cos(dir+i*2.25)*.014,v+Math.sin(dir+i*2.25)*.014,.066,.0075,.0075,.0055,0,gesso)
+   bead(u,v,.069,.0125,.0125,.009);bead(u,v,.0765,.0062,.0062,.0048,0,aged)
+  }
+  // Eski çerçevenin doku payı
+  for(let i=0;i<4;i++)kit.rnd()
  }
  place(0,-half,0,()=>{
   frame(-2.65,1.45,.96,.75,tree)
   frame(.36,1.924,1.18,.902,city)
   frame(2.2,1.55,.752,.58,family)
   kit.accessories.sconce(1.37,1.65,2.05)
-  torus(aged,-1.45,2,.073,.195,.006,0)
-  torus(brass,-1.45,2,.073,.178,.003,0)
-  ball(brass,-1.45,2,.074,.008,.008,.005)
   for(const [x,y,z,dx,dy,dz,r] of [
    [-.54,2.61,.33,-.19,-.88,.02,.016],[-.56,2.49,.38,-1.11,-.23,.08,.012],
    [-3.37,2.48,.11,.56,-.48,.04,.014],[-3.21,2.41,.116,-.07,-1.7,.035,.014],
@@ -160,14 +141,7 @@ export function salon1950({scene,surfaces,local,room,doors,obstacles,pillars,hal
   for(const [t,col] of [[0,'#9b6236'],[.23,'#ffe5b7'],[.58,'#ffedcd'],[.87,'#e1ae73'],[1,'#ad733b']])ramp.addColorStop(t,col)
   c.fillStyle=ramp;c.fillRect(0,0,128,256)
  })})
- lathe(cream,0,H,0,[[0,-.055],[.102,-.055],[.136,-.035],[.21,-.029],[.25,-.008],[.32,-.022],[.38,0]])
- for(const r of [.19,.275,.325,.394])torus(cream,0,H-.012,0,r,.012)
- box(iron,0,2.403,0,.009,.39,.009)
- lathe(aged,0,2.19,0,[[0,0],[.055,0],[.064,.021],[.035,.048],[.025,.09],[0,.09]])
- lathe(milk,0,2.19,0,[[.045,0],[.092,-.003],[.15,-.031],[.197,-.064],[.262,-.086],[.275,-.102],[.276,-.116]])
- torus(aged,0,2.076,0,.276,.006)
- lathe(iron,0,2.19,0,[[.032,0],[.033,-.065],[.022,-.081]])
- ball(lightMat,0,2.065,0,.053,.072,.053)
+ glassPendant(kit,H,milk,lightMat)
  const lamp=point(0xffce8a,5.4,0,2,0,5.2)
  // Eski tesisatta hafif gerilim dalgası. Konfor modunda ışık sabit.
  finish();kit.reseed(477198852)
