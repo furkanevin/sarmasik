@@ -10,6 +10,9 @@ const levels={
  // Darbeler ve gerilim efektleri
  carpma:.68,'servis-vurus':.65,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya
+ 'dolap-ac':.83,'dolap-kapat':.38,'dolap-sac-ac':.48,'dolap-sac-kapat':.36,
+ 'silah-ates':1.12,'silah-bos':.57,'silah-cek':.65,'silah-koy':.49,
+ 'tambur-tik':.32,'tambur-ac':.68,deklansor:.84,'kart-itis':.66,
  'kapi-ahsap':1.1,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
  karyola:.52,'sarmasik-cekil':.68,'servis-kol':.85,otomat:.58,role:.55,cokus:.93,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
  'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,'fener-ac':.8,'fener-kapa':.75,
@@ -184,6 +187,9 @@ export function duck(seconds=2,depth=.08){
 // Kayıtlı söz. Duraklatılabilir; konumu ve sesi oynarken değişir. Kayıt yoksa null.
 const live=new Set()
 const speechLevels={
+ 'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-sekiz':1.45,
+ 'olay-amca':.93,'olay-teyze':1,'tel-bakar-1':.85,'tel-bakar-2':.85,'tel-bakar-3':.85,
+ 'bahce-son-1':.96,'bahce-sardim-1':1,'bahce-vuruldu-1':1,'bahce-vuruldu-2':1.22,
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
 }

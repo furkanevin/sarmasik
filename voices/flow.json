@@ -4441,6 +4441,843 @@
       "review": "dinlendi",
       "heard": "Yine geldin. Büyümüşsün.",
       "source": "elle"
+    },
+    "dolap-ac": {
+      "prompt": "One small bathroom medicine cabinet opening gently. Soft single snap as magnet releases, then a faint smooth metal pivot rub. Thin sheet steel door, light and very dry. No rattling keys. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "ZN62JcszMS3K3W8XBCEF",
+      "sessions": [
+        "mWCtuHHN2zytn9Kfozjy",
+        "bMPWki5UagkujGgIJfmC"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.74,
+      "raw": "dolap-ac-b",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Hafif mıknatıs çıtı, ince sac titreşimi ve kısa kuru menteşe sürtüsü.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "Tiny magnetic catch pops free with a light crisp tick, immediately followed by a very short soft dry hinge brushing as a small thin enamel tin medicine cabinet lid opens gently. One delicate movement, close mic foley, quiet studio, no squeal, no slam or reverb.",
+          "node": "PTVWAH9icg6fQsgRPI6j",
+          "sessions": [
+            "YUat6ANKX4VnBiHMQIci"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.78,
+          "raw": "dolap-ac",
+          "takes": [
+            0
+          ]
+        },
+        {
+          "prompt": "Very subtle short shuffling mechanical friction, a dry little metal hinge moving smoothly with a tiny high chirp at the end. Isolated, intimate, small, no impacts.",
+          "node": "UmYSSFP2B9jiFckFx3rI",
+          "sessions": [
+            "drBl7JktO6qNfunVj3RG",
+            "m64sPsHkRnXcOaSTHxe1"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.64,
+          "raw": "mentese",
+          "takes": [
+            0
+          ]
+        },
+        {
+          "prompt": "Tiny enameled steel medicine cabinet door gently seating into a magnetic catch. A small muted thin tin tap with a dry click of the catch, instantly damped. One action, close up dry natural foley recording, no voices, music or reverb.",
+          "node": "kROFBZc0YK27ipnMgjNa",
+          "sessions": [
+            "uasZ6UHzKBFfei4Cpr7r",
+            "frOfGlJkuRHK6MnVzxA4"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.54,
+          "raw": "dolap-kapat",
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.56701,
+      "metrics": {
+        "rms": 0.02474,
+        "peak": 0.76131,
+        "onset_ms": 6.59864
+      }
+    },
+    "dolap-kapat": {
+      "prompt": "Tiny enameled steel medicine cabinet door gently seating into a magnetic catch. A small muted thin tin tap with a dry click of the catch, instantly damped. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "kROFBZc0YK27ipnMgjNa",
+      "sessions": [
+        "uasZ6UHzKBFfei4Cpr7r",
+        "frOfGlJkuRHK6MnVzxA4"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.54,
+      "raw": "dolap-kapat",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Küçük tok temasın hemen arkasında dil oturuyor.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "One small bathroom medicine cabinet opening gently. Soft single snap as magnet releases, then a faint smooth metal pivot rub. Thin sheet steel door, light and very dry. No rattling keys. One action, close up dry natural foley recording, no voices, music or reverb.",
+          "node": "ZN62JcszMS3K3W8XBCEF",
+          "sessions": [
+            "mWCtuHHN2zytn9Kfozjy",
+            "bMPWki5UagkujGgIJfmC"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.74,
+          "raw": "dolap-ac-b",
+          "takes": [
+            1
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.37,
+      "metrics": {
+        "rms": 0.06745,
+        "peak": 0.7471,
+        "onset_ms": 0.11338
+      }
+    },
+    "dolap-sac-ac": {
+      "prompt": "Carefully lift a gym locker latch then ease the thin steel locker door open very quietly by hand. A small latch click and brief hollow sheet metal flutter, no squeak. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "wRfRsjd4K5ZXJPEucGP9",
+      "sessions": [
+        "CRbevYD4aRHaiYgFJ5QW",
+        "X1OEgRxribcrhRrlPaRd"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.8,
+      "raw": "dolap-sac-ac",
+      "takes": [
+        0,
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Mandal açılıyor, içi boş sac kısa süre titriyor.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "Very subtle short shuffling mechanical friction, a dry little metal hinge moving smoothly with a tiny high chirp at the end. Isolated, intimate, small, no impacts.",
+          "node": "UmYSSFP2B9jiFckFx3rI",
+          "sessions": [
+            "drBl7JktO6qNfunVj3RG",
+            "m64sPsHkRnXcOaSTHxe1"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.64,
+          "raw": "mentese",
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.709,
+      "metrics": {
+        "rms": 0.04296,
+        "peak": 0.741,
+        "onset_ms": 0.15873
+      }
+    },
+    "dolap-sac-kapat": {
+      "prompt": "A gym locker thin sheet metal door being pulled softly shut with fingertips, hollow soft steel tap then tiny latch catch, restrained and quiet, no slam. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "icJh9FpwSPNQdXKsKEjE",
+      "sessions": [
+        "0MiHgGypXOYWUixEMGcy",
+        "2V80JpuLIrOpXgjKav0l"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.64,
+      "raw": "dolap-sac-kapat",
+      "takes": [
+        1,
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kısa sürtünmenin ardından boğuk bir sac teması.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 0.5,
+      "metrics": {
+        "rms": 0.064,
+        "peak": 0.76034,
+        "onset_ms": 2.31293
+      }
+    },
+    "silah-ates": {
+      "prompt": "Gunshot. One loud close revolver shot indoors, sharp punchy crack and brief room echo. Real gun sound, isolated.",
+      "node": "23RldQkEqYfAvEgNE2vk",
+      "sessions": [
+        "fjzwPOe7k36hj9b1x0G6",
+        "IJXoKqqJZUYStxsyekQT"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 1.6,
+      "raw": "atis",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Tek sert patlama, hemen ardından kısa oda yansıması.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "One single real old .38 revolver fired at arms length indoors in a small furnished room, sharp dry violent crack then very short tight room reflections fading naturally to silence. Location recording, no cinematic bass, no music, no other shots.",
+          "node": "5dk6SVWCIhS132MIsVmx",
+          "sessions": [
+            "fEFYk5UZENUCPilOK3tl",
+            "8YVIqQTkGnZZN41LWQLW"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.76,
+          "raw": "silah-ates",
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "attempts": [
+        {
+          "prompt": "Single live gunshot, vintage revolver up close. Sudden hard percussive snap with solid midrange punch, followed by a short natural indoor reflected tail in a modest living room. Realistic field recording. No music.",
+          "node": "soBqFGc69DQLtcvsUgVy",
+          "sessions": [
+            "JIHFJkrsVAaowgDrx6p7",
+            "ieSI4I78lXxThb6Fcml6"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 1.68,
+          "raw": "patlama"
+        }
+      ],
+      "source": "elle",
+      "seconds": 1.49005,
+      "metrics": {
+        "rms": 0.06255,
+        "peak": 0.77481,
+        "onset_ms": 0.13605
+      }
+    },
+    "silah-bos": {
+      "prompt": "One sharp mechanical dry fire click of an old steel revolver hammer falling on an empty chamber, a tight snick with dry metallic impact. No gunshot. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "LGGd7eLjM3twzvkNXdZh",
+      "sessions": [
+        "6342AnoLotD4guUFLARe",
+        "xmSxVrAIOtSW55lgxChL"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.5,
+      "raw": "silah-bos",
+      "takes": [
+        1,
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Horozun boşta kalan kısa, kuru metal vuruşu.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 0.241,
+      "metrics": {
+        "rms": 0.06057,
+        "peak": 0.74807,
+        "onset_ms": 0.22676
+      }
+    },
+    "silah-cek": {
+      "prompt": "Quick close leather holster slide, immediately followed by a soft metallic ratchet click of cocking a vintage revolver hammer once. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "FT0uRcWb2DCnA8ea3d48",
+      "sessions": [
+        "FBv4fAMlgDpbwezpdr2s",
+        "bzjDOTbhmgASYAy1X4bI"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.72,
+      "raw": "silah-cek",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Deri sıyrılırken iki küçük metal sesi duyuluyor.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "Leather rubbing against leather, close soft raspy slide with a little creasing as a weight slips into a leather pouch, crisp documentary foley, isolated and dry.",
+          "node": "Lo8u3rcmD6HJjnzyNun0",
+          "sessions": [
+            "sQZY2spu3Vj2zu7WlJro",
+            "k3RlL5nEXgatwGGgUboz"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.8,
+          "raw": "deri",
+          "takes": [
+            1
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.67399,
+      "metrics": {
+        "rms": 0.04714,
+        "peak": 0.7473,
+        "onset_ms": 0.36281
+      }
+    },
+    "silah-koy": {
+      "prompt": "Sliding an old metal revolver back into a snug worn leather holster. Short leather rub ends in a soft cushioned weighty stop. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "q93ECDI64cdw8Wt7uCAk",
+      "sessions": [
+        "1IztK40nbLz8EKVJloXq",
+        "9ihGxy0P15YYqU7QFGLd"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.65,
+      "raw": "silah-koy",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Kısa deri sürtüsü, sonunda yumuşak bir tak.",
+      "confidence": "Yüksek",
+      "layers": [
+        {
+          "prompt": "Leather rubbing against leather, close soft raspy slide with a little creasing as a weight slips into a leather pouch, crisp documentary foley, isolated and dry.",
+          "node": "Lo8u3rcmD6HJjnzyNun0",
+          "sessions": [
+            "sQZY2spu3Vj2zu7WlJro",
+            "k3RlL5nEXgatwGGgUboz"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.8,
+          "raw": "deri",
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.54701,
+      "metrics": {
+        "rms": 0.05811,
+        "peak": 0.7451,
+        "onset_ms": 2.94785
+      }
+    },
+    "tambur-tik": {
+      "prompt": "Only one tiny muted brass detent tick, one tooth of a small mechanical combination lock dial, soft, smooth and satisfying, no ringing. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "18o21FnRLl4ufBxEH8fc",
+      "sessions": [
+        "3Ntyc2YBgFRUGXVyDqjn",
+        "2VUGQxfDFLfxcEnRFpBQ"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.5,
+      "raw": "tambur-tik",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Tek küçük diş tıkı, dört kez art arda da kısa ve ayrık.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 0.099,
+      "metrics": {
+        "rms": 0.07577,
+        "peak": 0.747,
+        "onset_ms": 7.14286
+      }
+    },
+    "tambur-ac": {
+      "prompt": "Small combination lock clicks open. Internal short metal bolt dropping free, then gentle release of loose lid with small dull clack. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "rJSoEqHmrbXRU25b40mN",
+      "sessions": [
+        "umPC66pwX9MxtbrrzcfR",
+        "2U5HOih7TrypydKJF2xb"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.88,
+      "raw": "tambur-ac",
+      "takes": [
+        0,
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "İçteki dil düşüyor, kısa bir metal tınısı ve kapağın tok sesi geliyor.",
+      "confidence": "Orta",
+      "layers": [
+        {
+          "prompt": "Tiny enameled steel medicine cabinet door gently seating into a magnetic catch. A small muted thin tin tap with a dry click of the catch, instantly damped. One action, close up dry natural foley recording, no voices, music or reverb.",
+          "node": "kROFBZc0YK27ipnMgjNa",
+          "sessions": [
+            "uasZ6UHzKBFfei4Cpr7r",
+            "frOfGlJkuRHK6MnVzxA4"
+          ],
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 0.54,
+          "raw": "dolap-kapat",
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "source": "elle",
+      "seconds": 0.67,
+      "metrics": {
+        "rms": 0.05554,
+        "peak": 0.7496,
+        "onset_ms": 7.14286
+      }
+    },
+    "deklansor": {
+      "prompt": "Single shutter release of a 1950s mechanical folding film camera, delicate rapid double snip of a spring driven leaf shutter in a lens. No mirror, no winding, no motor. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "xU2wkyjB21bSjSoY3p2n",
+      "sessions": [
+        "2z8DEN9ieQweD5r9yKsR",
+        "4kSknNAd7CQwvkfH4yfC"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.65,
+      "raw": "deklansor",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "İki parçalı kısa yay sesi, ikinci çıt daha belirgin.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 0.45,
+      "metrics": {
+        "rms": 0.04619,
+        "peak": 0.75853,
+        "onset_ms": 7.14286
+      }
+    },
+    "kart-itis": {
+      "prompt": "One quick slide of a single thick paper postcard pushed under a door across a bare wooden floor. Close papery friction with a tiny edge tick then stop. One action, close up dry natural foley recording, no voices, music or reverb.",
+      "node": "gY2Wfnp0FlfXvILx0KAS",
+      "sessions": [
+        "F8Ch90drjlWUZzbOoUqO",
+        "9E6ZVoQe0ADmpxyxdRml"
+      ],
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 0.72,
+      "raw": "kart-itis",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Kenar tahtaya değiyor, ardından kâğıt hışırdayarak kayıyor.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 0.629,
+      "metrics": {
+        "rms": 0.03304,
+        "peak": 0.75472,
+        "onset_ms": 1.99546
+      }
+    },
+    "olay-mesaj": {
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "k0LBVTdeW22V4yEWrSj8",
+      "sessions": [
+        "nIKcdCasa5oaWlPLE1sW",
+        "EwKwGHxVBOPg4c3De8vX"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-mesaj",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
+      "confidence": "Yüksek",
+      "attempts": [
+        {
+          "prompt": "[older mother, soft smiling voice, loving, unhurried, articulate, pauses between sentences] Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
+          "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+          "node": "5VE9gE4z5FjVnwMkY99K",
+          "sessions": [
+            "JytmKT2DQ3rveGfV1mdx",
+            "tFPwRvEIyYJZkxs2ykrh"
+          ],
+          "model": "eleven_v4",
+          "raw": "mesaj-yavas"
+        }
+      ],
+      "source": "elle",
+      "seconds": 10.71322,
+      "metrics": {
+        "rms": 0.1496,
+        "peak": 0.74986,
+        "onset_ms": 0.88435
+      }
+    },
+    "olay-mesaj-son": {
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Fotoğrafı buldun mu, filizim?",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "axI9OIdEpJGOpH1ADVb1",
+      "sessions": [
+        "EQEDCxR0rBGznTwNEcjo",
+        "mDcoZu2J7fm3OjbxLi9c"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-mesaj-son",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Fotoğrafı buldun mu, filizim?",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 2.48007,
+      "metrics": {
+        "rms": 0.12356,
+        "peak": 0.74962,
+        "onset_ms": 12.97052
+      }
+    },
+    "tel-bakar-1": {
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "5GcfMFjoPcZTu7gkFgL1",
+      "sessions": [
+        "Mvc4Ir0p9W1WuDkSnhMk"
+      ],
+      "model": "eleven_v4",
+      "raw": "aday-0",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Filizim? Buldun mu fotoğrafı?",
+      "confidence": "Yüksek",
+      "attempts": [
+        {
+          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
+          "voice_id": "EaGhLW8G52a4yYz9ESds",
+          "node": "tnVuKt7cYWncweZQQus1",
+          "sessions": [
+            "cOuM5xYXVaQYBfTQxGqx"
+          ],
+          "model": "eleven_v4",
+          "raw": "aday-1"
+        },
+        {
+          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
+          "voice_id": "DOeQSfH26xEHKDVw9sJ9",
+          "node": "KniZ7qwML0Bh5jabHf3X",
+          "sessions": [
+            "8Eyg3PYsRDL2VjzxcxNt"
+          ],
+          "model": "eleven_v4",
+          "raw": "aday-2"
+        },
+        {
+          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
+          "voice_id": "MDhOyM8U7ErtyXmtPY5N",
+          "node": "Op2k2J7HLGPqC5XeDdur",
+          "sessions": [
+            "8kzKGKmlj2HH8libdtgF"
+          ],
+          "model": "eleven_v4",
+          "raw": "aday-3"
+        }
+      ],
+      "source": "elle",
+      "seconds": 2.3163,
+      "metrics": {
+        "rms": 0.14879,
+        "peak": 0.74956,
+        "onset_ms": 7.70975
+      }
+    },
+    "tel-bakar-2": {
+      "prompt": "[uneasy, tense, tired, intimate, conversational] Buldum. Ama kapı arkamdan kilitlendi.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "node": "Lb1wQVJaWmfW6x1CAUQ6",
+      "sessions": [
+        "WS4ZDTkmzjKXJi3TGGWQ",
+        "YWgDZmVBoKJt2FpK6Lke"
+      ],
+      "model": "eleven_v4",
+      "raw": "tel-bakar-2",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Buldum. Ama kapı arkamdan kilitlendi.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 3.41717,
+      "metrics": {
+        "rms": 0.14887,
+        "peak": 0.75907,
+        "onset_ms": 1.42857
+      }
+    },
+    "tel-bakar-3": {
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Korkma. Bahçıvan hâlâ oradadır. O sana bakar.",
+      "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
+      "node": "yuD3OkfGSkP7gcRWGgI3",
+      "sessions": [
+        "VljrVumjIqCsrFTe9M71",
+        "5nII95JXIiBM6ekJNw8c"
+      ],
+      "model": "eleven_v4",
+      "raw": "tel-bakar-3",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Korkma. Bahçıvan hâlâ oradadır. O sana bakar.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 3.95376,
+      "metrics": {
+        "rms": 0.14826,
+        "peak": 0.74962,
+        "onset_ms": 8.48073
+      }
+    },
+    "olay-mektup-2": {
+      "prompt": "[warm, soft spoken, unhurried, a young big sister quietly reading her own letter, gentle nostalgia, steady voice] Annem halamla konuştu.",
+      "voice_id": "xGv4RuUYcpWr8bcUVHfq",
+      "node": "HIZYYrR1OnZBYMrAt0Mu",
+      "sessions": [
+        "IYvWhxUiMD84PC23qltl",
+        "UX13wIyUBQVyfwV4Ydy5"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-mektup-2",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Annem halamla konuştu.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 1.75966,
+      "metrics": {
+        "rms": 0.08901,
+        "peak": 0.48689,
+        "onset_ms": 12.9932
+      }
+    },
+    "olay-kim": {
+      "prompt": "[little girl, almost whispering, gently curious, innocent, calm, clear] Bizi ona kim verdi?",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "bNtN3PWhTGwDQheCNraz",
+      "sessions": [
+        "iBdIwyh212HpSmno8cou",
+        "Ihb2yRLQD9tawnuoMp46"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-kim",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Bizi ona kim verdi?",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 1.60415,
+      "metrics": {
+        "rms": 0.08001,
+        "peak": 0.38882,
+        "onset_ms": 12.9932
+      }
+    },
+    "olay-sekiz": {
+      "prompt": "[little girl, very close to mic, quietly and calmly counting, dry recording] Sekiz.",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "node": "lyIysIeArP2HTHFL7QXb",
+      "sessions": [
+        "wN9q56EUpEM2idWlUemw",
+        "AZYa6Vt9PMm1ayra6FyG"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-sekiz",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Sekiz.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 1.03422,
+      "metrics": {
+        "rms": 0.07999,
+        "peak": 0.50538,
+        "onset_ms": 12.9932
+      }
+    },
+    "olay-amca": {
+      "prompt": "[quietly hurt, middle aged man, a little disappointed, restrained] Ben de buradaydım.",
+      "voice_id": "RNvp5A2mVfHUgeRbYwcn",
+      "node": "1r1hY4kRJUtXKbrjZt9U",
+      "sessions": [
+        "Emi8ST5rOu3LiB6VHUpi",
+        "4digTM90fFPAOhkHwjAC"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-amca",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Ben de buradaydım.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 1.40184,
+      "metrics": {
+        "rms": 0.14912,
+        "peak": 0.75009,
+        "onset_ms": 1.51927
+      }
+    },
+    "olay-teyze": {
+      "prompt": "[weary, higher pitched tired woman, quietly correcting someone, natural] Ben o akşam trendeydim.",
+      "voice_id": "KO8T2h975lWZelZQ1YRY",
+      "node": "nFEeHANhiR4CwBq5COmD",
+      "sessions": [
+        "5lAGCFBMvDidCT3m00VE",
+        "1ZmVTiZfKHVhWP2wcfOb"
+      ],
+      "model": "eleven_v4",
+      "raw": "olay-teyze",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Ben o akşam trendeydim.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 2.1307,
+      "metrics": {
+        "rms": 0.14939,
+        "peak": 0.75132,
+        "onset_ms": 12.92517
+      }
+    },
+    "bahce-son-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Ben yalnız keserim. Kim istedi, onu sor.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "VyVrSYMW7uxH10YxDSIU",
+      "sessions": [
+        "CgblVse4zAxYJV4woGYR",
+        "GDlvf3JVCjxsjuHhZjmI"
+      ],
+      "model": "eleven_v4",
+      "raw": "bahce-son-1",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Ben yalnız keserim. Kim istedi, onu sor.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 3.60998,
+      "metrics": {
+        "rms": 0.14864,
+        "peak": 0.753,
+        "onset_ms": 2.44898
+      }
+    },
+    "bahce-sardim-1": {
+      "prompt": "[calm older man, gravelly, slow, matter of fact, dry recording] Kesilen dal sarılır. [stern, quietly] Kıpırdama.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "0QPLCcbj70zJrvceaAvN",
+      "sessions": [
+        "Ma7NlKaDrE4UqM0CqwQv",
+        "NETDOM1Bl10TQeJcp9N4"
+      ],
+      "model": "eleven_v4",
+      "raw": "bahce-sardim-1",
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Kesilen dal sarılır. Kıpırdama.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 3.01526,
+      "metrics": {
+        "rms": 0.1483,
+        "peak": 0.75719,
+        "onset_ms": 10.92971
+      }
+    },
+    "bahce-vuruldu-1": {
+      "prompt": "[in pain, gravelly old man, through gritted teeth, mocking, dry recording] Yaşlı ağaç bir kurşunla devrilmez.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "Ie3PQav2kOS0SZQradmj",
+      "sessions": [
+        "5YARqGXVn4LkGWTAxULW",
+        "bc0by4qJsQcDxIftBxdg"
+      ],
+      "model": "eleven_v4",
+      "raw": "bahce-vuruldu-1",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yaşlı ağaç bir kurşunla devrilmez.",
+      "confidence": "Orta",
+      "attempts": [
+        {
+          "prompt": "[old gravelly man, each word clear and slow, in pain, mocking, suppressing a groan] Yaşlı ağaç bir kurşunla devrilmez.",
+          "voice_id": "RVA2BqRR4pXnnydAyOpv",
+          "node": "95qCs3dtWpzNZsBEN385",
+          "sessions": [
+            "dXxNakOevJM3tbkIibSS",
+            "4KgB5kkGWngnkehfrg1T"
+          ],
+          "model": "eleven_v4",
+          "raw": "yarali"
+        }
+      ],
+      "source": "elle",
+      "seconds": 3.22154,
+      "metrics": {
+        "rms": 0.14808,
+        "peak": 0.75435,
+        "onset_ms": 2.13152
+      }
+    },
+    "bahce-vuruldu-2": {
+      "prompt": "[sudden gasp of pain] Hhh... [strained, deep male groan of pain through clenched teeth] Nnghh... [breath catches, exhales shakily]",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "08DQ5LASTughWruOO8sP",
+      "sessions": [
+        "siBmtg2oRoOduBRU1y1b",
+        "uzbVi4JSNPa9M05hOtPg"
+      ],
+      "model": "eleven_v4",
+      "raw": "soluk",
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Soluk aniden kesiliyor, boğuk bir inleme ve diş arasından hava sesi geliyor.",
+      "confidence": "Yüksek",
+      "source": "elle",
+      "seconds": 2.19082,
+      "metrics": {
+        "rms": 0.08,
+        "peak": 0.50126,
+        "onset_ms": 12.9932
+      }
     }
   },
   "theme": {
