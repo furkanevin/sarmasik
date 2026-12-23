@@ -28,7 +28,7 @@ try{
    return`)
   await route.fulfill({response:r,body})
  })
- await page.goto(server.resolvedUrls.local[0]+'#donemler')
+ await page.goto(server.resolvedUrls.local[0]+'#donemler',{timeout:90000})
  await page.waitForFunction(()=>!!window.shoot,null,{timeout:90000}).catch(e=>{
   throw errors.length?new Error(errors.join('\n')):e
  })

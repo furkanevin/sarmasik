@@ -5,7 +5,7 @@ import {ROOMS} from './layout.js'
 import {tape} from './tape.js'
 
 // game: bulmacaların, bahçıvanın ve oyuncunun o anki hâli; telefon konuşmayı buna göre seçer.
-export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter,game}){
+export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter,wound,game}){
  const albums=[]
  const calls=telephone({sfx,
   state(){
@@ -93,10 +93,10 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   },'Tabla dönmüyor. Elektrik yok.'),()=>.72)
  }
  register('D',-.6,.945,-.41,1.036,.275,.802,'Pansuman kaydını oku',()=>tell('Tarih silinmiş. Hastanın avucundan bir gramofon iğnesi çıkarılmış.'))
- register('D',-1.43,.888,-3.16,.613,.16,.354,'Şırıngayı kontrol et',()=>tell('Koruyucu kapak yerinde. Yaralanırsam geri gelmeliyim.','pick'))
+ register('D',-1.43,.888,-3.16,.613,.16,.354,()=>wound?.ready?'İğneyi vur':'Şırıngayı kontrol et',()=>{if(wound?.ready)wound.heal();else tell(wound?.healed?'Şırınga boş.':'Koruyucu kapak yerinde. Yaralanırsam geri gelmeliyim.','pick')},()=>wound?.ready?2.5:0)
  register('C',-1.38,1.616,3.55,1.51,1.05,.16,'Bakım afişini incele',()=>{tell('Pompayı boşaltmadan önce atölyedeki beslemeyi kes.');notes.know('su')})
  register('F',-1.6,1.02,-1.14,1.215,1.62,1.19,'Pompayı dinle',()=>tell('Borudaki ses duvarın arkasından, seradan geliyor.','drain'))
- return {calls,kaset,wired,get tuned(){return tuned},get signal(){return signal},update(dt,x,z,comfort){
+ return {calls,kaset,wired,get tuned(){return tuned},untune(){tuned=false},get signal(){return signal},update(dt,x,z,comfort){
   calls.update(dt);watch(dt,x,z,comfort)
   for(const a of albums){
    a.t=T.MathUtils.clamp(a.t+(a.open?dt:-dt)*1.63,0,1)

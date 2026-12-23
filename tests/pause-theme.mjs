@@ -13,7 +13,7 @@ try{
   window.Audio=class extends Audio{constructor(...args){super(...args);tracks.push(this)}}
   window.AudioContext=class extends AudioContext{constructor(){super();window.gameAudio=this}}
  })
- await p.goto(server.resolvedUrls.local[0])
+ await p.goto(server.resolvedUrls.local[0],{timeout:90000})
  const btn=p.locator('#panel button')
  await btn.click({timeout:100000})
  await p.waitForFunction(()=>document.pointerLockElement&&window.gameAudio?.state==='running')

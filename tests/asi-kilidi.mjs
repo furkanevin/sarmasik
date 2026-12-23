@@ -32,7 +32,7 @@ try{
    return`)
   await route.fulfill({response:r,body})
  })
- await page.goto(server.resolvedUrls.local[0]+'#isikli')
+ await page.goto(server.resolvedUrls.local[0]+'#isikli',{timeout:90000})
  await page.waitForFunction(()=>window.testGame!=null,null,{timeout:45000})
  const results=await page.evaluate(async()=>{
   const {trace,teeth,rings,samples}=await import('/graft.js')

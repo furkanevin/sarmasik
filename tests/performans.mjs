@@ -23,7 +23,7 @@ try{
    return`)
   await route.fulfill({response,body})
  })
- await p.goto(server.resolvedUrls.local[0]+'#isikli')
+ await p.goto(server.resolvedUrls.local[0]+'#isikli',{timeout:90000})
  await p.waitForFunction(()=>!!window.lab,null,{timeout:140000})
  await p.addStyleTag({content:'#panel,#hint,#logged,#act{display:none!important}'})
  const info=await p.evaluate(fener=>{

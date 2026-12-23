@@ -4176,6 +4176,187 @@
         "onset_ms": 0.635
       },
       "source": "elle"
+    },
+    "yara-nefes-1": {
+      "raw": "ef3-n3",
+      "prompt": "One shallow hesitant breath that catches halfway and stops, then a tiny leak of air. One nervous adult man, chest microphone on cotton jacket 20 cm below chin. One isolated 1.5 second breath. Air only",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 1,
+      "node": "nfkfreb3gRlfmCP1mp4G",
+      "sessions": [
+        "KXSbOPCtR6ADoVOtqKxh"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.68,
+      "loop": false,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "raw": "sin-nefes-r1",
+          "prompt": "Bodycam on a cotton jacket picks up a nervous adult man breathing, one long quiet take. At first calm, at 3s catches his breath, uneven shallow breaths then at 9s one sharp intake. Constant faint empty room tone and movement of clothes at chest mic, no speech. no voice, no music, no synth, close dry foley recording",
+          "model": "eleven_text_to_sound_v2",
+          "generated_seconds": 11,
+          "node": "D3eo8BaAypr03ojHiyOM",
+          "sessions": [
+            "nRoqYMOnK5IKAlrjW46G"
+          ],
+          "takes": [
+            0
+          ]
+        }
+      ],
+      "heard": "Kısa diş arası çekiş, küçük bir bekleme ve titreyerek sönen veriş.",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.08001,
+        "peak": 0.53683,
+        "onset_ms": 5.805
+      },
+      "source": "elle"
+    },
+    "yara-nefes-2": {
+      "raw": "sin-nefes-r1",
+      "prompt": "Bodycam on a cotton jacket picks up a nervous adult man breathing, one long quiet take. At first calm, at 3s catches his breath, uneven shallow breaths then at 9s one sharp intake. Constant faint empty room tone and movement of clothes at chest mic, no speech. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 11,
+      "node": "D3eo8BaAypr03ojHiyOM",
+      "sessions": [
+        "nRoqYMOnK5IKAlrjW46G"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.63299,
+      "loop": false,
+      "review": "dinlendi",
+      "layers": [],
+      "heard": "Ağır, boğuk ve tek seferde uzayıp hafifleyen veriş.",
+      "confidence": "Yüksek",
+      "metrics": {
+        "rms": 0.07999,
+        "peak": 0.45872,
+        "onset_ms": 6.508
+      },
+      "source": "elle"
+    },
+    "yara-nefes-3": {
+      "raw": "sin-nefes-r2",
+      "prompt": "One anxious man trying to breathe quietly in an empty old room, chest microphone 20cm below chin. Uneven soft nasal breathing, a brief held breath then quivering exhale and sudden gasp. Low room ambience and shirt friction throughout. no voice, no music, no synth, close dry foley recording",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 11,
+      "node": "YYH9SIXeVDCsaOx1Pmd8",
+      "sessions": [
+        "pjfPurce1BD8xXeT7AXv"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 1.22,
+      "loop": false,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "raw": "ef3-n9",
+          "prompt": "Natural breathing of one adult man after an injury, close to chest mic. Several short shallow breaths that catch midway, then a long weary breath out. Unvoiced air only. Six second recording, no voice, no music, no synth, close dry foley recording.",
+          "model": "eleven_text_to_sound_v2",
+          "node": "0dsbMwVzyB4dbCLNUlLN",
+          "sessions": [
+            "82Pne2iFNV2mMiYij9Hu"
+          ],
+          "takes": [
+            0
+          ],
+          "generated_seconds": 1
+        }
+      ],
+      "heard": "Sığ alış yarıda tutuluyor, ardından çok az hava kaçıyor.",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.08001,
+        "peak": 0.52526,
+        "onset_ms": 6.531
+      },
+      "source": "elle"
+    },
+    "adim-hali-1": {
+      "raw": "ef3-h4",
+      "prompt": "Natural medium pace walking in soft trainers on plush thick wool carpet, a few well spaced very quiet padded footsteps. Close dry isolated indoor foley, no heel click, no hard impact, no squeaks, no m",
+      "model": "eleven_text_to_sound_v2",
+      "generated_seconds": 1,
+      "node": "wy6YDorKyP7KWQfUojSV",
+      "sessions": [
+        "GeAgWmO3MGd5g59yn2fw"
+      ],
+      "takes": [
+        0
+      ],
+      "seconds": 0.382,
+      "loop": false,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "raw": "ef3-h5",
+          "prompt": "Foley of a person walking carefully in sneakers across a thick old wool rug indoors. A series of soft dull footsteps, faint short brushing of carpet pile with each step. Six second recording, no voice, no music, no synth, close dry foley recording.",
+          "model": "eleven_text_to_sound_v2",
+          "node": "cv60oLnGtwqQvNotQSGH",
+          "sessions": [
+            "sPGlseLVIekl2JL2Vdc8"
+          ],
+          "takes": [
+            0
+          ],
+          "generated_seconds": 2
+        }
+      ],
+      "heard": "Tek yumuşak basış ve kısa lif hışırtısı.",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.06999,
+        "peak": 0.74406,
+        "onset_ms": 0.703
+      },
+      "source": "elle"
+    },
+    "adim-hali-2": {
+      "raw": "ef3-h6",
+      "prompt": "Close foley recording of soft padded footsteps on slightly damp thick carpet in running shoes at walking pace, muffled fabric compressing underfoot, quiet room. Six second recording, no voice, no music, no synth, close dry foley recording.",
+      "model": "eleven_text_to_sound_v2",
+      "node": "FnIDfY9BYdBALtCNrWhC",
+      "sessions": [
+        "KH7sE0mNcg1Ii8gL5VHo"
+      ],
+      "takes": [
+        0
+      ],
+      "generated_seconds": 1,
+      "seconds": 0.40499,
+      "loop": false,
+      "review": "dinlendi",
+      "layers": [
+        {
+          "raw": "ef3-h5",
+          "prompt": "Foley of a person walking carefully in sneakers across a thick old wool rug indoors. A series of soft dull footsteps, faint short brushing of carpet pile with each step. Six second recording, no voice, no music, no synth, close dry foley recording.",
+          "model": "eleven_text_to_sound_v2",
+          "node": "cv60oLnGtwqQvNotQSGH",
+          "sessions": [
+            "sPGlseLVIekl2JL2Vdc8"
+          ],
+          "takes": [
+            0
+          ],
+          "generated_seconds": 2
+        }
+      ],
+      "heard": "Daha dolgun, boğuk taban teması ve hafif sürtünme.",
+      "confidence": "Orta",
+      "metrics": {
+        "rms": 0.06798,
+        "peak": 0.53765,
+        "onset_ms": 1.247
+      },
+      "source": "elle"
     }
   },
   "theme": {

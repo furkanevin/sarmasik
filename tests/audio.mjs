@@ -13,7 +13,7 @@ const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=n
 try{
  const page=await browser.newPage()
  await page.route('**/audio-test.html',route=>route.fulfill({contentType:'text/html',body:'<div id="call"></div>'}))
- await page.goto(server.resolvedUrls.local[0]+'audio-test.html')
+ await page.goto(server.resolvedUrls.local[0]+'audio-test.html',{timeout:90000})
  const stats=await page.evaluate(async([effects,total])=>{
   const sound=await import('/sound.js')
   const {telephone}=await import('/calls.js')

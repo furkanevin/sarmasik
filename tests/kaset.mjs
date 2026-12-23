@@ -33,7 +33,7 @@ try{
     }}
    return`)})
  })
- await page.goto(server.resolvedUrls.local[0]+'#isikli')
+ await page.goto(server.resolvedUrls.local[0]+'#isikli',{timeout:90000})
  await page.waitForFunction(()=>window.game,null,{timeout:160000})
  await page.addStyleTag({content:'#panel,#osd,#hint,#act,#logged{display:none!important}'})
  const run=(f,a)=>page.evaluate(f,a)

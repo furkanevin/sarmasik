@@ -18,7 +18,7 @@ const levels={
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
  'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.5,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
- 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'muzik-bahce':.34,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
 let ctx,master,ring,ambience
@@ -63,7 +63,9 @@ export function audio(active){
  for(const el of live)active?el.play().catch(()=>{}):el.pause()
 }
 
-export function foot(speed,stairs,side){
+// soft: halıda adım boğulur; Bahçıvan da orada yürüyeni duymaz.
+export function foot(speed,stairs,side,soft){
+ if(soft&&bank.has('adim-hali-1')){play('adim-hali-'+(side>0?2:1),.1+Math.min(speed,4)*.022,.95+Math.random()*.1,side*.14);return}
  const sample=(stairs?'stairs':'foot')+(side>0?'2':'')
  if(bank.has(sample))play(sample,(stairs?.2:.165)+Math.min(speed,4)*.024,.96+Math.random()*.08,side*.16)
 }

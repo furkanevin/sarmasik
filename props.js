@@ -7,15 +7,16 @@ const canvas=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.h
 
 // ── Buzlu cam kapı ────────────────────────────────────────────────────────────────
 // Arkasında duranların gölgesi camın kendi gölgelendiricisinde çizilir: cama yaklaşan
-// karartı koyulaşır ve kenarı keskinleşir. fig: x, boy, bulanıklık, koyuluk.
+// karartı koyulaşır ve kenarı keskinleşir. fig: x, boy, bulanıklık, koyuluk. Yedinci,
+// elinde kancasıyla Bahçıvan'dır (gardener.js).
 export function glassShadows(leaves){
- const fig=Array.from({length:6},()=>new T.Vector4(0,1.7,.2,0)),palm=Array.from({length:4},()=>new T.Vector4(0,1.3,0,0))
+ const fig=Array.from({length:7},()=>new T.Vector4(0,1.7,.2,0)),palm=Array.from({length:4},()=>new T.Vector4(0,1.3,0,0))
  const uniforms={fig:{value:fig},palm:{value:palm}}
  for(const leaf of leaves)leaf.traverse(o=>{
   const m=o.material
   if(!m?.isShaderMaterial||!m.uniforms.rest)return
   Object.assign(m.uniforms,uniforms)
-  m.fragmentShader=`uniform vec4 fig[6],palm[4];
+  m.fragmentShader=`uniform vec4 fig[7],palm[4];
    float cap(vec2 p,vec2 a,vec2 b,float r){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-r;}
    float melt(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
    float someone(vec2 p,float h){
@@ -28,6 +29,14 @@ export function glassShadows(leaves){
     d=melt(d,cap(p,vec2(-.07,.9),vec2(-.085,0.),.08),.08);d=melt(d,cap(p,vec2(.07,.9),vec2(.085,0.),.08),.08);
     return d;
    }
+   // Geniş omuz, kalkık sağ kol ve ucunda kıvrılan kanca
+   float keeper(vec2 p,float h){
+    float d=someone(p,h);p.y*=1.72/h;
+    d=melt(d,cap(p,vec2(-.2,1.3),vec2(.2,1.3),.1),.08);
+    d=melt(d,cap(p,vec2(-.22,1.3),vec2(-.35,1.12),.055),.06);d=melt(d,cap(p,vec2(-.35,1.12),vec2(-.33,1.4),.045),.05);
+    d=min(d,cap(p,vec2(-.33,1.4),vec2(-.325,1.66),.014));d=min(d,cap(p,vec2(-.325,1.66),vec2(-.27,1.76),.022));
+    return min(d,cap(p,vec2(-.27,1.76),vec2(-.185,1.735),.013));
+   }
    float handAt(vec2 p){
     float d=length(p*vec2(1.,.9))-.042;
     for(int i=0;i<4;i++){float a=(float(i)-1.5)*.2;d=min(d,cap(p,vec2(sin(a)*.04,.03),vec2(sin(a)*.115,cos(a)*(i==0||i==3?.088:.106)),.0095));}
@@ -35,6 +44,7 @@ export function glassShadows(leaves){
    }\n`+m.fragmentShader.replace(/\}\s*$/,`
    float dim=1.;
    for(int i=0;i<6;i++)if(fig[i].w>.002)dim*=1.-fig[i].w*smoothstep(fig[i].z,-fig[i].z*.6,someone(v-vec2(fig[i].x,0.),fig[i].y));
+   if(fig[6].w>.002)dim*=1.-fig[6].w*smoothstep(fig[6].z,-fig[6].z*.6,keeper(v-vec2(fig[6].x,0.),fig[6].y));
    for(int i=0;i<4;i++)if(palm[i].w>.002)dim*=1.-palm[i].w*smoothstep(.007,-.004,handAt((v-palm[i].xy)*vec2(palm[i].z<0.?-1.:1.,1.)));
    gl_FragColor.rgb*=dim;}`)
   m.needsUpdate=true

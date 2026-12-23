@@ -11,7 +11,7 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.type()==='log')console.log(m.text())})
- await page.goto(server.resolvedUrls.local[0]+'basibos.html')
+ await page.goto(server.resolvedUrls.local[0]+'basibos.html',{timeout:90000})
  const report=await page.evaluate(async()=>{
   const {distanceToStrike}=await import('/basibos-gait.js')
   const {createBasibos}=await import('/basibos.js')

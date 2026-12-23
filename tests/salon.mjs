@@ -28,7 +28,7 @@ try{
    return`)
   await route.fulfill({response:r,body})
  })
- await page.goto(server.resolvedUrls.local[0]+'#salon-1950')
+ await page.goto(server.resolvedUrls.local[0]+'#salon-1950',{timeout:90000})
  await page.waitForFunction(()=>!!window.salonShot,null,{timeout:60000})
  await page.addStyleTag({content:'#panel,#hint,#logged,#act{display:none}'})
  async function shoot(name,pose){

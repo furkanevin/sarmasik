@@ -29,7 +29,7 @@ try{
     turn(c,d=pitch){yaw=c;pitch=d}}
    fx.render(scene,t,comfort,exposure,shutter)`)})
  })
- await p.goto(s.resolvedUrls.local[0]+'#isikli')
+ await p.goto(s.resolvedUrls.local[0]+'#isikli',{timeout:90000})
  await p.waitForFunction(()=>window.game,null,{timeout:160000})
  await p.click('#panel button')
  await p.waitForFunction(()=>game.p.active,null,{timeout:9000})

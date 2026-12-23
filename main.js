@@ -22,6 +22,10 @@ import {cutouts,monitor} from './cctv.js'
 import {glassShadows,props as houseProps} from './props.js'
 import {director} from './events.js'
 import {lastPhoto} from './ending.js'
+import {gardener} from './gardener.js'
+import {carpet} from './gardener-nav.js'
+import {hiding} from './hiding.js'
+import {wounds} from './wound.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -81,7 +85,7 @@ onkeydown=e=>{
  }
  keys.add(e.code)
  if(e.code==='KeyE'&&active&&echo.cine){echo.skip();return}
- if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else act.use()}
+ if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else if(hide.active)hide.leave();else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
  if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
  if(e.code==='KeyC'){comfort=!comfort;say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
@@ -114,7 +118,7 @@ function loop(){
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
- const free=!held.holding&&!ended&&!puzzle.lock.active&&!echo.cine
+ const free=!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!echo.cine
  if(!welcomed&&time>.7)welcome()
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
@@ -131,7 +135,7 @@ function loop(){
  const lastStep=Math.floor(phase/Math.PI)
  phase+=vel*dt*(4.03-.34*Math.max(vel-2,0))
  impact=Math.floor(phase/Math.PI)!==lastStep
- if(impact)foot(vel,x< -2.15&&z<1.65&&z>-4.6,lastStep%2?1:-1)
+ if(impact)foot(vel,x< -2.15&&z<1.65&&z>-4.6,lastStep%2?1:-1,!echo.active&&carpet(x,z))
  bob=damp(bob,vel/2,12,dt)
  }
  extras.update(active&&!ended?dt:0,x,z,comfort)
@@ -146,19 +150,22 @@ function loop(){
   cam.updateProjectionMatrix()
  }
  const height=!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
- const shutter=pose({x,z,height,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
+ const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ if(active&&!echo.active)wound.update(dt,cam,comfort)
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  if(active){
   breakerBox.update(dt);power.update(dt,comfort)
-  events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||extras.kaset.playing||upper.busy||!!hint.textContent})
+  events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||extras.kaset.playing||upper.busy||!!hint.textContent||hide.active||bahce.busy})
+  bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
  torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A'});sound.listen(cam)
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
- act.update(echo.active||held.holding||!active||ended||puzzle.lock.active,dt,held.holding)
+ act.update(echo.active||held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down,dt,held.holding||hide.active)
  layout.salon.update(time,comfort)
  power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
  if(!echo.active)puzzle.update(active?dt:0,t,{x,z,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
@@ -342,24 +349,32 @@ const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,note
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
 const stage={P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,guest:null}
-const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
+// Kayıt başa sarınca oyuncu antrede uyanır.
+const wound=wounds({torch,say,home(){x=.38;z=3.82;yaw=.024;pitch=-.035;vx=vz=bob=0;energy=5;keys.clear();inspecting=false}})
+const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const events=director(Object.assign(stage,{extras}))
+// Evin sahibi ve ondan kaçmanın yolları.
+const hide=hiding({scene,act,torch})
+const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,
+ close(){if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
+// Oda önizlemelerinde saat işlemez: gezerken kimse gelmez.
+bahce.enabled=!lit||location.hash==='#isikli'
 let welcomed=lit
 function welcome(){
  welcomed=true
  torch.toggle(true);click()
  say('Elektrik kesik.  F · Fener',4200)
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,bahce,hide,wound}}
 
-Promise.all([loaded,stackBooks(scene,layout.salon.shelves)]).then(async()=>{
+Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)
  await fx.prepare(scene)
  await fx.prepare(echo.scene)
  // İlk kare ışıklar açıkken çizilir: suyun oda yansıması ve gölge haritaları hazır olsun.
- cam.position.set(x,1.46,z);fx.render(scene,0,false,1,new T.Vector2())
+ cam.position.set(x,1.46,z);bahce.warm(true,x,z-3);fx.render(scene,0,false,1,new T.Vector2());bahce.warm(false)
  if(lit)breakerBox.skip();else breakerBox.start()
  loop();btn.textContent='Keşfe başla';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

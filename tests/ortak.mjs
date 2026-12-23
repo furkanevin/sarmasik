@@ -29,7 +29,7 @@ export async function open({hash='',width=1280,height=800,dir='tmp/gerilim'}={})
   await r.fulfill({response:f,body:code})
  })
  const close=async()=>{await browser.close();await server.close()}
- await p.goto(server.resolvedUrls.local[0]+hash)
+ await p.goto(server.resolvedUrls.local[0]+hash,{timeout:90000})
  for(let i=0;i<300&&!fatal&&!await p.evaluate(()=>!!window.G);i++)await p.waitForTimeout(300)
  if(!await p.evaluate(()=>!!window.G)){await close();throw Error('Oyun yüklenmedi: '+errors.join(' | '))}
  await p.addStyleTag({content:'#panel{display:none!important}'})

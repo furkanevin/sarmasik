@@ -96,13 +96,16 @@ const PARTS={
    // Anahtar başka bir olay sürerken alınsa da son yürüyüş hemen başlar.
    await g.js(()=>G.events.fire('nefes'))
    await use(tin,'Anahtarı al');assert.ok((await state()).key)
+   // Işınlanan oyuncu merdivenden inenle burun buruna gelmesin: Bahçıvan çıkar, son için geri gelir.
+   // Yürüyen ve ondan kaçan oyuncunun sonu tests/bahcivan.mjs oyun bölümünde.
+   await g.js(()=>oyun.bahce.git())
    // Son yürüyüş: arkada kalan oda söner
    await g.js(()=>{G.at(5.4,-16.26,-1.5)});await g.run(2);assert.ok(await g.js(()=>G.events.ending&&G.power.at('E')<.05),'Arkadaki oda söner')
    await g.js(()=>G.at(.2,-2.6,3.14));await g.run(1);await g.js(()=>G.at(.4,1.8,3.14));await g.run(8.5)
    assert.equal(await g.js(()=>G.puzzle.vines.at),1,'Dallar oyuncunun gözü önünde bırakır')
    await use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');assert.ok((await state()).turned)
    await g.js(()=>G.at(.6,-1.2,0));await g.run(8,{draw:false});await g.run(.2,{draw:true});await g.shot('son-cam')
-   assert.ok(await g.js(()=>G.glass.fig.every(f=>f.w>.8)&&G.glass.palm[0].w>.5&&!G.glassDoor.open),'Aile camın ardında')
+   assert.ok(await g.js(()=>G.glass.fig.every(f=>f.w>.8)&&G.glass.palm[0].w>.5&&!G.glassDoor.open),'Aile camın ardında '+await g.js(()=>JSON.stringify([G.glass.fig.map(f=>+f.w.toFixed(2)),G.glassDoor.open,oyun.bahce.durum])))
    await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış')
    await g.run(2);console.log('olaylar',(await heard()).join(', '))
    assert.deepEqual(g.errors,[]);console.log('oyun baştan sona tamam')
@@ -204,7 +207,8 @@ const PARTS={
   const marks=[],mark=async name=>marks.push([name,await g.js(()=>G.events.time)])
   const portrait=[3.75,-1.05],open_=async(id,pose)=>{if(!await g.js(id=>G.doors[id].open,id)){await use(pose,'Aç');await look(2)}}
   try{
-   await g.js(()=>G.start());await look(22);await walk([[1.4,1.2],[1.6,-.9]]);await look(14,portrait);await walk([[.4,.8],[-.7,-1],[-1.05,-2.9]])
+   // Burada yalnız olayların temposu ölçülür: gezen bot kaçmaz. Bahçıvan'lı oyun bahcivan.mjs'tedir.
+   await g.js(()=>{oyun.bahce.enabled=false;G.start()});await look(22);await walk([[1.4,1.2],[1.6,-.9]]);await look(14,portrait);await walk([[.4,.8],[-.7,-1],[-1.05,-2.9]])
    const box=await g.js(()=>G.layout.breaker.box),pano=[-1.05,-2.9,(box[0]+box[1])/2,(box[2]+box[3])/2,(box[4]+box[5])/2]
    await use(pano,'Panoyu aç');await look(7,[-1.8,-2.9]);await aim(...pano);await g.key('KeyE',1.4);await mark('şalter');await look(13,[.4,-5])
    await walk([[1.9,-1.05]]);await look(12,portrait);await use([2.57,-1.49,3.02,.74,-1.49],'Aç');await look(2,[3,-1.5]);await use([2.57,-1.49,2.912,.702,-1.49],'Aşı kartını al')
@@ -291,7 +295,8 @@ const SCENE={
 async function events(names){
  const g=await open({hash:'#isikli'})
  try{
-  await g.js(()=>{G.start();G.events.enabled=false});await g.run(.5)
+  // Olaylar tek tek sınanır; saat dolup Bahçıvan araya girmesin.
+  await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false});await g.run(.5)
   for(const soft of [false,true]){
    await g.js(v=>G.comfort(v),soft)
    for(const name of names){
