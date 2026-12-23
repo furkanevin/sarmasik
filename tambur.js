@@ -4,7 +4,7 @@ import * as sound from './sound.js'
 // Tam ekran sayı kilidi: atölyedeki alet kutusu ve üst kattaki anahtar dolabı. Kamera dünyadaki kilidin
 // kendisine yaklaşır; arkası bulanıklaşıp kararır (lens.js, focus), kilide önden yumuşak bir ışık düşer
 // (torch.js, work). A/D tambur seçer, W/S ya da tekerlek çevirir. Doğru dizide kendiliğinden düşer.
-const {sin,cos,abs,sign,min,max,exp,PI}=Math,STEP=PI/5
+const {sin,cos,abs,sign,min,max,PI}=Math,STEP=PI/5
 const ease=t=>t*t*(3-2*t)
 
 // Rakam tamburu: her adım 36°. Yaylı mandal adımı biraz aşıp yerine oturur.
@@ -75,10 +75,9 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
  const eye=new T.Vector3(),look=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),v=new T.Vector3(),right=new T.Vector3(),work={k:0,at:new T.Vector3(),to:new T.Vector3(),power:0}
  function close(){if(!on)return;on=false;root.classList.remove('on');up.style.opacity=down.style.opacity=0}
  function turn(d){
-  if(solved)return
   spec.spin(sel,d);nudge[d>0?0:1]=1;sound.at('tambur-tik',null,{volume:.9,rate:.94+.12*Math.random()})
-  // Doğru dizide kısa bir an: son tambur otursun, sonra dil düşsün.
-  if(spec.solved())solved=.52
+  // Doğru dizide kısa bir an: son tambur otursun, sonra dil düşsün. Üstünden geçip giden tambur açmaz.
+  solved=spec.solved()?.52:0
  }
  return {
   // s: {frame, eye, look, lamp (yerel noktalar), fov, drums:[{at,rise}], spin(i,d), solved(), done()}
@@ -92,10 +91,10 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
    // Günlük yandayken oklar günlüğündür, kilit WASD ile sürer.
    if(notes()?.open&&code.startsWith('Arrow'))return
    const pick={KeyD:1,ArrowRight:1,KeyA:-1,ArrowLeft:-1}[code],roll={KeyW:1,ArrowUp:1,KeyS:-1,ArrowDown:-1}[code]
-   if(pick&&!solved){sel=(sel+pick+spec.drums.length)%spec.drums.length;sound.at('tambur-tik',null,{volume:.35,rate:1.5})}
+   if(pick){sel=(sel+pick+spec.drums.length)%spec.drums.length;sound.at('tambur-tik',null,{volume:.35,rate:1.5})}
    else if(roll)turn(roll)
   },
-  wheel(dy){if(!on||!dy)return;scroll+=max(-120,min(120,dy));while(abs(scroll)>=50){turn(-sign(scroll));scroll-=100*sign(scroll);if(abs(scroll)<50)scroll=0}},
+  wheel(dy){if(!on||!dy)return;if(sign(dy)!==sign(scroll))scroll=0;scroll+=dy;if(abs(scroll)>=50){turn(-sign(scroll));scroll=0}},
   // pose() kamerayı koyduktan sonra çağrılır: göğüs kamerasından kilidin önüne ve geri.
   view(dt){
    if(on&&solved>0&&(solved-=dt)<=0){solved=0;const s=spec;sound.at('tambur-ac',null,{volume:1});close();s.done()}
@@ -117,7 +116,7 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
    for(const [i,el] of [up,down].entries()){
     if(!on||k<.75){el.style.opacity=0;continue}
     v.set(...s.at);v.y+=(i?-1:1)*s.rise;frame.localToWorld(v).project(cam);const [a,b]=fx.unwarp(v.x,v.y)
-    el.style.transform=`translate(${((a*.5+.5)*innerWidth).toFixed(1)}px,${((.5-b*.5)*innerHeight).toFixed(1)}px) translate(-50%,${i?0:-100}%) translateY(${((i?6:-6)*nudge[i]).toFixed(1)}px)`;el.style.opacity=solved?0:.92
+    el.style.transform=`translate(${((a*.5+.5)*innerWidth).toFixed(1)}px,${((.5-b*.5)*innerHeight).toFixed(1)}px) translate(-50%,${i?0:-100}%) translateY(${((i?6:-6)*nudge[i]).toFixed(1)}px)`;el.style.opacity=.92
    }
   }}
 }

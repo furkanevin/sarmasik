@@ -36,7 +36,7 @@ export const HUNT={
  trail:[34,85],nose:[1,2.6],track:[2.15,2.6],sniff:[1.35,.95],every:[6,10],harden:[25,150],
  // Saklanma yeri: ilkinde uzakta durur, koklar, ağır yürür; oyuncuya çıkıp koşacak zaman kalır.
  // gap: durduğu uzaklık, wait: kokladığı süre, creep: son adımların hızı, reach: eğilip çekene dek, find: kokuyu bulma payı.
- den:[{gap:2.5,wait:1.9,creep:1.05,reach:1.15,find:.8},{gap:1.5,wait:1.1,creep:1.6,reach:.8,find:.95}]
+ den:[{gap:2.6,wait:2.1,creep:1,reach:1.2,find:.7},{gap:1.5,wait:1.1,creep:1.6,reach:.8,find:.95}]
 }
 const FIERCE={...RULES,...HUNT}
 const {sin,cos,atan2,hypot,min,max,abs,PI}=Math,lerp=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
@@ -859,6 +859,8 @@ export function gardener(g){
   set enabled(v){enabled=v},get enabled(){return enabled},set left(v){left=v},set visits(v){visits=v},
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},
+  // Sınama: izi ve ilk avın belleğini siler.
+  unut(){crumbs.length=0;tracked=false;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
   go,stop,nav,me,mind,crumbs,body:()=>body,rules:RULES,get now(){return R},strike:()=>strike(near)
  }
  function shut(){

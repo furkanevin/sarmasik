@@ -61,11 +61,11 @@ try{
  await js(()=>G.at(9.58,-8.9));await look(10.45,1.02,-8.9)
  assert.notEqual((await aim())[2],'Al')
  for(const [i,count] of [7,2,9,3].entries()){
-  const z=-9.08+i*.12
-  await js(z=>G.at(9.42,z),z);await look(10.128,1,z)
-  assert.equal((await aim())[2],'Çevir')
-  for(let n=0;n<count;n++)await key('KeyE')
+  if(!i){await js(()=>G.at(9.42,-8.9));await look(10.128,1,-8.9);assert.equal((await aim())[2],'Kilidi incele');await key('KeyE');await run(.6)}
+  for(let n=0;n<count;n++)await key('KeyW')
+  await key('KeyD')
  }
+ await run(.8)
  await run(1.4);await js(()=>G.at(9.58,-8.9));await look(10.45,1.02,-8.9)
  await p.mouse.down({button:'right'});await run(.6)
  assert.deepEqual(await aim(),[true,true,'Al'])

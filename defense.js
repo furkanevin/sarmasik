@@ -28,7 +28,7 @@ export function armoury(g){
  // Tabanca: yer (cekmece, bende, yerde), kalan fişek, topun dönüşü. pull: tetik çekilirken 0-1.
  const pistol={place:'cekmece',rounds:ARMS.rounds,turn:0,pull:0,hits:0,dry:false},bag={b:null}
  const kit=inventory({
-  tabanca:{key:'Digit1',has:()=>pistol.place==='bende',size:ARMS.rounds,count:()=>pistol.rounds,verb:()=>pistol.rounds?'Ateş et':''},
+  tabanca:{key:'Digit1',up:1.75,down:2.1,has:()=>pistol.place==='bende',size:ARMS.rounds,count:()=>pistol.rounds,verb:()=>pistol.rounds?'Ateş et':''},
   sise:{key:'Digit2',has:()=>!!bag.b,verb:()=>'Fırlat'}
  },{draw:id=>id==='tabanca'?sound.at('silah-cek',null,{volume:.7}):sound.at('sakla-cik',null,{volume:.3,rate:1.3}),
   put:id=>id==='tabanca'?sound.at('silah-koy',null,{volume:.65}):sound.at('sakla-gir',null,{volume:.3,rate:1.3})})

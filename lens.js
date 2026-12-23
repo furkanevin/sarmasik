@@ -30,8 +30,7 @@ u.tracking={value:0}
 // Yakın plan (tambur.js): x gücü, y net düzlemin uzaklığı (m). Arkası bulanır ve kararır.
 u.focus={value:new T.Vector2()}
 u.fog={value:null};u.fogOn={value:0}
-const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
-fragmentShader:`
+const optics=`
 varying vec2 v;
 uniform sampler2D frame,depthTex,hud,fog;
 uniform float fogOn;
@@ -89,7 +88,8 @@ void main(){
   ao+=smoothstep(.01,.062,d)*(1.-smoothstep(.06,.48,d));
  }
  color*=exp(-ao*.15);
- if(focus.x>0.){
+#ifdef FOCUS
+ {
   float back=focus.x*smoothstep(.10,.75,z-focus.y);
   if(back>.004){
    vec3 soft=vec3(0.);float all=0.,spread=(.006+.020*back);
@@ -98,6 +98,7 @@ void main(){
   }
   color*=1.-.62*back-.30*focus.x*smoothstep(.22,.95,r2);
  }
+#endif
  if(fogOn>0.){vec4 h=haze(p,z);color=color*h.a+h.rgb;}
  // Salonda iri mip hücreleri, ampulün parlaklığını piksel ızgarasına kilitliyordu.
  // Dumanın içindeki yumuşak ışığı görüş ışını boyunca, ilk yüzeye kadar hesapla.
@@ -188,7 +189,9 @@ void main(){
  vec4 stamp=texture2D(hud,v);
  color=mix(color,stamp.rgb,stamp.a*hudOn);
  gl_FragColor=vec4(clamp(color,0.,1.),1.);
-}`})
+}`
+// Yakın planın bulanıklığı ayrı derlenir: kapalıyken tek bir örnek bile okumaz.
+const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,fragmentShader:optics}),closeUp=new T.ShaderMaterial({uniforms:u,defines:{FOCUS:1},vertexShader:quad,fragmentShader:optics})
 const e={img:{value:stage.texture},texel:{value:new T.Vector2()},motionAmt:{value:0}}
 const encoder=new T.ShaderMaterial({uniforms:e,vertexShader:quad,fragmentShader:`
 varying vec2 v;
@@ -308,6 +311,7 @@ async prepare(scene){
   }
  })
  for(const map of maps)renderer.initTexture(map)
+ plane.material=closeUp;renderer.setRenderTarget(stage);const near=renderer.compileAsync(screen,flat);renderer.setRenderTarget(null);await near;plane.material=sensor
  await ready
 },
 resize(w,h){
@@ -315,7 +319,7 @@ resize(w,h){
  e.texel.value.set(1/w,1/h)
  metering.uniforms.lod.value=Math.max(0,Math.log2(Math.max(w,h)/16))
  // The stamp is drawn at half resolution and enlarged without filtering, like an OSD font.
- hudCanvas.width=Math.ceil(w/2);hudCanvas.height=Math.ceil(h/2);stampKey=''
+ hudCanvas.width=Math.ceil(w/2);hudCanvas.height=Math.ceil(h/2);stampKey='';hudTex.dispose()
 },
 // seconds: recording time; visible: whether the camera writes its stamp
 stamp(seconds,visible){u.hudOn.value=visible?1:0;if(visible)drawStamp(seconds)},
@@ -338,7 +342,7 @@ render(scene,t,comfort,exposure,shutter){
   renderer.setRenderTarget(meter);renderer.render(screen,flat)
   measure()
  }
- plane.material=sensor
+ plane.material=u.focus.value.x>0?closeUp:sensor
  renderer.setRenderTarget(stage);renderer.render(screen,flat)
  plane.material=encoder
  renderer.setRenderTarget(null);renderer.render(screen,flat)

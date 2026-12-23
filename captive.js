@@ -94,7 +94,8 @@ export function captivity(g){
    if(!hurt)say('Kolumu sarmış.',2800);else if(!warned){warned=true;say('Bir daha yakalanırsam bağlamaz.',3400)}
   }
   while(rope<1&&clock-start<TIMES.limit){
-   let w=any(TIMES.work)*(n?1:.6);if(Math.random()<.6)hum=sound.voice('bahce-mirilti',{pos:at(1.6),volume:.8,near:2.1})
+   // İlk aralık, uyanış cümlesi okunacak kadar uzundur.
+   let w=max(n?0:3.4,any(TIMES.work)*(n?1:.6));if(Math.random()<.6)hum=sound.voice('bahce-mirilti',{pos:at(1.6),volume:.8,near:2.1})
    yield* anim(.4,e=>body.pose({prune:e}))
    yield until(()=>{busy();return (w-=dt)<=0||rope>=1})
    if(rope>=1)break
@@ -146,7 +147,7 @@ export function captivity(g){
    if(!out()){body.pose({look:0});yield* leave(2.5);coming=false;return}
   }
   // Ayakta yakalandı: öldürmez, yeniden bağlar. Dolap ve levhalar olduğu gibi kalır.
-  if(held.holding)held.drop();body.stop();body.pose({look:0});body.turn(toMe());bound=true;torch.toggle(false);body.speak('bahce-gordu-1');yield .55
+  if(held.holding)held.drop();g.lock?.close();body.stop();body.pose({look:0});body.turn(toMe());bound=true;torch.toggle(false);body.speak('bahce-gordu-1');yield .55
   let t=0;yield until(()=>{const d=hypot(P.x-body.x,P.z-body.z),a=toMe();if(d>1)body.walk([[P.x-sin(a)*.95,P.z-cos(a)*.95]],2.7);else body.stop();t+=dt;return d<1.05||t>2.6})
   body.turn(toMe());sound.at('bahce-kanca',at(1.2),{volume:.8});shadeTo=1;yield .75
   swing(0,9);leaf.t=0;tie(TIMES.again);yield .7;sound.at('sarmasik-kipir',[P.x,FLOOR+.7,P.z],{volume:.9});body.place(...WORK,-PI/2,FLOOR);yield .7;shadeTo=0;coming=false;inside=true
@@ -250,7 +251,7 @@ export function captivity(g){
   get up(){return up},get bound(){return bound||pose!=='ayak'&&phase!=='yok'},clear,get height(){return FLOOR+low},
   begin(){
    if(phase!=='yok')finish()
-   times++;loft.sargi=times===1;if(times===1)g.wound.bind();glow=parts.upper.glow.lit.value;parts.upper.glow.lit.value=parts.upper.glow.feet.value=0
+   times++;if(times===1)g.wound.bind();glow=parts.upper.glow.lit.value;parts.upper.glow.lit.value=parts.upper.glow.feet.value=0
    if(g.extras?.calls.active)g.extras.calls.stop()
    body=g.gardener.custody();visited=coming=key=moved=noticed=false;opening=idle=hinted=0;seen=new Set();keyIn.visible=false
    // Her yakalanışta yeni sayılar: levhalar onlara göre çizilir.

@@ -7,7 +7,7 @@ const clamp=T.MathUtils.clamp
 const ICON={
  tabanca:'<svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M61 7H36V5.5H22l-3-2-4 1 2 4c-4 2-6 6-7 11L6.5 31l8 1.5L19 20h4.5M61 7v4.5H41l-3 5.5H22.5M23 8.5h12.5v7H23zM23 12h12.5M23 17c0 6 2 7.500 6 7.500s6.500-2.500 6.500-7.500M28.500 17c-.5 2 0 3.500 1.200 4.500"/></svg>',
  sise:'<svg viewBox="0 0 64 34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 13v8M8 12.500h3v9H8zM11 14.500h11c5 0 6-5.500 12-5.500h20c2 0 3 1.500 3 3.500v9c0 2-1 3.500-3 3.500H34c-6 0-7-5.500-12-5.500H11zM37 9v16M49 9v16"/></svg>'}
-// slots: {id:{key,name,verb,has(),count?()}}. on.draw(id), on.put(id): ele alma ve kılıfa koyma sesleri.
+// slots: {id:{key,verb(),has(),count?(),size?,up?,down?}}; up ve down ele alma ile koymanın hızı (1/sn). on.draw(id), on.put(id): ele alma ve kılıfa koyma sesleri.
 export function inventory(slots,{draw,put}={}){
  const style=document.createElement('style');style.textContent=`
 #envanter{position:absolute;left:4%;bottom:14%;display:flex;flex-wrap:wrap;gap:8px 7px;width:170px;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .45s}
@@ -51,7 +51,7 @@ body:has(#panel:not([hidden])) #envanter{display:none}`;document.head.append(sty
    if(want&&!slots[want].has())want=null
    if(!busy&&now!==want&&raise===0){now=want;if(now)draw?.(now)}
    const up=!busy&&now!==null&&now===want,was=raise
-   raise=clamp(raise+(up?dt*2.6:-dt*3.6),0,1)
+   raise=clamp(raise+(up?dt*(slots[now].up??2.6):-dt*(busy?3.6:slots[now]?.down??3.6)),0,1)
    if(was===1&&raise<1&&!busy&&now!==want)put?.(now)
    if(!busy&&now!==want&&raise===0){now=want;if(now)draw?.(now)}
    if(shown>0&&!busy)shown-=dt

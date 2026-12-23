@@ -128,7 +128,8 @@ export function revolverParts(){
  // Fişek dibi: kenarlı pirinç, ortasında kapsül. Boşalanın kapsülünde iğne izi vardır.
  const dip=(spent)=>merge([turn([[.0048,-.0004],[.0056,.0001],[.0056,.0008],[.0051,.0012],[.0026,.0011],[.00235,.0008],[.0022,.0011],[0,.0011]],{n:26,color:t=>worn(t*.6,spent?[.13,.092,.05]:BRASS,spent?[.2,.15,.09]:[.72,.5,.2])}),paint(new T.CircleGeometry(.0021,16).translate(0,0,.00125),spent?[.05,.03,.02]:[.42,.19,.09]),...(spent?[paint(new T.CircleGeometry(.0008,10).translate(0,0,.00135),BLACK)]:[])])
  const all=o=>Object.fromEntries(Object.entries(o).filter(([,l])=>l.length).map(([k,l])=>[k,merge(l)]))
- return built={govde:all(body),top:all(drum),horoz,tetik,dolu:dip(false),bos:dip(true)}
+ const dolu=dip(false),bos=dip(true);dolu.computeBoundingBox();bos.computeBoundingBox() // atılınca örgü değişir; oda elemesi kutusunu ister (visibility.js)
+ return built={govde:all(body),top:all(drum),horoz,tetik,dolu,bos}
 }
 
 // mats: {mavi,celik,agac,pirinc,kara}. Dönen: grup ve oynayan yerleri.
