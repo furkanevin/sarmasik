@@ -76,10 +76,10 @@ export function puzzles(g){
   for(let i=0;i<420;i++){c.beginPath();c.arc(i*97%w,i*57%h,.5+i*13%4,0,7);c.fill()}})
  const lettering=new T.Mesh(new T.PlaneGeometry(.55,.46).rotateX(-Math.PI/2).rotateY(-Math.PI/2),mat(0xffffff,.8,{map:stencil,transparent:true,depthWrite:false}))
  lettering.position.set(-.29,.0392,0);lid.add(lettering)
- const shears=new T.Group();shears.position.set(0,.02,0);shears.rotation.y=.4;box.add(shears)
+ const shears=new T.Group();shears.position.set(0,.102,0);shears.rotation.y=1.23;box.add(shears)
  secateurs(kit,shears)
  // Küçük bir nesne: kamera hafifçe sallanınca ışın kaçmasın diye görünmez, biraz büyük bir hedef
- const grab=new T.Mesh(new T.BoxGeometry(.3,.06,.2),new T.MeshBasicMaterial());grab.visible=false;shears.add(grab)
+ const grab=new T.Mesh(new T.BoxGeometry(.3,.08,.2),new T.MeshBasicMaterial());grab.visible=false;shears.add(grab)
  const openLid=motion({speed:1.2,move:e=>{lid.rotation.z=-1.75*e}})
  moving.push(openLid)
  // On rakam tamburun on yüzünde durur; çevirince bir sonraki yüz öne gelir.

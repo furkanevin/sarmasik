@@ -1,0 +1,73 @@
+import {pauseTheme,themeVolume} from './pause-theme.js'
+import {volumeLevel} from './sound.js'
+
+export function mainMenu(panel,{preview,camera}){
+ const find=selector=>panel.querySelector(selector)
+ const home=find('#home'),back=find('.back'),primary=find('button'),exit=find('[data-page=exit]')
+ const options=[...panel.querySelectorAll('nav>*')]
+ const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),dot=find('#dot'),volume=find('#volume')
+ const storageKey='sarmasik.ayarlar'
+ // Dosyadan açılan sürümde tarayıcı yerel depolamayı engelleyebilir.
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey))
+  comfort.checked=saved?.comfort??matchMedia('(prefers-reduced-motion: reduce)').matches
+  stamp.checked=saved?.stamp??true;dot.checked=saved?.dot??true;volume.value=saved?.volume??100
+ }catch{}
+ function apply(){
+  camera(comfort.checked,stamp.checked)
+  volumeLevel(volume.value/100);themeVolume(volume.value/100)
+ }
+ function save(){
+  apply()
+  try{localStorage.setItem(storageKey,JSON.stringify({comfort:comfort.checked,stamp:stamp.checked,dot:dot.checked,volume:volume.value}))}catch{}
+ }
+ apply()
+ settings.oninput=save
+ panel.classList.toggle('preview',preview)
+ find('#lesson').hidden=!preview
+ let selected=primary
+ function select(item){
+  selected.classList.remove('selected');selected=item;item.classList.add('selected')
+ }
+ function page(id){
+  const exiting=id==='exit'
+  panel.classList.toggle('sleep',exiting)
+  pauseTheme(!exiting)
+  for(const el of panel.querySelectorAll('section'))el.hidden=el.id!==id
+  home.hidden=!!id;back.hidden=!id
+  find('#menu').scrollTop=0
+  if(id)(id==='settings'?volume:back).focus()
+  else if(!panel.hidden)selected.focus()
+ }
+ for(const item of options){
+  item.onpointerenter=item.onfocus=()=>select(item)
+  if(item!==primary)item.onclick=()=>page(item.dataset.page)
+ }
+ back.onclick=()=>page()
+ find('#restart').onclick=()=>location.reload()
+ window.addEventListener('keydown',e=>{
+  if(panel.hidden||preview||e.altKey||e.ctrlKey||e.metaKey)return
+  if(home.hidden){if(e.key==='Escape')page();return}
+  const dir=({ArrowDown:1,ArrowUp:-1,KeyW:1,KeyS:-1})[e.code]
+  if(dir){
+   e.preventDefault()
+   const items=options.filter(o=>!o.disabled)
+   items[(items.indexOf(selected)+dir+items.length)%items.length].focus()
+  }else if(['Enter','Space'].includes(e.code)&&!e.repeat){
+   e.preventDefault();selected.click()
+  }
+ })
+ return {
+  get dot(){return dot.checked},
+  get asleep(){return panel.classList.contains('sleep')},
+  toggleComfort(){comfort.checked=!comfort.checked;save()},
+  toggleStamp(){stamp.checked=!stamp.checked;save()},
+  show(ended,dead){
+   panel.hidden=false;panel.classList.add('paused')
+   primary.textContent=dead?'Baştan başla':ended?'Yeniden oyna':'Devam Et'
+   exit.value='Ana Menü';exit.dataset.page='reset'
+   select(primary);primary.focus()
+  },
+  error(msg){find('.error').textContent=msg}
+ }
+}

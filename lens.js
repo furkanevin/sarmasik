@@ -26,6 +26,7 @@ u.bay={value:new T.Vector2()}
 u.bulb={value:new T.Vector3()}
 // Elektrikle sönenler: cam kapıdan gelen huzme ve B4'teki ampulün halesi. Fenerin tozdaki izi.
 u.mains={value:new T.Vector3(1,1,0)}
+u.tracking={value:0}
 u.fog={value:null};u.fogOn={value:0}
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,
 fragmentShader:`
@@ -36,7 +37,7 @@ uniform mat4 inv,world;
 uniform float door;
 uniform vec2 motion,bay;
 uniform vec3 wb,bulb,mains;
-uniform float clock,strength,expScale,hudOn,aspect;
+uniform float clock,strength,expScale,hudOn,aspect,tracking;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
 float noise(vec2 p){
  vec3 seed=fract(p.xyx*.1031);seed+=dot(seed,seed.yzx+33.33);return fract((seed.x+seed.y)*seed.z);
@@ -64,6 +65,10 @@ void main(){
  vec2 p=.5+.5*q*mix(1.,.77+.23*(.62*r2+.38*r2*r2),strength);
  vec2 delta=motion*strength;
  p+=delta*q.y*.32;
+ if(tracking>0.){
+  float row=floor(v.y*180.);
+  p.x+=tracking*((noise(vec2(row,floor(clock*24.)))-.5)*.047+.11*step(.91,fract(v.y+clock*1.7)));
+ }
  vec2 fringe=q*strength*(.0003+.0024*r2*r2);
  float lod=r2*r2*1.3*strength;
  vec3 color=vec3(textureLod(frame,p+fringe,lod).r,textureLod(frame,p,lod).g,textureLod(frame,p-fringe,lod).b);
@@ -164,6 +169,10 @@ void main(){
  color=pow(color,vec3(.46));
  color=mix(vec3(dot(color,vec3(.24,.65,.11))),color,.8);
  color+=.008;
+ if(tracking>0.){
+  float hiss=noise(floor(gl_FragCoord.xy/vec2(3.,1.))+floor(clock*26.));
+  color=mix(color,vec3(.48*hiss),tracking)*(1.-smoothstep(.76,1.,tracking));
+ }
  // The stamp is written by the camera, so it goes through the encoder with the image.
  vec4 stamp=texture2D(hud,v);
  color=mix(color,stamp.rgb,stamp.a*hudOn);
@@ -325,6 +334,7 @@ render(scene,t,comfort,exposure,shutter){
 },
 // Kesmeyle başka yere geçince diyafram oranın ışığına açılmış olur.
 adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
+tracking(value){u.tracking.value=value},
 door(open){u.door.value=open},
 mains(hall,bulb,torch){u.mains.value.set(hall,bulb,torch)},
 salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},

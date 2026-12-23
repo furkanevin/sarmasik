@@ -4,9 +4,52 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080c0c;color:#fafaf3;font:600 clamp(11px,1vw,16px) 'Courier New',monospace;letter-spacing:.06em;overflow:hidden;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-#panel{position:absolute;z-index:2;bottom:9%;width:100%;text-align:center;text-shadow:0 1px 5px #000}
-button{font:600 14px Arial;color:#fff;background:#0a110fc9;border:1px solid #ffffff70;letter-spacing:.04em;padding:14px 24px;cursor:pointer;border-radius:3px}
-button:hover{background:#e3e7dd;color:#14211b}
+#panel{position:fixed;inset:0;z-index:5;background:linear-gradient(90deg,#030906f5,#060d0ad9 22%,#050a075e 46%,transparent 69%),linear-gradient(0deg,#020703a3,transparent 28%);color:#eee9d8;font:400 clamp(17px,2.85vh,32px)/1.3 Georgia,serif;text-shadow:0 2px 6px #000;--gold:#dfc68e}
+#panel.paused{background-color:#03080680;backdrop-filter:blur(5px)}
+#panel.sleep{background:#050907}
+#menu{position:absolute;left:8.4vw;top:47%;transform:translateY(-50%);width:max-content;max-width:85vw;max-height:84vh;overflow:auto;scrollbar-width:thin;padding:1em 3vw;margin-left:-3vw}
+#panel h1{font:normal min(6.1vw,11vh)/1.2 'Times New Roman',serif;letter-spacing:.115em;margin:0 -.1em;color:#f1ecdb}
+#sprig{display:block;width:100%;height:min(3.5vw,6.5vh);color:#b2ad83;margin:.16em 0 1.8em;overflow:visible}
+#panel nav{display:grid;justify-items:start;gap:.22em}
+#panel :where(button,input[type=button]){cursor:pointer;appearance:none;font:inherit;letter-spacing:.065em;text-shadow:inherit;color:#cdcdbf;text-align:left;padding:.29em 0;border:0;background:none}
+#panel nav :is(button,input){padding-left:1.5em;margin-left:-1.5em;min-width:9em;transition:color .16s,background-position .18s}
+#panel nav .selected{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23dfc68e' d='M3 1l11 7-11 7Z'/%3E%3C/svg%3E") left .14em center/.67em .67em no-repeat;color:#ffedc1;text-shadow:0 0 15px #f9c87266}
+#panel :is(input,button):hover{color:#ffedc1}
+#panel :focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+#panel button:disabled{color:#afa995;cursor:wait}
+#panel footer,#skip{position:absolute;bottom:5vh;font:normal clamp(11px,1.55vh,18px) Consolas,monospace;letter-spacing:.19em;color:#c3c5af}
+#panel footer{left:8.4vw;display:flex;gap:1em;align-items:center}
+#panel footer svg{width:2em}
+#skip{right:5vw;text-shadow:0 1px 4px #000}
+#panel h2{font-weight:400;font-size:1.75em;letter-spacing:.04em;margin:0 0 .75em}
+#panel section{font-size:.9em;width:min(20em,74vw)}
+#panel label,#panel dl{display:flex;justify-content:space-between;align-items:center;padding:.6em 0;border-bottom:1px solid #f6efcb28}
+#panel input{accent-color:var(--gold)}
+#panel input[type=range]{width:40%}
+#panel input[type=checkbox]{width:1.1em;height:1.1em;cursor:pointer}
+#panel dl{display:grid;grid-template-columns:auto 1fr;gap:.32em 1.6em;margin:0;font:normal .88em/1.4 'Segoe UI',sans-serif}
+#panel dt{color:var(--gold);font-family:Consolas,monospace}
+#panel dd{margin:0}
+#panel p{font:normal .93em/1.55 'Segoe UI',sans-serif;color:#d9dbcb}
+#panel .back{margin-top:1.3em;font-size:.85em;color:var(--gold)}
+#panel .error{color:#ffd6a5;font-size:.75em}
+#panel.preview{background:linear-gradient(0deg,#000c,transparent 35%)}
+#panel.preview #menu{top:auto;bottom:6%;transform:none;left:50%;translate:-50% 0;width:88vw;text-align:center;margin:0}
+#panel.preview :is(h1,#sprig,footer,nav input){display:none}
+#panel.preview nav{justify-items:center}
+#panel.preview nav button{padding:.6em 1.1em;background:#07100ede;border:1px solid #ffffff70;min-width:0;margin:0;text-align:center}
+#panel.preview p{font:14px/1.5 Arial}
+@media(max-aspect-ratio:1/1),(max-height:530px){
+ #panel{background-color:#03080666;font-size:clamp(14px,3.4vmin,23px)}
+ #panel h1{font-size:min(12vw,10vh)}#sprig{height:5vh;margin-bottom:4vh}
+ #panel footer{bottom:3vh}#menu{padding:1em 6vw;margin-left:-6vw}
+}
+/* İnce dış kontur hem karanlık ahşapta hem ışığın önünde seçilir. */
+#aim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:4px;height:4px;border-radius:50%;background:#fffef1;box-shadow:0 0 0 1px #0009,0 1px 3px #000;pointer-events:none}
+#aim::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1.5px solid #fff2c4;box-shadow:0 0 2px 1px #0009,inset 0 0 2px #000b;opacity:0;transform:scale(.5);transition:transform .1s ease-out}
+#aim.ready::after{opacity:1;transform:scale(1)}
+#aim.holding::after{border-color:#ffce70;transform:scale(1.24)}
+body:has(#panel:not([hidden])) :is(#aim,#act,#hint,#logged,#notes,#call,#skip){display:none}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
 #call{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;background:#0b110fea;color:#f2f0de;font:18px/1.48 Georgia;padding:.54em 1em;max-width:78%;text-align:center;pointer-events:none}
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .7s ease;pointer-events:none}
@@ -14,8 +57,9 @@ body::before{top:0}body::after{bottom:0}.sinema::before,.sinema::after{height:8.
 #cut{position:fixed;inset:0;background:#030504;pointer-events:none;opacity:0}
 #hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
+#act:not(:empty){left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;padding:4px 9px;border-radius:3px;background:#070c0aa6}
 #act.held{top:auto;bottom:4%;opacity:.8}
-#act[data-text="Aşı kartını al"]{top:70%}
+#act[data-text="Aşı kartını al"],#act[data-text="Al"]{top:70%}
 #act i{display:inline-block;width:84px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638}
 #act s{display:block;height:100%;width:0;background:#f2f0e6;text-decoration:none}
 #notes{position:absolute;left:4%;top:9%;width:min(1000px,66vw);padding:18px 22px;background:#0b0d0cec;border:1px solid #f2f0e640;font:16px/1.5 Georgia;color:#e9e4d2;letter-spacing:0}
@@ -34,7 +78,8 @@ body::before{top:0}body::after{bottom:0}.sinema::before,.sinema::after{height:8.
 #fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 3s;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 16px Arial;letter-spacing:.3em;color:#d8d4c6}
 #fade canvas{position:static;inset:auto;z-index:auto;width:min(58vw,90vh);height:auto;margin-bottom:3vh;opacity:0;transition:opacity 2.6s;transform:rotate(-1.2deg)}#fade canvas.on{opacity:1}
 #fade.on{opacity:1}#fade p{letter-spacing:.1em;font-weight:400;opacity:.7}
-#act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
+#act b{display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 0;background:#090c0a9c;border:1px solid #f2f0e6a0;border-radius:3px;font-weight:700}
+#act b:not(:first-child){margin-left:14px}
 #graft:not([hidden]){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:4vmin;padding-bottom:9vh;background:radial-gradient(ellipse,#0b1009a8,#040805ed);backdrop-filter:blur(5px)}
 #graft canvas{position:static;inset:auto;height:auto;z-index:auto;filter:drop-shadow(0 8px 12px #000b)}
 #graft .dial{width:min(78vh,94vw)}
@@ -50,6 +95,51 @@ body:has(#graft:not([hidden])) #act,.gunluk #act{display:none}
  <footer><kbd>W S</kbd>Halka seç <kbd>A D</kbd>Çevir <kbd>Boşluk</kbd>Mandalı dene <kbd>J</kbd>Günlük <kbd>E</kbd>Bırak</footer>
 </section>
 <div id="osd"></div>
-<div id="panel"><button disabled>Antre yükleniyor…</button><p>WASD · Yürü　 Fare · Bak　 E · Etkileşim (kesmek için basılı tut)　 J · Kamera günlüğü　 F · Fener　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Kamera konforu　 H · Gösterge　 Esc · Duraklat<br>Kaba yerleşim: L · Oda etiketleri</p></div>
+<div id="aim" hidden aria-hidden="true"></div>
+<div id="skip" hidden>E · Atla</div>
+<div id="panel">
+ <div id="menu">
+  <div id="home">
+   <h1>SARMAŞIK</h1>
+   <svg id="sprig" aria-hidden="true" viewBox="0 0 460 46" fill="none" stroke="currentColor" stroke-width="1">
+    <defs>
+     <g id="leaf">
+      <path fill="#838963" fill-opacity=".46" d="M0 0Q-7 2-9-6L-16-11Q-10-10-8-15L-9-21Q-5-18-3-21L0-31L4-20Q6-18 11-21Q7-12 16-11L10-7Q7 1 0 0Z"/>
+      <path stroke-width=".7" d="M0 2V-26M0-3L-12-10M0-4L12-10M0-8L-7-18M0-8L8-18"/>
+     </g>
+    </defs>
+    <path d="M0 23Q90 21 163 23C186 24 207 37 228 22S278 23 300 23L460 23M155 23C178 24 188 11 199 18S203 29 201 23M226 24Q239 14 253 27T281 28"/>
+    <use href="#leaf" transform="translate(227 23) rotate(-26) scale(.8)"/>
+    <use href="#leaf" transform="translate(227 23) rotate(133) scale(.8)"/>
+    <use href="#leaf" transform="translate(246 22) rotate(35) scale(.6)"/>
+    <use href="#leaf" transform="translate(194 28) rotate(-128) scale(.53)"/>
+   </svg>
+   <nav aria-label="Ana menü">
+    <button class="selected" disabled>Yükleniyor…</button>
+    <input type="button" value="Ayarlar" data-page="settings">
+    <input type="button" value="Kontroller" data-page="controls">
+    <input type="button" value="Jenerik" data-page="credits">
+    <input type="button" value="Çıkış" data-page="exit">
+   </nav>
+   <p hidden id="lesson">WASD · Yürü　 Fare · Bak　 E · Etkileşim　 J · Günlük　 F · Fener　 Sağ tık · Yakınlaş　 Shift · Koş　 C · Konfor　 H · Gösterge　 L · Etiketler　 Esc · Duraklat</p>
+   <p class="error" role="alert"></p>
+  </div>
+  <section hidden id="settings"><h2>Ayarlar</h2>
+   <label>Ses düzeyi <input type="range" id="volume" min="0" max="100" value="100"></label>
+   <label>Kamera konforu <input type="checkbox" id="comfort"></label>
+   <label>Kayıt göstergesi <input type="checkbox" id="stamp" checked></label>
+   <label>Nişan noktası <input type="checkbox" id="dot" checked></label>
+  </section>
+  <section hidden id="controls"><h2>Kontroller</h2>
+   <dl><dt>W A S D</dt><dd>Yürü</dd><dt>Shift</dt><dd>Koş</dd><dt>Fare</dt><dd>Bak veya nesneyi çevir</dd><dt>Sağ tık</dt><dd>Yakınlaş</dd><dt>E</dt><dd>Etkileş veya bırak</dd><dt>J</dt><dd>Kamera günlüğü</dd><dt>F</dt><dd>Fener</dd><dt>C</dt><dd>Kamera konforu</dd><dt>H</dt><dd>Kayıt göstergesi</dd><dt>Esc</dt><dd>Duraklat</dd></dl>
+   <p>Noktanın çevresinde halka belirdiğinde E’ye bas. Çubuk görünüyorsa dolana kadar basılı tut.</p>
+  </section>
+  <section hidden id="credits"><h2>Jenerik</h2><p>Sarmaşık derslerinde öğrencilerle birlikte geliştirildi.</p><p>Oyun motoru<br>Three.js</p><p>Antredeki tablolar<br>The Metropolitan Museum of Art<br>Open Access</p></section>
+  <section hidden id="exit"><h2>Kayıt durdu</h2><p>Artık bu sekmeyi kapatabilirsin.</p></section>
+  <section hidden id="reset"><h2>Ana menüye dön</h2><p>Bu oyun kaydedilmeyecek. İlerlemeni silip ana menüye dönmek istiyor musun?</p><input type="button" id="restart" value="Evet, ana menüye dön"></section>
+  <input type="button" class="back" hidden value="← Geri">
+ </div>
+ <footer><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="20" cy="8" r="2.5"/><path d="M8 5.5h12M8 10.5h12M5 17l2-3h14l2 3"/></svg><span>KASIM 94</span></footer>
+</div>
 <div id="cut"></div><div id="call" role="status" hidden></div><div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3></h3><div class="cards"></div><h3>DURMUŞ SAATLER</h3><div class="clocks"></div><ul></ul></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
 <script type="module" src="/main.js"></script></body></html>

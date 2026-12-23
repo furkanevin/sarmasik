@@ -21,7 +21,11 @@ const levels={
  'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
-let ctx,master,ring,ambience
+let ctx,master,ring,ambience,output,volume=1
+export function volumeLevel(value){
+ volume=value
+ if(output)output.gain.setTargetAtTime(volume,ctx.currentTime,.02)
+}
 
 function play(key,volume,rate=1,pan=0,delay=0,out=master){
  const source=ctx.createBufferSource(),gain=ctx.createGain(),position=ctx.createStereoPanner()
@@ -53,7 +57,8 @@ export function audio(active){
   ctx=new AudioContext()
   master=ctx.createDynamicsCompressor()
   master.threshold.value=-6
-  master.connect(ctx.destination)
+  output=ctx.createGain();output.gain.value=volume
+  master.connect(output).connect(ctx.destination)
   ambience=ctx.createGain();ambience.connect(master)
   preload()
  }

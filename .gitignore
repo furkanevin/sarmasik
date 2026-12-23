@@ -9,3 +9,7 @@ output/hazir/Odalar.html
 # Design document: contains watermarked stock reference images, kept private
 output/pdf/
 /Sarmasik.pdf
+# Ajanların geçici çalışma klasörleri
+.claude/worktrees/
+# Tam boy fragman GitHub sınırından (100 MB) büyük; araclar/fragman ile yeniden üretilir
+output/Sarmasik-Fragman.mp4

@@ -1,7 +1,11 @@
 import url from './music/sarmasik.mp3?inline'
 
 // Oyun durduğunda AudioContext de durur. Tema kendi zamanında çalar.
-let track,frame,paused=false
+let track,frame,paused=false,volume=1
+export function themeVolume(value){
+ volume=value
+ if(track&&paused){cancelAnimationFrame(frame);track.volume=.34*volume}
+}
 export function pauseTheme(show){
  paused=show
  cancelAnimationFrame(frame)
@@ -19,7 +23,7 @@ export function pauseTheme(show){
  if(show)track.play().catch(error=>{
   if(error.name!=='AbortError')console.warn('Menü müziği',error)
  })
- const start=performance.now(),from=track.volume,to=show?.34:0
+ const start=performance.now(),from=track.volume,to=show?.34*volume:0
  function fade(now){
   const t=Math.max(0,Math.min(1,(now-start)/(show?600:180)))
   track.volume=from+(to-from)*t

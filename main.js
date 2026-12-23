@@ -6,6 +6,8 @@ import {stackBooks} from './books.js'
 import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
 import {pauseTheme} from './pause-theme.js'
+import {mainMenu} from './menu.js'
+import {menuTape} from './menu-tape.js'
 import {room} from './room.js'
 import {lockedDoor} from './landing.js'
 import {lens} from './lens.js'
@@ -49,27 +51,35 @@ resize();window.onresize=resize
 const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),hint=document.querySelector('#hint'),osd=document.querySelector('#osd')
 let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false
 const keys=new Set()
-let inspecting=false
-window.addEventListener('mousedown',event=>{if(active&&!puzzle.lock.active&&event.button===2)inspecting=true})
+const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
+const aim=document.querySelector('#aim')
+const menu=mainMenu(panel,{preview:lit,camera(c,h){comfort=c;osd.hidden=!h}})
+let inspecting=false,started=false
+window.addEventListener('mousedown',event=>{if(active&&!intro?.playing&&!puzzle.lock.active&&event.button===2)inspecting=true})
 window.addEventListener('mouseup',event=>{if(event.button===2)inspecting=false})
 window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
- active=!!document.pointerLockElement
+ active=document.pointerLockElement===renderer.domElement
  inspecting=false;audio(active);if(!active)puzzle&&extras.update(0,x,z,comfort)
  pauseTheme(!active&&!ended)
  panel.hidden=active;keys.clear();vx=vz=bob=0
- if(!active){
+ if(active&&!started){
+  started=true
+  if(intro&&!comfort)intro.start()
+  else if(intro)intro.stop()
+ }else if(!active){
   if(puzzle.lock.active)puzzle.lock.close()
-  btn.textContent=dead?'Baştan başla':ended?'Yeniden oyna':'Devam et'
+  menu.show(ended,dead)
  }
 }
 btn.onclick=async()=>{
+ menu.error('')
  try {await renderer.domElement.requestPointerLock()}
- catch {btn.textContent='Fare kilidi için tekrar tıkla'}
+ catch {menu.error('Fare kilidi için tekrar tıkla.')}
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
 onmousemove=e=>{if(active){
- if(puzzle.lock.active||echo.cine)return
+ if(intro?.playing||puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
@@ -80,7 +90,11 @@ function click(){sound.at(torch.on?'fener-ac':'fener-kapa',null,{volume:.8,rate:
 // Yazı oyunun saatiyle kalkar: duraklatılan oyunda beklenen cümle kaybolmaz.
 function say(text,ms=3200){hint.textContent=text;left=ms/1000}
 onkeydown=e=>{
- if(e.repeat)return
+ if(e.repeat||!active)return
+ if(intro?.playing){
+  if(['KeyE','Space','Enter'].includes(e.code))intro.stop()
+  return
+ }
  if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(active&&puzzle.lock.active){
   if(e.code==='KeyE'&&notes.open){notes.toggle(false);return}
@@ -92,8 +106,8 @@ onkeydown=e=>{
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else if(hide.active)hide.leave();else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
  if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
- if(e.code==='KeyC'){comfort=!comfort;say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
- if(e.code==='KeyH')osd.hidden=!osd.hidden
+ if(e.code==='KeyC'){menu.toggleComfort();say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
+ if(e.code==='KeyH')menu.toggleStamp()
  // Kaba yerleşim: L oda etiketlerini gizler.
  if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible
 }
@@ -118,7 +132,20 @@ function antre(a,b){
  !(a< -1.52&&a> -2.16&&b<1.76)
 }
 function loop(){
+ const prev=elapsed
  const t=performance.now()/1000,dt=Math.min(.05,t-elapsed);elapsed=t
+ if(intro?.playing){
+  if(active){
+   if(comfort)intro.stop()
+   else intro.update(Math.min(.15,t-prev),t)
+  }
+  if(intro.playing)fx.render(scene,t,comfort,exposure,still)
+ }
+ if(!intro?.playing&&!menu.asleep)gameFrame(t,dt)
+ requestAnimationFrame(loop)
+}
+const still=new T.Vector2()
+function gameFrame(t,dt){
  let impact=false
  if(active){
  time+=dt
@@ -157,6 +184,8 @@ function loop(){
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
  const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ const title=!lit&&!active&&!started
+ if(title)intro.idle(comfort?0:t)
  if(active&&!echo.active)wound.update(dt,cam,comfort)
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
@@ -172,7 +201,13 @@ function loop(){
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
- act.update(echo.active||held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down,dt,held.holding||hide.active)
+ // Nişan ışını bu karedeki bakıştan çıkmalı, bir önceki çizimden değil.
+ cam.updateMatrixWorld()
+ const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||notes.open||!!echo.cine
+ act.update(echo.active||busy,dt,held.holding||hide.active)
+ aim.hidden=busy||!menu.dot
+ aim.classList.toggle('ready',!!act.current)
+ aim.classList.toggle('holding',act.holding)
  layout.salon.update(time,comfort)
  power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
  if(!echo.active)puzzle.update(active?dt:0,t,{x,z,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
@@ -183,11 +218,10 @@ function loop(){
   torch.shadows(renderer,shadowsDirty);shadowsDirty=false
  }
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
- fx.stamp(time,!osd.hidden&&!echo.cine)
+ fx.stamp(time,(active||lit)&&!osd.hidden&&!echo.cine)
  if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
  else {fx.render(scene,t,comfort,exposure,shutter)}
  torch.release()
- requestAnimationFrame(loop)
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
 const parts=room(scene)
@@ -382,7 +416,7 @@ const arms=armoury(Object.assign(stage,{act,moving,notes}))
 function armed(){return !ended&&!held.holding&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down&&!inspecting}
 window.addEventListener('mousedown',event=>{if(event.button===0&&active&&armed())arms.use(cam)})
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
-const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
+const intro=lit?null:menuTape(scene,cam,fx,parts.surfaces.ivy)
 // Oda önizlemelerinde saat işlemez: gezerken kimse gelmez.
 bahce.enabled=!lit||location.hash==='#isikli'
 // Yedinci kişinin izleri: mektup, 1994'teki not, Bahçıvan'ın tanıması.
@@ -402,5 +436,5 @@ Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(as
  // İlk kare ışıklar açıkken çizilir: suyun oda yansıması ve gölge haritaları hazır olsun.
  cam.position.set(x,1.46,z);bahce.warm(true,x,z-3);fx.render(scene,0,false,1,new T.Vector2());bahce.warm(false)
  if(lit)breakerBox.skip();else breakerBox.start()
- loop();btn.textContent='Keşfe başla';btn.disabled=false
+ loop();btn.textContent=lit?'Keşfe başla':'Yeni Oyun';btn.disabled=false
 }).catch(err=>{btn.textContent='Yükleme hatası';console.error(err)})

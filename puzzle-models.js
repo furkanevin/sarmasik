@@ -12,6 +12,9 @@ export function toolbox(k,box,lid,eras){
  k.start(()=>{
   // Kıvrık kenarlı sac gövde
   block(paint,0,.007,0,.496,.006,.596,.001)
+  // Ahşap iç tabla, makası ön kenarın üzerinden görülebilecek yükseklikte tutar.
+  block(k.wood,0,.056,0,.469,.092,.569,.004)
+  for(const s of [-1,1])block(k.trim,0,.112,s*.27,.469,.024,.029,.003)
   for(const s of [-1,1])block(paint,0,.1,s*.296,.496,.194,.006,.0015)
   block(paint,.246,.1,0,.006,.194,.592,.0015);block(paint,-.244,.1,0,.006,.194,.592,.0015)
   for(const s of [-1,1]){
