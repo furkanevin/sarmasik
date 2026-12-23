@@ -1,3 +1,4 @@
+import {boundHands} from './bound-hands.js'
 import {looseWheel} from './toy-horse.js'
 import * as T from 'three'
 import {fittings} from './fittings.js'
@@ -11,7 +12,7 @@ export const FLOOR=2.827,ROOM={x:[-3.8,.2],z:[-9.2,-5.33],flat:-7.1,high:2.5,low
 export const LAMP=[-3.2,1.72,-6.42],BENCH=[-3.78,-3.12,-8.25,-6.25,.86],BED=[-2.35,-.45,-9.12,-8.35,.45]
 // Sandalye batıya, tezgâha bakar. Oturan oyuncunun gözü eye yüksekliğindedir.
 export const CHAIR={x:-.78,z:-7,yaw:Math.PI/2,eye:1.08,back:.16}
-const pi=Math.PI,V=T.Vector3,v=(a,n=3)=>a.map(x=>x.toFixed(n)).join()
+const pi=Math.PI,v=(a,n=3)=>a.map(x=>x.toFixed(n)).join()
 
 // ── Işık ──────────────────────────────────────────────────────────────────────────
 const RECTS=[BENCH,BED,[-1.02,-.54,-7.23,-6.77,.46]]
@@ -167,7 +168,7 @@ export function loft({scene,layout,parts}){
   c.fillStyle='#b9ad92';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){c.fillStyle='#4d5563';c.fillRect(x,0,7,h);c.fillRect(x+12,0,2,h)}const r=dice(77);for(let i=0;i<3000;i++){c.fillStyle=i%2?'#3a2f1f18':'#fff4d714';c.fillRect(r()*w,r()*h,1+r()*3,1+r()*3)}})})
  ticking.map.wrapS=ticking.map.wrapT=T.RepeatWrapping;tiles.set(ticking,.62)
  const dry=[0x4b4729,0x523628,0x5f5333].map(c=>mat(c,.95,{side:T.DoubleSide})),clay=skin(0x8a4c31,{rust:.1,under:0x4d3526,rough:.9,metal:0,env:0,size:.4,bump:.5}),cordM=mat(0x8f7448,.95)
- const leather=tone(surfaces.leather,0x6d5038,.4),glove=tone(surfaces.leather,0x4a3827,.16),coat=cloth(0x4a5046),apron=cloth(0x8d7c5c),chairWood=tone(surfaces.trim,0x8d6f50,.9),splinter=mat(0xc9a56e,.9),iron=skin(0x3b3a36,{rust:.42,rough:.6,metal:.35,env:.2,size:.4})
+ const leather=tone(surfaces.leather,0x6d5038,.4),apron=cloth(0x8d7c5c),chairWood=tone(surfaces.trim,0x8d6f50,.9),splinter=mat(0xc9a56e,.9),iron=skin(0x3b3a36,{rust:.42,rough:.6,metal:.35,env:.2,size:.4})
  const flame=new T.MeshBasicMaterial({color:new T.Color(9,4.6,1.5)}),glass=new T.MeshStandardMaterial({color:0xffc27a,roughness:.12,transparent:true,opacity:.2,depthWrite:false,emissive:0xff9a42,emissiveIntensity:.9})
  flame.userData.mains=false
  // Bükümlü ip: üç kollu, aralarında koyu yiv
@@ -326,28 +327,7 @@ export function loft({scene,layout,parts}){
  k.flush('Üst kapının iç yüzü',door)
 
  // ── Bağlı bilekler ───────────────────────────────────────────────────────────────
- // Kolçakların üstünde iki kol. Sağdaki, kırık uca sürterken x boyunca gider gelir.
- // İlki sağ kol: ip onda çözülür.
- const arms=[-1,1].map(s=>{
-  const g=new T.Group(),wraps=[];g.position.set(CHAIR.x,FLOOR,CHAIR.z+s*.205);root.add(g)
-  k.start(()=>{
-   const path=new T.CatmullRomCurve3([[.34,.9,s*.035],[.2,.83,s*.02],[.05,.792,.004],[-.09,.784,0],[-.15,.783,0]].map(p=>new V(...p)))
-   const sleeve=new T.TubeGeometry(path,46,.043,18),a=sleeve.attributes.position,c=new V()
-   for(let i=0;i<=46;i++){path.getPointAt(i/46,c);const f=(1.18-.36*i/46)*(1+.05*Math.sin(i*1.35)+.035*Math.sin(i*2.9+s));for(let j=0;j<=18;j++){const n=i*19+j,t=1+.03*Math.sin(j*2.1+i*.7);a.setXYZ(n,c.x+(a.getX(n)-c.x)*f*t,c.y+(a.getY(n)-c.y)*f*t*.94,c.z+(a.getZ(n)-c.z)*f*t)}}
-   sleeve.computeVertexNormals();add(sleeve,coat);torus(coat,-.15,.783,0,.034,.0052,0);const cuff=new T.TorusGeometry(.033,.006,8,28);add(cuff,coat,-.152,.783,0,0,pi/2)
-   // Eldivenli el: avuç, kolçağın ucunu saran dört parmak, yanda baş parmak
-   ball(glove,-.2,.782,0,.054,.024,.04);ball(glove,-.168,.783,0,.03,.027,.032)
-   for(let i=0;i<4;i++){const z=(i-1.5)*.0185,l=[.92,1.04,1,.84][i],p=[[-.225,.786,z*.95],[-.225-.036*l,.79,z],[-.225-.063*l,.774,z],[-.225-.066*l,.746,z*.98],[-.225-.05*l,.727,z*.96]];tube(glove,p,.0098,14);ball(glove,...p.at(-1),.0099);ball(glove,...p[1],.0112);ball(glove,...p[3],.0104)}
-   {const p=[[-.185,.777,-s*.034],[-.215,.765,-s*.052],[-.245,.757,-s*.05],[-.262,.752,-s*.04]];tube(glove,p,.0108,12);ball(glove,...p.at(-1),.0105)}
-  });k.flush('Kol',g)
-  // Beş sarım ve düğüm: bilek ile kolçağı birlikte sıkar.
-  for(let i=0;i<5;i++){const w=new T.Group();g.add(w);wraps.push(w);const x=-.09-.0135*i,h=.03*Math.sin(i*2.1)
-   k.start(()=>{const pts=[];for(let j=0;j<14;j++){const a=j/14*2*pi,c=Math.cos(a),n=Math.sin(a);pts.push(new V(x+.006*Math.sin(a+i)+h*.12*c,.7685+(n>0?.0525*n:.054*n),Math.sign(c)*Math.abs(c)**.75*.0455))}
-    const curve=new T.CatmullRomCurve3(pts,true),o=new T.TubeGeometry(curve,72,.0062,9,true),uv=o.attributes.uv;for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*26+uv.getY(j)*1.0,uv.getY(j));add(o,rope)
-    if(i===2){ball(rope,x,.823,.004,.0135,.009,.012);for(const e of [-1,1])tube(rope,[[x,.823,e*.004],[x+e*.018,.829,e*.02],[x+e*.03,.812,e*.042]],.0052,10)}
-    for(let j=0;j<5;j++)tube(cordM,[[x,.81+.004*j,-.02+j*.01],[x+.008*Math.sin(j*4),.824+.003*j,-.02+j*.012],[x+.013*Math.sin(j*4),.832+.003*(j%3),-.022+j*.013]],.0006,4)});k.flush('İp',w)}
-  return {group:g,wraps,x:g.position.x}
- })
+ const {arms,dressing,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
 
  // Herbaryum levhaları ve bir tanesinin üstündeki kâğıt
  const flat=-pi/2,SHEETS=[
@@ -385,7 +365,7 @@ export function loft({scene,layout,parts}){
  root.visible=door.visible=false;scene.add(root);parts.upper.door.updateMatrixWorld();parts.upper.door.attach(door)
  // Kanat iki hücrenin kapısıdır: kapalıyken oda hiçbir yerden çizilmez.
  parts.upper.door.userData.portal={id:'A-U',closed:()=>Math.abs(parts.upper.door.rotation.y)<.004||!root.visible}
- return {root,door,arms,sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
+ return {root,door,arms,tick,get sargi(){return dressing.visible},set sargi(v){dressing.visible=v},sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
   set lamp(v){U.loftLamp.value=v},man(x,z,on,h=1.94){U.loftMan.value.set(x,z,on,h)},set spill(v){spill.value=v},
   draw(i,cuts,seed){const s=SHEETS[i];herbarium(s.map.image.getContext('2d'),s.mark,cuts,seed);s.map.needsUpdate=true}}
 }

@@ -166,7 +166,7 @@ export function captivity(g){
    if(rub<=0||(ropes.t=(ropes.t??0)-dt)<=0){ropes.t=.42;sound.at('rustle',[P.x-.3,FLOOR+.75,P.z-.2],{volume:.5,rate:.72+.1*Math.random(),near:.8})}
    rub=.12;rope=min(1,rope+dt/need);if(rope===1)sound.at('tear',[P.x-.3,FLOOR+.75,P.z-.2],{volume:.55,near:.8})
   }
-  arm.group.position.x=arm.x+(rub>0?.017*sin(clock*15):0);arm.wraps.forEach((w,i)=>{w.visible=rope<(i+1)/5-.001})
+  arm.wraps.forEach((w,i)=>{w.visible=rope<(i+1)/5-.001})
   if(rope<1)prompt('İpi kırık kolçağa sürt',rope)
   else if(gone){prompt('Kalk');if(edge){phase='oda';sound.at('sarmasik-cekil',[P.x,FLOOR+.7,P.z],{volume:.35});prompt('');stand();idle=0}}
   else prompt('')
@@ -247,6 +247,7 @@ export function captivity(g){
    // Her yakalanışta yeni sayılar: levhalar onlara göre çizilir.
    do code=MARKS.map(()=>1+Math.floor(Math.random()*9));while(new Set(code).size<3)
    loft.sheets.forEach((s,i)=>loft.draw(i,code[i],times*4+i));cab.set([0,0,0,0]);loft.cover.position.copy(rest.pos);loft.cover.quaternion.copy(rest.quat)
+   loft.sargi=times===1
    lit=torch.on;up=true;show(true);tie(TIMES.rope);wake=4.6
    move({x:SEAT_X,z:CHAIR.z,yaw:CHAIR.yaw,pitch:-.18,low:SEAT},3.6);tw.from.pitch=-.72;tw.from.low=SEAT;tw.from.x=SEAT_X;tw.from.z=CHAIR.z;tw.from.yaw=CHAIR.yaw
    script=run(story)
@@ -269,6 +270,7 @@ export function captivity(g){
    if(phase==='oda'&&(pose==='otur'||pose==='yatak')&&!tw){prompt(pose==='otur'?'Kalk':'Çık');if(edge){prompt('');stand()}}
    if(opening>0&&(opening-=dt)<=0){opening=0;escape()}
    if(script&&!script())script=null
+   loft.tick(dt,{rub,watched})
    if(cab.tick(dt))dirty()
    hint();hinge();lantern()
    if(shutting&&leaf.t===0){sfx('latch');finish()}
