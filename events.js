@@ -444,10 +444,10 @@ export function director(g){
    const m=quiet?0:!power.on?.34:now?.big||parallel?.3:.13;if(m!==mood){mood=m;hum.volume(m,2.5)}
    if(quiet){if(now){now.stop();end()}return}
    if(P.entered){visits[P.room]=(visits[P.room]??0)+1;P.entered=false}
+   if(enabled&&!parallel&&state.key&&state.pins===2&&state.root)parallel=runner('son',finale)
    if(parallel&&!parallel.step())parallel=null
    if(now){if(!now.step())end();return}
    if(!enabled)return
-   if(!parallel&&state.key&&state.pins===2&&state.root)parallel=runner('son',finale)
    wait-=dt
    if(busy||parallel)return
    for(const [name,e] of Object.entries(EVENTS)){

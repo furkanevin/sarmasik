@@ -92,6 +92,8 @@ const PARTS={
    await use(tin,'Aşı kilidini incele');assert.ok(await g.js(()=>G.puzzle.lock.active))
    for(const c of 'DDDSDDDDSAAASAAA'){await g.key('Key'+c);await g.run(.1)}
    await g.key('Space');await g.run(1.2);assert.ok((await state()).unlocked,'Yıl sırası kutuyu açar')
+   // Anahtar başka bir olay sürerken alınsa da son yürüyüş hemen başlar.
+   await g.js(()=>G.events.fire('nefes'))
    await use(tin,'Anahtarı al');assert.ok((await state()).key)
    // Son yürüyüş: arkada kalan oda söner
    await g.js(()=>{G.at(5.4,-16.26,-1.5)});await g.run(2);assert.ok(await g.js(()=>G.events.ending&&G.power.at('E')<.05),'Arkadaki oda söner')

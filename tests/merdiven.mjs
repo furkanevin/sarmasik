@@ -10,6 +10,14 @@ const b=await chromium.launch({channel:'chrome'})
 try{
  const p=await b.newPage({viewport:{width:1200,height:750}}),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
+ // Başsız Chrome da Windows'un gerçek faresini pencere boyutunda bir kutuya kapatır: kilidi taklit et.
+ await p.addInitScript(()=>{
+  let on=null
+  const set=e=>{on=e;document.dispatchEvent(new Event('pointerlockchange'))}
+  Object.defineProperty(Document.prototype,'pointerLockElement',{get:()=>on})
+  Element.prototype.requestPointerLock=async function(){set(this)}
+  Document.prototype.exitPointerLock=()=>set(null)
+ })
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  await p.route('**/main.js*',async route=>{
   const r=await route.fetch()
