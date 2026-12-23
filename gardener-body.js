@@ -29,7 +29,9 @@ export async function gardenerBody(scene){
   const base=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.onBeforeCompile=(sh,r)=>{
    base?.call(m,sh,r);sh.uniforms.lamp=lamp
-   sh.fragmentShader='uniform float lamp;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+   // Üst kattayken (loft.js) B1'in antre spotu döşemenin altındadır; gölge kamerası tavanı kaçırıyor.
+   const spots=T.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight );if(cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y>2.8&&abs(spotLight.decay-1.55)<.005){directLight.color=vec3(0.);directLight.visible=false;}')
+   sh.fragmentShader='uniform float lamp;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',spots).replace('#include <opaque_fragment>',`
     outgoingLight+=(outgoingLight-reflectedLight.directDiffuse-reflectedLight.directSpecular)*(lamp-1.)-reflectedLight.directSpecular*.55;
     #include <opaque_fragment>`)
   }

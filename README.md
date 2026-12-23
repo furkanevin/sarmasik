@@ -24,7 +24,9 @@ Evin sahibi. Elektrik gelmeden gelmez; makası 4 dakikada bulamazsan ya da makas
 - **Gözü:** Duvar, kapalı kapı ve kolon görüşünü keser. Yanan fener seni uzaktan ele verir.
 - **Kulağı:** Tahtada ve fayansta koşu 9 m, yürüyüş 4 m; halıda koşu 4,5 m, yürüyüş sessiz. Telefon görüşmesi 12 m.
 - **Kaçmak:** İki köşe dön, kapıyı arkandan kapat, saklan (revirdeki yatak, B1'deki masa, pompadaki depo, seradaki kök; `E` ile gir ve çık) ya da televizyonu veya radyoyu açık bırakıp onu oraya çek.
-- **Darbe:** Kancayı kaldırdığını görünce koşarak açıl. İlk darbe yaralar, revirdeki iğne bir kez iyileştirir. Yaralıyken ikinci darbede kayıt antreden sürer, ilerleme korunur.
+- **Darbe:** Kancayı kaldırdığını görünce koşarak açıl. İlk darbe öldürmez: bayılır, üst kattaki odasında bağlı ve yaralı uyanırsın; bulmacalardaki ilerleme korunur. Yaralıyken yakalanmak ölümdür, oyun baştan başlar. Revirdeki iğne bir kez iyileştirir; iyileşmişken yakalanan yine üst kata çıkar.
+
+**Üst kat.** Bahçıvan tezgâhta çalışırken `E`’yi basılı tutup ipi kırık kolçağa sürt. Makasın sesi kesilince dur: omzunun üstünden bakacak; sürterken görürse ipi sıkar. İp çözülünce aşağı iner ve kapıyı dışarıdan kilitler. Yedek anahtar kapının yanındaki dört tamburlu dolapta. Tamburların üstündeki bitkinin levhasını bul, daldaki kesikleri say; sayılar her yakalanışta değişir. Yaklaşık bir dakika sonra bir kez yukarı çıkar: ayak sesini duyunca sandalyeye geri otur ya da yatağın altına gir. Ayakta yakalarsa yeniden bağlar, bulduğun rakamlar kalır; odada ölüm yoktur. Kapı açıldığında o antrede, sırtı dönüktür. Merdivenin yarısında kapı arkandan kapanıp kilitlenir. Akış `captive.js`, oda `loft.js`, dolap `key-cabinet.js` içindedir; süreler `captive.js` başındaki `TIMES`’tadır.
 
 Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde çağırır, `oyun.bahce.git()` gönderir, `oyun.bahce.durum` ne düşündüğünü yazar. Süreler ve uzaklıklar `gardener.js` başındaki `RULES` içindedir.
 

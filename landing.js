@@ -137,7 +137,7 @@ export function stairway({scene,add,box,ball,into,part,place,surfaces:{oak,trim,
  box(trim,-3.784,LANDING+.08,-4.13,.034,.16,1.74);box(trim,-3.777,LANDING+.171,-4.13,.046,.022,1.74)
 
  // --- Kapı -------------------------------------------------------------
- const W=.88,D=2.06,cx=-2.84,leaf=new Map(),handle=new Map(),hy=1.005,hx=W/2-.062
+ const W=.88,D=2.06,cx=-2.84,leaf=new Map(),handle=new Map(),behind=new Map(),hy=1.005,hx=W/2-.062
  place(cx,-5,0,()=>{
   // Süpürgelikler pervaza dayanır.
   for(const [a,b] of [[-.96,-.62],[.62,.9]]){box(trim,(a+b)/2,.08,.016,b-a,.16,.034);box(trim,(a+b)/2,.171,.023,b-a,.022,.046)}
@@ -156,8 +156,8 @@ export function stairway({scene,add,box,ball,into,part,place,surfaces:{oak,trim,
   for(const [y,h,d] of [[.02,.016,.054],[.04,.012,.047],[.137,.022,.056]])box(trim,0,D+y,d/2,W+.05,h,d)
   for(const [y,h,w,d] of [[.172,.028,1.24,.1],[.2,.03,1.3,.14],[.226,.024,1.36,.172],[.244,.014,1.33,.15]])rounded(trim,0,D+y,d/2,w,h,d,.005)
   box(trim,0,.002,-.05,W,.012,.22)
-  // Kasanın arkası kapalı: kapının ardında oda modeli yok.
-  box(black,0,D/2,-.182,W+.1,D+.1,.02)
+  // Kasanın arkasını kapatan levha. Ardındaki oda (loft.js) yalnız tutsakken kurulu durur; o zaman kalkar.
+  into(behind,()=>box(black,0,D/2,-.182,W+.1,D+.1,.02))
 
   into(leaf,()=>{
    const zf=-.028,t=.044,z=zf-t/2,stile=.118,gap=.004,low=.024
@@ -243,7 +243,7 @@ export function stairway({scene,add,box,ball,into,part,place,surfaces:{oak,trim,
 
  const door=part(leaf,new V(cx-W/2,LANDING,-5.02)),grip2=part(handle,new V(cx+hx,LANDING+hy,-5.028))
  door.attach(grip2);scene.add(strip,pool)
- return {door,handle:grip2,glow:u,box:[cx-.44,cx+.44,LANDING+.02,LANDING+D,-5.04,-4.93]}
+ return {door,back:part(behind,new V(cx,LANDING,-5.18)),handle:grip2,glow:u,box:[cx-.44,cx+.44,LANDING+.02,LANDING+D,-5.04,-4.93]}
 }
 
 // Kilitli kapının davranışı. Üç denemede anlatacağını anlatıp susar; anahtarı,
@@ -252,7 +252,8 @@ export function lockedDoor({door,handle,glow},{say,sfx}){
  let tries=0,t=0,stage=null,dt=0
  const ease=T.MathUtils.smootherstep
  return {
-  get busy(){return !!stage},
+  // held: kapıyı captive.js yönetiyor; olaylar ve Bahçıvan'ın girişi beklesin.
+  held:false,get busy(){return !!stage||this.held},
   use(){
    if(stage)return
    tries++;t=0;stage=tries===1?'ilk':tries===2?'kol':'son'

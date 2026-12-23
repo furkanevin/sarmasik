@@ -398,7 +398,7 @@ export function director(g){
   const off=new Set();let last=P.room
   yield ()=>{
    if(P.room!==last){
-    if(last!=='A'&&!off.has(last)){off.add(last);power.fade(last,0,.8);const [x,z]=mid(last);sound.at('role',[x,2.4,z],{volume:.9,near:2.6})
+    if(last!=='A'&&last!=='U'&&!off.has(last)){off.add(last);power.fade(last,0,.8);const [x,z]=mid(last);sound.at('role',[x,2.4,z],{volume:.9,near:2.6})
      if(!torch.on&&off.size===1)say('Arkandaki ışıklar sönüyor. F · Fener',3200)}
     last=P.room
    }

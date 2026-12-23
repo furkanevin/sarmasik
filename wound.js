@@ -4,7 +4,7 @@ import * as sound from './sound.js'
 // Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta bayılır ve üst katta yaralı uyanır,
 // yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kısa, kırık bir halka ve ağır
 // nefesle okunur. Revirdeki iğne bir kez iyileştirir.
-export function wounds({torch}){
+export function wounds({torch,say=()=>{}}){
  const root=document.createElement('div');root.id='yara'
  root.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1'
  root.innerHTML=`<i style="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 38% 46%,#0000 34%,#3a0503b8 78%,#1c0201e6)"></i>
