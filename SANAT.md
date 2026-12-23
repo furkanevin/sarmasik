@@ -1,3 +1,7 @@
+# Seranın ters açısı
+
+`public/ters-fotograf.jpg` için yerleşik OpenAI görsel üretim aracıyla iki aday üretildi ve ikincisi 1684×1080 JPEG olarak kaydedildi. Seranın ve sepya baskının örneği `public/son-fotograf.jpg`, Bahçıvan'ın görünüşü için referans ise oyunun `output/Bahcivan-once-sonra.jpg` karşılaştırmasıydı.
+
 # Antredeki resimler
 
 The Metropolitan Museum of Art, Open Access. Müze API'sinde her beş kayıt da kamu malı olarak işaretli. Görseller yerel olarak kayıt numaralarıyla saklanır ve çevrimdışı sürüme eklenir.
