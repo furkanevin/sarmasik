@@ -45,7 +45,7 @@ function slips(){
   c.strokeStyle='#6d5a3a66';c.lineWidth=1
   for(let y=96;y<360;y+=36){c.beginPath();c.moveTo(x+22,y+8);c.lineTo(x+234,y+8);c.stroke()}
   c.fillStyle='#3b2f22';c.font='bold 21px Georgia';c.fillText(t[0],x+24,52);c.fillRect(x+24,64,208,2)
-  c.fillStyle='#2c3344';c.font='italic 21px Georgia';t.slice(1).forEach((s,k)=>c.fillText(s,x+26,99+k*36))
+  c.fillStyle='#3a2a1a';c.font='italic 21px "Segoe Print",Georgia';t.slice(1).forEach((s,k)=>c.fillText(s,x+26,99+k*36))
  })
  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
  return slipSheet=new T.MeshStandardMaterial({map,roughness:.86,side:T.DoubleSide})

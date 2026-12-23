@@ -7,7 +7,7 @@ import * as sound from './sound.js'
 // Son soru: “Bizi ona kim verdi?” Kız, cam kapının altından dört boya kalemi resmi iter. Dış kapının
 // yanındaki çerçevede fotoğrafın yanında bir resimlik yer vardır. Resim istendiği kadar değiştirilir;
 // dış kapıyı açmak seçimi kesinleştirir. Doğru cevap hiçbir yerde söylenmez.
-const PI=Math.PI,W=.11,H=.145
+const PI=Math.PI,W=.134,H=.1766
 export const WHO=['hala','teyze','amca','bahçıvan']
 const SAY={teyze:'Teyzem sandım. Değilmiş.',amca:'Amcam sandım. Değilmiş.',bahçıvan:'Bahçıvan sandım. Değilmiş.'}
 const RED='#b3352a',BLUE='#2d5a9e',GREEN='#3d7a38',BROWN='#77481f',BLACK='#2b2723',YELLOW='#d8a426',SKIN='#e0a77a',GREY='#7d7a74'
@@ -91,12 +91,12 @@ export function card(c,w,h,who){
 
 // ── Çerçeve ───────────────────────────────────────────────────────────────────────
 // Yerel eksen: arkası duvarda, yüzü +z. Solda fotoğraf, sağda bir resimlik göz.
-const GAP={photo:[-.0685,0,.172,.0765],card:[.1125,0,.1,.132]}
-function frame(k,surfaces){
+const GAP={photo:[-.0835,0,.172,.0765],card:[.1135,0,.124,.1636]}
+export function frame(k,surfaces){
  const g=new T.Group(),{plank}=k.fit;g.name='Boş çerçeve'
  const own=(m,c,size)=>{const n=m.clone();n.color.set(c);k.tiles.set(n,size);return n}
- const wood=own(surfaces.oak,0x5f3d26,.6),gilt=k.mat(0x9a7a3c,.5,{metalness:.45,roughnessMap:surfaces.leather.roughnessMap}),back=k.mat(0x2a2119,.95,{map:surfaces.wall.map}),matte=k.mat(0xb7a988,.96,{map:surfaces.wall.map})
- const w=.402,h=.222,b=.032
+ const wood=own(surfaces.oak,0x5f3d26,.6),gilt=k.mat(0x9a7a3c,.5,{metalness:.45,roughnessMap:surfaces.leather.roughnessMap}),back=k.mat(0x2a2119,.95,{map:surfaces.wall.map}),matte=k.mat(0x4b4a3a,.96,{map:surfaces.wall.map})
+ const w=.43,h=.242,b=.034
  k.start(()=>{
   k.box(back,.0025,0,.003,w,h,.004)
   for(const s of [-1,1]){plank(wood,.0025+s*(w/2+b/2-.004),0,.013,b,h+2*b-.008,.026,{c:.006,size:.7});plank(wood,.0025,s*(h/2+b/2-.004),.0128,w-.006,b,.0256,{c:.006,size:.7});k.box(gilt,.0025+s*(w/2-.003),0,.0155,.004,h,.008);k.box(gilt,.0025,s*(h/2-.003),.0155,w,.004,.008)}
@@ -110,7 +110,7 @@ function frame(k,surfaces){
 
 export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surfaces}){
  const k=layout.service,box=frame(k,surfaces);box.position.set(2.03,1.49,4.982);box.rotation.y=PI;scene.add(box)
- const hit=new T.Mesh(new T.BoxGeometry(.5,.32,.06),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=.02;box.add(hit)
+ const hit=new T.Mesh(new T.BoxGeometry(.52,.34,.06),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=.02;box.add(hit)
  box.updateMatrixWorld(true)
  const inFrame=([x,y],z)=>({pos:new T.Vector3(x,y,z).applyMatrix4(box.matrixWorld),quat:box.getWorldQuaternion(new T.Quaternion())})
  // Çerçeveye giren fotoğraf, çekmecedekinin aynısı
@@ -128,7 +128,7 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
   act.add({targets:[h],range:2.35,enabled:()=>open&&!held.holding&&(o.state==='yerde'||o.state==='cercevede'&&!carried),label:()=>o.state==='yerde'?'Resmi al':'Resmi çıkar',use(){
    if(carried)drop(carried);if(shown===o)shown=null
    carried=o;idle=0;const from=o.state==='yerde'?o.floor:inFrame(GAP.card,.0072);o.state='elde';let settled=false
-   held.pick(g,{distance:.21,rise:.01,verb:'Al',home(){if(held.settled)settled=true;return settled?hold():from},onStart(){sound.sfx('page');g.traverse(m=>m.castShadow=false);dirty()},onEnd(){o.state='tasinan';sound.sfx('page')}})
+   held.pick(g,{distance:.25,rise:.012,verb:'Al',home(){if(held.settled)settled=true;return settled?hold():from},onStart(){sound.sfx('page');g.traverse(m=>m.castShadow=false);dirty()},onEnd(){o.state='tasinan';sound.sfx('page')}})
   }})
   return o
  })
@@ -166,6 +166,8 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
    sound.sfx('locked');idle=0
    say(!open?'Kilit boşaldı ama kapı yerinden oynamıyor.':!print.visible?izler.photo.owned?'Açılmıyor. Yanındaki çerçevenin iki gözü de boş.':'Açılmıyor. Yanındaki çerçeve boş; fotoğraf hâlâ konsolun çekmecesinde.':'Açılmıyor. Çerçevede bir resimlik yer boş.',3800);return false
   },
+  // Geliştirme ve sınama (oyun.secim.sec('hala')): fotoğrafı ve resmi çerçeveye doğrudan koyar.
+  sec(who){izler.photo.owned=open=true;print.visible=true;dealt=4;for(const o of cards)if(o.state==='kapida'||o.state==='geliyor'){o.group.visible=true;drop(o)}if(carried)drop(carried);if(shown?.who!==who){carried=cards.find(o=>o.who===who);mount()}return true},
   wrong(who){if(SAY[who])remember(SAY[who])}
  }
 }

@@ -55,12 +55,13 @@ async function ending(g,who,{skip=false,shots=true}={}){
  // Banda birkaç gerçek kare girsin.
  await g.js(()=>G.at(.4,2.4,.4));await g.run(6,{draw:true});await g.use(DOOR,'Aç');assert.ok(await g.js(()=>G.pos.ended));assert.equal(await g.js(()=>document.querySelector('#hint').textContent.includes('sandım')),false)
  const seen=[];let t=0
- for(;t<190&&!await g.js(()=>oyun.closing.done);t+=.25){
+ // Oyunun saati kayıtlardan hızlı aktığı için her söz burada en uzun payını bekler.
+ for(;t<340&&!await g.js(()=>oyun.closing.done);t+=.25){
   await g.run(.25);const s=await g.js(()=>oyun.closing.scene);if(s===seen.at(-1))continue
   seen.push(s);if(skip&&s==='anlatı 3'){await g.key('KeyE');continue}
   if(shots){await g.run(1.7);t+=1.7;await g.p.waitForTimeout(1250);await g.run(.05,{draw:true});await g.shot('son-'+who.replace('ı','i').replace('ç','c')+(skip?'-atla':'')+'-'+s.replaceAll(' ','_').replaceAll('·',''))}
  }
- assert.ok(t<190,'Son bitmiyor: '+seen);return {seen,t,lines:await g.js(()=>oyun.closing.lines)}
+ assert.ok(t<340,'Son bitmiyor: '+seen);return {seen,t,lines:await g.js(()=>oyun.closing.lines)}
 }
 async function finished(g){
  assert.equal(await g.js(()=>document.querySelector('#fade').classList.contains('bitti')),true);assert.match(await g.js(()=>document.querySelector('#fade p').textContent),/Kayıt süresi \d+:\d\d/)
@@ -97,9 +98,9 @@ const PARTS={
    // D
    assert.equal(await reach(g,'teyze','Notu oku'),null,'Kapalı dolaptan kâğıt alınıyor');await g.use([8.23,-.46,9.93,1.32,-.46],'Aç');await g.run(1.4);await read(g,'teyze','Notu oku');assert.equal(await g.aim(8.23,-.46,9.93,1.32,-.46),'Aşı kartını al');await read(g,'doktor','Hasta kâğıdını oku')
    // E: makine kimsenin yolunu kesmez; not ancak çekmece açılınca görünür.
-   assert.equal(await g.aim(.5,-14.6,.55,1.25,-15.4),'İncele');await g.key('KeyE');assert.match(await g.hint(),/Zaman ayarı yok/)
+   assert.equal(await g.aim(.05,-14.6,.12,1.25,-15.4),'İncele');await g.key('KeyE');assert.match(await g.hint(),/Zaman ayarı yok/)
    assert.ok(await g.js(()=>{const q=[[2.9,-14.6]],seen=new Set(['29,-146']);for(const [x,z] of q)for(const [a,b] of [[.1,0],[-.1,0],[0,.1],[0,-.1]]){const u=+(x+a).toFixed(1),v=+(z+b).toFixed(1),k=Math.round(u*10)+','+Math.round(v*10);if(seen.has(k)||!G.clear(u,v)||Math.abs(u)>3.4||v<-19.6||v>-12.8)continue;seen.add(k);q.push([u,v])}return [[-1.35,-14],[1.1,-17.3],[-1.9,-16.1],[2.9,-17.2],[0,-13.2]].every(([x,z])=>[-1,0,1].some(i=>[-1,0,1].some(j=>seen.has((Math.round(x*10)+i)+','+(Math.round(z*10)+j)))))}),'Makine serada yolu kesiyor')
-   assert.ok(await g.js(()=>oyun.bahce.nav.path(-1.35,-14,1.1,-17.3)?.length||oyun.bahce.nav.route?.(-1.35,-14,1.1,-17.3)?.length||oyun.bahce.nav.near(1.1,-17.3,1)),'Bahçıvan seranın içinde yürüyemiyor')
+   const [far,direct]=await g.js(()=>[oyun.bahce.nav.reach(-1.35,-14,1.1,-17.3,40),Math.hypot(2.45,3.3)]);assert.ok(far<direct*2.2,'Bahçıvan serada dolanıyor '+far)
    assert.equal(await reach(g,'fisek','Notu oku'),null,'Kapalı çekmeceden kâğıt alınıyor')
    await g.js(()=>{Object.assign(G.puzzle.state,{pressure:.001,feed:false,drain:true})});await g.run(2);const front=await g.aim(2.6,-14.86,3.3,.76,-14.86);if(front){await g.key('KeyE');await g.run(1)}await read(g,'fisek','Notu oku')
    assert.equal(new Set(await g.papers()).size,11,'Günlükte eksik kâğıt: '+await g.papers());assert.deepEqual(g.errors,[]);console.log('kâğıtlar tamam:',(await g.papers()).join(', '))
@@ -187,10 +188,10 @@ const PARTS={
  bahcivan:wrong('bahçıvan',/Ben yalnız keserim/,'Bahçıvan sandım. Değilmiş.'),
  // Ev hatırlar: önceki oyunda yanlış seçen, notun altında kendi satırını bulur. Depolama yoksa sessiz geçilir.
  async unutma(){
-  const g=await start(),ink=()=>g.js(()=>{const c=oyun.izler.items.not94.paper.pages[0],d=c.getContext('2d').getImageData(90,Math.round(c.height*.72),520,Math.round(c.height*.24)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]+d[i+1]+d[i+2]<270)n++;return n})
+  const g=await start(),ink=()=>g.js(()=>{const s=oyun.izler.items.not94.paper.pages[0],c=document.createElement('canvas');c.width=s.width;c.height=s.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(s,0,0);const d=q.getImageData(90,Math.round(c.height*.72),520,Math.round(c.height*.24)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]+d[i+1]+d[i+2]<270)n++;return n})
   const again=async()=>{await g.p.reload();for(let i=0;i<300&&!await g.p.evaluate(()=>!!window.G);i++)await g.p.waitForTimeout(300);await g.p.addStyleTag({content:'#panel{display:none!important}'});await calm(g);await g.run(.4)}
   try{
-   const first=[await ink(),await g.js(()=>oyun.izler.items.not94.paper.h)];await g.js(()=>{oyun.secim.wrong('teyze');oyun.secim.wrong('bahçıvan')});await again();const later=[await ink(),await g.js(()=>oyun.izler.items.not94.paper.h)];assert.ok(later[1]>first[1]+.01,'Not büyümedi');assert.ok(later[0]>400,'Satırlar yazılmadı '+later)
+   const first=[await ink(),await g.js(()=>oyun.izler.items.not94.paper.h)];await g.js(()=>{oyun.secim.wrong('teyze');oyun.secim.wrong('bahçıvan')});await again();const later=[await ink(),await g.js(()=>oyun.izler.items.not94.paper.h)];assert.ok(later[1]>first[1]+.02,'Not büyümedi');assert.ok(await g.js(()=>{const s=oyun.izler.items.not94.paper.pages[0],c=document.createElement('canvas');c.width=s.width;c.height=s.height;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(s,0,0);const d=q.getImageData(90,c.height-22,520,14).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]+d[i+1]+d[i+2]<250)n++;return n<12}),'Son satır kâğıttan taşıyor');assert.ok(later[0]>400,'Satırlar yazılmadı '+later)
    await read(g,'not94','Notu oku');await g.js(()=>localStorage.setItem('sarmasik-yanlis','{bozuk'));await again();assert.equal(await g.js(()=>oyun.izler.items.not94.paper.h),first[1])
    await g.p.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new DOMException('engelli','SecurityError')}})});await again();assert.equal(await g.js(()=>{try{localStorage;return 'var'}catch{return 'yok'}}),'yok');await g.js(()=>oyun.secim.wrong('amca'))
    assert.deepEqual(g.errors,[]);console.log('ev hatırlıyor')

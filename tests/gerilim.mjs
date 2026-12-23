@@ -76,6 +76,8 @@ const PARTS={
    assert.deepEqual(await reach([[7.4,-8],[5.6,-2],[-7.4,-9.5],[-8,-16.4],[-7.4,-20.8],[1.5,-23.6],[7,-23],[8.4,-18],[2.9,-15],[2.57,-1.49]]),Array(10).fill(true),'Ev yürünemiyor')
    // Kartlar
    await use([2.57,-1.49,3.02,.74,-1.49],'Aç');await g.run(.8);await use([2.57,-1.49,2.912,.702,-1.49],'Aşı kartını al')
+   // Aile fotoğrafı: alınır, incelenir, cepte kalır; finaldeki çerçeve onu ister.
+   await use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.izler.photo.owned))
    await use([8.23,-.46,9.93,1.32,-.46],'Aç');await g.run(1.2);await use([8.23,-.46,9.93,1.32,-.46],'Aşı kartını al')
    await use([-8.28,-25.48,-8.28,1.67,-26.75],'Aşı kartını al');await use([9.49,-9.67,10.32,.908,-9.67],'Aşı kartını al')
    assert.equal(await g.js(()=>G.puzzle.lock.count),4)
@@ -106,8 +108,11 @@ const PARTS={
    await use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');assert.ok((await state()).turned)
    await g.js(()=>G.at(.6,-1.2,0));await g.run(8,{draw:false});await g.run(.2,{draw:true});await g.shot('son-cam')
    assert.ok(await g.js(()=>G.glass.fig.every(f=>f.w>.8)&&G.glass.palm[0].w>.5&&!G.glassDoor.open),'Aile camın ardında '+await g.js(()=>JSON.stringify([G.glass.fig.map(f=>+f.w.toFixed(2)),G.glassDoor.open,oyun.bahce.durum])))
-   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış');await g.p.waitForTimeout(4200);assert.ok(await g.js(()=>G.sound.heard.includes('olay-gel')),'Son söz')
-   await g.run(2);console.log('olaylar',(await heard()).join(', '))
+   // Kapı seçimsiz açılmaz. Kız sorar, dört resim gelir; biri çerçeveye konunca çıkış açılır (ayrıntısı hikaye.mjs'te).
+   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.equal(await g.js(()=>G.pos.ended),false,'Kapı seçimsiz açıldı');await use([1.95,3.75,2.03,1.49,4.98],'Fotoğrafı yerleştir');for(let i=0;i<40&&await g.js(()=>oyun.secim.dealt)<4;i++)await g.run(.5);await g.run(1.2)
+   assert.ok(await g.js(()=>G.sound.heard.includes('olay-kim')),'Kız sormadı');const at=await g.js(()=>oyun.secim.cards[0].group.position.toArray());await use([at[0],at[2]+.95,...at],'Resmi al');await g.run(1.5);await g.key('KeyE');await g.run(1);await use([1.95,3.75,2.03,1.49,4.98],'Resmi yerleştir')
+   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış');for(let i=0;i<80&&await g.js(()=>oyun.closing.scene)!=='anlatı 1';i++)await g.run(.5);assert.ok(await g.js(()=>G.sound.heard.includes('olay-mesaj-son')),'Son söz')
+   await g.run(1);console.log('olaylar',(await heard()).join(', '))
    assert.deepEqual(g.errors,[]);console.log('oyun baştan sona tamam')
   }finally{await g.close()}
  },
@@ -212,10 +217,10 @@ const PARTS={
   try{
    await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false});await g.run(.5)
    const [x,y,z]=await g.js(()=>oyun.yedinci.table),spot=(x,y,z)=>g.js(([x,y,z])=>{for(const r of [1,1.2,1.4])for(let i=0;i<24;i++){const u=x+r*Math.cos(i*.2618),v=z+r*Math.sin(i*.2618);if(!G.clear(u,v))continue;G.at(u,v);G.look(x,y,z);G.cam.updateMatrixWorld();__loop();G.look(x,y,z);__loop();if(/(Mektubu|Notu) oku/.test(G.act.current?.label()??''))return [u,v]}},[x,y,z])
-   const a=await spot(x,y,z);assert.ok(a,'Mektuba erişilmiyor');await use([...a,x,y,z],'Mektubu oku');let seen=await collect(15)
-   assert.equal(seen.length,3,seen.join(' | '));assert.match(seen[2],/Bu yaz eve gel/);assert.ok(await g.heard?.('olay-mektup')??await g.js(()=>G.sound.heard.includes('olay-mektup')))
+   const a=await spot(x,y,z);assert.ok(a,'Mektuba erişilmiyor');await use([...a,x,y,z],'Mektubu oku');let seen=await collect(24)
+   assert.equal(seen.length,4,seen.join(' | '));assert.match(seen[2],/Annem halamla konuştu/);assert.match(seen[3],/Bu yaz eve gel/);assert.ok(await g.js(()=>['olay-mektup','olay-mektup-2'].every(n=>G.sound.heard.includes(n))));assert.ok(await g.js(()=>G.held.holding),'Mektup elde değil');await g.key('KeyE');await g.run(1)
    // Uzaklaşınca mektup susar.
-   await use([...a,x,y,z],'Mektubu oku');await g.run(1);await g.js(()=>G.at(0,-23.7));await g.run(.3);assert.equal(await g.js(()=>oyun.yedinci.reading),false)
+   await use([...a,x,y,z],'Mektubu oku');await g.run(1);await g.key('KeyE');await g.run(1);await g.js(()=>G.at(0,-23.7));await g.run(.3);assert.equal(await g.js(()=>oyun.yedinci.reading),false)
    // Not: at tanınmadan el yazısı da tanınmaz.
    const n=await g.js(()=>oyun.yedinci.note.position.toArray()),b=await spot(...n);assert.ok(b,'Nota erişilmiyor');await g.run(5)
    await use([...b,...n],'Notu oku');seen=await collect(5);assert.equal(seen.length,1,seen.join(' | '));await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>!G.held.holding))
@@ -281,7 +286,7 @@ const PARTS={
    await use([1.11,-17.26,2.2,.84,-18.7],'Kes',2.2);await mark('kök');await look(8,[2.2,-18.7]);const tin=[1.11,-17.26,2.2,.62,-18.7];await use(tin,'Aşı kilidini incele')
    for(const c of 'DDDSDDDDSAAASAAA'){await g.key('Key'+c);await g.run(1.6,{dt})}await g.key('Space');await g.run(1.2);await look(18,[2.2,-18.7]);await use(tin,'Anahtarı al');await mark('anahtar');await look(4)
    await walk([[2.8,-16.6],[2.6,-15.2],[.2,-14.2]]);for(let i=0;i<2;i++){await aim(0,-13.9,0,1.2,-12.56);await g.key('KeyE',1.3);await g.run(1.6)}
-   await walk([DOOR['E-B1'],[0,-9],[0,-6.2],[0,-4.4],[0,-1],[.4,2]]);await mark('antre');await look(12,[0,5]);await use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');await look(12,[0,-5]);await use([.35,3.5,.35,1.45,4.95],'Aç');await mark('çıkış')
+   await walk([DOOR['E-B1'],[0,-9],[0,-6.2],[0,-4.4],[0,-1],[.4,2]]);await mark('antre');await look(12,[0,5]);await use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');await look(12,[0,-5]);await g.js(()=>oyun.secim.sec('hala'));await use([.35,3.5,.35,1.45,4.95],'Aç');await mark('çıkış')
    assert.deepEqual(g.errors,[])
   }finally{
    const log=await g.js(()=>G.events.log.map(l=>[...l])),end=await g.js(()=>G.events.time)

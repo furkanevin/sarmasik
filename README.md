@@ -51,6 +51,23 @@ Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde ça
 
 Ahize her kaldırıldığında başka bir görüşme çıkar. İlk açılışta hikâyenin kendi konuşması gelir; sonra evin o anki hâline uyanlar (karanlık, yankıda yakalanmak, makas, bahçıvan, anahtar), sonra henüz duyulmamış olanlar. Duyulanlar tarayıcıda saklanır; oyun yeniden açılınca telefon başa dönmez. Metinler `conversations.js` içindedir.
 
+Açılıştaki sesli mesajın sahibi, fotoğraf alındıktan ve elektrik geldikten sonra B1'i bir kez kendiliğinden arar (`tel-bakar`). Bu görüşme sıraya girmez; telefon açılmazsa ahize sonradan kaldırıldığında yine o çıkar.
+
+## Hikâye ve sonlar
+
+> **Dikkat, sürprizi bozar.** Oyunu bitirmeden okuma.
+
+Oyuncu iki ayrı soruyu çözer: bizi kim gönderdi ve Bahçıvan'a işi kim verdi. Cevap aynı kişi: hala. Aile o yaz çocuğu geri isteyince, onu vermemek için altı kişiyi öldürttü. Sonra çocuğu büyüttü; çocuk o geceyi sormaya başlayınca onu da eve gönderdi. Oyunun içinde bunu kimse söylemez, oyuncunun sesi de sonuç çıkarmaz.
+
+- **Kanıt el yazısıdır.** Herkes aynı fontla ama kendi eliyle yazar (`el-yazisi.js`). Halanın yazısı mor kopya kalemi, sola yatık, i noktaları halka, yedinin beli çizgilidir; bu renk evde başka hiçbir yazıda yoktur.
+- **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki “filizim”, “Halam eliyle” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
+- **Fotoğraf.** Ön planda makineyi kullananın gölgesi vardır: etek, kenarlı şapka, üç ayak.
+- **Günlük.** `J` açıkken `←` `→` kâğıtları büyütür, `↓` birini sabitler ve öteki yanına gelir, `↑` bulmacalara döner. Elde tutulan kâğıdın arkası `Boşluk` ile çevrilir.
+- **Seçim** (`secim.js`). Dış kapının kilidi dönünce kız sorar: “Bizi ona kim verdi?” Cam kapının altından dört resim itilir. Fotoğraf ve seçilen resim kapının yanındaki çerçeveye konur; dış kapıyı açmak seçimi kesinleştirir.
+- **Sonlar** (`ending.js`). Halam: hikâyeyi hala kendi ağzından anlatır (`E` atlar), kız sekizinciyi sayar. Teyzem, amcam, Bahçıvan: kayıt başa sarar. Yanlış seçim tarayıcıda saklanır (`sarmasik-yanlis`) ve sonraki oyunda B6'daki 1994 notunun altına eklenir.
+
+`npm run test:hikaye` her kâğıdın yerinden alınabildiğini, günlüğü, seçimi ve dört sonu sınar. Tek bölüm için: `node tests/hikaye.mjs hala`.
+
 ## Oyun sınaması
 
 `npm run test:gerilim` oyunu karanlık açılıştan çıkışa kadar oynar, suyu, kapıları, günlüğü ve bütün olayları sınar. Tek bölüm için: `node tests/gerilim.mjs oyun` (bölümler: karanlik, oyun, su, kapilar, gunluk, olaylar-1, olaylar-2, yonetmen).

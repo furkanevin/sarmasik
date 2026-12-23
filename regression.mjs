@@ -49,7 +49,8 @@ await p.route('**/main.js*',async route=>{
  cam.fov=fov;cam.updateProjectionMatrix()
  fx.stamp(0,false);fx.render(scene,4,false,1,new T.Vector2())
  }
- window.capture([.38,3.82,.024,-.035,79]);return`)
+ // Döngü artık gameFrame'in dışında sürüyor: durdurulmazsa her karede bu açıya geri döner.
+ window.capture([.38,3.82,.024,-.035,79]);window.requestAnimationFrame=()=>0;return`)
  await route.fulfill({response:r,body:code})
 })
 await p.goto(server.resolvedUrls.local[0]+'#isikli')

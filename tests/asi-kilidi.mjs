@@ -15,7 +15,7 @@ try{
   const r=await route.fetch()
   const body=(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    active=true;panel.hidden=true
-   window.testGame={layout,walk,puzzle,
+   window.testGame={layout,walk,puzzle,secim,
     aim(x,z,a,b,c,fov=58){
      cam.position.set(x,1.46,z);cam.lookAt(a,b,c);cam.fov=fov;cam.updateProjectionMatrix()
      cam.updateMatrixWorld();scene.updateMatrixWorld();act.update(puzzle.lock.active)
@@ -169,6 +169,7 @@ try{
   use(door,'Aç');check(!testGame.ended,'Dallar çekilmeden açılmaz');step(200)
   check(puzzle.vines.at===1,'Dallar kapıyı bırakır');use(door,'Aç');check(!testGame.ended,'Anahtarı çevirmeden çıkış yok')
   use(lock,'Anahtarı tak');check(s.turned,'Anahtar döndü')
+  use(door,'Aç');check(!testGame.ended,'Seçim yapılmadan çıkış yok');testGame.secim.sec('amca')
   use(door,'Aç');check(testGame.ended,'Çıkış')
   return {connected,different,solutions,cards:puzzle.lock.count,exit:testGame.ended}
  })

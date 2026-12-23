@@ -416,7 +416,7 @@ const intro=lit?null:menuTape(scene,cam,fx,parts.surfaces.ivy)
 bahce.enabled=!lit||location.hash==='#isikli'
 // Yedinci kişinin izleri: mektup, 1994'teki not, Bahçıvan'ın tanıması.
 const yedinci=seventh({held,moving,say,hint,P,toy,gardener:bahce,izler})
-izler.join({fx,captive,extras});secim.bind()
+izler.join({stage,fx,captive,extras});secim.bind()
 // Kayıt başa sarılabilsin diye arada küçük kareler saklanır; sonlar bunları ve evi kullanır.
 const kayit=rewindable(renderer.domElement),closing=endings({stage,renderer,kayit,sound,pose:stage.pose,look:stage.look,done:curtain,again:secim.wrong})
 let welcomed=lit

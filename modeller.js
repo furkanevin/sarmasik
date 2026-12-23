@@ -17,6 +17,8 @@ import {echoHall} from './echo.js'
 import {createBasibos} from './basibos.js'
 import {loft as buildLoft,FLOOR} from './loft.js'
 import {keyCabinet} from './key-cabinet.js'
+import {bellowsCamera} from './makine.js'
+import {frame as emptyFrame} from './secim.js'
 import {GROUPS} from './modeller-liste.js'
 
 // Oyundaki bütün modeller, değerlendirme için aynı ışıkta yan yana. Ev oyundaki gibi kurulur
@@ -46,6 +48,7 @@ async function build(){
  houseExtras({scene,act:{add:none},proxy,layout,notes,say:none,sfx:none,sound:silent,power:{at:()=>1},cctv:{},echo,enter:none})
  // Çatı odası burada kendi fenerini değil, değerlendirme ışığını kullanır.
  const loft=buildLoft({scene,layout,parts}),cabinet3=keyCabinet(loft.k,loft.root,{at:[-1.72,FLOOR+1.42,-5.331],yaw:Math.PI});loft.sheets.forEach((s,i)=>loft.draw(i,4+i,i+1))
+ const machine=bellowsCamera(layout.service,parts.surfaces,{at:[.12,-15.4],yaw:0}),empty=emptyFrame(layout.service,parts.surfaces);empty.position.set(2.03,1.49,4.982);empty.rotation.y=Math.PI;scene.add(machine,empty)
  const actor=await createBasibos();actor.update(.4,1.35)
  await Promise.all([loaded,stackBooks(scene,layout.salon.shelves)])
  scene.updateMatrixWorld(true)

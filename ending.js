@@ -13,19 +13,19 @@ import {shadow,snip} from './photo.js'
 const W=1684,H=1080,PI=Math.PI
 const load=name=>new Promise(done=>{const i=new Image();i.onload=()=>done(i);i.onerror=()=>done(null);i.src=window.embedded?.[name]||'/'+name})
 const WRONG={amca:['olay-amca','Ben de buradaydım.',2.4],teyze:['olay-teyze','Ben o akşam trendeydim.',3],bahçıvan:['bahce-son-1','Ben yalnız keserim. Kim istedi, onu sor.',4.4]}
-// [söz, kare, bakılan yer (% x, y), sonraki ara]. Kayıtlar olay-son-1 … olay-son-11.
+// [söz, kare, bakılan yer (% x, y), sonraki ara]. Kayıtlar olay-son-1 … olay-son-11; aralar onlara göredir.
 const TALE=[
- ['O yaz sen bendeydin. Geceleri korkunca elimi tutardın.','at',[50,50],1.1],
- ['Sonra ablandan mektup geldi. Bu yaz eve gel, diyordu. Sana okumadım. Ağlarsın diye.','mektup',[62,96],1],
- ['On bir ağustosta o eve tek başıma gittim. Ateşi var, dedim. Yine de sana çay koydular.','doktor',[40,50],1],
- ['Hepsini serada yan yana dizdim. Gülümseyin, dedim.','foto',[50,62],.9],
- ['Bahçıvan arkamda bekliyordu.','emir',[45,55],1.1],
- ['Gece döndüğümde uyuyordun. Saçını okşadım. Artık seni kimse benden alamazdı.','kesik',[50,50],1.2],
- ['Büyüdün. Bir gün bana anne dedin.','ip',[50,30],1],
- ['Bir kere o eve gittin. Yanlış ismi söyledin, yine bana döndün.','not94',[40,60],1],
- ['Keşke sormasaydın, filizim.','aile',[52,60],1.2],
- ['Ben senden hiçbir şey saklamadım. Fotoğrafın arkasına bile yazdım.','arka',[20,30],.7],
- ['Hepimiz buradayız.','arka',[20,30],.55]]
+ ['O yaz sen bendeydin. Geceleri korkunca elimi tutardın.','at',[50,50],.6],
+ ['Sonra ablandan mektup geldi. Bu yaz eve gel, diyordu. Sana okumadım. Ağlarsın diye.','mektup',[62,96],1.15],
+ ['On bir ağustosta o eve tek başıma gittim. Ateşi var, dedim. Yine de sana çay koydular.','doktor',[40,50],.95],
+ ['Hepsini serada yan yana dizdim. Gülümseyin, dedim.','foto',[50,62],1.05],
+ ['Bahçıvan arkamda bekliyordu.','emir',[45,55],1.2],
+ ['Gece döndüğümde uyuyordun. Saçını okşadım. Artık seni kimse benden alamazdı.','kesik',[50,50],1.02],
+ ['Büyüdün. Bir gün bana anne dedin.','ip',[50,30],1.12],
+ ['Bir kere o eve gittin. Yanlış ismi söyledin, yine bana döndün.','not94',[40,60],1.18],
+ ['Keşke sormasaydın, filizim.','aile',[52,60],.84],
+ ['Ben senden hiçbir şey saklamadım. Fotoğrafın arkasına bile yazdım.','arka',[20,30],1.16],
+ ['Hepimiz buradayız.','arka',[20,30],0]]
 const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 
 export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
@@ -112,14 +112,14 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
     if(i)show(1,comfort?1.6:1.15)
    }
    last=page
-   const heard=speak('olay-son-'+(i+1),text,1.1+text.length*.068),half=.5+.034*text.length;let over=false,rest=0
+   const heard=speak('olay-son-'+(i+1),text,1.1+text.length*.068);let over=false,rest=0
    yield ()=>{
     clock+=dt;if(!i&&clock>2.1&&clock-dt<=2.1)show(1,2)
     // Kâğıt belli belirsiz yaklaşır.
     picture.style.transform=`scale(${(1+(comfort?.015:.05)*Math.min(1,clock/14)).toFixed(4)})`
-    if(page==='kesik'&&cuts<6&&clock>.9+cuts*Math.max(.8,half/4.2)){snip(x,cuts++);sound.at('snip',null,{volume:.34,rate:.82+.05*cuts})}
+    if(page==='kesik'&&cuts<6&&clock>.95+cuts*1.12){snip(x,cuts++);sound.at('snip',null,{volume:.34,rate:.82+.05*cuts})}
     if(!over)over=heard();else rest+=dt
-    return jump&&telling||over&&rest>=gap&&(page!=='kesik'||cuts===6&&clock>half)
+    return jump&&telling||over&&rest>=gap&&(page!=='kesik'||cuts===6)
    }
    if(jump){voice?.stop();hush();show(0,.3);yield .35}
   }

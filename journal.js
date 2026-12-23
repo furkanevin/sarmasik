@@ -22,7 +22,8 @@ export function journal({add:raw,rand,leather,ivyMap}){
   const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h)
   const t=new T.CanvasTexture(c);if(color)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
  }
- const INK='#1f2a44',PEN='"Segoe Print","Bradley Hand","Comic Sans MS",Georgia'
+ // Bahçıvan'ın kalın kurşunu: evdeki öteki kâğıtlarında da aynı kahverengi (el-yazisi.js).
+ const INK='#3a2a1a',PEN='"Segoe Print","Bradley Hand","Comic Sans MS",Georgia'
 
  // ── Kâğıt ──
  function sheet(c,w,h,gutter){
@@ -70,11 +71,11 @@ export function journal({add:raw,rand,leather,ivyMap}){
   sheet(c,w,h,true);tide(c,120,1290,330,190,.55);tide(c,930,30,190,120,.35)
   write(c,'Hedera helix',300,140,64,{style:'bold'});write(c,'Araliaceae',420,196,34,{color:'#4a4236'})
   // Yaprağın çevresine alınmış notlar ve uçlarına giden çizgiler
-  c.strokeStyle='#2a3247b0';c.lineWidth=2.4
+  c.strokeStyle='#3f2f1fb0';c.lineWidth=2.4
   for(const [a,b,d,e,f,g] of [[208,420,270,440,330,500],[800,356,744,372,690,440],[826,820,770,810,700,770],[196,930,280,930,392,900]]){c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(d,e,f,g);c.stroke()}
   write(c,'beş dilim',70,408,32);write(c,'damar hâlâ',800,330,32);write(c,'yeşil!',800,372,32);write(c,'antre,',832,808,32);write(c,'alt sürgü',832,850,32);write(c,'tutunma kökü',40,914,31)
   // Kök tutunması: küçük mürekkep çizimi
-  c.save();c.translate(300,1130);c.strokeStyle='#26304a';c.lineCap='round';c.lineWidth=5
+  c.save();c.translate(300,1130);c.strokeStyle='#3d2d1d';c.lineCap='round';c.lineWidth=5
   c.beginPath();c.moveTo(-150,20);c.bezierCurveTo(-60,-34,60,40,250,-10);c.stroke()
   c.lineWidth=2
   for(let i=0;i<26;i++){const x=-140+i*15,y=12*sin(i*.7)-2,l=26+r()*34;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+4*sin(i),y+l*.6,x+(r()-.5)*18,y+l);c.stroke()}
@@ -94,7 +95,7 @@ export function journal({add:raw,rand,leather,ivyMap}){
   for(const [i,t] of lines.entries()){if(!t){y+=42;continue}write(c,t,140,y,i>10?50:43,{style:i>10?'bold':'',wide:800,slant:-.004});y+=i>10?78:72}
   c.strokeStyle='#8c2415';c.lineCap='round'
   for(const [a,b,k] of [[0,8,6],[14,20,4]]){c.lineWidth=k;c.beginPath();c.moveTo(136+a,y-58+a);c.bezierCurveTo(250,y-68+b,370,y-48+a,520,y-60+b);c.stroke()}
-  for(let i=0;i<9;i++){c.fillStyle='#1c2740c8';c.beginPath();c.arc(620+r()*220,y-90+r()*70,1.5+r()**3*9,0,7);c.fill()}
+  for(let i=0;i<9;i++){c.fillStyle='#2c1f12c8';c.beginPath();c.arc(620+r()*220,y-90+r()*70,1.5+r()**3*9,0,7);c.fill()}
   write(c,'15',900,1330,30,{color:'#4a4236'})
  })
  const blank=canvas(256,344,(c,w,h)=>{c.fillStyle='#d6c49b';c.fillRect(0,0,w,h);for(let i=0;i<2600;i++){c.fillStyle=i%2?'#6b471f16':'#fff2cc1c';c.fillRect(r()*w,r()*h,1+r()*5,1+r()*2)}for(let y=44;y<h-12;y+=14){c.fillStyle='#4a62742c';c.fillRect(20,y,w-40,1)}})
