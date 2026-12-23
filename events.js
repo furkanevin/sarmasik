@@ -102,6 +102,10 @@ export function director(g){
   'cam-kosu':{room:'B3',big:true,when:()=>P.time>1.6&&sees(-11,-16.26,.62),*run(){
    yield* sprint('B3','abla',-4.6,4.6,3.9,5.1)
   }},
+  // B3'ün öbür camı, sera: sırtı dönük biri dal buduyor. Evin sahibi ilk kez görülür (gardener.js).
+  'bahce-cam':{room:'B3',big:true,urgent:true,when:()=>P.time>2&&(done.has('cam-kosu')||P.time>16)&&!!g.gardener?.absent&&sees(-3.7,-16.6,.6)&&!state.root,*run(){
+   yield* g.gardener.pruning({until,far,sees})
+  }},
   // B5: aynı cam. Bu kez duruyor, lamba her çöktüğünde daha yakın.
   'cam-yakin':{room:'B5',big:true,when:()=>P.time>3&&sees(0,-27.3,.72)&&P.z>-26.6,*run(){
    const h=layout.halls.B5,her=ghost('anne'),u=T.MathUtils.clamp(P.x,-1.2,1.2)
@@ -381,7 +385,8 @@ export function director(g){
    return P.room==='A'
   }
   for(const z of Object.keys(ROOMS))if(z!=='A'&&z!=='B1'&&!off.has(z))power.fade(z,0,1.2)
-  yield until(()=>P.z>-1.6);sound.duck(4)
+  // Bahçıvan antredeyken kapı kapanmaz: önce dışarıda kalması gerekir.
+  yield until(()=>P.z>-1.6&&!g.gardener?.inHall);sound.duck(4)
   if(glassDoor.open){glassDoor.rate=2.4;glassDoor.toggle();yield 1.2;glassDoor.rate=1}
   sound.at('otomat',[0,1.3,-4.9],{volume:.4,rate:.8})
   yield ()=>state.turned
@@ -430,7 +435,7 @@ export function director(g){
  function end(){const big=now.big;now=null;ended=clock;heavy=big;wait=(big?GAP.buyuk:GAP.kucuk)*(.85+Math.random()*.35)}
  return {
   names:Object.keys(EVENTS),done,visits,log,
-  get active(){return now?.name??null},get ending(){return !!parallel},get time(){return clock},
+  get active(){return now?.name??null},get big(){return !!now?.big},get ending(){return !!parallel},get time(){return clock},
   set enabled(v){enabled=v},get enabled(){return enabled},
   // Geliştirme ve sınama: olayı adıyla hemen başlat.
   fire(name){now?.stop();now=null;return begin(name)},

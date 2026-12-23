@@ -17,6 +17,19 @@ WASD yürü · Fare bak · E etkileşim (kesmek ve şalteri kaldırmak için bas
 
 Kayıt elektriksiz başlar. Işıklar açık denemek için adresin sonuna `#isikli` ekle. Geliştirme sürümünde tarayıcı konsolundan `oyun.events.fire('saklambac')` gibi bir çağrı istenen korku olayını hemen başlatır; adların listesi `oyun.events.names`.
 
+## Bahçıvan
+
+Evin sahibi. Elektrik gelmeden gelmez; makası 4 dakikada bulamazsan ya da makastan sonra suyu 5 dakikada boşaltamazsan girer. Kök kesilince altı saniyede gelir ve gitmez. Gelmeden önce uzak bir zil çalar, pompa odasının lambası kısılır, son altı saniyede hangi kapıda olduğu duyulur.
+
+- **Gözü:** Duvar, kapalı kapı ve kolon görüşünü keser. Yanan fener seni uzaktan ele verir.
+- **Kulağı:** Tahtada ve fayansta koşu 9 m, yürüyüş 4 m; halıda koşu 4,5 m, yürüyüş sessiz. Telefon görüşmesi 12 m.
+- **Kaçmak:** İki köşe dön, kapıyı arkandan kapat, saklan (revirdeki yatak, B1'deki masa, pompadaki depo, seradaki kök; `E` ile gir ve çık) ya da televizyonu veya radyoyu açık bırakıp onu oraya çek.
+- **Darbe:** Kancayı kaldırdığını görünce koşarak açıl. İlk darbe yaralar, revirdeki iğne bir kez iyileştirir. Yaralıyken ikinci darbede kayıt antreden sürer, ilerleme korunur.
+
+Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde çağırır, `oyun.bahce.git()` gönderir, `oyun.bahce.durum` ne düşündüğünü yazar. Süreler ve uzaklıklar `gardener.js` başındaki `RULES` içindedir.
+
+`npm run test:bahcivan` kuralları, yolu, kapıları, saklanmayı, sonu ve dengeyi sınar. Tek bölüm için: `node tests/bahcivan.mjs yol` (bölümler dosyanın başında).
+
 ## Modelleri değerlendirme
 
 `http://127.0.0.1:5386/modeller.html` oyundaki bütün modelleri aynı ışıkta yan yana gösterir. Model büyütülüp döndürülür, `İyi` ya da `Yenile` diye işaretlenir, not düşülür; `Listeyi kopyala` yenilenecekleri metin olarak verir. Kararlar tarayıcıda saklanır. Yeni bir model eklenince yeri `modeller-liste.js` içine yazılır.
