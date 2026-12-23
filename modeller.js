@@ -12,6 +12,7 @@ import {motion,proxy} from './interact.js'
 import {cutouts} from './cctv.js'
 import {props as houseProps} from './props.js'
 import {houseExtras} from './extras.js'
+import {handModel} from './held-torch.js'
 import {echoHall} from './echo.js'
 import {createBasibos} from './basibos.js'
 import {GROUPS} from './modeller-liste.js'
@@ -51,7 +52,8 @@ async function build(){
  }
  const root=near(2.2,0,-18.7),box=near(10.45,.9,-8.9)
  const tin=root.children.find(o=>o.isGroup&&Math.abs(o.position.y-.504)<.001)
- return {scene,parts,layout,puzzle,echo,actor,near,ball,named:n=>scene.getObjectByName(n),
+ const torch=handModel(parts.surfaces,layout.salon.kit.patina.envMap);torch.light({on:.6,room:1,bounce:.12,aim:new V(0,0,-1)})
+ return {scene,parts,layout,puzzle,echo,actor,torch:torch.group,near,ball,named:n=>scene.getObjectByName(n),
   vines:[layout.exitVines.group],shears:near(0,.02,0,box),
   stump:[root.children.find(o=>Array.isArray(o.material)),tin],key:tin.children.find(o=>o.isGroup&&Math.abs(o.position.y-.12)<.001)}
 }
@@ -182,23 +184,18 @@ function frame(view,cam,aspect){
  cam.position.copy(mid).addScaledVector(back,d*1.06);cam.lookAt(mid);cam.updateProjectionMatrix();cam.updateMatrixWorld()
 }
 
-// Yankı salonunun yüzeyleri kendi lambalarını kendileri hesaplar; o iki model kendi salonunda durur.
+// Yankı salonunun yüzeyleri kendi lambalarını kendileri hesaplar; kapısı kendi salonunda durur.
 function hallView(g,item){
  const {echo}=g,door=echo.scene.children.find(o=>o.isGroup&&o!==echo.torch.group&&o!==echo.family.group)
  const eye=new T.PerspectiveCamera(79,1,.04,30);eye.rotation.order='YXZ'
  door.updateMatrixWorld(true)
  const box=new T.Box3().setFromObject(door),mid=box.getCenter(new V())
- return {scene:echo.scene,box,mid,r:1.5,size:box.getSize(new V()),yaw:0,pitch:.02,tris:0,light:item.echo==='torch'?9:2.4,
+ return {scene:echo.scene,box,mid,r:1.5,size:box.getSize(new V()),yaw:0,pitch:.02,tris:0,light:2.4,
   before(cam){
-   if(item.echo==='door'){eye.position.set(mid.x+.5,1.5,mid.z+2.5);eye.rotation.set(0,.16,0)}
-   else{eye.position.set(mid.x-.4,1.5,mid.z+3);eye.rotation.set(-.05,0,0)}
+   eye.position.set(mid.x+.5,1.5,mid.z+2.5);eye.rotation.set(0,.16,0)
    eye.updateMatrixWorld();echo.torch.reset();echo.look(2,eye,{phase:0,bob:0,comfort:true})
    echo.torch.group.visible=true;echo.scene.userData.air.before(renderer)
-   echo.torch.group.visible=item.echo==='torch'
-   if(item.echo==='torch'&&!this.held){
-    this.held=true;const b=new T.Box3().setFromObject(echo.torch.group);this.box=b;this.mid=b.getCenter(new V());this.r=.16;this.size=b.getSize(new V())
-    this.yaw=-.75;this.pitch=.45
-   }
+   echo.torch.group.visible=false
   }}
 }
 

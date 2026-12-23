@@ -352,17 +352,7 @@ seed=1002293325
 const {vine,ivyMap,bark,leaf:ivy}=growIvy({rand,add,surface})
 // The journal is built in its own frame so it can be lifted and turned in the hand.
 const book=into(new Map(),()=>{
- journal({add,rand,leather,box,ivyMap})
- // Underside of the board: a maintenance stamp and a pencilled line, seen only when turned over.
- const back=document.createElement('canvas');back.width=512;back.height=352
- const b=back.getContext('2d');b.fillStyle='#3b2a1d';b.fillRect(0,0,512,352)
- for(let i=0;i<3000;i++){b.fillStyle=i%2?'#2a1c1230':'#5a432f30';b.fillRect(Math.random()*512,Math.random()*352,2,2)}
- b.strokeStyle='#9c8255';b.lineWidth=3;b.strokeRect(150,40,212,84);b.fillStyle='#9c8255';b.textAlign='center'
- b.font='bold 22px Georgia';b.fillText('BAHÇE BAKIM',256,76);b.font='16px Georgia';b.fillText('SERVİS DEFTERİ · 4',256,104)
- b.fillStyle='#d8c9a6';b.font='italic 26px Georgia'
- b.fillText('Duvarlar gençleşiyorsa',256,232);b.fillText('doğru yoldasın.',256,268)
- const bt=new T.CanvasTexture(back);bt.colorSpace=T.SRGBColorSpace;bt.anisotropy=8
- add(new T.PlaneGeometry(.532,.363).rotateX(Math.PI/2).rotateY(Math.PI),new T.MeshStandardMaterial({map:bt,roughness:.7}),0,.9515,0)
+ journal({add,rand,leather,ivyMap})
 })
 point(0xffdaab,.75,2.94,1.768,-.62,1.75)
 place(0,-5,0,()=>{

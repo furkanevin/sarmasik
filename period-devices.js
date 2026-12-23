@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {turntable,driver} from './period-stereo.js'
+import {binders} from './binders.js'
+import {deskGear} from './desk-gear.js'
 const pi=Math.PI
 function dial(k,x,y,z,r,m){
  k.add(new T.CylinderGeometry(r,r,.028,32),m,x,y,z,pi/2)
@@ -121,8 +123,8 @@ export function rotaryPhone(k){
 }
 
 export function workstation(k,{archive}){
- const {round,box,place,add,contact,block,steel,dark,ivory,accent,wood,trim,paint,tube,ball,torus,art,lit,texture}=k
- const black=k.enamel(0x111518,.16,.45),led=lit(.118,1.04,.666),blue=lit(.042,.357,.565)
+ const {round,box,place,add,contact,block,steel,dark,ivory,accent,wood,tube,ball,art,texture}=k
+ const black=k.enamel(0x111518,.16,.45)
  block(0,0,2.36,.774);contact(0,0,3.21,1.26)
  for(const s of [-1,1]){
   for(const z of [-.28,.286])box(steel,1.056*s,.365,z,.061,.73,.062)
@@ -132,113 +134,10 @@ export function workstation(k,{archive}){
  box(accent,0,.525,-.28,2.112,.365,.03)
  round(wood,0,.751,0,2.36,.058,.763,.013)
  box(steel,0,.755,.382,2.355,.015,.005)
- // Kayıt ekranında aynı seranın arşiv görüntüsü.
- const screen=k.screen=art(archive,.62);screen.emissive.setHex(0xa1f4ed)
- const pixels=texture(512,512,c=>{
-  c.clearRect(0,0,512,512)
-  c.fillStyle='#00152758';for(let i=0;i<512;i+=4)c.fillRect(0,i,512,1)
-  c.fillStyle='#112323a3';c.fillRect(0,450,512,62)
-  c.fillStyle='#cceadf';c.font='bold 22px monospace';c.fillText('KAMERA 03    /    SERA',23,488)
-  c.fillStyle='#f27642';c.fillRect(476,470,15,15)
- })
- const overlay=k.overlay=new T.MeshBasicMaterial({map:pixels,transparent:true,depthWrite:false})
- for(let i=0;i<2;i++){
-  place(i?.253:-.409,-.163,i?-.261:.208,()=>{
-   round(black,0,.798,0,.24,.029,.193,.013)
-   box(dark,0,1.018,0,.079,.423,.044)
-   round(black,0,1.163,.025,.65,.404,.052,.019)
-   add(new T.PlaneGeometry(.613,.35),i?screen:art(k.night,.59),0,1.169,.053)
-   if(i)add(new T.PlaneGeometry(.613,.35),overlay,0,1.169,.055)
-   box(led,.286,.982,.052,.008,.003,.003)
-   box(steel,0,.98,.052,.048,.003,.003)
-   tube(dark,[[0,1.16,-.01],[.13,.824,-.048],[.19,.795,-.178],[.22,.661,-.267]],.006)
-  })
- }
- round(black,.803,.359,-.012,.339,.664,.489,.021)
- for(let i=0;i<2;i++){
-  box(accent,.803,.618-i*.062,.237,.284,.051,.016)
-  box(dark,.803,.629-i*.062,.249,.24,.005,.004)
- }
- for(let i=0;i<31;i++)box(steel,.803,.108+i*.011,.236,.242,.003,.004)
- torus(blue,.809,.491,.238,.017,.002,0)
- // Ayrı tuşlar, fare, telefon ve kablo.
- place(-.142,.217,.081,()=>{
-  round(dark,0,.802,0,.557,.03,.186,.009)
-  const caps=k.mat(0xffffff,.7,{map:texture(1216,384,c=>{
-   c.fillStyle='#15191b';c.fillRect(0,0,1216,384)
-   c.textAlign='center';c.font='bold 28px Arial';c.fillStyle='#c8c6ae'
-   const rows=['Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Prt Del / * - +',
-    '" 1 2 3 4 5 6 7 8 9 0 * - ← Ins 7 8 9 +','↹ Q W E R T Y U I O P Ğ Ü ↵ Pg 4 5 6 +',
-    '⇪ A S D F G H J K L Ş İ , ↵ ↓ 1 2 3 E','⇧ < Z X C V B N M Ö Ç . ⇧ ↑ End 0 0 , E',
-    'Ctrl ◆ Alt        Alt Gr ← ↓ →']
-   rows.forEach((line,j)=>line.split(' ').forEach((key,i)=>c.fillText(key,i*64+30,j*64+38,54)))
-  })})
-  for(let j=0;j<6;j++)for(let i=0;i<19;i++){
-   if(j===5&&i>3&&i<10)continue
-   const space=i===3&&j===5
-   box(i===0&&j===0?accent:black,(i-9+(space?3:0))*.028,.826,(j-2.5)*.029,space?.192:.025,.018,.025)
-   if(!space){
-    const key=new T.PlaneGeometry(.024,.024),uv=key.attributes.uv
-    for(let n=0;n<4;n++)uv.setXY(n,(i+uv.getX(n))/19,(5-j+uv.getY(n))/6)
-    add(key,caps,(i-9)*.028,.8353,(j-2.5)*.029,-pi/2)
-   }
-  }
- })
- box(dark,.449,.783,.191,.326,.005,.245)
- ball(accent,.427,.814,.203,.045,.029,.074)
- box(dark,.427,.841,.18,.003,.003,.072)
- ball(black,.427,.844,.168,.007,.005,.012)
- tube(dark,[[.385,.813,.178],[.426,.842,.193],[.469,.813,.178]],.0014)
- for(let i=0;i<3;i++)box(steel,.394,.832,.213+.006*i,.007,.001,.002)
- tube(black,[[.427,.813,.142],[.512,.792,-.024],[.758,.79,-.234],[.605,.786,-.396],[.639,.089,-.42],[.803,.047,-.225]],.003)
- // Kauçuk kılıfın içinde çizik cam, krom çerçeve ve ayrı yan tuşlar.
- place(-.679,.214,.345,()=>{
-  contact(0,0,.147,.244,.781)
-  round(black,0,.788,0,.096,.015,.179,.0074)
-  round(steel,0,.793,0,.092,.008,.175,.0036)
-  round(dark,0,.796,0,.089,.006,.172,.003)
-  for(const z of [-.043,-.019])box(steel,-.048,.79,z,.002,.005,.019)
-  box(steel,.048,.79,-.035,.002,.005,.025)
-  for(let j=-4;j<=4;j++)ball(black,j*.0022,.7995,-.077,.00074)
-  ball(steel,.026,.799,-.077,.0031,.00054,.0031)
-  ball(black,.026,.7996,-.077,.0023,.00042,.0023)
-  torus(steel,0,.799,.076,.0068,.00066)
-  const incoming=texture(512,864,(c,w,h)=>{
-   const g=c.createLinearGradient(0,0,w,h)
-   g.addColorStop(0,'#123335');g.addColorStop(.65,'#0b1821');g.addColorStop(1,'#314741')
-   c.fillStyle=g;c.fillRect(0,0,w,h)
-   c.fillStyle='#e6eee7';c.textAlign='center';c.font='25px Arial'
-   c.fillText('SERVİS YOK                              03:07',256,43)
-   c.font='28px Arial';c.fillText('GELEN ARAMA',256,161)
-   c.font='bold 73px Georgia';c.fillText('Ev',256,258)
-   c.font='31px Arial';c.fillText('Dahili   1957',256,316)
-   for(const s of [-1,1]){
-    c.save();c.translate(256+s*118,727);c.fillStyle=s>0?'#438956':'#973e33'
-    c.beginPath();c.arc(0,0,57,0,7);c.fill()
-    c.rotate(s>0?-.76:0);c.strokeStyle='#f0ebcf';c.lineCap='round';c.lineWidth=12
-    c.beginPath();c.moveTo(-26,8);c.quadraticCurveTo(0,-13,26,8);c.stroke()
-    for(const a of [-1,1]){c.beginPath();c.moveTo(a*25,6);c.lineTo(a*24,15);c.stroke()}
-    c.restore()
-   }
-   c.strokeStyle='#adc5bc75';c.lineWidth=1.2
-   for(let j=0;j<13;j++){
-    c.beginPath();c.moveTo(484,5);c.lineTo(456-j*6,18+j*7);c.lineTo(495-j*j*1.4,23+j*12);c.stroke()
-   }
-  })
-  k.phone=new T.MeshBasicMaterial({map:incoming})
-  add(new T.PlaneGeometry(.081,.137),k.phone,0,.7995,0,-pi/2)
- })
- for(let j=0;j<2;j++){
-  round(dark,.84,.826+j*.074,-.082,.306,.072,.213,.013)
-  for(let n=0;n<5;n++)ball(n===4?blue:led,.747+n*.024,.829+j*.074,.026,.003)
- }
- for(const x of [.718,.956])tube(dark,[[x,.91,-.16],[x+.019,.991,-.176],[x+.034,1.163,-.192]],.008)
- for(let i=0;i<5;i++){
-  const x=-1.088+i*.058
-  box(i%2?ivory:accent,x,.952,-.138,.055,.341,.246)
-  box(paint,x,1.027,-.011,.036,.139,.003)
-  torus(dark,x,.849,-.013,.011,.002,0)
- }
+ deskGear(k,{archive})
+ // Eski klasörlerin etiketleri ortak diziden beş sayı çekiyordu; sonraki eşya yerinde kalsın.
+ for(let i=0;i<5;i++)k.rnd()
+ binders(k,-1.165,.7803,-.150)
 
  // Mantar panoya asılı sera baskıları.
  const cork=k.mat(0xb58b5e,.97,{map:texture(1024,512,(c,w,h)=>{

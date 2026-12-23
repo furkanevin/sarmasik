@@ -4,7 +4,7 @@
 //  box   [x0,x1,y0,y1,z0,z1], at'e göre. Tümü bu kutuda kalan yüzeyler modele girer.
 //  not   kutuya düşen ama modele ait olmayan yüzeyler için aynı biçimde kutular.
 //  node  hareketli parçalar: sahnedeki nesneler doğrudan alınır.
-//  echo  yankı salonunun kendi ışığıyla çizilenler: kapı ve eldeki fener.
+//  echo  yankı salonunun kendi ışığıyla çizilen çıkış kapısı.
 //  yaw/pitch  bakış açısı (radyan), vines: sarmaşık da görünsün, hang: yere basmaz, top: kadraj bu yükseklikte biter.
 const pi=Math.PI
 const east=[3.8,0,-pi/2],west=[-3.8,0,pi/2],south=[0,5,pi],north=[0,-5,0]
@@ -38,6 +38,7 @@ export const GROUPS=[
   {id:'is-istasyonu',name:'Bilgisayarlı masa ve koltuk',room:'B1',at:[3.102,-1.933,-pi/2],box:[-1.3,1.3,0,1.7,-.42,1.35],not:[[-1,1,1.28,1.7,-.45,-.33]],yaw:.5},
   {id:'deri-kanepe',name:'Deri kanepe',room:'B1',at:[2.91,1.992,-pi/2],box:[-1.15,1.15,0,1.3,-.62,.65],yaw:.5},
   {id:'lambader-2010',name:'Lambader',room:'B1',at:[-2.932,1.81,0],box:[-.32,.32,.0,1.75,-.32,.32]},
+  {id:'klasorler',name:'Masadaki klasörler',room:'B1',at:[3.102,-1.933,-pi/2],box:[-1.19,-.79,.7805,1.12,-.31,.03],yaw:.4,pitch:.3,hang:true},
   {id:'evrak-dolabi',name:'Evrak dolapları',room:'B1',at:[-3.6,-1.51,pi/2],box:[-.72,.72,0,2.1,.05,.8],yaw:.45},
   {id:'bitki-2010',name:'Dracaena (küçük)',room:'B1',at:[-2.942,2.893,0],box:[-.65,.65,0,2.1,-.65,.65],not:[[-.7,-.52,0,2.2,-1.6,.7]]},
   {id:'saat-2010',name:'Duvar saati',room:'B1',at:[-1.45,-3.6,0],box:[-.25,.25,1.75,2.25,.0,.12],yaw:.35,hang:true},
@@ -126,7 +127,7 @@ export const GROUPS=[
  ]],
  ['Yankı salonu ve elde taşınanlar',[
   {id:'yanki-kapi',name:'Çıkış kapısı',echo:'door'},
-  {id:'el-feneri',name:'El ve fener',echo:'torch'},
+  {id:'el-feneri',name:'El ve fener',node:g=>[g.torch],yaw:-.6,pitch:.5,hang:true},
   {id:'top',name:'Lastik top',node:g=>[g.ball],yaw:.4},
  ]],
 ]

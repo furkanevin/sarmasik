@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {forms} from './forms.js'
+import {wateringCan as canShape} from './watering-can.js'
 
 const pi=Math.PI,CX=0,CZ=-16.26
 
@@ -165,16 +166,13 @@ function tools(k){
    },.0016)
   })
  }
+ // Kap kendi zarını atar; eskisinin ortak diziden çektiği yedi sayı yine harcanır ki
+ // sonra kurulan saksı ve camların dokusu yerinde kalsın.
+ const can=canShape(k)
  function wateringCan(x,y,z,angle){
   contact(x,z,.36,.32,y+.0012)
-  place(x,z,angle,()=>{
-   turn(zinc,0,y,0,[[0,.004],[.082,.004],[.086,0],[.089,.006],[.086,.012],[.086,.055],[.0885,.058],[.086,.062],[.084,.150],[.078,.168],[.056,.180],[.058,.184],[.054,.186],[.050,.178]],0,0,34)
-   rod(zinc,smooth([[.07,y+.035,0],[.13,y+.075,0],[.19,y+.150,0],[.235,y+.205,0]],14),t=>.0165-.007*t,12)
-   rod(zinc,[[.075,y+.145,0],[.178,y+.140,0]],.0035,7)
-   put(new T.CylinderGeometry(.033,.0105,.05,20,1,true),zinc,.250,y+.224,0,0,0,-.75)
-   put(new T.SphereGeometry(.0335,18,5,0,2*pi,0,.55*pi).scale(1,.24,1),verdigris,.267,y+.2425,0,0,0,-.75)
-   wire(zinc,[[-.078,y+.055,0],[-.135,y+.075,0],[-.150,y+.14,0],[-.115,y+.205,0],[-.03,y+.235,0],[.035,y+.215,0],[.055,y+.182,0]],.0062,26,8)
-  })
+  for(let i=0;i<7;i++)rnd()
+  place(x,z,angle,()=>can(0,y,0))
  }
  function twine(x,y,z){
   contact(x,z,.13,.13,y+.0012)

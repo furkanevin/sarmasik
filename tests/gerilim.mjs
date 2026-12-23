@@ -37,7 +37,8 @@ const PARTS={
    await g.js(()=>G.start());await g.run(2)
    assert.ok((await g.js(calm)).light.every(v=>v===0),'Kayıt karanlık başlar')
    assert.ok(await g.js(()=>G.torch.on),'Fener kendiliğinden yanar')
-   await g.key('KeyF');await g.run(.3);assert.equal(await g.js(()=>G.torch.level),0);await g.key('KeyF')
+   await g.run(.6);assert.equal(await g.js(()=>G.torch.raised),1,'Fener yanınca el kadraja girer')
+   await g.key('KeyF');await g.run(.4);assert.equal(await g.js(()=>G.torch.level),0);assert.equal(await g.js(()=>G.torch.raised),0,'Sönünce el iner');await g.key('KeyF')
    // Cam kapı elektrikli kilitte
    await use([.6,-3.4,.6,1.5,-4.88],'Aç');assert.match(await g.js(()=>G.hint),/elektrikli/i);assert.equal(await g.js(()=>G.glassDoor.open),false)
    // Aletler ölü, telefon hattı canlı

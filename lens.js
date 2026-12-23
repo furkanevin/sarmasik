@@ -132,7 +132,7 @@ void main(){
  }
  color+=mains.x*vec3(.008,.023,.019)*mist*z/16.+vec3(.00026,.00044,.00053)*z*(1.-fogOn);
  color+=vec3(.012,.024,.04)*moon*z/16.;
- // Fener göğüste: huzme ekranın sağ altından ortaya doğru tozu aydınlatır.
+ // Fener sağ elde: huzme ekranın sağ altından ortaya doğru tozu aydınlatır.
  if(mains.z>.001){
   vec2 f=(p-vec2(.5,.47))*vec2(aspect,1.);
   float near=min(1.,z*.55);

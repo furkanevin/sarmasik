@@ -14,7 +14,7 @@ import {interactions,proxy,motion,inspector} from './interact.js'
 import {puzzles} from './puzzles.js'
 import * as sound from './sound.js'
 import {mains} from './power.js'
-import {torch as chestTorch} from './torch.js'
+import {torch as handTorch} from './torch.js'
 import {blackout} from './blackout.js'
 import {houseDoors} from './doors.js'
 import {notebook} from './notebook.js'
@@ -147,7 +147,7 @@ function loop(){
   events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||extras.kaset.playing||upper.busy||!!hint.textContent})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
- torch.update(dt,cam,{phase,bob,comfort});sound.listen(cam)
+ torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A'});sound.listen(cam)
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
@@ -158,7 +158,7 @@ function loop(){
  prompt.classList.toggle('held',held.holding)
  if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　<b>E</b>Bırak'}
  if(!echo.active){
-  cctv.draw(renderer,dt,P.room==='B1',P,time)
+  torch.hide(()=>cctv.draw(renderer,dt,P.room==='B1',P,time))
   torch.shadows(renderer,shadowsDirty);shadowsDirty=false
  }
  // The camera burns its stamp into the picture; #osd only records whether it is shown.
@@ -173,7 +173,14 @@ const parts=room(scene)
 const before=new Set(scene.children)
 const layout=house(scene,parts.surfaces)
 fx.salon(layout.salon)
-const torch=chestTorch(scene)
+// Hüzmenin önündeki ilk engel: duvar ve eşya yürüyüş kurallarından, döşeme eğimden.
+function probe(dir){
+ const h=cam.position.y-P.h,flat=Math.hypot(dir.x,dir.z)
+ let far=dir.y<-.01?Math.min(5,(h-.19)/-dir.y):5
+ for(let d=.15;d<far;d+=.2)if(!clear(x+dir.x*d,z+dir.z*d)){far=d;break}
+ return far+.25*flat
+}
+const torch=handTorch(scene,{surfaces:parts.surfaces,env:layout.salon.kit.patina.envMap,probe})
 if(location.hash==='#salon-1950'){
  [x,z]=layout.salon.entry
  yaw=0;layout.labels.visible=false
