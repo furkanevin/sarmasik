@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -6,7 +6,7 @@ import jpeg from 'jpeg-js'
 const [folder='odalar',filter='']=process.argv.slice(2).filter(a=>a!=='--video')
 const out='tmp/'+folder
 mkdirSync(out,{recursive:true})
-const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const b=await launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 const s=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
 try{
  await s.listen()

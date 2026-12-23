@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
@@ -8,7 +8,7 @@ const dir='tmp/donem'
 mkdirSync(dir,{recursive:true})
 const frames=process.argv.includes('--video')?64:17
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const browser=await launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
  await server.listen()
  const page=await browser.newPage({viewport:{width:960,height:600}})

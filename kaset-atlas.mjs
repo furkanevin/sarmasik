@@ -2,14 +2,14 @@
 // plakaları oyunun kendi motorundan, ışık kaynağı başına ayrı ayrı ve derinlikleriyle çıkar.
 // Salon modelleri değişirse `node kaset-atlas.mjs` yeterli: kişiler eski atlastan alınır.
 // Kişileri de yenilemek için: node kaset-atlas.mjs <on.jpg, arka.jpg ve izleyen.jpg klasörü>
-import {chromium} from 'playwright-core'
+import {launch} from './tests/tarayici.mjs'
 import {createServer} from 'vite'
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 
 const people=process.argv[2],uri=(f,type)=>`data:image/${type};base64,`+readFileSync(f).toString('base64')
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'})
 await server.listen()
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await launch({channel:'chrome'})
 try{
  const page=await browser.newPage({viewport:{width:640,height:480}})
  page.on('pageerror',e=>console.log(e.message))

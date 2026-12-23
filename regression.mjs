@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tests/tarayici.mjs'
 import jpeg from 'jpeg-js'
 import {createServer} from 'vite'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
@@ -34,7 +34,7 @@ const shots=[
  ['masa',1.88,-.98,-1.57,.16,75],
  ['kapi',-.27,3.96,2.66,-.39,46]
 ]
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const browser=await launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
 try{
 await server.listen()

@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
@@ -7,7 +7,7 @@ import {mkdirSync} from 'node:fs'
 const dir='tmp/kaset/serit'
 mkdirSync(dir,{recursive:true})
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'})
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await launch({channel:'chrome'})
 try{
  await server.listen()
  const page=await browser.newPage({viewport:{width:1280,height:800}}),errors=[]

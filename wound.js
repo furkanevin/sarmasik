@@ -1,9 +1,10 @@
 import * as T from 'three'
 import * as sound from './sound.js'
 
-// Oyuncunun sağlığı: sağlam → yaralı → kayıt başa sarar. Yara hareketi yavaşlatmaz; kısa,
-// kırık bir halka ve ağır nefesle okunur. Revirdeki iğne bir kez iyileştirir.
-export function wounds({torch,say,home}){
+// Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta bayılır ve üst katta yaralı uyanır,
+// yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kısa, kırık bir halka ve ağır
+// nefesle okunur. Revirdeki iğne bir kez iyileştirir.
+export function wounds({torch}){
  const root=document.createElement('div');root.id='yara'
  root.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1'
  root.innerHTML=`<i style="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 38% 46%,#0000 34%,#3a0503b8 78%,#1c0201e6)"></i>
@@ -14,21 +15,21 @@ export function wounds({torch,say,home}){
  document.body.append(root)
  const [red,ring,dark]=root.children
  const kick=new T.Vector3(),speed=new T.Vector3()
- let hurt=0,healed=false,shown=0,breath=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null
+ let hurt=0,healed=false,shown=0,breath=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null,last=false
  const put=new Map(),set=(el,v)=>{v=+v.toFixed(3);if(put.get(el)!==v){put.set(el,v);el.style.opacity=v}}
  return {
   get hurt(){return hurt},get healed(){return healed},get down(){return down>0},
   get ready(){return hurt>0&&!healed},
-  // yaw: darbenin geldiği yön, bakışa göre. Oyuncu yere düştüyse true döner.
-  hit(yaw,onDown){
+  // yaw: darbenin geldiği yön, bakışa göre. ends: ekran kararınca çağrılır; taken ilk, dead son yakalanış.
+  hit(yaw,ends={}){
+   if(down)return
    speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1;pulls=.34;torch.sag(1)
-   if(hurt){down=1e-6;moved=false;after=onDown;return true}
-   hurt=1;shown=6;breath=1.2;return false
+   last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;if(after){down=1e-6;moved=false}
   },
   heal(){if(!hurt||healed)return;hurt=0;healed=true;shown=0;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
   // Şırınga görülünce halka yeniden belirir.
   remind(){if(hurt)shown=Math.max(shown,2.5)},
-  reset(){hurt=0;shown=0},
+  reset(){hurt=0;shown=0;down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
   update(dt,cam,comfort){
    if(!dt)return
    if(flash>0)flash=Math.max(0,flash-dt*1.1)
@@ -46,8 +47,9 @@ export function wounds({torch,say,home}){
    const fall=T.MathUtils.smoothstep(down,0,.8)
    if(!moved){cam.position.y-=.98*fall*(comfort?.5:1);cam.rotation.z+=.7*fall*k;cam.updateMatrixWorld()}
    shade=Math.min(1,shade+dt*(down>.3?2.6:.4));set(dark,shade)
-   if(down>.95&&!dark.textContent)dark.textContent='Yaralıyken tekrar yakalandın'
-   if(down>2&&!moved){moved=true;hurt=0;shown=0;kick.set(0,0,0);speed.set(0,0,0);torch.sag(0);home();after?.()}
-   if(down>4.3){down=0;dark.textContent='';say('Kayıt antreden sürüyor. Topladıkların üstünde.',3600)}
+   if(last&&down>.95&&!dark.textContent)dark.textContent='Yaralıyken tekrar yakalandın'
+   if(down>2&&!moved){moved=true;kick.set(0,0,0);speed.set(0,0,0);torch.sag(0);after()}
+   // Son yakalanışta karanlık kalkmaz.
+   if(down>3&&!last)down=0
   }}
 }

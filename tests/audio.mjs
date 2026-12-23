@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ const effects=files.filter(k=>!['room','foot','foot2','stairs','stairs2'].includ
 for(const name of effects)assert.ok(assets[name]?.sessions.length,name)
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
 await server.listen()
-const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
+const browser=await launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
 try{
  const page=await browser.newPage()
  await page.route('**/audio-test.html',route=>route.fulfill({contentType:'text/html',body:'<div id="call"></div>'}))

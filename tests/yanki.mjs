@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -6,7 +6,7 @@ const before=process.argv.includes('--once'),dir='tmp/yanki-'+(before?'once':'so
 mkdirSync(dir,{recursive:true})
 const s=await createServer({root:before?'tmp/yankionce':'.',server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
 await s.listen()
-const b=await chromium.launch({channel:'chrome'})
+const b=await launch({channel:'chrome'})
 try{
  const p=await b.newPage({viewport:{width:1104,height:690}})
  const errors=[]

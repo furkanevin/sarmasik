@@ -1,5 +1,5 @@
 // Çalıştırma: node tests/performans.mjs etiket [proje-kökü] [kare/açı] [tekrar] [--fener]
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ const fener=process.argv.includes('--fener')
 const dir='tmp/perf-'+name
 mkdirSync(dir,{recursive:true})
 const server=await createServer({root,server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await launch({channel:'chrome'})
 try{
  await server.listen()
  const p=await browser.newPage({viewport:{width:1920,height:1080}})

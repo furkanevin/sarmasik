@@ -1,13 +1,13 @@
 // Oyunu başsız tarayıcıda, kendi döngüsü ve klavyesiyle çalıştıran ortak düzen. Saat testin
 // elindedir: run(saniye) oyunu ilerletir, arada kareler atlanabildiği için dakikalar saniyelere iner.
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {mkdirSync} from 'node:fs'
 export async function open({hash='',width=1280,height=800,dir='tmp/gerilim'}={}){
  mkdirSync(dir,{recursive:true})
  const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'})
  await server.listen()
- const browser=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required','--mute-audio']})
+ const browser=await launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required','--mute-audio']})
  const p=await browser.newPage({viewport:{width,height}}),errors=[]
  let fatal=false
  p.on('pageerror',e=>{fatal=true;errors.push(e.message);console.log('HATA',e.message,e.stack.slice(0,700))})

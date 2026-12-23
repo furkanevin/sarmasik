@@ -1,4 +1,4 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ import jpeg from 'jpeg-js'
 const folder='tmp/salon'
 mkdirSync(folder,{recursive:true})
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
-const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+const browser=await launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
 try{
  await server.listen()
  const page=await browser.newPage({viewport:{width:832,height:560}})

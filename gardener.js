@@ -7,6 +7,7 @@ import * as sound from './sound.js'
 // Evin sahibi. Elektrik gelince saat işler; dolunca servis kapısından ya da merdivenden girer.
 // Oyuncunun yerini bilmez: yalnız gördüğünü, duyduğunu ve hatırladığını kullanır.
 //  yok → uyari → giris → devriye → suphe → kovalama → arama → cekilme, araya vurus ve toparlanma girer.
+// tutsak: oyuncu üst katta bağlı; gövdeyi captive.js yürütür (custody), sonra eve bırakır (free).
 export const RULES={
  first:240,second:300,last:6,warn:30,key:6,visit:100,again:[150,210],after:32,
  walk:1.2,curious:1.9,chase:3.2,most:3.45,
@@ -29,7 +30,7 @@ const LINES={
 
 // g: stage (main.js) ve antre, blockers, hide, wound, close (açık ekranları kapatır).
 export function gardener(g){
- const {scene,P,power,torch,puzzle,extras,events,doors,glassDoor,glass,layout,parts,upper,walk,cabinet,say,dirty,antre,blockers,hide,wound,close}=g
+ const {scene,P,power,torch,puzzle,extras,events,doors,glassDoor,glass,layout,parts,upper,walk,cabinet,say,dirty,antre,blockers,hide,wound,close,captive}=g
  const S=puzzle.state,nav=navigation({antre,walk,pillars:layout.pillars,blockers,doors,glassDoor})
  const music=sound.loop('muzik-bahce',null),breath=sound.loop('bahce-nefes',[0,1.6,0],{near:1.1,roll:1.4})
  let body=null,state='yok',clock=0,dt=0,left=Infinity,stage=0,visits=0,home=false,enabled=true,sealed=false
@@ -39,21 +40,26 @@ export function gardener(g){
  // Bildikleri: son görülen yer, duyulanlar, gezilen odalar
  const mind={meter:0,sees:false,lost:9,last:null,way:[0,0],guess:false,heard:[],rooms:{},kind:'',far:0,spot:null,check:null,dwell:0,carpet:false,lure:null,calm:0,grace:0,plan:0,miss:0}
  const far=(x,z)=>hypot(me.x-x,me.z-z)
+ // Üst kattaki sahne. puppet: {y, visible, lamp}. Sahne yokken null; o zaman evin kuralları geçer.
+ let puppet=null
+ const level=()=>puppet?puppet.y:heightAt(me.x,me.z)
+ // Oyuncu üst kattaki odadaysa arada döşeme var: aynı x,z yakın demek değildir.
+ const apart=()=>P.up&&!puppet?hypot(far(P.x,P.z),2.9)+4:far(P.x,P.z)
 
  // ── Ses ve söz ──────────────────────────────────────────────────────────────────
  let voice=null,spoke=-99,hum=20,hummed=false
- const muffled=()=>nav.sight(P.x,P.z,me.x,me.z)?0:near<6?1150:720
- const noise=(name,o={})=>sound.at(name,[me.x,(o.y??.1)+heightAt(me.x,me.z),me.z],{near:1.9,roll:1.05,muffle:muffled(),...o})
+ const muffled=()=>puppet?puppet.visible?0:900:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?0:near<6?1150:720
+ const noise=(name,o={})=>sound.at(name,[me.x,(o.y??.1)+level(),me.z],{near:1.9,roll:1.05,muffle:muffled(),...o})
  // Söz yalnız duyulacak kadar yakındaysa söylenir; arası gap saniyeden kısa olmaz.
  function speak(name,gap=11){
   if(clock-spoke<gap||near>13)return false
   spoke=clock;const text=LINES[name]
-  voice?.stop();voice=sound.voice(name,{pos:[me.x,1.62+heightAt(me.x,me.z),me.z],volume:1,near:2.3,muffle:muffled()})
+  voice?.stop();voice=sound.voice(name,{pos:[me.x,1.62+level(),me.z],volume:1,near:2.3,muffle:muffled()})
   if(text)say('“'+text+'”',2200+text.length*45);return true
  }
  function murmur(){
   if(near>14||clock-spoke<8)return
-  voice=sound.voice('bahce-mirilti',{pos:[me.x,1.6,me.z],volume:.85,near:2.1,muffle:muffled()});spoke=clock
+  voice=sound.voice('bahce-mirilti',{pos:[me.x,1.6+level(),me.z],volume:.85,near:2.1,muffle:muffled()});spoke=clock
   if(!hummed&&near<11){hummed=true;say('Biri beş nota mırıldanıyor.',2600)}
  }
 
@@ -124,9 +130,20 @@ export function gardener(g){
   me.yaw=wrap(me.yaw+T.MathUtils.clamp(d*9*dt,-rate*dt,rate*dt));if(aim!==null)me.turn=me.yaw
  }
 
+ // Sahnede yürüyüş: verilen noktalardan düz geçer, evin ızgarasına ve kapılarına bakmaz.
+ function drift(){
+  let aim=null,want=0
+  while(me.path&&!arrived()&&far(...me.path[me.i])<.07)me.i++
+  if(me.path&&!arrived()){const [a,b]=me.path[me.i];aim=atan2(a-me.x,b-me.z);want=me.want*max(.2,cos(min(1.4,abs(wrap(aim-me.yaw)))))}
+  me.gait=want;me.v=T.MathUtils.damp(me.v,want,11,dt);if(me.v<.001)me.v=0
+  if(aim!==null){const [a,b]=me.path[me.i],l=far(a,b),s=min(l,me.v*dt);me.x+=(a-me.x)/l*s;me.z+=(b-me.z)/l*s}
+  const d=wrap((aim??me.turn)-me.yaw),rate=aim===null?2.4:4.6;me.yaw=wrap(me.yaw+T.MathUtils.clamp(d*9*dt,-rate*dt,rate*dt));if(aim!==null)me.turn=me.yaw
+ }
+
  // ── Duyular ─────────────────────────────────────────────────────────────────────
  // Kaynağı ve ölçeği belli bir ses. Uzaktan gelenin yeri tam seçilmez.
  function listen(x,z,r,kind){
+  if(P.up)return
   if(!home||state==='giris'||state==='vurus'||state==='toparlanma'||hypot(x-me.x,z-me.z)>r)return
   const d=nav.reach(me.x,me.z,x,z,r);if(d>r)return
   const e=min(1.4,d*.09),a=any(0,6.3),at=nav.near(x+e*cos(a),z+e*sin(a),2)??[x,z]
@@ -147,7 +164,7 @@ export function gardener(g){
   const s=hypot(P.x-was.x,P.z-was.z);was.x=P.x;was.z=P.z
   const v=s/dt;was.v=v<6?lerp(was.v??0,v,min(1,dt*8)):0
   was.step-=dt;if(was.v>2.5)was.step=min(was.step,.34)
-  if(!hide.active&&was.v>.7&&was.step<=0){
+  if(!hide.active&&!P.up&&was.v>.7&&was.step<=0){
    const soft=carpet(P.x,P.z),run=was.v>2.5,r=run?soft?RULES.softRun:RULES.run:soft?0:RULES.walk_
    was.step=run?.34:.52;if(r)listen(P.x,P.z,r,run?'kosu':'adim')
   }
@@ -169,7 +186,7 @@ export function gardener(g){
  function eyes(){
   const d=far(P.x,P.z),dark=power.at(P.room)<.35&&!torch.on,still=P.still>.6
   const range=torch.on?RULES.torch:dark&&still?RULES.dark:RULES.see
-  const off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw-me.look)),clearly=hide.active||d>range?0:nav.sight(me.x,me.z,P.x,P.z)
+  const off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw-me.look)),clearly=hide.active||P.up||d>range?0:nav.sight(me.x,me.z,P.x,P.z)
   const touch=d<1.15&&clearly
   mind.sees=!!clearly&&(off<RULES.cone||!!touch)&&abs(heightAt(P.x,P.z)-heightAt(me.x,me.z))<2.9
   if(mind.sees){
@@ -183,7 +200,7 @@ export function gardener(g){
  }
  // Fener ışığının vurduğu yer: kendisini değil ışığını görür.
  function glow(){
-  if(!torch.on||mind.sees||hide.active||clock<mind.calm)return null
+  if(!torch.on||mind.sees||hide.active||P.up||clock<mind.calm)return null
   let l=0;const s=-sin(P.yaw),c=-cos(P.yaw)
   while(l<8&&nav.sight(P.x,P.z,P.x+s*(l+.4),P.z+c*(l+.4)))l+=.4
   const x=P.x+s*l,z=P.z+c*l,d=far(x,z)
@@ -234,7 +251,6 @@ export function gardener(g){
 
  function think(){
   t+=dt;mind.grace-=dt;me.bow=0
-  if(mind.later&&clock>mind.later){mind.later=0;speak('bahce-vurdu-1',0)}
   const d=eyes(),busy=state==='vurus'||state==='toparlanma'||state==='giris'
   // Kapı kapandı ve anahtar döndü: evde işi kalmadı, cama gider.
   const safe=sealed&&P.room==='A'
@@ -396,7 +412,7 @@ export function gardener(g){
  }
  function land(){
   me.landed=true;me.rest=RULES.rest-1.2;noise('bahce-vurus',{y:1.2,volume:1})
-  const a=atan2(P.x-me.x,P.z-me.z);if(!wound.hit(wrap(P.yaw-a),fell))mind.later=clock+.9
+  const a=atan2(P.x-me.x,P.z-me.z);wound.hit(wrap(P.yaw-a),ends)
  }
  // Kancayla dışarı çeker: ışık kısılınca kendisi bir adım geri çekilmiştir.
  function drag(s){
@@ -404,7 +420,7 @@ export function gardener(g){
   const a=atan2(s.stand[0]-s.out[0],s.stand[1]-s.out[1])
   for(let l=1.25;l>.2;l-=.15){const p=[s.out[0]+sin(a)*l,s.out[1]+cos(a)*l];if(nav.fits(...p)&&nav.sight(...s.out,...p)){me.x=p[0];me.z=p[1];break}}
   stop();enter('toparlanma');me.rest=RULES.rest
-  if(!wound.hit(wrap(P.yaw-a+PI),fell))mind.later=clock+.9
+  wound.hit(wrap(P.yaw-a+PI),ends)
  }
  // Oyuncunun odadan çıkan yollarından uzak, yakın bir köşe
  function aside(){
@@ -417,8 +433,29 @@ export function gardener(g){
   }
   if(best)go(...best,1.25,.5)
  }
- // Kayıt başa sardı: evden çıkar, saat yeniden kurulur.
- function fell(){hide.leave({silent:true});close();gone(stage===3?RULES.after:stage===1?RULES.first:RULES.second)}
+ // Yakalanınca: sağlam oyuncu bayılır, üst katta uyanır (captive.js). Yaralı oyuncu için oyun biter (main.js).
+ const ends={taken(){hide.leave({silent:true});close();captive.begin()},dead(){hide.leave({silent:true});close();g.lost()}}
+ // Gövdeyi sahneye verir. Dönen kukla: place, walk, turn ve pose alanları; karar, göz ve kulak durur.
+ function custody(){
+  home=true;stop();enter('tutsak');mind.meter=0;mind.sees=false;mind.last=mind.spot=mind.check=null;mind.queue=null;mind.dwell=0;mind.heard.length=0;mind.said=false
+  me.door=null;me.push=null;me.fast=false;me.v=me.look=me.bend=me.prune=me.tuck=0;for(const s of Object.values(swings))s.to=0
+  body.reset();puppet={y:0,visible:false,lamp:1}
+  return {
+   place(x,z,yaw,y=puppet.y){stop();me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;puppet.y=y;body.reset()},
+   // points: [[x,z],…]
+   walk(points,speed=RULES.walk){me.path=points;me.i=0;me.want=speed},stop,
+   get arrived(){return arrived()},get x(){return me.x},get z(){return me.z},get yaw(){return me.yaw},
+   turn(yaw){me.turn=yaw},
+   // look: başın dönüşü (rad), bend: eğilme, prune: elleriyle çalışma (0-1)
+   pose(o){for(const k of ['look','bend','prune'])if(o[k]!==undefined)me[k]=o[k]},
+   set visible(v){puppet.visible=v},get visible(){return puppet.visible},set lamp(v){puppet.lamp=v},set y(v){puppet.y=v},
+   speak:(name,gap=0)=>{spoke=min(spoke,clock-gap-1);return speak(name,gap)},hum:murmur,noise}
+ }
+ // Sahne bitti: evin içinde [x,z]'den, route'taki noktalarla başlayan bir devriyeye döner.
+ function free({at,yaw=0,route=[]}){
+  puppet=null;home=true;visit=0;entry={...SERVICE,shut:true};stop();me.x=at[0];me.z=at[1];me.yaw=me.turn=yaw;me.v=me.look=me.bend=me.prune=0
+  body.reset();patrol();mind.queue=route.slice();mind.calm=clock+8
+ }
  // Antre kapandı: camın ardına gelir, içeri giremez.
  function watch(){
   // Kanatlar daha kapanmadıysa eşikte durur, içeri bakar.
@@ -457,7 +494,7 @@ export function gardener(g){
   body.reset();enter('giris');swing(entry,1)
  }
  function gone(next){
-  home=false;me.push=null;state='yok';left=next;held=0;entry=null;stop();me.bend=me.prune=0;mind.meter=0;mind.sees=false;mind.spot=null;body.group.visible=false;voice=null;lampAt=0
+  puppet=null;home=false;me.push=null;state='yok';left=next;held=0;entry=null;stop();me.bend=me.prune=0;mind.meter=0;mind.sees=false;mind.spot=null;body.group.visible=false;voice=null;lampAt=0
   for(const s of Object.values(swings))s.to=0
  }
  function retreat(){
@@ -523,13 +560,16 @@ export function gardener(g){
  function draw(){
   const w=me.stage||home;if(!w)return
   // Sağında duvar ya da eşya varsa kancayı da toplar.
-  const narrow=nav.fits(me.x-cos(me.yaw)*.36,me.z+sin(me.yaw)*.36)?nav.narrow(me.x,me.z):1;me.tuck=T.MathUtils.damp(me.tuck,narrow,9,dt)
+  const narrow=puppet?0:nav.fits(me.x-cos(me.yaw)*.36,me.z+sin(me.yaw)*.36)?nav.narrow(me.x,me.z):1;me.tuck=T.MathUtils.damp(me.tuck,narrow,9,dt)
   if(state==='vurus')body.strike(me.hit,dt)
   else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck})
-  const y=heightAt(me.x,me.z);body.group.position.set(me.x,y,me.z);body.group.rotation.y=me.yaw
-  body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*power.at(roomAt(me.x,me.z)??'B1'),8,dt)
+  body.group.position.set(me.x,level(),me.z);body.group.rotation.y=me.yaw
+  body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*(puppet?puppet.lamp:power.at(roomAt(me.x,me.z)??'B1')),8,dt)
   // Duvarın arkasındayken çizilmez. Gövdenin iki yanı da yoklanır: köşeden birdenbire çıkmaz.
-  seen-=dt;if((check-=dt)<=0){
+  if(puppet)seen=puppet.visible?.3:0
+  // Üst kattan yalnız merdiven boşluğu görünür.
+  else if(P.up)seen=roomAt(me.x,me.z)==='A'?.3:0
+  else if((seen-=dt,check-=dt)<=0){
    check=.05;const a=atan2(me.x-P.x,me.z-P.z),c=cos(a),s=sin(a)
    if(near<1.6||[0,.6,-.6,1,-1].some(o=>nav.sight(P.x,P.z,me.x+c*o,me.z-s*o,true)))seen=.3
   }
@@ -541,7 +581,7 @@ export function gardener(g){
   // Ayak sesi modelin temas anından gelir.
   for(const i of body.steps()){
    if(me.v<.25&&state!=='vurus')continue
-   const soft=carpet(me.x,me.z),n=soft?1+Math.floor(Math.random()*3):1+Math.floor(Math.random()*4),v=.5+.13*min(me.v,3.4)
+   const soft=!puppet&&carpet(me.x,me.z),n=soft?1+Math.floor(Math.random()*3):1+Math.floor(Math.random()*4),v=.5+.13*min(me.v,3.4)
    noise(soft?'bahce-hali-'+n:'bahce-adim-'+n,{volume:v*(soft?.8:1),rate:.95+.1*Math.random()})
    if(++puffed%(me.fast?3:4)===0)noise('bahce-anahtar-'+(1+puffed%2),{y:.9,volume:me.fast?.6:.42})
   }
@@ -549,7 +589,7 @@ export function gardener(g){
  // Buzlu camın ardındaki gölgesi
  function shadow(){
   const f=glass.fig[6];if(!f)return
-  const b=home&&glassDoor.t<.03&&me.z<-5.2&&me.z>-9&&abs(me.x)<1.6?-5.2-me.z:9
+  const b=home&&!puppet&&glassDoor.t<.03&&me.z<-5.2&&me.z>-9&&abs(me.x)<1.6?-5.2-me.z:9
   const k=mind.knock;let near=0;if(k!==undefined)for(const s of [1.6,2.15,2.95])near=max(near,Math.exp(-abs(k-s)*9))
   f.set(me.x+.02*near,1.95,lerp(.055,.5,smooth(b,.5,3))-.03*near,.96*(1-smooth(b,1,3.4)))
  }
@@ -557,9 +597,9 @@ export function gardener(g){
  function score(on){
   const m=on&&home&&(state==='kovalama'||state==='vurus')&&!wound.down?.75:0
   if(m!==playing){playing=m;music.volume(m,m?1.1:2.6)}
-  const b=on&&home?+(.9*(1-smooth(near,1.5,5.5))*(nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
+  const b=on&&home?+(.9*(1-smooth(near,1.5,5.5))*(puppet?puppet.visible?1:.35:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
   if(b!==puff){puff=b;breath.volume(b,.4)}
-  if(b)breath.move([me.x,1.6,me.z]);if(voice){if(voice.done)voice=null;else voice.move([me.x,1.6+heightAt(me.x,me.z),me.z])}
+  if(b)breath.move([me.x,1.6+level(),me.z]);if(voice){if(voice.done)voice=null;else voice.move([me.x,1.6+level(),me.z])}
  }
 
  const api={
@@ -568,13 +608,14 @@ export function gardener(g){
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},
   get home(){return home},get busy(){return home||state==='uyari'&&left<=RULES.key+.5},get absent(){return !home&&state==='yok'&&!me.stage},
-  get inHall(){return inside()},get sealed(){return sealed},pruning,
+  get inHall(){return !puppet&&inside()},get sealed(){return sealed},pruning,custody,free,
   // over: oyun bitti; olduğu yerde durur, açılan kapıdan bakar.
   update(d,{quiet=false,over=false,reading=false}={}){
    if(!d||!body)return
    if(over){dt=d;near=far(P.x,P.z);if(home){stop();me.look=0;move();draw()}shadow();score(false);return}
    if(quiet){score(false);return}
-   dt=d;clock+=d;near=far(P.x,P.z)
+   dt=d;clock+=d;near=apart()
+   if(puppet){hinges();drift();draw();shadow();score(true);return}
    ears();hinges();schedule(reading);radio()
    if(home){
     visit+=dt

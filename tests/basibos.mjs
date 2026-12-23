@@ -1,10 +1,10 @@
 // node tests/basibos.mjs
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await launch({channel:'chrome'})
 try{
  await server.listen()
  const page=await browser.newPage({viewport:{width:1200,height:800}})

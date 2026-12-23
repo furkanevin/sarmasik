@@ -1,9 +1,9 @@
-import {chromium} from 'playwright-core'
+import {launch} from './tarayici.mjs'
 import {createServer} from 'vite'
 import assert from 'node:assert/strict'
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false,watch:null},logLevel:'error'})
 await server.listen()
-const browser=await chromium.launch({channel:'chrome'})
+const browser=await launch({channel:'chrome'})
 try{
  const p=await browser.newPage({viewport:{width:640,height:400}})
  const errors=[]
