@@ -107,9 +107,9 @@ export function inspector(cam){
   // back: arkasında da yazı var, tek tuşla çevrilir. verb: bırakmanın ekrandaki adı.
   get back(){return !!item?.back},get verb(){return item?.verb??'Bırak'},get object(){return item?.obj??null},
   flip(){if(item&&t===1&&!turn)turn=Math.PI},
-  pick(obj,{base=new T.Quaternion(),distance=.45,home,back,verb,onStart,onEnd}={}){
+  pick(obj,{base=new T.Quaternion(),distance=.45,rise=-.02,home,back,verb,onStart,onEnd}={}){
    if(item)return
-   item={obj,base,distance,back,verb,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
+   item={obj,base,distance,rise,back,verb,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
    obj.userData.homePos??=obj.position.clone();obj.userData.homeQuat??=obj.quaternion.clone()
    user.identity();turn=0;dir=1;onStart?.()
   },
@@ -125,7 +125,7 @@ export function inspector(cam){
    if(turn>0){const a=Math.min(turn,dt*(2+turn*4));turn-=a;user.premultiply(q.setFromAxisAngle(axisY,a))}
    const e=t*t*(3-2*t),h=item.home()
    cam.updateMatrixWorld()
-   hold.set(0,-.02,-item.distance).applyMatrix4(cam.matrixWorld)
+   hold.set(0,item.rise,-item.distance).applyMatrix4(cam.matrixWorld)
    holdQ.copy(cam.quaternion).multiply(user).multiply(item.base)
    item.obj.position.lerpVectors(h.pos,hold,e)
    item.obj.quaternion.slerpQuaternions(h.quat,holdQ,e)

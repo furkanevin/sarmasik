@@ -90,7 +90,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   })
  }
  for(const id of ['B3','B5']){
-  register(id,-1.29,.588,.09,.514,.27,.49,()=>calls.active?'Ahizeyi bırak':'Ahizeyi kaldır',()=>answer('salon'))
+  register(id,-1.29,.58,.09,.36,.25,.36,()=>calls.active?'Ahizeyi bırak':'Ahizeyi kaldır',()=>answer('salon'))
   register(id,1.108,.351,-.95,.628,.541,.612,'Plakları karıştır',()=>tell('B yüzü · Dönüş. Kapağın içine iki uzun çizgi kazınmış, yan yana gidiyorlar.','rustle'))
   register(id,3.087,.931,-.035,.533,.265,.729,'Plağın B yüzünü çal',wired(id,()=>{
    calls.stop();sfx('tape');enter()

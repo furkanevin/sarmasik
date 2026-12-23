@@ -15,6 +15,7 @@
     "test:salon": "node tests/salon.mjs",
     "test:merdiven": "node tests/merdiven.mjs",
     "test:donem": "node tests/donem.mjs",
+    "test:hikaye": "node tests/hikaye.mjs",
     "test:telefon": "node tests/telefon.mjs",
     "test:kaset": "node tests/kaset.mjs",
     "test:odalar": "node tests/odalar.mjs",

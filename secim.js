@@ -26,7 +26,7 @@ function kit(c,r){
  const fill=(pts,col,{step=15,w=13,lean=.5,a=.72}={})=>{
   c.save();c.beginPath();const cx=pts.reduce((s,p)=>s+p[0],0)/pts.length,cy=pts.reduce((s,p)=>s+p[1],0)/pts.length;pts.forEach(([x,y],i)=>{const q=1.035;i?c.lineTo(cx+(x-cx)*q,cy+(y-cy)*q):c.moveTo(cx+(x-cx)*q,cy+(y-cy)*q)});c.closePath();c.clip()
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)-60,x1=Math.max(...xs)+60,y0=Math.min(...ys)-60,y1=Math.max(...ys)+60;c.strokeStyle=col;c.lineCap='round';c.lineWidth=w
-  for(let y=y0-(x1-x0)*lean;y<y1+(x1-x0)*lean;y+=step*(.7+.6*r())){c.globalAlpha=a*(.7+.4*r());c.beginPath();c.moveTo(x0,y+(r()-.5)*9);c.quadraticCurveTo((x0+x1)/2,y+(x1-x0)*lean*.5+(r()-.5)*22,x1,y+(x1-x0)*lean+(r()-.5)*9);c.stroke()}
+  const tall=(x1-x0)*Math.abs(lean);for(let y=y0-tall;y<y1+tall;y+=step*(.7+.6*r())){c.globalAlpha=a*(.7+.4*r());c.beginPath();c.moveTo(x0,y+(r()-.5)*9);c.quadraticCurveTo((x0+x1)/2,y+(x1-x0)*lean*.5+(r()-.5)*22,x1,y+(x1-x0)*lean+(r()-.5)*9);c.stroke()}
   c.restore();c.globalAlpha=1
  }
  const blob=(x,y,a,b,col,o)=>fill(Array.from({length:18},(_,i)=>[x+a*Math.cos(i/18*2*PI),y+b*Math.sin(i/18*2*PI)]),col,o)
@@ -39,11 +39,14 @@ const DRAW={
  // Yüzü yok: yerinde büyük, kara bir makine ve tek gözü
  hala(k,r){
   sun(k,96,92);grass(k,r)
-  const skirt=[[286,420],[418,420],[520,650],[186,650]];k.fill(skirt,RED,{step:14});k.line(skirt,RED,13,true);const top=[[290,300],[414,300],[422,424],[282,424]];k.fill(top,BLUE,{step:14,lean:-.5});k.line(top,BLUE,13,true)
+  // Çiçekli elbise, kuşak
+  const skirt=[[290,424],[414,424],[520,650],[186,650]],top=[[290,300],[414,300],[420,420],[284,420]],DRESS='#c98a5b';k.fill(skirt,DRESS,{step:15,a:.6});k.line(skirt,BROWN,12,true);k.fill(top,DRESS,{step:15,lean:-.5,a:.6});k.line(top,BROWN,12,true);k.line([[286,424],[418,422]],BLACK,15)
+  for(const [x,y] of [[320,344],[384,356],[346,394],[318,476],[388,482],[352,528],[280,556],[424,560],[244,618],[326,606],[398,622],[464,612]])for(let i=0;i<5;i++)k.oval(x+10*Math.cos(i*1.26),y+10*Math.sin(i*1.26),5,5,i%2?RED:'#a8443a',6)
   for(const s of [-1,1]){k.line([[352+s*46,652],[352+s*48,704]],SKIN,13);k.line([[352+s*48,704],[352+s*82,706]],BLACK,16)}
-  k.line([[292,316],[196,372],[214,250]],BLUE,17);k.hand(216,246,-1.4);k.line([[414,316],[512,360],[486,252]],BLUE,17);k.hand(484,248,-1.7)
+  k.line([[292,318],[190,372],[216,262]],SKIN,16);k.hand(217,256,-1.4);k.line([[414,318],[520,372],[508,300]],SKIN,16);k.hand(508,296,-1.6);k.line([[396,222],[470,300],[508,290]],BLACK,6)
   const box=[[240,136],[464,136],[464,288],[240,288]];k.fill(box,BLACK,{step:9,w:15});k.fill(box,BLACK,{step:12,w:14,lean:-.6});k.line(box,BLACK,15,true);k.blob(352,212,56,56,'#e9e2cd',{step:7,a:1});k.oval(352,212,58,58,BLACK,13);k.oval(352,212,35,35,BLUE,10);k.blob(352,212,17,17,BLACK,{step:5,a:1})
-  k.line([[190,132],[352,122],[516,130]],BROWN,22);const hat=[[270,126],[292,62],[412,60],[436,124]];k.fill(hat,BROWN,{step:10});k.line(hat,BROWN,13);k.line([[280,108],[428,106]],RED,12)
+  // Hasır şapka, siyah kurdeleli
+  const brim=[[176,120],[352,98],[530,122],[516,146],[352,132],[190,144]],crown=[[262,112],[284,46],[352,30],[420,44],[444,112]];k.fill(brim,YELLOW,{step:9});k.line(brim,'#a97b1f',11,true);k.fill(crown,YELLOW,{step:9,lean:-.4});k.line(crown,'#a97b1f',11);k.line([[266,100],[352,90],[440,100]],BLACK,17)
  },
  teyze(k,r){
   // Arkada tren ve dumanı
@@ -111,9 +114,9 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
  box.updateMatrixWorld(true)
  const inFrame=([x,y],z)=>({pos:new T.Vector3(x,y,z).applyMatrix4(box.matrixWorld),quat:box.getWorldQuaternion(new T.Quaternion())})
  // Çerçeveye giren fotoğraf, çekmecedekinin aynısı
- const print=new T.Mesh(new T.PlaneGeometry(.178,.0815),new T.MeshStandardMaterial({color:0xd9d0bd,roughness:.5}));print.visible=false;print.castShadow=false
+ const print=new T.Mesh(new T.PlaneGeometry(.178,.0815),new T.MeshStandardMaterial({color:0xcfc6b2,roughness:.8}));print.visible=false;print.castShadow=false
  {const t=new T.CanvasTexture(izler.photo.pages[0]);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;print.material.map=t;const p=inFrame(GAP.photo,.0078);print.position.copy(p.pos);print.quaternion.copy(p.quat);scene.add(print)}
- const glow={value:.3};let open=false,dealt=0,carried=null,shown=null,idle=0,told=false
+ const glow={value:.88};let open=false,dealt=0,carried=null,shown=null,idle=0,told=false
  const FLOOR=[[-.52,-3.72,.3],[-.08,-3.3,-.22],[.36,-3.66,.16],[.8,-3.26,-.34]]
  const offset=new T.Vector3(),turn=new T.Quaternion(),tilt=new T.Quaternion().setFromEuler(new T.Euler(-.42,.3,.1))
  const cards=WHO.map((who,i)=>{
@@ -125,7 +128,7 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
   act.add({targets:[h],range:2.35,enabled:()=>open&&!held.holding&&(o.state==='yerde'||o.state==='cercevede'&&!carried),label:()=>o.state==='yerde'?'Resmi al':'Resmi çıkar',use(){
    if(carried)drop(carried);if(shown===o)shown=null
    carried=o;idle=0;const from=o.state==='yerde'?o.floor:inFrame(GAP.card,.0072);o.state='elde';let settled=false
-   held.pick(g,{distance:.17,verb:'Al',home(){if(held.settled)settled=true;return settled?hold():from},onStart(){sound.sfx('page');g.traverse(m=>m.castShadow=false);dirty()},onEnd(){o.state='tasinan';sound.sfx('page')}})
+   held.pick(g,{distance:.21,rise:.01,verb:'Al',home(){if(held.settled)settled=true;return settled?hold():from},onStart(){sound.sfx('page');g.traverse(m=>m.castShadow=false);dirty()},onEnd(){o.state='tasinan';sound.sfx('page')}})
   }})
   return o
  })
@@ -145,7 +148,7 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
  // Bu dört resim de evin gücüne bağlandıktan sonra ışığını kameraya göre ayarlar.
  moving.push({tick(dt){
   for(const o of cards){
-   const to=o.state==='elde'?1:o.state==='tasinan'?.8:o.state==='cercevede'?.5:.42;if(o.group.visible)o.sheet.near.value=T.MathUtils.damp(o.sheet.near.value,to,8,dt)
+   const to=o.state==='elde'?1:o.state==='tasinan'?.8:o.state==='cercevede'?.88:.5;if(o.group.visible)o.sheet.near.value=T.MathUtils.damp(o.sheet.near.value,to,8,dt)
    if(o.state==='geliyor'){o.t=Math.min(1,o.t+dt/.95);const e=1-(1-o.t)**3;o.group.position.lerpVectors(o.start,o.floor.pos,e);o.group.quaternion.setFromEuler(new T.Euler(-PI/2,PI+FLOOR[cards.indexOf(o)][2]+o.spin*(1-e),0,'YXZ'));if(o.t===1){o.state='yerde';dirty()}}
    if(o.state==='tasinan'){const h=hold();o.group.position.copy(h.pos);o.group.quaternion.copy(h.quat)}
   }

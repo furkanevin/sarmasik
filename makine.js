@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Fotoğrafın çekildiği yerde kalmış üç ayaklı, körüklü makine. Sarmaşık bacaklarından çıkıp
-// gövdesini sarmış. Lastik puvarı yanından sarkar: deklanşöre birinin basması gerekir.
+// gövdesini sarmış. Deklanşör teli merceğin yanından sarkar: ucuna birinin basması gerekir.
 // Yerel eksen: taban ortası, mercek +z'ye bakar.
 const pi=Math.PI,Z=[0,0,1],Y=[0,1,0]
 export function bellowsCamera(k,surfaces,{at,yaw}){
@@ -9,6 +9,7 @@ export function bellowsCamera(k,surfaces,{at,yaw}){
  const own=(m,c,size)=>{const n=m.clone();n.color.set(c);k.tiles.set(n,size);return n}
  const wood=own(surfaces.oak,0x8d5f3a,.9),pale=own(surfaces.trim,0xa07a52,.8),hide=k.mat(0x1d1a18,.78,{side:T.DoubleSide,roughnessMap:surfaces.leather.roughnessMap}),cloth=k.mat(0x14161a,.98,{side:T.DoubleSide}),rubber=k.mat(0x2a1512,.7)
  const glass=new T.MeshStandardMaterial({color:0x10131c,roughness:.06,metalness:.3,envMap:k.patina.envMap,envMapIntensity:1.6})
+ const frost=new T.MeshStandardMaterial({color:0x4d584f,roughness:.5,envMap:k.patina.envMap,envMapIntensity:.3})
  const H=1.17,FOOT=.3,TOP=.045,tilt=Math.atan((FOOT-TOP)/H),y=1.315
  const mesh=(pos,ix,m,flat)=>{let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(pos.flatMap((v,i)=>i%3===2?[]:[v*3]),2));g.setIndex(ix);if(flat)g=g.toNonIndexed();g.computeVertexNormals();k.add(g,m)}
  const legs=[0,1,2].map(i=>pi/2+i*2*pi/3+.2)
@@ -28,7 +29,7 @@ export function bellowsCamera(k,surfaces,{at,yaw}){
   plank(wood,0,H+.036,.03,.13,.022,.4,{c:.003});for(const s of [-1,1])block(S.brass,s*.045,H+.049,.05,.007,.005,.34,.001)
   // Arka gövde: çift çerçeve ve buzlu camın kapağı
   for(const [z,w,d] of [[-.1,.225,.05],[-.138,.205,.022]])for(const s of [-1,1]){plank(wood,s*(w/2-.014),y,z,.028,w,d,{c:.003});plank(wood,0,y+s*(w/2-.014),z,w-.056,.028,d,{c:.003})}
-  block(hide,0,y,-.146,.16,.16,.004,0)
+  block(hide,0,y,-.126,.16,.16,.004,0);block(frost,0,y,-.139,.166,.166,.003,0);for(const [a,b,w,h] of [[0,0,.166,.0016],[0,0,.0016,.166]])block(S.dark,a,y+b,-.1408,w,h,.0006,0)
   for(const s of [-1,1])for(const t of [-1,1])block(S.brass,s*.1,y+t*.1,-.074,.03,.03,.002,.0006)
   // Ön çerçeve ve merceğin tahtası
   plank(wood,0,y,.17,.135,.15,.02,{c:.003});plank(pale,0,y,.181,.092,.092,.006,{c:.001})
@@ -43,16 +44,14 @@ export function bellowsCamera(k,surfaces,{at,yaw}){
   lathe(S.brass,[0,y,.184],Z,[[.038,0],[.038,.004],[.03,.006],[.03,.03],[.0335,.032],[.0335,.036],[.03,.038],[.03,.052],[.036,.056],[.036,.07],[.033,.071],[.031,.058]],34)
   lathe(glass,[0,y,.236],Z,[[.031,0],[.022,.006],[.011,.009],[0,.01]],30)
   for(let i=0;i<3;i++)screw([.034*Math.cos(i*2.1),y+.034*Math.sin(i*2.1),.187],Z,.003)
-  // Puvar ince hortumla sarkar
+  // Ucunda pirinç düğmesiyle deklanşör teli
   k.tube(rubber,[[.03,y-.008,.2],[.07,y-.03,.205],[.105,y-.13,.18],[.1,y-.3,.15],[.115,y-.42,.14]],.0035,30)
-  lathe(rubber,[.115,y-.42,.14],[.05,-1,0],[[.004,0],[.007,.006],[.017,.022],[.021,.042],[.017,.062],[.006,.074],[0,.075]],22)
-  // Kara örtü arkaya atılmış, bir yanı daha uzun
-  {const U=30,W=14,pos=[],ix=[],half=.118
+  lathe(S.brass,[.115,y-.418,.14],[.05,-1,0],[[.0045,0],[.006,.004],[.006,.03],[.0135,.032],[.0135,.036],[.0032,.038],[.0032,.052],[.0095,.054],[.0095,.058],[0,.06]],20)
+  // Kara örtü bir yana kaymış: üstünden tutunur, solundan sarkar.
+  {const U=34,W=16,pos=[],ix=[],half=.116
    for(let j=0;j<=W;j++)for(let i=0;i<=U;i++){
-    const s=(i/U-.5)*.78+.05,v=j/W,over=Math.max(0,Math.abs(s)-half),e=Math.sign(s),fold=Math.abs(Math.sin(v*11+e))*.012*Math.min(1,over*9)
-    let z=-.175+v*.16,h=y+.117+.004*Math.sin(v*9+s*20)-over
-    if(v<.12){const d=(.12-v)*2.1;h-=d*.55;z-=.012+d*.03}
-    pos.push(e*(Math.min(Math.abs(s),half)+Math.min(.012,over)+.02*over+fold),h,z+.01*Math.sin(s*17)*Math.min(1,over*6))
+    const s=-.07+i/U*.5,v=j/W,over=Math.max(0,s-half),soft=Math.min(1,over*7),fold=Math.sin(v*15+1)*.011*soft
+    pos.push(Math.min(s,half)+Math.min(.011,over)+.05*over+fold,y+.1175+.0035*Math.sin(v*9+s*20)-over*(1+.12*Math.sin(v*4+.6)),-.118+v*.13+.012*Math.sin(s*15)*soft+.03*over*(v-.5))
     if(i&&j){const a=j*(U+1)+i,b=a-U-1;ix.push(b-1,a-1,b,b,a-1,a)}
    }
    mesh(pos,ix,cloth)}

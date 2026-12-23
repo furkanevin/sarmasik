@@ -56,7 +56,8 @@ export function leaf(w,h,{curl=.004,seed=1,folds=[],flip=false,nu=26,nv=20}={}){
 }
 
 // Eldeki kâğıt her odada okunur. Fener ya da lamba onu yakmasın, karanlık yutmasın diye ışığı,
-// kameranın o anki pozlamasına göre hep aynı parlaklığa çekilir; ışığın rengi ve biçimi kalır.
+// kameranın o anki pozlamasına göre hep aynı parlaklığa çekilir. Mürekkebin rengi odanın ışığına
+// boyanmaz: ışığın biçimi ve az bir payı kalır.
 export const metering={value:1}
 const WANT=.5
 export function readable(m,near){
@@ -64,7 +65,7 @@ export function readable(m,near){
  m.onBeforeCompile=function(sh,r){
   base.call(m,sh,r);sh.uniforms.near=near;sh.uniforms.metering=metering
   sh.fragmentShader='uniform float near,metering;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
-   if(near>.001){float lit=dot(outgoingLight,${lum})/max(.02,dot(diffuseColor.rgb,${lum}));outgoingLight*=pow(${WANT.toFixed(3)}/(max(lit,1e-5)*metering),near*.9);}
+   if(near>.001){float lit=dot(outgoingLight,${lum})/max(.02,dot(diffuseColor.rgb,${lum}));float even=pow(max(lit,1e-5),.12)*pow(${WANT.toFixed(3)}/metering,.88);outgoingLight=mix(outgoingLight,mix(outgoingLight*even/max(lit,1e-5),diffuseColor.rgb*even,.78),near);}
    #include <opaque_fragment>`)
  }
  m.customProgramCacheKey=()=>key+'|elde';m.needsUpdate=true

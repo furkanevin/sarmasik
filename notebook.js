@@ -37,11 +37,11 @@ export function notebook(root,{stationery,state,toast}){
 #notes .kagitlar figure{height:74px;border:1px solid #f2f0e626;background:#0006}#notes .kagitlar canvas{height:100%;width:auto}
 #notes .kagitlar .yeni{border-color:#dfc68ecc}
 #notes .kagitlar p,#oku footer{padding-top:8px;font:13px Arial;color:#b9b195}#notes kbd,#oku kbd{font:700 12px Arial;border:1px solid #b9b19580;border-radius:3px;padding:1px 6px;margin:0 6px 0 12px;color:#e9e4d2}#notes kbd:first-child,#oku kbd:first-child{margin-left:0}
-#oku{position:absolute;inset:6vh 4vw 5vh;z-index:1;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:1.6vh;padding:2.4vh 2vw 1.6vh;background:#0b0d0cf2;border:1px solid #f2f0e640;color:#e9e4d2;letter-spacing:0}#oku[hidden]{display:none}
+#oku{position:absolute;inset:6vh 4vw 5vh;z-index:1;display:grid;grid-template:minmax(0,1fr) auto auto/minmax(0,1fr);gap:1.6vh;padding:2.4vh 2vw 1.6vh;background:#0b0d0cf2;border:1px solid #f2f0e640;color:#e9e4d2;letter-spacing:0}#oku[hidden]{display:none}
 #oku main{display:flex;justify-content:center;gap:2.4vw;min-height:0}#oku main figure{margin:0;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vh}
 #oku main canvas{position:static;inset:auto;z-index:auto;width:auto;height:auto;max-width:100%;max-height:calc(100% - 4vh);min-height:0;box-shadow:0 6px 26px #000c}
 #oku figcaption{font:15px Georgia;color:#c9c2ab;text-align:center}#oku .sabit figcaption::before{content:'Sabit · ';color:#dfc68e}
-#oku .serit{display:flex;justify-content:center;gap:7px;height:8.4vh}#oku .serit canvas{position:static;inset:auto;z-index:auto;width:auto;height:100%;opacity:.5;border:2px solid transparent}#oku .serit .bu{opacity:1;border-color:#f2f0e6}#oku .serit .sabit{opacity:1;border-color:#dfc68e}
+#oku .serit{display:flex;justify-content:center;gap:7px;height:8.4vh}#oku .serit canvas{position:static;inset:auto;z-index:auto;width:auto;height:100%;max-width:calc(100%/var(--n) - 7px);object-fit:contain;opacity:.5;border:2px solid transparent}#oku .serit .bu{opacity:1;border-color:#f2f0e6}#oku .serit .sabit{opacity:1;border-color:#dfc68e}
 #oku footer{text-align:center;padding:0}body:has(#oku:not([hidden])) #notes{display:none}
 body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes section,#oku){display:none}`;document.head.append(style)
  // Kâğıtlar: her biri [ad, yüzler]. Okuma sayfası bütün ekranı kullanır, günlük kapanınca kapanır.
@@ -61,7 +61,7 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
   const big=(q,cls)=>{const f=document.createElement('figure'),t=document.createElement('figcaption');f.className=cls;t.textContent=q.title;f.append(copy(q.c),t);return f}
   const main=document.createElement('main'),strip=document.createElement('div'),foot=document.createElement('footer');strip.className='serit'
   if(pin>=0&&pin!==at)main.append(big(all[pin],'sabit'));main.append(big(here,pin===at?'sabit':''))
-  strip.append(...all.map((q,i)=>{const c=copy(thumb(q.c));c.className=(i===at?'bu ':'')+(i===pin?'sabit':'');return c}))
+  strip.style.setProperty('--n',all.length);strip.append(...all.map((q,i)=>{const c=copy(thumb(q.c));c.className=(i===at?'bu ':'')+(i===pin?'sabit':'');return c}))
   foot.innerHTML=`<kbd>←</kbd><kbd>→</kbd>Gez <kbd>↓</kbd>${pin===at?'Bırak':'Sabitle, yanına başkasını getir'} <kbd>↑</kbd>Bulmacalar <kbd>J</kbd>Kapat`
   page.replaceChildren(main,strip,foot)
  }

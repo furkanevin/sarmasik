@@ -34,7 +34,7 @@ function front(){
   }
   const at=m+338*FIT,family=document.createElement('canvas');family.width=724;family.height=542;family.getContext('2d').drawImage(img,724*k,0,724*k,542*k,0,0,724,542)
   x.filter=TONE+' brightness(1.14)';put(family,0,724,at);x.filter='none';side(32,372,m,40,true);side(358,366,at+700*FIT,24,false)
-  shadow(x,at+392*FIT,PY-m,140,.46)
+  shadow(x,at+268*FIT,PY-m,146,.52)
   // Baskının ortak tonu, kenarlara doğru solma ve yılların izi
   x.globalCompositeOperation='multiply';x.fillStyle='#e6d2aa';x.fillRect(0,0,PX,PY);x.globalCompositeOperation='source-over'
   const v=x.createRadialGradient(PX/2,PY/2,PY*.5,PX/2,PY/2,PX*.56);v.addColorStop(0,'#d9c08a00');v.addColorStop(1,'#c9ae763c');x.fillStyle=v;x.fillRect(0,0,PX,PY)
@@ -42,21 +42,30 @@ function front(){
   for(let i=0;i<2600;i++){x.fillStyle=i%2?'#2a1d1018':'#fff6de1a';x.fillRect(r()*PX,r()*PY,1+r()*2,1+r()*2)}
   x.lineCap='round';for(let i=0;i<22;i++){const a=r()*PX,b=r()*PY,l=20+r()*90,q=(r()-.5)*1.6;x.strokeStyle=`rgba(244,232,204,${.15+r()*.4})`;x.lineWidth=.6+r()*1.2;x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+l*.5,b+l*q*.3,a+l,b+l*q);x.stroke()}
   // Ortadan bir kez katlanmış
-  for(const [o,c,w] of [[-2,'#1c120850',2],[0,'#f0e4c6c0',1.6],[2,'#fff3d440',3]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let y=0;y<=PY;y+=12)x.lineTo(PX*.431+o+2*Math.sin(y*.13),y);x.stroke()}
+  for(const [o,c,w] of [[-2,'#1c120850',2],[0,'#f0e4c6c0',1.6],[2,'#fff3d440',3]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();for(let y=0;y<=PY;y+=12)x.lineTo(PX*.517+o+2*Math.sin(y*.13),y);x.stroke()}
   x.strokeStyle='#ece0c4';x.lineWidth=m*2;x.strokeRect(0,0,PX,PY);x.strokeStyle='#8f7a5455';x.lineWidth=1.5;x.strokeRect(m,m,PX-2*m,PY-2*m)
   for(const [a,b,q] of [[PX-30,PY-14,60],[12,18,34]]){const g=x.createRadialGradient(a,b,2,a,b,q);g.addColorStop(0,'#7a52287a');g.addColorStop(1,'#7a522800');x.fillStyle=g;x.fillRect(a-q,b-q,2*q,2*q)}
   t.needsUpdate=true
  })
  return t
 }
+// Altı kişiden birini (soldan) baskıdan makasla ayırır. Kesik, kasetteki izle aynı biçimdedir.
+const CUT=[[97,62,72],[211,87,57],[327,59,62],[452,92,62],[552,112,57],[648,148,56]]
+export function snip(c,i,dark='#0d0a07'){
+ const [x,y,w]=CUT[i],ox=24+338*FIT,p=[[-.96,512],[-1,344],[-1.03,y+100],[-.5,y+67],[-.54,y+29],[-.25,y],[.28,y-1],[.53,y+24],[.48,y+69],[1,y+101],[.96,366],[1,512]].map(([a,b])=>[ox+(x+a*w)*FIT,24+Math.min(b,FLOOR)*FIT+Math.max(0,b-FLOOR)*2])
+ const path=(a=0,b=0)=>{c.beginPath();p.forEach(([u,v])=>c.lineTo(u+a,v+b));c.closePath()}
+ c.save();path();c.fillStyle=dark;c.fill();c.clip();c.shadowColor='#000';c.shadowBlur=14;c.shadowOffsetX=5;c.shadowOffsetY=6;c.lineWidth=9;c.strokeStyle='#050403';path(-4,-4);c.stroke();c.restore()
+ path();c.strokeStyle='#efe4c6';c.lineWidth=2.6;c.stroke()
+}
 // Güneş fotoğrafı çekenin arkasındadır: döşemede etekli, geniş kenarlı şapkalı birinin gölgesi ve
-// yanında üç ayağın bacakları. Alt kenardan başlar, aileye doğru incelir. Karede kimse ondan söz etmez.
+// sağında üç ayağın bacakları; ters-fotograf.jpg aynı anı öbür yandan gösterir. Alt kenardan başlar,
+// aileye doğru incelir. Karede kimse ondan söz etmez.
 // x: gölgenin ortası, y: baskının alt kenarı, h: gölgenin boyu (piksel).
 export function shadow(c,x,y,h,strong=.4){
  const s=document.createElement('canvas');s.width=c.canvas.width;s.height=c.canvas.height
  const p=s.getContext('2d');p.fillStyle=p.strokeStyle='#170e06';p.lineCap=p.lineJoin='round'
  // u: yana (gövde eni 1), t: alttan üste 0-1. Uzaktaki uç perspektifle daralır.
- const at=(u,t)=>[x+u*h*.36*(1-.34*t)+t*h*.16,y-h*t]
+ const at=(u,t)=>[x-u*h*.36*(1-.34*t)+t*h*.1,y-h*t]
  const shape=(pts)=>{p.beginPath();pts.forEach((q,i)=>i?p.lineTo(...at(...q)):p.moveTo(...at(...q)));p.closePath();p.fill()}
  // Etek, bel, omuz, boyun
  shape([[-.98,-.06],[-.9,.1],[-.62,.3],[-.34,.47],[-.4,.58],[-.56,.69],[-.44,.75],[-.13,.775],[-.11,.82],[.11,.82],[.13,.775],[.44,.75],[.56,.69],[.4,.58],[.34,.47],[.62,.3],[.9,.1],[.98,-.06]])

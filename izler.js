@@ -45,7 +45,7 @@ function envelope(c,w,h,seed,back){
  c.fillStyle='#5f7a68';c.fillRect(11,11,90,112);c.fillStyle='#d8ceab';c.beginPath();c.moveTo(24,96);c.lineTo(24,66);c.lineTo(56,44);c.lineTo(88,66);c.lineTo(88,96);c.fill();c.fillStyle='#5f7a68';for(const x of [34,52,70])c.fillRect(x,72,9,15)
  c.fillStyle='#e7dcbb';c.font='bold 15px Georgia';c.textAlign='center';c.fillText('15 KURUŞ',56,115);c.restore()
  stamp(c,w-196,112,-.2+.3*r(),'#33343a',q=>{q.globalAlpha=.62;q.lineWidth=3.4;q.beginPath();q.arc(0,0,58,0,7);q.stroke();q.beginPath();q.arc(0,0,38,0,7);q.stroke();q.font='bold 17px Georgia';q.fillText(['TEM','AĞU','HAZ'][seed%3]+' 57',0,0);for(let i=0;i<4;i++){q.beginPath();q.moveTo(56,-24+i*16);q.bezierCurveTo(90,-34+i*16,120,-12+i*16,158,-24+i*16);q.stroke()}},seed,180,[-60,-60,230,130])
- lines(c,'abla',['Kardeşime','Halam eliyle','İstasyon Caddesi 14'],w*.12,h*.46,h*.125,h*.175,{seed})
+ lines(c,'abla',['Kardeşime','Halam eliyle','İstasyon Caddesi 14'],w*.09,h*.42,h*.142,h*.19,{seed,wide:w*.7})
 }
 // Demet: üst üste altı zarf, ortadan iki kez dolanmış ip. Ağızları hiç açılmamış.
 function bundle(k){
@@ -85,25 +85,25 @@ const uncle=(c,w,h)=>{aged(c,w,h,{tone:'#d5c8a6',seed:21,rule:h*.09,fold:[[],[.3
 const order=(c,w,h)=>{aged(c,w,h,{tone:'#cdbb90',seed:11,rule:h*.17,fold:[[.5],[]],torn:'u',stains:20});lines(c,'hala',['11 Ağustos.','Altısını da dipten kes.','Küçük filiz bende,','ona dokunma.'],w*.075,h*.24,h*.145,h*.2,{wide:w*.86})}
 function aunt(c,w,h){
  aged(c,w,h,{tone:'#d6ccaa',seed:33,rule:h*.066,fold:[[],[.5]]})
- lines(c,'teyze',['Ablacığım,','fotoğrafa kalamadım,','trenim 18.40’ta.','Borcumu ay başında','getiririm.','','Küçüğü yazın ben alayım','dedim, yine vermediniz.','Olsun.'],w*.09,h*.1,w*.098,h*.07,{wide:w*.84})
+ lines(c,'teyze',['Ablacığım,','fotoğrafa kalamadım,','trenim 18.40’ta.','Borcumu ay başında','getiririm.','','Küçüğü yazın ben alayım','dedim, yine vermediniz.','Olsun.'],w*.085,h*.1,w*.098,h*.07,{wide:w*.79})
 }
 // Edmondson karton bileti: tarih damgası ve kondüktörün deliği
 function ticket(c,w,h){
  aged(c,w,h,{tone:'#c9a35f',seed:18,stains:5});c.strokeStyle='#5a2c18';c.lineWidth=5;c.strokeRect(12,12,w-24,h-24);c.fillStyle='#3a1f12';c.textAlign='center'
- c.font='bold 40px Georgia';c.fillText('T. C. DEVLET DEMİRYOLLARI',w/2,70,w-60);c.fillRect(40,84,w-80,3);c.font='bold 74px Georgia';c.fillText('11 AĞU 1957',w/2,166,w-90);c.font='bold 60px Georgia';c.fillText('Kalkış  18.40',w/2-20,238,w-190);c.font='30px Georgia';c.fillText('İKİNCİ MEVKİ · GİDİŞ',w/2,290,w-90)
- c.font='bold 26px Courier New';c.fillText('0714',84,240);c.globalCompositeOperation='destination-out';c.beginPath();c.arc(w-74,226,21,0,7);c.rect(w-79,204,46,10);c.fill();c.globalCompositeOperation='source-over'
+ c.font='bold 40px Georgia';c.fillText('T. C. DEVLET DEMİRYOLLARI',w/2,70,w-60);c.fillRect(40,84,w-80,3);c.font='bold 74px Georgia';c.fillText('11 AĞU 1957',w/2,166,w-90);c.font='bold 60px Georgia';c.fillText('Kalkış  18.40',w/2-6,238,w-190);c.font='30px Georgia';c.fillText('İKİNCİ MEVKİ · GİDİŞ',w/2,290,w-90)
+ c.save();c.translate(46,h/2);c.rotate(-PI/2);c.font='bold 28px Courier New';c.fillText('0714',0,0);c.restore();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(w-74,226,21,0,7);c.rect(w-79,204,46,10);c.fill();c.globalCompositeOperation='source-over'
 }
 function chart(c,w,h){
  aged(c,w,h,{tone:'#d6c99f',seed:71,stains:18});const u=w/900;c.save();c.scale(u,u);h/=u
  c.fillStyle='#2b241a';c.textAlign='center';c.font='bold 52px Georgia';c.fillText('HASTA MÜŞAHEDE KÂĞIDI',450,150,800);c.fillRect(66,176,768,3)
  c.textAlign='left';c.font='36px Georgia';c.fillText('Adı :',66,248);c.fillText('Yaşı :',66,316);c.fillText('Tarih :',430,316);c.fillStyle='#2b241a66';for(const [a,b,y] of [[150,834,258],[166,390,326],[540,834,326]])c.fillRect(a,y,b-a,2)
- write(c,'doktor','7',196,314,56);write(c,'doktor','9.VIII.1957',560,314,54)
+ write(c,'doktor','7',206,314,70);write(c,'doktor','9.VIII.1957',560,314,66)
  // Adın üzeri kazınmış.
  const r=dice(77);for(let i=0;i<46;i++){c.strokeStyle=i%3?'#241b12cc':'#efe3bdaa';c.lineWidth=2+r()*4;c.beginPath();c.moveTo(156+r()*50,224+r()*28);c.lineTo(470+r()*70,220+r()*32);c.stroke()}
  c.strokeStyle='#8f5a4a6e';c.lineWidth=2;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(66,380+i*76);c.lineTo(834,380+i*76);c.stroke()}for(const x of [66,300,560,834]){c.beginPath();c.moveTo(x,380);c.lineTo(x,836);c.stroke()}
  c.fillStyle='#2b241a';c.font='bold 32px Georgia';c.fillText('Saat',96,430);c.fillText('Ateş',330,430);c.fillText('Nabız',590,430)
- ;[['08.00','36,5','88'],['14.00','36,6','90'],['21.00','36,5','86']].forEach((l,i)=>l.forEach((t,j)=>write(c,'doktor',t,[104,346,608][j],510+i*76,56,{seed:i*3+j})))
- lines(c,'doktor',['Sağlam çocuk.','Halası yatsın istiyor.'],80,956,76,104,{wide:760});c.restore()
+ ;[['08.00','36,5','88'],['14.00','36,6','90'],['21.00','36,5','86']].forEach((l,i)=>l.forEach((t,j)=>write(c,'doktor',t,[104,346,608][j],512+i*76,66,{seed:i*3+j})))
+ lines(c,'doktor',['Sağlam çocuk.','Halası yatsın istiyor.'],80,950,92,112,{wide:760});c.restore()
 }
 const guard=(c,w,h)=>{aged(c,w,h,{tone:'#cfc19b',seed:41,rule:h*.155,torn:'a',stains:14});lines(c,'amca',['Geceleri bahçede biri','geziyor. Babam','bahçıvandır diyor.','Altı kişiyiz,','altı fişek koydum.'],w*.07,h*.19,h*.105,h*.165,{wide:w*.86})}
 // Yıllar içinde, dört ayrı kâğıtta. Aşağı indikçe kâğıt tazelenir.
@@ -136,17 +136,17 @@ function mine(c,w,h){
 export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,cabinet,dirty}){
  const items={},kit=layout.service,adopt=[]
  // Elde ne kadar uzakta durur: kâğıt karenin yarısından biraz fazlasını doldurur.
- const reach=(w,h)=>Math.max(h/(1.65*.62),w/(2.64*.6))
+ const reach=(w,h)=>1.27*Math.max(h/(1.65*.68),w/(2.64*.62))
  // spec: {id,title,at,quat,parent?,label,text,ready?,box?,hidden?,onTake?,pages?}
- function place(paper,{id,title,at,quat,parent=null,label='Kâğıdı oku',text,ms=3400,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,far=1,quiet=false}){
-  const g=paper.group,home={pos:new T.Vector3(...at),quat:quat.clone()},item={id,paper,taken:false,held:false,seen:false,home:parent?()=>{parent.updateWorldMatrix(true,false);return {pos:rest.copy(home.pos).applyMatrix4(parent.matrixWorld),quat:turn.setFromRotationMatrix(parent.matrixWorld).multiply(home.quat)}}:()=>home}
+ function place(paper,{id,title,at,quat,parent=null,label='Kâğıdı oku',text,ms=3400,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,far=1,thick=.03,rest:calm=0}){
+  const g=paper.group,home={pos:new T.Vector3(...at),quat:quat.clone()},item={id,paper,calm,taken:false,held:false,seen:false,home:parent?()=>{parent.updateWorldMatrix(true,false);return {pos:rest.copy(home.pos).applyMatrix4(parent.matrixWorld),quat:turn.setFromRotationMatrix(parent.matrixWorld).multiply(home.quat)}}:()=>home}
   const rest=new T.Vector3(),turn=new T.Quaternion(),h=item.home();g.position.copy(h.pos);g.quaternion.copy(h.quat);scene.add(g)
-  const hit=new T.Mesh(new T.BoxGeometry(paper.w*box[0],paper.h*box[1],.03),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=.008;g.add(hit)
+  const hit=new T.Mesh(new T.BoxGeometry(paper.w*box[0],paper.h*box[1],thick),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=thick/2-.007;g.add(hit)
   const cast=v=>{g.traverse(o=>{if(o.isMesh)o.castShadow=v&&o!==hit});dirty()}
   // Günlüğe düşmesi için okunması gerekir; bazıları gözün önündeyken de kaydedilir.
   item.log=()=>{if(item.seen)return;item.seen=true;notes.paper({id,title,pages})}
-  item.take=()=>held.pick(g,{base:new T.Quaternion(),distance:reach(paper.w,paper.h)*far,home:item.home,back:paper.back,
-   onStart(){sfx('page');item.held=item.taken=true;cast(false);if(text)say(text,ms);item.log();onTake?.()},onEnd(){item.held=false;cast(true);if(!quiet)sfx('page')}})
+  item.take=()=>held.pick(g,{base:new T.Quaternion(),distance:reach(paper.w,paper.h)*far,rise:.05*reach(paper.w,paper.h),home:item.home,back:paper.back,
+   onStart(){sfx('page');item.held=item.taken=true;cast(false);if(text)say(text,ms);item.log();onTake?.()},onEnd(){item.held=false;cast(true);sfx('page')}})
   act.add({targets:[hit],range,enabled:()=>!held.holding&&g.visible&&ready(),label:typeof label==='string'?()=>label:label,use:item.take})
   item.sync=()=>{if(item.held)return;if(hidden)g.visible=!hidden();if(parent){const h=item.home();if(g.position.distanceToSquared(h.pos)>1e-10||Math.abs(g.quaternion.dot(h.quat))<.9999999){g.position.copy(h.pos);g.quaternion.copy(h.quat)}}}
   adopt.push(paper);items[id]=item;return item
@@ -161,7 +161,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  const picture={owned:false,held:false,near:photo.userData.near,pages:photo.userData.pages}
  const inDrawer=()=>({pos:new T.Vector3(photoHome.x+right.position.x,photoHome.y,photoHome.z),quat:photoTurn})
  adopt.push({near:picture.near,materials:photo.children.filter(o=>o.visible).map(o=>o.material)})
- act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.135,home:inDrawer,back:true,verb:'Cebine koy',
+ act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.12,rise:.004,home:inDrawer,back:true,verb:'Cebine koy',
   onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera. Pirinç halkalı saksıda bir fidan, yanında demir kollu bank. Arkasında bir not var.',4600);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
   onEnd(){picture.held=false;picture.owned=true;photo.visible=false;sfx('page');dirty()}})}})
 
@@ -170,9 +170,9 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  let album=null
  const print=sheet({name:'İskele fotoğrafı',w:.125,h:.112,px:960,front:albumPrint,tone:'#d9cdae',seed:8,curl:.0025})
  {const c=document.createElement('canvas');c.width=892;c.height=602;ferry(c.getContext('2d'),892,602).then(()=>{const x=print.pages[0].getContext('2d');x.drawImage(c,34,34);print.materials[0].map.needsUpdate=true}).catch(()=>{})}
- place(print,{id:'iskele',title:'İskele fotoğrafı',at:world('B2',.502,.4918,1.466),quat:flat(PI-.2),label:'Fotoğrafı al',text:'Vapur iskelesi. Altına bir şey yazılmış.',ready:()=>album?.t>.9,hidden:()=>!(album?.t>.35)})
+ place(print,{id:'iskele',title:'İskele fotoğrafı',at:world('B2',.502,.4918,1.466),quat:flat(PI-.2),label:'Fotoğrafı al',text:'Vapur iskelesi. Altına bir şey yazılmış.',ready:()=>album?.t>.9,thick:.085,box:[1.1,1.1],hidden:()=>!(album?.t>.35)})
  // B3: telefonun yanında, üçe katlanıp açılmış mektup
- place(sheet({name:'Amcanın mektubu',w:.148,h:.2,px:760,front:uncle,tone:'#d5c8a6',seed:21,curl:.006,folds:[.34,.67]}),{id:'amca',title:'Dedeme mektup',at:world('B3',-1.06,.4682,.2),quat:flat(PI/2+.32),label:'Mektubu oku',text:'Amcam dedeme yazmış.'})
+ place(sheet({name:'Amcanın mektubu',w:.148,h:.2,px:760,front:uncle,tone:'#d5c8a6',seed:21,curl:.006,folds:[.34,.67]}),{id:'amca',title:'Dedeme mektup',at:world('B3',-1.035,.4682,.23),quat:flat(PI/2+.32),label:'Mektubu oku',box:[1.15,1.1],thick:.06,text:'Amcam dedeme yazmış.'})
  // B4: ablanın son mektubu. Sesi yedinci.js çalar.
  let stock=null
  const letter=sheet({name:'Ablanın mektubu',w:.191,h:.277,px:760,front:(c,w,h)=>{
@@ -184,8 +184,8 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  },tone:'#d2c096',seed:4,curl:.005,folds:[.5]})
  layout.salon.stationery.then(img=>{stock=img;letter.draw()})
  const table=world('B4',-1.5756,.4884,-.3322)
- place(letter,{id:'mektup',title:'Kardeşime mektup',at:table,quat:flat(PI/2+.23),label:'Mektubu oku',box:[1.3,1.1],onTake:()=>items.mektup.read?.()})
- place(sheet({name:'Açılmış zarf',w:.19,h:.125,px:1000,front:(c,w,h)=>{envelope(c,w,h,7);c.globalCompositeOperation='destination-out';const r=dice(6);c.beginPath();c.moveTo(-9,-9);for(let x=0,y=10;x<=w;x+=7+r()*14){y=Math.max(3,Math.min(30,y+(r()-.5)*18));c.lineTo(x,y)}c.lineTo(w+9,-9);c.fill();c.globalCompositeOperation='source-over'},back:(c,w,h)=>envelope(c,w,h,7,true),tone:'#cdbb92',seed:7,curl:.004,torn:' '}),{id:'zarf7',title:'Açılmış zarf',at:world('B4',-1.44,.4722,-.06),quat:flat(PI/2-.42),label:'Zarfa bak',text:'Mektubun zarfı. Ağzı açılmış.'})
+ place(letter,{id:'mektup',title:'Kardeşime mektup',at:table,quat:flat(PI/2+.23),label:'Mektubu oku',box:[1.3,1.1],rest:.5,onTake:()=>items.mektup.read?.()})
+ place(sheet({name:'Açılmış zarf',w:.19,h:.125,px:1000,front:(c,w,h)=>{envelope(c,w,h,7);c.globalCompositeOperation='destination-out';const r=dice(6);c.beginPath();c.moveTo(-9,-9);for(let x=0,y=10;x<=w;x+=7+r()*14){y=Math.max(3,Math.min(30,y+(r()-.5)*18));c.lineTo(x,y)}c.lineTo(w+9,-9);c.fill();c.globalCompositeOperation='source-over'},back:(c,w,h)=>envelope(c,w,h,7,true),tone:'#cdbb92',seed:7,curl:.004,torn:' '}),{id:'zarf7',title:'Açılmış zarf',at:world('B4',-1.383,.4726,-.366),quat:flat(PI+.09),label:'Zarfa bak',text:'Mektubun zarfı. Ağzı açılmış.'})
  // B6: “KASIM 94” kasetinin üstündeki not
  const tall=mistakes().length,note=sheet({name:'1994 notu',w:.142,h:.098*(1+.125*Math.max(0,tall-1)+(tall?.02:0)),px:852,front:mine,tone:'#d3ccb4',seed:9,curl:.004,folds:[.5],torn:'u'})
  place(note,{id:'not94',title:'Kasım 94',at:world('B6',-3.13,.7787,-.418),quat:flat(PI/2+ROOMS.B6.rot+.12),label:'Notu oku',text:'Kasetlerin üstüne bırakılmış bir not. Kasım 94.',ms:3000})
@@ -199,20 +199,20 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  {const steel=new T.MeshStandardMaterial({color:0x8d8b84,roughness:.4,metalness:.7}),clip=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.004,-.012,0],[.004,.012,0],[-.004,.012,0],[-.004,-.016,0],[.0065,-.016,0],[.0065,.008,0]].map(p=>new T.Vector3(...p)),false,'catmullrom',.15),50,.0006,6),steel);clip.position.set(.05,-.05,.0085);clip.rotation.z=-.2;auntNote.group.add(clip);auntNote.materials.push(steel)}
  const both=document.createElement('canvas');both.width=800;both.height=1120;const pair=()=>{const c=both.getContext('2d');c.drawImage(auntNote.pages[0],0,0);c.save();c.translate(400+.022/.15*800,560+.071/.21*1120);c.rotate(.07);c.shadowColor='#0008';c.shadowBlur=12;c.shadowOffsetY=5;c.drawImage(card.pages[0],-235,-129,470,258);c.restore();return both};pair()
  const tack=new T.Mesh(new T.SphereGeometry(.0052,14,10).scale(1,1,.6),new T.MeshStandardMaterial({color:0xb98a45,roughness:.4,metalness:.55}));tack.position.set(9.927,1.437,-.835);tack.rotation.y=-PI/2;scene.add(tack)
- place(auntNote,{id:'teyze',title:'Anneme not ve bilet',at:[9.936,1.345,-.835],quat:wall(-PI/2,-.03),label:'Notu oku',text:'Teyzem anneme bırakmış. Ucunda bir tren bileti var.',ready:()=>cabinet.t>.94,range:2.4,pages:[both]})
- place(sheet({name:'Hasta kâğıdı',w:.2,h:.27,px:760,front:chart,tone:'#d6c99f',seed:71,curl:.002}),{id:'doktor',title:'Hasta kâğıdı',at:[7.8872,.594,2.275],quat:wall(PI/2,-.05),label:'Hasta kâğıdını oku',text:'Hasta kâğıdı. Adın üstü kazınmış.'})
+ place(auntNote,{id:'teyze',title:'Anneme not ve bilet',at:[9.936,1.345,-.835],quat:wall(-PI/2,.015),label:'Notu oku',text:'Teyzem anneme bırakmış. Ucunda bir tren bileti var.',ready:()=>cabinet.t>.94,range:2.4,pages:[both]})
+ place(sheet({name:'Hasta kâğıdı',w:.2,h:.27,px:760,front:chart,tone:'#d6c99f',seed:71,curl:.002}),{id:'doktor',title:'Hasta kâğıdı',at:[7.8872,.594,2.275],quat:wall(PI/2,.05),label:'Hasta kâğıdını oku',text:'Hasta kâğıdı. Adın üstü kazınmış.'})
  // E: fotoğrafın çekildiği yerde kalan makine. Tezgâhın arkasında durur, kimsenin yolunu kesmez.
  const cam=[.55,-15.4],machine=bellowsCamera(kit,parts.surfaces,{at:cam,yaw:Math.atan2(2-cam[0],-18.7-cam[1])});scene.add(machine)
  layout.obstacles.push([cam[0]-.27,cam[0]+.27,-15.82,cam[1]+.26])
  act.add({targets:[proxy(scene,[cam[0]-.16,cam[0]+.16,1.12,1.47,cam[1]-.24,cam[1]+.2])],range:2.2,label:()=>'İncele',use(){sfx('rustle');say('Körüklü bir makine. Zaman ayarı yok, birinin deklanşöre basması gerekir.',4600)}})
  // E: bakım çekmecesi, tabancanın yanı
  const slide=layout.arms.slide,shut=slide.position.x
- place(sheet({name:'Amcanın notu',w:.15,h:.112,px:820,front:guard,tone:'#cfc19b',seed:41,curl:.003,torn:'a'}),{id:'fisek',title:'Çekmecedeki not',at:[.163,-.1035,.135],quat:flat(.05),parent:slide,label:'Notu oku',text:'Çekmeceye amcam bir not bırakmış.',ready:()=>shut-slide.position.x>.16,range:2.3})
+ place(sheet({name:'Amcanın notu',w:.15,h:.112,px:820,front:guard,tone:'#cfc19b',seed:41,curl:.003,torn:'a'}),{id:'fisek',title:'Çekmecedeki not',at:[.158,-.056,.0735],quat:wall(.06,-.55),parent:slide,label:'Notu oku',text:'Çekmeceye amcam bir not bırakmış.',ready:()=>shut-slide.position.x>.16,range:2.3})
 
  let fx=null,captive=null
  moving.push({tick(dt){
   if(fx)metering.value=Math.max(.05,fx.metering.exposure)
-  for(const id in items){const i=items[id];i.sync();const n=i.paper.near,to=i.held?1:0;if(n.value!==to)n.value=Math.abs(n.value-to)<.004?to:T.MathUtils.damp(n.value,to,9,dt)}
+  for(const id in items){const i=items[id];i.sync();const n=i.paper.near,to=i.held?1:i.calm;if(n.value!==to)n.value=Math.abs(n.value-to)<.004?to:T.MathUtils.damp(n.value,to,9,dt)}
   // Aşı kartını ya da makası alan, altındaki kâğıdı da görmüştür: kamera kaydeder.
   if(!items.zarflar.seen&&notes.has(1957))items.zarflar.log()
   if(!items.emir.seen&&puzzle.state.shears)items.emir.log()
@@ -226,7 +226,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
    fx=g.fx;captive=g.captive;album=g.extras.albums[0]
    // Üst kat: tezgâhın yanında, ipe dizili dört not. Oda malzemeleri kendi lambasını hesaplar.
    const s=strand(),nail=new T.Mesh(new T.CylinderGeometry(.0024,.0024,.03,8).rotateZ(PI/2),new T.MeshStandardMaterial({color:0x4a4640,roughness:.6,metalness:.5}));nail.position.set(-3.79,2.827+1.72,-6.03);captive.loft.root.add(nail)
-   const it=place(s,{id:'ip',title:'İpe dizili notlar',at:[-3.786,2.827+1.475,-6.03],quat:wall(PI/2),label:'Notlara bak',text:'İpe dizilmiş dört not. En eskisi üstte.',ready:()=>captive.up&&!captive.bound,range:2.3,far:1.06})
+   const it=place(s,{id:'ip',title:'İpe dizili notlar',at:[-3.786,2.827+1.475,-6.03],quat:wall(PI/2),label:'Notlara bak',text:'İpe dizilmiş dört not. En eskisi üstte.',ready:()=>captive.up&&!captive.bound,range:2.3,far:.88,rest:.55})
    captive.loft.root.add(it.paper.group);captive.loft.adopt()
    for(const p of adopt)for(const m of new Set(p.materials))readable(m,p.near)
    // Üst kattaki kâğıtların malzemesi odanınkiyle değişmiştir.

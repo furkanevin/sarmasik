@@ -47,7 +47,7 @@ export function write(c,who,text,x,y,size,{wide=Infinity,seed=0,end=true,ink}={}
   c.restore();u+=w*h.track
  }
  // Kalemi kaldırmadan çekilen son çizgi
- if(h.tail&&end&&/[\p{L}]\W?$/u.test(line)){
+ if(h.tail&&end&&/\p{L}\.?$/u.test(line)){
   // Noktayla biten satırda kuyruk noktanın altından geçer.
   const s=size/Math.max(.5,k),a=u-(/[^\p{L}]$/u.test(line)?c.measureText('.').width*h.track:0)-size*.1
   c.globalAlpha=.9;c.lineWidth=size*.06;c.beginPath();c.moveTo(a,-size*.05);c.bezierCurveTo(a+s*.12,size*.16,a+s*.62,size*.2,a+s*1.05,-size*.1);c.stroke()

@@ -99,6 +99,7 @@ onkeydown=e=>{
   if(['KeyE','Space','Enter'].includes(e.code))intro.stop()
   return
  }
+ if(ended&&!dead){if(['KeyE','Space'].includes(e.code))closing.skip();return}
  if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
  if(active&&puzzle.lock.active){
@@ -417,7 +418,7 @@ bahce.enabled=!lit||location.hash==='#isikli'
 const yedinci=seventh({held,moving,say,hint,P,toy,gardener:bahce,izler})
 izler.join({fx,captive,extras});secim.bind()
 // Kayıt başa sarılabilsin diye arada küçük kareler saklanır; sonlar bunları ve evi kullanır.
-const kayit=rewindable(renderer.domElement),closing=endings({stage,kayit,sound,pose:stage.pose,look:stage.look,done:curtain,again:(kim)=>secim.wrong(kim)})
+const kayit=rewindable(renderer.domElement),closing=endings({stage,renderer,kayit,sound,pose:stage.pose,look:stage.look,done:curtain,again:secim.wrong})
 let welcomed=lit
 function welcome(){
  welcomed=true
