@@ -260,15 +260,37 @@ export function director(g){
 
   // D: dolap açılınca arkadaki karyola gıcırdar. Yatakta biri oturuyor.
   'karyola':{room:'D',big:true,urgent:true,when:()=>cabinet.open&&cabinet.t>.9,*run(){
-   const her=ghost('abla')
+   const her=ghost('abla'),leaf=layout.cabinet,OPEN=1.66,at=[9,1.3,.1]
+   const clear=angle=>gorus.share(6.78,2.18,{h:1.22,wide:.18,angle})
+   // Kapak kendiliğinden oynar. push: olağan açıklığının ötesi (radyan). Oyuncu o sırada kapağı kullanırsa ikisi toplanır.
+   let push=0
+   const swing=()=>{leaf.rotation.y=(OPEN+push)*ease(cabinet.t);dirty()}
    try{
     sound.duck(8);yield .7;her.pose('otur');her.place(6.78,2.18,Math.PI,0);her.look(null)
-    yield until(()=>facing(6.8,2.2)<.35,6);if(facing(6.8,2.2)>=.35)return
-    her.show(1);sound.at('karyola',[6.8,.6,2.2],{volume:.95});power.dip(['D'],{low:.5,down:.5,hold:.8,up:.8})
-    yield until(()=>sees(6.8,2.2,.8)||P.room!=='D',16);if(P.room!=='D')return
+    // Yatağa bakmıyorken ya da kapak yatağı bütünüyle örterken oturur; ikisi de olmuyorsa ışık bir an gider.
+    const unseen=often(()=>facing(6.8,2.2)<.35||clear()===0,.1);yield until(unseen,7)
+    if(!unseen()){if(comfort){missed('karyola');return}power.dip(['D'],{low:.02,down:.4,hold:.4,up:.8});torch.sag(1);yield .5}
+    her.show(1);torch.sag(0);sound.at('karyola',[6.8,.6,2.2],{volume:.95});power.dip(['D'],{low:.5,down:.5,hold:.8,up:.8})
+    let view=false,check=0,seen=0,hidden=0,t=0,goal=0,k=0,again=false
+    yield until(()=>{
+     t+=dt;if((check-=dt)<=0){check=.1;view=clear()>.6}
+     if(sees(6.8,2.2,.8)&&view)seen+=dt
+     // Yatağa döndü ama kapak örtüyor: kapak ağır ağır çekilir, arkasında o vardır.
+     else if(sees(6.8,2.2,.55)&&!view&&!goal&&cabinet.open&&cabinet.t===1&&(hidden+=dt)>.5){
+      // Kapağın yolunda duruyorsa üstüne kapanamaz: öteye, dolabın yanına kadar açılır.
+      const near=Math.hypot(P.x-8.785,P.z)<1.35&&P.z<.35
+      if(!near&&clear(0)>.6){goal=-1;cabinet.rate=.28;cabinet.quiet=true;cabinet.toggle()}
+      else goal=[.2,.35,.5,.65,.8,.95,1.1].find(a=>clear(OPEN+a)>.85)??0
+      if(goal)sound.at('dolap-kapi',at,{volume:.75});else hidden=-2
+     }
+     if(goal>0&&k<1){k=Math.min(1,k+dt/2.1);push=goal*ease(k);swing()}
+     if(t>8&&!again&&!seen){again=true;sound.at('karyola',[6.8,.6,2.2],{volume:.8,rate:.94})}
+     return seen>.1&&(goal<=0||k>.9)||P.room!=='D'
+    },22);if(P.room!=='D'||!seen){if(!seen)missed('karyola');return}
     hit('vurus-2',.5);yield .55;her.look(eye());sound.at('boyun',[6.8,1.2,2.2],{volume:.8});yield 1.15
     yield* vanish(['D'],['abla'],.6);sound.at('karyola',[6.8,.6,2.2],{volume:.5,rate:1.12})
-   }finally{her.hide();torch.sag(0)}
+    if(push){const from=push;yield* anim(1.9,e=>{push=from*(1-e);swing()})}
+   }finally{her.hide();torch.sag(0);if(push){push=0;swing()}cabinet.rate=1}
   }},
   // D'ye dönüşte kapalı dolabın içinden vururlar, sonra kapağı kendiliğinden açılır.
   'dolap':{room:'D',big:true,when:()=>visits.D>1&&done.has('karyola')&&P.time>1.5&&far(9.6,-.5)<5.5&&far(9.6,-.5)>1.5,*run(){
