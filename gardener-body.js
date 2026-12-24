@@ -99,7 +99,7 @@ export async function gardenerBody(scene){
  const rigScale=SCALE
  const SPOT={
   // Kanca tutan sağ omzun önü; sol uyluğun önü, dizin üstü
-  omuz:v=>{bones['Arm.R'].getWorldPosition(v);return v.add(az.set(62*SCALE,-4*SCALE,58*SCALE).applyQuaternion(bones.Chest.getWorldQuaternion(wq)))},
+  omuz:v=>{bones['Arm.R'].getWorldPosition(v);return v.add(az.set(46*SCALE,2*SCALE,66*SCALE).applyQuaternion(bones.Chest.getWorldQuaternion(wq)))},
   diz:v=>bones['Thigh.L'].localToWorld(v.set(14,-150,82))
  }
  // Bir durumdan ötekine (yürüyüşten hamleye) kemikleri sıçratmadan geç.

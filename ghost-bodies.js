@@ -167,7 +167,7 @@ function head(b,o){
    p.set(s*x,r*cos(a)*(1+.1*sin(a*3)),r*.62*sin(a))
    p.applyAxisAngle(new T.Vector3(0,0,1),.16)
    return place(p.add(new T.Vector3(-.034,.247,.022)))
-  },{...opt(.3),flip:s>0})
+  },{...opt(.3),flip:s<0})
   b.surface(12,8,(u,v,p)=>{const a=u*2*PI,f=PI*v;p.set(.0095*sin(f)*sin(a)-.034,-.011*cos(f)+.247,.013*sin(f)*cos(a)+.026);return place(p)},opt(.2))
  }
  if(o.hair==='scarf'){
@@ -234,72 +234,48 @@ function leg(b,o,s){
 // kurulur, omuzda yumuşak birleştirilir ve ızgaradan tek ağ çıkarılır. Omuz eğimi boyundan
 // kola kesintisiz akar; kol kalkınca da inince de arada derz açılmaz.
 // Satırlar: [boy, x, z, yarım en, ön, arka, köşelilik]. Tablo 2 mm'de bir hazır değer verir.
-function table(rows){
- const y0=rows[0][0],y1=rows.at(-1)[0],n=Math.ceil((y1-y0)/.002)+1,a=new Float32Array(n*7)
+export function table(rows,step=.002){
+ const y0=rows[0][0],y1=rows.at(-1)[0],n=Math.ceil((y1-y0)/step)+1,a=new Float32Array(n*7)
  let i=0
  for(let j=0;j<n;j++){
-  const y=min(y1,y0+j*.002);while(i<rows.length-2&&rows[i+1][0]<y)i++
+  const y=min(y1,y0+j*step);while(i<rows.length-2&&rows[i+1][0]<y)i++
   const t=i+(y-rows[i][0])/(rows[i+1][0]-rows[i][0])
   for(let k=0;k<6;k++)a[j*7+k]=sample(rows,min(rows.length-1.0001,max(0,t)),k+1)
  }
  // Omuz gibi yatık yerlerde yatay uzaklık gerçeğinden büyüktür; kesitin eğimiyle düzeltilir.
  let slope=new Float32Array(n)
  for(let j=0;j<n;j++){
-  const u=max(0,j-5)*7,v=min(n-1,j+5)*7,l=(v-u)/7*.002;let m=0
+  const u=max(0,j-5)*7,v=min(n-1,j+5)*7,l=(v-u)/7*step;let m=0
   for(let k=2;k<5;k++)m+=((a[v+k]-a[u+k])/l)**2
   slope[j]=1/sqrt(1+m*.6)
  }
  // Düzeltme sıçramasın: yoksa omuzda ince bir kırışık çizgisi kalıyor.
  for(let pass=0;pass<3;pass++){const next=new Float32Array(n);for(let j=0;j<n;j++){let q=0;for(let e=-9;e<=9;e++)q+=slope[min(n-1,max(0,j+e))];next[j]=q/19}slope=next}
  for(let j=0;j<n;j++)a[j*7+6]=slope[j]
- return {y0,y1,n,a}
+ return {y0,y1,n,a,step}
 }
-function away({y0,y1,n,a},x,y,z){
- const f=min(n-1.001,max(0,(y-y0)/.002)),i=f|0,t=f-i,e=i*7,g=k=>a[e+k]+(a[e+7+k]-a[e+k])*t
+export function away({y0,y1,n,a,step},x,y,z){
+ const f=min(n-1.001,max(0,(y-y0)/step)),i=f|0,t=f-i,e=i*7,g=k=>a[e+k]+(a[e+7+k]-a[e+k])*t
  const u=x-g(0),v=z-g(1),w=max(.0005,g(2)),d=max(.0005,v>0?g(3):g(4)),q=g(5)
  const r=sqrt(u*u+v*v),k=q<2.02?sqrt(u*u/(w*w)+v*v/(d*d)):((abs(u)/w)**q+(abs(v)/d)**q)**(1/q)
  const side=(k<1e-5?-min(w,d):r>1e-6?r*(1-1/k):-min(w,d))*g(6),end=max(y-y1,y0-y)
  return end>0?(side>0?sqrt(side*side+end*end):end):max(side,end)
 }
-const smin=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25}
-function weld(b,o){
- const [sx,sy]=o.shoulder,k=o.head/.225,U=o.upper,L=U+o.fore,[r0,r1,r2]=o.sleeve,q=o.puff,co=cos(OPEN),si=sin(OPEN)
- // Yaka boynu sarar; önü çenenin altında açılır.
- const neck=[[-.115,0,-.016,.066,.058,.066,2],[-.075,0,-.014,.0595,.053,.061,2],[-.035,0,-.011,.053,.0495,.0605,2],[0,0,-.008,.0495,.0475,.061,2],[.05,0,-.012,.043,.037,.049,2]].map(r=>[r[0]*k+o.chin,r[1],o.headZ+r[2]*k,r[3]*o.neck*k,r[4]*o.neck*k,r[5]*o.neck*k,2])
- const body=o.torso.filter((r,i,a)=>i===0?a[1][0]>r[0]:r[0]>max(...a.slice(0,i).map(e=>e[0]))).map(r=>[...r])
- // Yaka çenenin altında biter; kulak hizasına kadar çıkan bir bilezik olmasın.
- const lip=o.chin-.034*k;while(body.at(-2)[0]>lip-.012)body.pop();if(body.at(-1)[0]>lip)body.at(-1)[0]=lip
- for(const r of body)if(r[0]>o.chin-.05){const c=neck[1];r[3]=min(r[3],c[3]*1.05+.004);r[4]=min(r[4],c[4]*1.03+.004);r[5]=min(r[5],c[5]*1.03+.004);r[2]=(r[2]+c[2])/2}
- // Kol, omuz çizgisinin altında yuvarlanarak başlar. Dirsek arkada biraz çıkıntılı, bilek ince.
- const cap=(r,l)=>[[-.03,-.03,0,.004,.004,.004],[-.024,-.024,0,r*.42,r*.5,r*.5],[-.008,-.012,0,r*.72,r*.8,r*.82],[.022,-.004,0,r*.92,r*.98,r],[l,0,0,r,r*1.05,r*1.06]]
- const arms=q?[
-  [...cap(r0*1.1,q*.42),[q*.75,.002,0,r0*1.16,r0*1.2,r0*1.2],[q*.93,0,0,r0*.96,r0*.98,r0*.98],[q,0,0,r1*1.14,r1*1.16,r1*1.16]],
-  [[q-.05,0,0,r1*1.04,r1*1.06,r1*1.06],[U*.75,0,0,r1,r1,r1*1.02],[U,0,-.003,r1*.9,r1*.9,r1*.98],[U+o.fore*.26,0,0,r1*.95,r1*.98,r1*.95],[U+o.fore*.7,0,.001,r2*1.12,r2*1.16,r2*1.16],[L-.015,0,.002,r2*.82,r2*1.0,r2*.98],[L+.03,0,.003,r2*.62,r2*.92,r2*.86]]
- ]:[[...cap(r0,.07),[U*.55,0,-.001,r0*.93,r0*.96,r0*.99],[U,0,-.006,r1*1.0,r1*1.0,r1*1.12],[U+o.fore*.45,0,.001,r1*.93,r1*.97,r1*.94],[L-.02,0,.004,r2*1.02,r2*1.12,r2*1.08],[L-.002,0,.004,r2*1.0,r2*1.1,r2*1.06]]]
- const TB=table(body),TN=table(neck),TA=arms.map(r=>table(r.map(e=>[...e,2])))
- const local=(x,y)=>{const u=abs(x)-sx,v=y-sy;return [u*co+v*si,u*si-v*co]}
- // d: birleşik uzaklık; yanında hangi parçaya ait olduğu.
- const part=[0,0,0]
- function field(x,y,z){
-  const zf=y>sy?.034*S(sy,sy+.05,y)*S(0,.05,z-o.headZ):0
-  const dT=away(TB,x,y+zf,z),[u,v]=local(x,y)
-  let dA=away(TA[0],u,v,z+.008);if(TA[1])dA=smin(dA,away(TA[1],u,v,z+.008),.004)
-  const dN=y>o.chin-.16?away(TN,x,y,z):1
-  part[0]=dT;part[1]=dA;part[2]=dN
-  const near=S(sy-.19,sy-.05,y)
-  return smin(smin(dT,dA,.010+.045*near),dN,.016)
- }
- const h=b.detail<.9?.027:.0118,x1=sx+si*(L+.03)+.09,lo=[-x1,min(body[0][0],sy-co*(L+.04))-.03,-.2],B=4
- const N=[Math.ceil(2*x1/h/B)*B,Math.ceil((o.chin+.06*k-lo[1])/h/B)*B,Math.ceil(.42/h/B)*B],nx=N[0]+1,ny=N[1]+1,nz=N[2]+1
+export const smin=(a,b,k)=>{const h=max(k-abs(a-b),0)/k;return min(a,b)-h*h*k*.25}
+// Uzaklık alanından kapalı ağ: d(x,y,z) eksi olan yer içeridir. vertex(P,n) her köşe için bir kez,
+// sırayla çağrılır; dönen dizi üçgenlerin köşe numaralarıdır. N, B'nin katıdır.
+export function net({lo,N,h,field,vertex,skin=.02}){
+ const B=4,nx=N[0]+1,ny=N[1]+1,nz=N[2]+1
  const F=new Float32Array(nx*ny*nz).fill(NaN),V=new Int32Array(N[0]*N[1]*N[2]).fill(-1),blocks=[]
  for(let c=0;c<N[2];c+=B)for(let j=0;j<N[1];j+=B)for(let i=0;i<N[0];i+=B){
   const d=field(lo[0]+(i+B/2)*h,lo[1]+(j+B/2)*h,lo[2]+(c+B/2)*h)
-  if(abs(d)>h*B*1.25+.02)continue
+  if(abs(d)>h*B*1.25+skin)continue
   blocks.push([i,j,c])
   for(let e=c;e<=c+B;e++)for(let f=j;f<=j+B;f++)for(let g=i;g<=i+B;g++){const id=(e*ny+f)*nx+g;if(F[id]!==F[id])F[id]=field(lo[0]+g*h,lo[1]+f*h,lo[2]+e*h)}
  }
- const verts=[],tris=[],E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],val=new Float32Array(8)
- const grad=(x,y,z)=>{const e=.005,a=field(x+e,y-e,z-e),c=field(x-e,y-e,z+e),d=field(x-e,y+e,z-e),g=field(x+e,y+e,z+e);return [a-c-d+g,-a-c+d+g,-a+c-d+g].map(v=>v/(4*e))}
+ const tris=[],E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],val=new Float32Array(8),e=h*.42
+ const grad=(x,y,z)=>{const a=field(x+e,y-e,z-e),c=field(x-e,y-e,z+e),d=field(x-e,y+e,z-e),g=field(x+e,y+e,z+e);return [a-c-d+g,-a-c+d+g,-a+c-d+g].map(v=>v/(4*e))}
+ let count=0
  for(const [bi,bj,bc] of blocks)for(let c=bc;c<bc+B;c++)for(let j=bj;j<bj+B;j++)for(let i=bi;i<bi+B;i++){
   let mask=0
   for(let m=0;m<8;m++){val[m]=F[((c+(m>>2))*ny+j+(m>>1&1))*nx+i+(m&1)];if(val[m]<0)mask|=1<<m}
@@ -315,14 +291,8 @@ function weld(b,o){
   const d=field(...P);let G=grad(...P),l=hypot(...G)||1;const step=max(-h*.6,min(h*.6,d/l))
   for(let a=0;a<3;a++)P[a]-=G[a]/l*step
   G=grad(...P);l=hypot(...G)||1;field(...P)
-  const [dT,dA,dN]=part,[,v]=local(P[0],P[1]),s=P[0]>0?'L':'R'
-  const arm=S(-.03,.036,dT-dA)*(1-S(.0,.03,dT-dN)*S(sy,sy+.05,P[1])),nk=S(-.008,.02,min(dT,dA)-dN)*S(o.chin-.12*k,o.chin-.05*k,P[1])
-  const root=S(-.035,.085,v),el=S(U-.05,U+.05,v),wr=S(L-.025,L+.025,v),A=arm*(.2+.8*root)
-  const hp=S(o.waist-.06,o.waist+.14,P[1]),bleed=.22*S(sx*.55,sx*1.05,abs(P[0]))*S(sy-.13,sy,P[1])*(1-nk),hd=nk*S(-.06,.03,(P[1]-o.chin)/k)
-  const rest=(1-A)*(1-hd)
-  V[(c*N[1]+j)*N[0]+i]=verts.length
-  verts.push({p:P,n:G.map(v=>v/l),w:[['head',(1-A)*hd],['hips',rest*(1-hp)],['chest',rest*hp*(1-bleed)],['arm'+s,A*(1-el)+rest*hp*bleed],['fore'+s,A*el*(1-wr)],['hand'+s,A*el*wr]],
-   t:[(1-arm)*(.12+.3*S(o.waist,o.waist-.3,P[1]))*(1-nk)+arm*(q?(v<q+.01?.24:.08):.18)+nk*.06,.9*(1-arm)*(1-nk)+nk,nk]})
+  V[(c*N[1]+j)*N[0]+i]=count++
+  vertex(P,G.map(v=>v/l))
  }
  const cell=(i,j,c)=>i<0||j<0||c<0||i>=N[0]||j>=N[1]||c>=N[2]?-1:V[(c*N[1]+j)*N[0]+i]
  const quad=(a,e,f,g,flip)=>{if(a<0||e<0||f<0||g<0)return;if(flip)tris.push(a,f,e,a,g,f);else tris.push(a,e,f,a,f,g)}
@@ -333,6 +303,72 @@ function weld(b,o){
   if(at(i,j+1,c)<0!==a)quad(cell(i-1,j,c-1),cell(i-1,j,c),cell(i,j,c),cell(i,j,c-1),!a)
   if(at(i,j,c+1)<0!==a)quad(cell(i-1,j-1,c),cell(i,j-1,c),cell(i,j,c),cell(i-1,j,c),!a)
  }
+ return tris
+}
+// Ağ kollar daha açıkken kurulur: koltuk altı kapanmaz, kol öne uzanınca kumaş gövdeden kopmaz.
+// Köşeler ağırlıklarının tersiyle bağlanma duruşuna (OPEN) indirilir; baskı oradan düşer.
+const WIDE=.62
+function weld(b,o){
+ const [sx,sy]=o.shoulder,k=o.head/.225,U=o.upper,L=U+o.fore,[r0,r1,r2]=o.sleeve,q=o.puff,co=cos(WIDE),si=sin(WIDE)
+ // Yaka boynu sarar; önü çenenin altında açılır.
+ const neck=[[-.115,0,-.016,.066,.058,.066,2],[-.075,0,-.014,.0595,.053,.061,2],[-.035,0,-.011,.053,.0495,.0605,2],[0,0,-.008,.0495,.0475,.061,2],[.05,0,-.012,.043,.037,.049,2]].map(r=>[r[0]*k+o.chin,r[1],o.headZ+r[2]*k,r[3]*o.neck*k,r[4]*o.neck*k,r[5]*o.neck*k,2])
+ const body=o.torso.filter((r,i,a)=>i===0?a[1][0]>r[0]:r[0]>max(...a.slice(0,i).map(e=>e[0]))).map(r=>[...r])
+ // Yaka çenenin altında biter; kulak hizasına kadar çıkan bir bilezik olmasın.
+ const lip=o.chin-.034*k;while(body.at(-2)[0]>lip-.012)body.pop();if(body.at(-1)[0]>lip)body.at(-1)[0]=lip
+ for(const r of body)if(r[0]>o.chin-.05){const c=neck[1];r[3]=min(r[3],c[3]*1.05+.004);r[4]=min(r[4],c[4]*1.03+.004);r[5]=min(r[5],c[5]*1.03+.004);r[2]=(r[2]+c[2])/2}
+ // Kol, omuz çizgisinin altında yuvarlanarak başlar. Dirsek arkada biraz çıkıntılı, bilek ince.
+ // Ceketin omzu kesitlerden değil, boyundan inen kastan ve kolun başından gelir.
+ for(const r of body)r[3]*=1-(.1*S(sy-.07,sy,r[0])+.25*S(sy-.01,sy+.045,r[0]))*S(o.chin-.03*k,o.chin-.09*k,r[0])
+ const cap=(r,l)=>[[-.024,-.032,0,.004,.004,.004],[-.018,-.029,0,r*.38,r*.48,r*.48],[0,-.021,0,r*.64,r*.79,r*.81],[.032,-.01,0,r*.87,r*.98,r],[l,0,0,r,r*1.05,r*1.06]]
+ const arms=q?[
+  [...cap(r0*.98,q*.42),[q*.75,.001,0,r0*1.07,r0*1.12,r0*1.12],[q*.93,0,0,r0*.94,r0*.97,r0*.97],[q,0,0,r1*1.14,r1*1.16,r1*1.16]],
+  [[q-.05,0,0,r1*1.04,r1*1.06,r1*1.06],[U*.75,0,0,r1,r1,r1*1.02],[U,0,-.003,r1*.9,r1*.9,r1*.98],[U+o.fore*.26,0,0,r1*.95,r1*.98,r1*.95],[U+o.fore*.7,0,.001,r2*1.12,r2*1.16,r2*1.16],[L-.015,0,.002,r2*.82,r2*1.0,r2*.98],[L+.03,0,.003,r2*.62,r2*.92,r2*.86]]
+ ]:[[...cap(r0,.07),[U*.55,0,-.001,r0*.93,r0*.96,r0*.99],[U,0,-.006,r1*1.0,r1*1.0,r1*1.12],[U+o.fore*.45,0,.001,r1*.93,r1*.97,r1*.94],[L-.02,0,.004,r2*1.02,r2*1.12,r2*1.08],[L-.002,0,.004,r2*1.0,r2*1.1,r2*1.06]]]
+ const TB=table(body),TN=table(neck),TA=arms.map(r=>table(r.map(e=>[...e,2])))
+ const local=(x,y)=>{const u=abs(x)-sx,v=y-sy;return [u*co+v*si,u*si-v*co]}
+ // Boynun yanından omuz ucuna inen kas (trapez) ve kumaşın çekme kırışıkları.
+ const K0=[.036*k,o.chin-.092*k],K1=[sx*.98,sy-.036],KX=K1[0]-K0[0],KY=K1[1]-K0[1],KL=KX*KX+KY*KY,fine=b.detail>=.9
+ const slope=(X,y,z)=>{const t=min(1,max(0,((X-K0[0])*KX+(y-K0[1])*KY)/KL)),tx=X-K0[0]-KX*t,ty=y-K0[1]-KY*t,tz=(z+.018-.006*t)/1.35
+  return sqrt(tx*tx+ty*ty+tz*tz)-(.035*k+(r0*.76-.035*k)*t)}
+ function folds(x,y,z,u,v,m){
+  const s=x<0?1.9:0,turn=Math.atan2(u,z),px=abs(x)-sx+.012,py=y-sy+.085
+  const fan=sin(Math.atan2(py,px)*7+s+(z>0?0:2.2))*exp(-(((hypot(px,py)/sx-.5)/.24)**2))*(1-m)*S(.008,.04,abs(z))*S(sy+.01,sy-.05,y)
+  const seam=exp(-(((((abs(x)-sx)*.86+(sy-y)*.5)-.004)/.017)**2))*S(-.02,.02,u)
+  if(q)return .0014*fan+.0032*sin(turn*10+s)*S(-.02,.03,v)*(1-S(q*.72,q*.9,v))*S(-.02,.02,u)
+  const w=v*52+2.1*cos(turn-.6)+s,twist=(sin(w)+.45*sin(1.7*w+turn*2+1))*(.6+.4*sin(turn*2+v*17+s))
+  return .003*fan+.0012*seam+.0026*twist*m*S(.05,.13,v)*(1-S(L-.07,L-.02,v))
+ }
+ // d: birleşik uzaklık; yanında hangi parçaya ait olduğu.
+ const part=[0,0,0]
+ function field(x,y,z){
+  const X=abs(x),zf=y>sy?.034*S(sy,sy+.05,y)*S(0,.05,z-o.headZ):0
+  const dT=smin(away(TB,x,y+zf,z),slope(X,y,z),.03),[u,v]=local(x,y)
+  let dA=away(TA[0],u,v,z+.008);if(TA[1])dA=smin(dA,away(TA[1],u,v,z+.008),.004)
+  const dN=y>o.chin-.16?away(TN,x,y,z):1
+  part[0]=dT;part[1]=dA;part[2]=dN
+  const near=S(sy-.17,sy-.04,y),f=smin(smin(dT,dA,.012+.06*near),dN,.016+.03*S(.02,-.03,z-o.headZ))
+  return !fine||f>.03||f<-.04?f:f-folds(x,y,z,u,v,S(-.01,.02,dT-dA))
+ }
+ const h=b.detail<.9?.027:.0118,x1=sx+si*(L+.03)+.09,lo=[-x1,min(body[0][0],sy-co*(L+.04))-.03,-.2],B=4
+ const N=[Math.ceil(2*x1/h/B)*B,Math.ceil((o.chin+.06*k-lo[1])/h/B)*B,Math.ceil(.42/h/B)*B]
+ const verts=[]
+ const tris=net({lo,N,h,field,vertex(P,n){
+  const [dT,dA,dN]=part,[,v]=local(P[0],P[1]),s=P[0]>0?'L':'R'
+  const arm=S(-.03,.036,dT-dA)*(1-S(.0,.03,dT-dN)*S(sy,sy+.05,P[1])),nk=S(-.008,.02,min(dT,dA)-dN)*S(o.chin-.12*k,o.chin-.05*k,P[1])
+  const el=S(U-.05,U+.05,v),wr=S(L-.025,L+.025,v)
+  // Omuzda ağırlık dikişe dik, on yedi santimde dağılır; koltuk altının altında yalnız kolun kendisi döner.
+  const low=S(sy-.02,sy-.09,P[1]),own=S(-.05,.045,dT-dA),A0=S(-.072,.1,(abs(P[0])-sx)*.86+(sy-P[1])*.5)*(own*low+1-low)*(1-nk)
+  const A=A0+(1-A0)*.1*S(sx*.5,sx,abs(P[0]))*S(sy-.17,sy,P[1])*(1-nk)
+  const hp=S(o.waist-.06,o.waist+.14,P[1]),hd=nk*S(-.06,.03,(P[1]-o.chin)/k),rest=(1-A)*(1-hd)
+  // Koltuk altının dibi yana ve arkaya baksın: kol öne uzanınca oradaki kumaş gerilir, kenar sanılıp dağılmaz.
+  const web=3*own*(1-own)*low*S(-.75,-.15,P[0]<0?-n[0]:n[0]);n=[n[0]+(P[0]<0?-web:web),n[1],n[2]-.6*web*S(.02,-.02,P[2])]
+  // Bağlanma duruşuna indir: kemik karışımı düzlemde bir karmaşık sayı, tersi bölmedir.
+  const e=P[0]<0?-1:1,re=1-A+A*cos(WIDE-OPEN),im=e*A*sin(WIDE-OPEN),k2=re*re+im*im,dx=P[0]-e*sx,dy=P[1]-sy
+  P[0]=e*sx+(dx*re+dy*im)/k2;P[1]=sy+(dy*re-dx*im)/k2
+  const n0=(n[0]*re+n[1]*im)/k2,n1=(n[1]*re-n[0]*im)/k2,nl=hypot(n0,n1,n[2])||1;n=[n0/nl,n1/nl,n[2]/nl]
+  verts.push({p:P,n,w:[['head',(1-A)*hd],['hips',rest*(1-hp)],['chest',rest*hp],['arm'+s,A*(1-el)],['fore'+s,A*el*(1-wr)],['hand'+s,A*el*wr]],
+   t:[(1-arm)*(.12+.3*S(o.waist,o.waist-.3,P[1]))*(1-nk)+arm*(q?(v<q+.01?.24:.08):.18)+nk*.06,(.9-.1*arm)*(q&&v>q-.004?1-arm:1)*(1-nk)+nk,nk]})
+ }})
  b.mesh(verts,tris)
 }
 
@@ -347,29 +383,29 @@ function skirt(b,o){
 
 export const FAMILY=[
  {name:'dede',chin:1.44,head:.226,headZ:.018,hair:'short',fez:true,nose:1.1,brow:1.25,gaunt:1,lip:1.15,neck:1.1,
-  shoulder:[.182,1.335],upper:.285,fore:.25,hand:1.02,sleeve:[.068,.056,.044],waist:1.02,
+  shoulder:[.17,1.335],upper:.285,fore:.25,hand:1.02,sleeve:[.068,.056,.044],waist:1.02,
   torso:[[.735,0,.004,.17,.12,.11,2.3],[.733,0,.004,.214,.152,.136,2.3],[.75,0,.004,.217,.156,.14,2.3],[.95,0,.012,.205,.166,.132,2.3],[1.1,0,.012,.198,.16,.128,2.3],[1.24,0,.004,.2,.138,.13,2.3],[1.335,0,-.006,.186,.112,.122,2.3],[1.395,0,-.012,.136,.082,.1,2.1],[1.428,0,-.01,.08,.066,.078,2],[1.452,0,-.004,.0655,.062,.07,2],[1.45,0,-.004,.05,.045,.05,2]],
   hip:.1,knee:.47,crotch:.79,trousers:[.098,.074,.068],foot:.275},
  {name:'abla',chin:1.375,head:.215,headZ:.02,hair:'bob',nose:.85,brow:.6,gaunt:.3,lip:0,neck:.86,
-  shoulder:[.148,1.27],upper:.265,fore:.235,hand:.9,sleeve:[.058,.041,.029],puff:.135,waist:1.02,
+  shoulder:[.139,1.27],upper:.265,fore:.235,hand:.9,sleeve:[.058,.041,.029],puff:.135,waist:1.02,
   torso:[[.96,0,0,.13,.098,.1,2.1],[1.0,0,0,.121,.09,.094,2.1],[1.045,0,0,.121,.092,.092,2.1],[1.13,0,.01,.142,.118,.094,2.1],[1.2,0,.012,.15,.122,.1,2.2],[1.275,0,-.002,.148,.092,.1,2.3],[1.325,0,-.01,.112,.07,.084,2.1],[1.352,0,-.01,.07,.055,.066,2],[1.352,0,-.01,.045,.04,.045,2]],
   skirt:[[.372,0,-.01,.25,.22,.23,2],[.37,0,-.01,.286,.25,.262,2],[.4,0,-.01,.282,.246,.258,2],[.6,0,-.006,.24,.2,.215,2],[.8,0,-.004,.196,.152,.17,2],[.93,0,-.002,.158,.118,.13,2],[1.0,0,0,.124,.093,.098,2.1],[1.028,0,0,.123,.093,.097,2.1],[1.03,0,0,.1,.08,.08,2]],pleats:11,
   hip:.075,knee:.45,crotch:.77,calf:[.075,.054,.05,.031],foot:.235,heel:.045},
  {name:'amca',chin:1.565,head:.23,headZ:.02,hair:'short',nose:1.05,brow:1,gaunt:.8,lip:.8,neck:1.02,
-  shoulder:[.195,1.45],upper:.31,fore:.27,hand:1.06,sleeve:[.066,.053,.042],waist:1.12,
+  shoulder:[.18,1.45],upper:.31,fore:.27,hand:1.06,sleeve:[.066,.053,.042],waist:1.12,
   torso:[[.792,0,0,.17,.1,.1,2.3],[.79,0,0,.2,.124,.13,2.3],[.81,0,0,.202,.126,.132,2.3],[.98,0,.004,.186,.125,.122,2.3],[1.12,0,.004,.171,.118,.112,2.3],[1.3,0,.004,.2,.133,.128,2.3],[1.44,0,-.006,.2,.112,.122,2.3],[1.505,0,-.012,.148,.08,.1,2.1],[1.545,0,-.012,.08,.064,.078,2],[1.572,0,-.006,.063,.06,.069,2],[1.57,0,-.006,.048,.045,.05,2]],
   hip:.095,knee:.52,crotch:.86,trousers:[.092,.069,.066],foot:.285},
  {name:'anne',chin:1.355,head:.222,headZ:.022,hair:'scarf',full:1.09,nose:1,brow:.8,gaunt:0,lip:0,neck:1.05,
-  shoulder:[.176,1.255],upper:.27,fore:.235,hand:.95,sleeve:[.07,.057,.043],waist:.99,
+  shoulder:[.165,1.255],upper:.27,fore:.235,hand:.95,sleeve:[.07,.057,.043],waist:.99,
   torso:[[.9,0,0,.17,.14,.14,2.2],[.96,0,0,.182,.15,.146,2.2],[1.03,0,.006,.18,.152,.14,2.2],[1.13,0,.018,.196,.17,.138,2.2],[1.2,0,.012,.196,.152,.138,2.2],[1.265,0,-.004,.176,.112,.128,2.2],[1.318,0,-.012,.128,.082,.104,2.1],[1.345,0,-.01,.08,.064,.08,2],[1.346,0,-.01,.05,.045,.05,2]],
   skirt:[[.232,0,-.01,.21,.19,.2,2],[.23,0,-.01,.254,.226,.24,2],[.26,0,-.01,.252,.224,.238,2],[.5,0,-.006,.236,.205,.22,2],[.72,0,-.002,.222,.186,.2,2],[.88,0,0,.204,.166,.17,2.1],[.965,0,0,.186,.154,.15,2.2],[1.0,0,0,.184,.154,.148,2.2],[1.003,0,0,.16,.13,.13,2.2]],pleats:9,
   hip:.085,knee:.44,crotch:.74,calf:[.08,.058,.054,.036],foot:.245},
  {name:'oğlan',chin:1.245,head:.215,headZ:.018,hair:'short',nose:.8,brow:.45,gaunt:.2,lip:0,neck:.82,
-  shoulder:[.146,1.145],upper:.24,fore:.21,hand:.84,sleeve:[.054,.044,.036],waist:.89,
+  shoulder:[.135,1.145],upper:.24,fore:.21,hand:.84,sleeve:[.054,.044,.036],waist:.89,
   torso:[[.642,0,0,.13,.09,.09,2.3],[.64,0,0,.158,.108,.112,2.3],[.66,0,0,.16,.11,.114,2.3],[.8,0,.004,.147,.106,.104,2.3],[.89,0,.004,.139,.1,.096,2.3],[1.03,0,.004,.152,.108,.104,2.3],[1.14,0,-.004,.148,.092,.1,2.3],[1.19,0,-.01,.108,.068,.084,2.1],[1.222,0,-.01,.064,.054,.066,2],[1.246,0,-.004,.054,.054,.06,2],[1.244,0,-.004,.04,.038,.04,2]],
   hip:.076,knee:.41,crotch:.68,calf:[.06,.047,.044,.031],sock:.345,shorts:[.076,.47],foot:.235},
  {name:'kız',chin:1.05,head:.207,headZ:.018,hair:'curls',bow:true,full:1.02,nose:.65,brow:.3,gaunt:0,lip:0,neck:.74,
-  shoulder:[.112,.965],upper:.2,fore:.175,hand:.72,sleeve:[.048,.032,.025],puff:.105,waist:.775,
+  shoulder:[.106,.965],upper:.2,fore:.175,hand:.72,sleeve:[.048,.032,.025],puff:.105,waist:.775,
   torso:[[.72,0,0,.106,.088,.086,2.1],[.77,0,0,.103,.086,.083,2.1],[.85,0,.002,.11,.09,.084,2.2],[.92,0,.002,.115,.088,.086,2.2],[.968,0,-.002,.112,.076,.082,2.2],[1.006,0,-.008,.084,.058,.07,2.1],[1.026,0,-.008,.056,.046,.056,2],[1.027,0,-.008,.036,.032,.036,2]],
   skirt:[[.422,0,-.004,.2,.18,.18,2],[.42,0,-.004,.232,.208,.212,2],[.44,0,-.004,.23,.206,.21,2],[.58,0,-.002,.192,.168,.172,2],[.7,0,0,.142,.12,.12,2],[.766,0,0,.108,.09,.088,2.1],[.79,0,0,.107,.089,.086,2.1],[.792,0,0,.09,.07,.07,2.1]],pleats:12,
   hip:.055,knee:.335,crotch:.56,calf:[.048,.038,.036,.026],sock:.155,foot:.19}
