@@ -43,7 +43,7 @@ const SURFACE=`
  bare=max(bare,line*.55*smoothstep(.25,.85,wide.r+vColor.r*.6));
  float pit=near.b*smoothstep(.50,.74,wide.r*.55+crud*.5+(1.-near.r)*.25),rust=clamp(pit*.8+smoothstep(.66,.95,crud*.55+(1.-wide.r)*.55)*smoothstep(.3,.62,near.r),0.,1.);
  // Mavi yer yer kahverengiye döner; açılan demir gridir.
- vec3 iron=vec3(.34,.325,.30)*(.6+.6*near.r),tint=mix(vec3(.060,.069,.090),vec3(.095,.080,.070),smoothstep(.40,.78,wide.r));
+ vec3 iron=vec3(.34,.325,.30)*(.6+.6*near.r),tint=mix(vec3(.062,.068,.081),vec3(.097,.082,.072),smoothstep(.40,.78,wide.r));
  float steelR=mix(.25,.40,smoothstep(.25,.8,wide.r)),steelM=1.;
  if(kin==1.){tint=mix(vec3(.20,.185,.17),vec3(.10,.095,.10),smoothstep(.35,.7,wide.r));steelR=mix(.34,.48,near.r);}
  else if(kin==2.){tint=mix(vec3(.46,.29,.095),vec3(.20,.115,.045),smoothstep(.35,.8,wide.r*.7+crud*.5));iron=vec3(.72,.50,.22);steelR=mix(.30,.5,near.r);rust*=.2;}
@@ -76,7 +76,7 @@ export function steel(m,{held=false}={}){
    .replace('#include <opaque_fragment>',`{
      vec3 toward=reflect(back,nw);float wall=dot(toward,ahead),side=1.-abs(dot(back,nw)),wide_=roughnessFactor*roughnessFactor;
      vec3 f=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);f+=(1.-f)*pow(side,5.)*(1.-roughnessFactor)*.4*(1.-crud);
-     outgoingLight+=glow*f*(smoothstep(.80-wide_,.99,wall)*(1.2-roughnessFactor)*mix(.95,.30,smoothstep(.3,.75,wide.r))+.24*(.6+.4*toward.y));
+     outgoingLight+=glow*f*(smoothstep(.80-wide_,.99,wall)*(1.2-roughnessFactor)*.95+.30*(.6+.4*toward.y))*mix(1.15,.42,smoothstep(.3,.75,wide.r));
     }
     #include <opaque_fragment>`)
  }

@@ -207,7 +207,7 @@ export function revolverParts(){
   const outer=[];for(let j=0;j<108;j++){const c=j%18,k=c<9?c:18-c,w=s<0?FL[0]:0,q=k>5?[.82,.55,.28,0][k-6]:1;if(!w&&k>4)continue;const o=k<3?[0,1.45,1.72][k]:k===3?mix(1.72,half-w,.5):k===4?half-w-min(.5,.2*w):half-w*q,a=PI/2+floor(j/18)*PI/3+(c<9?o:2*half-o)/R,e=w&&k>4?min(r,R-FL[1]*(1-q*q)):r;outer.push([e*cos(a),e*sin(a),z])}
   d.lid([outer,...Array.from({length:6},(_,k)=>ring(...hole(k),4.9,z))],[0,0,s],p=>[p[0],p[1]],s<0?.05:.32,s<0?.4:.1)
  }
- for(let k=0;k<6;k++){const [x,y]=hole(k);d.grid(4,24,(i,j)=>{const a=j/24*2*PI,r=i?4.86:4.9;return [x+r*cos(a),y+r*sin(a),-[L,L-1,20,1,0][i],0,[.75,.9,1,.9,.75][i]]},{wrap:true,flip:true})}
+ for(let k=0;k<6;k++){const [x,y]=hole(k);d.grid(4,24,(i,j)=>{const a=j/24*2*PI,r=i%4?4.86:4.9;return [x+r*cos(a),y+r*sin(a),-[L,L-1,20,1,0][i],0,[.75,.9,1,.9,.75][i]]},{wrap:true,flip:true})}
  d.of('celik').turn([[2.6,L],[5,L],[5,L+1.3],[4.6,L+1.7],[2.6,L+1.7]],{n:24});d.turn([[6.7,0],[6.5,-.35],[4,-.4],[3.8,-1.2],[0,-1.2]],{n:24,dirt:.15})
 
  // ── Horoz ve tetik ── kendi millerinin çevresinde örülür
