@@ -1,5 +1,5 @@
 // Yakalanınca ne olur, üst kattaki oda ve kaçış: node tests/ust-kat.mjs [bölüm süzgeci]
-// Bölümler: kural (sarılı ilk yakalanış, yaralı ikinci, ölüm; iğne), ip, sifre, kontrol, kacis, son, gorunmez. Tek açılışta bölümler sırayla.
+// Bölümler: kural (sarılı ilk yakalanış, yaralı ikinci, ölüm; iğne), ip, sifre, kontrol, kacis, son, kapali (antre kapandıktan sonra yakalanan oyunu bitirir), gorunmez. Tek açılışta bölümler sırayla.
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
 const re=new RegExp(process.argv[2]??'.')
@@ -134,6 +134,21 @@ const PARTS={
   await js(()=>{G.keys.add('KeyW')});await until(()=>G.pos.z>-.5,8);await js(()=>G.keys.clear());await run(2);s=await S();assert.equal(s.sealed,true);assert.equal(await js(()=>C.durum.phase),'yok');await run(4);console.log('  son evrede kaçış, finale',await js(()=>G.events.ending))
   assert.ok(await js(()=>G.events.ending));await js(()=>{G.events.enabled=false})
  },
+ // Antre kapandıktan sonra çıkıp yakalanan oyuncu: denetlemede yeniden bağlansa da kaçar, kilidi çevirir, seçer, kapıdan çıkar.
+ async kapali(g){
+  const {js,run,S,D,use,until,key}=g
+  await js(()=>{B.git();C.birak();oyun.wound.reset();G.events.enabled=true;for(const n of G.events.names)G.events.done.add(n);Object.assign(G.puzzle.state,{shears:true,vine:true,feed:false,drain:true,pressure:0,root:true,unlocked:true,key:true,pins:2});G.puzzle.vines.goal=1;if(!G.glassDoor.open)G.glassDoor.toggle();G.at(.4,3,Math.PI);B.koy(1.4,-9,0,'devriye')});await run(4)
+  assert.deepEqual([(await S()).sealed,await js(()=>G.glassDoor.open)],[true,false],'Antre kapanmadı')
+  await js(()=>G.glassDoor.toggle());await run(2);await js(()=>{sahne([0,-8.4,0],[1.2,-9.8,0],'kovalama');B.mind.last=[0,-8.4]});await until(()=>oyun.wound.down,12);await run(3.4);assert.deepEqual([(await D()).phase,(await S()).sealed],['bagli',true])
+  await g.free();await until(()=>C.durum.coming,100,.25);await js(()=>G.at(-1.6,-6.2,2,0));await until(()=>C.durum.pose==='bagli',25);await run(1.6);await g.free();await g.solve();await use(-2.7,-6.0,DOOR,'Aç');await until(()=>C.durum.phase==='cikis',3);await run(1.3)
+  await js(()=>{G.at(-2.84,-5.7,Math.PI,-.2);G.keys.add('KeyW')});await until(()=>G.pos.z>-.5,12);await js(()=>G.keys.clear());await until(()=>C.durum.phase==='yok',5)
+  for(let i=0;i<20;i++){await run(1);assert.ok(await js(()=>!B.inHall&&B.home&&!oyun.wound.down),'Kapanan antrenin içinde kaldı '+JSON.stringify(await S()))}
+  await use(1.32,3.5,[1.32,1.45,4.9],'Anahtarı tak');assert.equal(await js(()=>G.puzzle.state.turned),true,'Anahtar dönmedi: '+await js(()=>G.hint))
+  // Fotoğraf çekmeceden, resim yerden; ikisi de çerçeveye.
+  await use(2.57,-.51,[3.02,.74,-.51],'Aç');await run(.9);await use(2.57,-.51,[2.9,.65,-.51],'Fotoğrafı al');await run(1.2);await key('KeyE');await run(1.3);await key('KeyE');await run(1);await use(1.95,3.75,[2.03,1.49,4.98],'Fotoğrafı yerleştir')
+  await until(()=>oyun.secim.cards.every(c=>c.state==='yerde'),60);const p=await js(()=>oyun.secim.cards.find(c=>c.who==='amca').group.position.toArray());await use(p[0],p[2]+.95,p,'Resmi al');await run(1.5);await key('KeyE');await run(1);await use(1.95,3.75,[2.03,1.49,4.98],'Resmi yerleştir');await run(.3)
+  await use(.35,3.5,[.35,1.45,4.95],'Aç');assert.equal(await js(()=>G.pos.ended),true,'Dış kapı oyunu bitirmedi: '+await js(()=>G.hint));await until(()=>oyun.closing.done,90);console.log('  kapanan antreden sonra yakalandı, yeniden bağlandı, oyunu bitirdi:',await js(()=>oyun.closing.scene))
+ },
  async gorunmez(g){
   const {js,run}=g
   // Soluk ve gövde payı kareyi oynatır: sayım konforlu kamerayla yapılır.
@@ -166,6 +181,6 @@ for(const name of names){
   g??=await start();await PARTS[name](g);assert.deepEqual(g.errors,[]);console.log(name,'tamam',((Date.now()-t)/1000).toFixed(0)+' sn')
  }catch(e){console.log(name,'KALDI',e.message.slice(0,600));process.exitCode=1;await g?.shot('hata-'+name).catch(()=>{});console.log(await g?.D().then(JSON.stringify).catch(()=>''))}
  // Ölümle biten bölümden sonra sayfa yenilenmeli.
- if(name==='kural'||process.exitCode){await g?.close();g=null}
+ if(['kural','kapali'].includes(name)||process.exitCode){await g?.close();g=null}
 }
 await g?.close()

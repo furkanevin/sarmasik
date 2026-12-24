@@ -129,8 +129,8 @@ onkeydown=e=>{
  if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
  if(e.code==='KeyC'){menu.toggleComfort();say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
  if(e.code==='KeyH')menu.toggleStamp()
- // Kaba yerleşim: L oda etiketlerini gizler.
- if(e.code==='KeyL')layout.labels.visible=!layout.labels.visible
+ // Ders görünümlerinde L oda etiketlerini açar.
+ if(e.code==='KeyL'&&lit)layout.labels.visible=!layout.labels.visible
 }
 onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')act.release()}
 // Antre keeps its hand-measured rules (stairs, cases, console, lamp table); every other
@@ -212,7 +212,7 @@ function gameFrame(t,dt){
  if(active&&!echo.active)wound.update(dt,cam,comfort)
  dials.view(active?dt:1)
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
-  for(const m of moving)if(m.tick(dt))shadowsDirty=true
+  for(const m of moving)if(m.tick(active?dt:0)&&active)shadowsDirty=true
  if(active){
   breakerBox.update(dt);power.update(dt,comfort)
   events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||mesaj.active||extras.kaset.playing||upper.busy||!!hint.textContent||soz.active||hide.active||bahce.busy})
@@ -227,7 +227,7 @@ function gameFrame(t,dt){
  arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
- held.update(dt)
+ held.update(active?dt:0)
  // Nişan ışını bu karedeki bakıştan çıkmalı, bir önceki çizimden değil.
  cam.updateMatrixWorld()
  const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||wound.asleep||notes.open||!!echo.cine

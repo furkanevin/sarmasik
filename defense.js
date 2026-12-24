@@ -59,8 +59,8 @@ export function armoury(g){
   const m=gun.model;scene.attach(m);m.position.set(x-.1*sin(a),y+.019,z-.1*cos(a));m.quaternion.setFromEuler(new T.Euler(0,a,0)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),PI/2));m.visible=true
   pistol.place='yerde';gun.parts.set(pistol.rounds,pistol.turn);gun.floor.position.copy(m.position);gun.floor.updateMatrixWorld()
  }
- // Yalnız eldeki düşer: kılıftaki tabanca ve çantadaki şişe durur.
- function drop(x=P.x,z=P.z){
+ // Yalnız eldeki düşer: kılıftaki tabanca ve çantadaki şişe durur. Saklandığı yerden çekilenin elindeki de önüne düşer.
+ function drop([x,z]=g.hide.spot?.out??[P.x,P.z]){
   const id=kit.want;if(!id)return
   const y=P.up?0:heightAt(x,z),a=P.yaw+.9
   if(id==='sise'){lay(bag.b.group,x,y,z,a,.037);bag.b.state='yerde';bag.b=null}else layGun(x,y,z,a)

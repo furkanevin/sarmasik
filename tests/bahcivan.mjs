@@ -1,5 +1,5 @@
 // Bahçıvan'ın sınaması: node tests/bahcivan.mjs [bölüm süzgeci]
-// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, laf, seyir, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
+// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, dusurme, esik, duraklat, arkasi, darbe, laf, seyir, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
 // Hepsi ilk yakalanıştan sonraki kurallarla koşar (captive.count=1); av ve ilkav hiç yakalanmamış oyuncunun avıdır.
 // hiz, saklan, dolap, savunma, arkasi ve darbe aynı tarayıcıyı sırayla kullanır: 'hiz|saklan|dolap' tek açılıştır.
 import assert from 'node:assert/strict'
@@ -349,6 +349,56 @@ const PARTS={
   assert.deepEqual(g.errors,[]);console.log('savunma tamam')
  },
  // İlk av: hiç yakalanmamış oyuncunun Bahçıvan'ı. Güçlü ama belirtili; ilk yakalanışla bütünüyle biter.
+ // Saklanırken çekilenin elindeki eşya önüne düşer, saklanma yerinin içinde kalmaz.
+ async dusurme(){
+  const g=await shared(),{js,run}=g
+  await js(()=>{B.git();oyun.wound.reset()});await run(.2)
+  // Gerçek çekiliş: üçüncü dolap, elde tabanca.
+  await js(()=>{window.asil=oyun.captive.begin;oyun.captive.begin=()=>{B.git()};G.torch.toggle(false);oyun.arms.give('tabanca');const s=oyun.hide.spots.find(s=>s.id==='C3');G.at(...s.out,1.57);oyun.hide.enter(s)});await run(1.6)
+  await js(()=>{const s=oyun.hide.spots.find(s=>s.id==='C3');B.koy(6.4,-8.6,-1.57,'arama');B.mind.points=[];B.mind.row=[s]});assert.ok(await g.wait(()=>oyun.wound.down,12,.1)!==null,'Dolaptan çekmedi');await run(3.4)
+  const reach=id=>js(id=>{const s=oyun.hide.spots.find(s=>s.id===id),p=G.layout.arms.gun.floor.position,cam=G.cam,at=cam.position.clone(),q=cam.quaternion.clone();let ok=false
+   for(let a=0;a<12&&!ok;a++){const x=p.x+.8*Math.sin(a*Math.PI/6),z=p.z+.8*Math.cos(a*Math.PI/6);if(!G.clear(x,z))continue;cam.position.set(x,1.46,z);cam.lookAt(p);cam.updateMatrixWorld();G.act.update(false,0,true);ok=G.act.current?.label()==='Tabancayı al'}
+   cam.position.copy(at);cam.quaternion.copy(q);cam.updateMatrixWorld();return {yer:oyun.arms.pistol.place,ok,uzak:+Math.hypot(p.x-s.out[0],p.z-s.out[1]).toFixed(2)}},id)
+  let r=await reach('C3');assert.ok(r.yer==='yerde'&&r.ok&&r.uzak<.5,'Dolaptan çekilince tabanca kayboldu '+JSON.stringify(r))
+  // Öteki yerlerde aynı düşüş.
+  for(const id of await js(()=>oyun.hide.spots.map(s=>s.id))){
+   await js(id=>{oyun.wound.reset();const s=oyun.hide.spots.find(s=>s.id===id);oyun.arms.give('tabanca');G.at(...s.out,0);oyun.hide.enter(s)},id);await run(1.4);await js(()=>{oyun.hide.leave({to:oyun.hide.spot.out});oyun.wound.hit(0,{taken(){},dead(){}})});await run(3.2)
+   r=await reach(id);assert.ok(r.yer==='yerde'&&r.ok&&r.uzak<.5,id+' yerinde tabanca alınamıyor '+JSON.stringify(r))}
+  await js(()=>{oyun.captive.begin=asil;oyun.wound.reset()});assert.deepEqual(g.errors,[]);console.log('düşürme tamam')
+ },
+ // Girerken ve çıkarken yarıda kalan geçiş: Bahçıvan eşikte takılmaz, kanat açık kalmaz, şişe işler.
+ async esik(){
+  const g=await start(),{js}=g
+  try{
+   await js(()=>{
+    G.torch.toggle(false);B.enabled=true
+    window.oyna=(sec,f)=>{window.__draw=false;window.__dt=1/60;for(let i=0;i<sec*60;i++){if(f?.()===false)break;__loop()}window.__dt=0}
+    window.kanat=id=>Math.abs(id==='F'?G.layout.serviceDoor.leaf.rotation.y:G.parts.upper.door.rotation.y)
+    // Gelişi: oyuncunun olmadığı kapıdan.
+    window.gel=id=>{B.git();oyun.wound.reset();if(oyun.hide.active)oyun.hide.leave({silent:true});oyna(3);G.at(...(id==='F'?[0,2,0]:[7.4,-15,0]));B.cagir();oyna(12,()=>!B.home);return B.durum.entry}})
+   for(const id of ['F','A']){
+    for(const when of [1.05,.3,1.4]){
+     const r=await js(([id,when])=>{
+      const entry=gel(id);oyna(4);G.at(-10.2,-20.7,0);B.rules.visit=0;let out=null,t=0;oyna(40,()=>{if(B.state==='cekilme'&&kanat(id)>.01){t+=1/60;if(t>when)return false}});B.rules.visit=100
+      const p=id==='F'?[7.4,-14.6]:[-1.9,3.2];const from=[B.me.x,B.me.z],was=B.state;B.noise(...p,16,'kosu');const heard=B.state;let far=0;oyna(9,()=>{far=Math.max(far,Math.hypot(B.me.x-from[0],B.me.z-from[1]))})
+      const res={entry,was,heard,far:+far.toFixed(2),push:B.me.push,door:+kanat(id).toFixed(3),home:B.home};res.sise=B.stun(1);return res},[id,when])
+     console.log('çıkış',id,when,JSON.stringify(r));assert.deepEqual([r.entry,r.was,r.heard],[id,'cekilme','suphe']);assert.ok(r.far>1.5,'Eşikte takıldı');assert.ok(!r.push&&r.door===0,'Kanat açık kaldı ya da adımı bitmedi');assert.equal(r.sise,true,'Şişe işlemiyor')}
+    // Girerken görür, oyuncu o anda saklanır.
+    const r=await js(id=>{const entry=gel(id);oyna(.9);const s=oyun.hide.spots.find(s=>s.id===(id==='F'?'C3':'B1')),from=[B.me.x,B.me.z],was=B.state;G.at(...s.out,0);oyun.hide.enter(s);B.mind.sees=true;B.mind.meter=1;let far=0;oyna(2.6,()=>{far=Math.max(far,Math.hypot(B.me.x-from[0],B.me.z-from[1]))});return {entry,was,now:B.state,far:+far.toFixed(2),door:+kanat(id).toFixed(3)}},id)
+    console.log('giriş',id,JSON.stringify(r));assert.deepEqual([r.entry,r.was,r.now],[id,'giris','kovalama']);assert.ok(r.far>1.5,'Girişte takıldı');assert.equal(r.door,0,'Girdiği kapı açık kaldı')}
+   assert.deepEqual(g.errors,[]);console.log('eşik tamam')
+  }finally{await g.close()}
+ },
+ // Duraklatınca kapılar ve eldeki eşya da durur; dönünce kaldığı yerden sürer.
+ async duraklat(){
+  const g=await shared(),{js,run,key}=g
+  await js(()=>{B.git();G.at(7.4,-8,0);G.doors['F-C'].set(true);G.doors['F-C'].toggle();G.sound.heard.length=0});await run(.7)
+  const now=()=>js(()=>[G.doors['F-C'].t,G.glassDoor.t,G.held.holding,G.held.object.position.toArray()]);await js(()=>{G.glassDoor.toggle();const o=oyun.izler.items.mektup;o.take()});await run(.2)
+  await js(()=>G.pause());await run(.1);const a=await now();await run(4);const b=await now();assert.deepEqual(b.slice(0,3),a.slice(0,3),'Duraklatınca ilerledi');assert.ok(Math.hypot(...a[3].map((v,i)=>v-b[3][i]))<.01,'Eldeki kâğıt duraklatmada kalktı') // kamera soluk alır;assert.ok(a[0]>0&&a[0]<1&&a[1]>0&&a[1]<1,'Kapılar yolda değil '+a);assert.ok(!await js(()=>G.sound.heard.some(n=>/kapan$/.test(n))),'Duraklatınca kapı sesi çaldı')
+  await js(()=>G.start());await run(3);assert.deepEqual(await js(()=>[G.doors['F-C'].t,[0,1].includes(G.glassDoor.t),G.held.settled]),[0,true,true]);await js(()=>G.held.drop());await run(1)
+  // Ders görünümünde L etiketleri açar (oyunda açmadığı: gerilim.mjs, karanlik).
+  await key('KeyL');assert.equal(await js(()=>G.layout.labels.visible),true);await key('KeyL');assert.equal(await js(()=>G.layout.labels.visible),false);assert.deepEqual(g.errors,[]);console.log('duraklatma tamam')
+ },
  async av(){
   const g=await start(),{js,run,S,wait}=g
   try{
@@ -488,6 +538,8 @@ const PARTS={
    // Radyo: odasındaki radyoya döner.
    await js(()=>{G.at(-8.2,-25.6);G.look(-7.07,1.15,-26.77)});await run(.1);await js(()=>G.look(-7.07,1.15,-26.77));await run(.1);assert.equal(await js(()=>G.act.current?.label()),'Frekansı ayarla');await js(()=>G.act.use());assert.ok(await js(()=>G.extras.tuned))
    await js(()=>{G.at(5.6,-9,0);B.koy(-2,-23.7,1.2,'devriye')});const b=await g.wait(()=>!G.extras.tuned,40);assert.ok(b!==null,'Radyoyu kapatmadı');d=await S();assert.equal(d.room,'B4');assert.ok(await g.heard('radyo-ara'));console.log('radyo',b,'sn')
+   // Kuş uçuşu yakın, yolu uzak yem: yolu her karede aranmaz.
+   const ask=await js(()=>{sahne([7.4,-6.4,0],[0,-16.6,0],'devriye');const eski=Object.getOwnPropertyDescriptor(G.extras,'tuned');Object.defineProperty(G.extras,'tuned',{get:()=>true,configurable:true});const own=B.nav.reach;let n=0;B.nav.reach=(...a)=>{n++;return own(...a)};window.__draw=false;window.__dt=1/60;for(let i=0;i<120;i++){B.mind.dwell=9;__loop()}window.__dt=0;B.nav.reach=own;Object.defineProperty(G.extras,'tuned',eski);return [n,B.state]});console.log('uzak yem, iki saniyede yol araması',ask[0]);assert.equal(ask[1],'devriye');assert.ok(ask[0]>0&&ask[0]<=12,'Yol sürekli aranıyor '+ask[0]);assert.equal(await js(()=>G.extras.tuned),false)
    // Kovalarken yeme dönmez.
    await js(()=>{G.at(-8.8,-8.7,1.57);G.extras.kaset.toggle();sahne([-5,-9,0],[-7.4,-9,1.57],'kovalama');B.mind.last=[-5,-9]});await run(.6);assert.notEqual((await S()).kind+(await S()).state,'yemsuphe')
    assert.deepEqual(g.errors,[]);console.log('yem tamam')
