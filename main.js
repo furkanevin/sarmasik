@@ -51,6 +51,8 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(79,1,.04,30),fx=lens(rende
 const pose=chestMount(cam),trunk=torso()
 if(import.meta.env.DEV)window.fx=fx
 function resize(){
+ // Simge durumunda pencere sıfır boydur: son görüntü kalsın.
+ if(!innerWidth||!innerHeight)return
  const scale=Math.min(devicePixelRatio,1920/innerWidth,1200/innerHeight)
  const w=Math.round(innerWidth*scale),h=Math.round(innerHeight*scale)
  renderer.setSize(w,h,false);fx.resize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()

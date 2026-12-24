@@ -14,6 +14,13 @@ const quad=`
  varying vec2 v;
  void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
 
+// Kameranın görüntüye yaktığı yazı: 5×7 noktalı ekran harfleri. Her satır bir base32 basamağıdır.
+const GLYPHS=Object.fromEntries(('0ehjlphe 14c4444e 2eh1248v 3v2421he 426aiv22 5vgu11he 668guhhe 7v124888 8ehhehhe 9ehhf12c Aehhvhhh Buhhuhhu Cehggghe Dsihhhis Evgguggv Fvgguggg Gehgnhhf '+
+ 'Hhhhvhhh Ie44444e Lggggggv Mhrllhhh Nhhpljhh Oehhhhhe Puhhuggg Ruhhukih Sfgge11u Tv444444 Uhhhhhhe Vhhhhha4 Xhha4ahh Yhhha444 Zv1248gv -000v000 :0cc0cc0 %op248j3 .00000cc').split(' ').map(g=>[g[0],[...g.slice(1)].map(r=>parseInt(r,32))]))
+// Pil oyunun saatiyle boşalır: yarım saatte 45, bir saatte 28, iki saatte 11. Dolmaz, bitmez; LOW'dan sonra yanıp söner.
+const LOW=20
+export const battery=seconds=>Math.max(1,Math.ceil(74*Math.exp(-seconds/3600)))
+
 export function lens(renderer,cam){
 const target=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthTexture:new T.DepthTexture(8,8),generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
 const stage=new T.WebGLRenderTarget(8,8,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:false})
@@ -31,7 +38,7 @@ u.tracking={value:0}
 u.focus={value:new T.Vector2()}
 // Hüzmenin karedeki yeri (0-1): el kameradan önce döndüğü için hep ortada değildir.
 u.beam={value:new T.Vector2(.5,.47)}
-u.fog={value:null};u.fogOn={value:0}
+u.hudFit={value:new T.Vector2(1,1)};u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
 uniform sampler2D frame,depthTex,hud,fog;
@@ -40,8 +47,12 @@ uniform mat4 inv,world;
 uniform float door;
 uniform vec2 motion,bay,focus,beam;
 uniform vec3 wb,bulb,mains;
+uniform vec2 hudFit;
 uniform float clock,strength,expScale,hudOn,aspect,tracking;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
+// Eldekiler kamerayla birlikte döner. Derinlikleri .42 ile sıkışıktır (hand-torch.js, NEAR):
+// dünya oyuncuya pratikte bu kadar yaklaşmaz, yaklaşırsa da yalnız izi azalır.
+float held(vec2 p){return 1.-smoothstep(.26,.31,depth(p));}
 float noise(vec2 p){
  vec3 seed=fract(p.xyx*.1031);seed+=dot(seed,seed.yzx+33.33);return fract((seed.x+seed.y)*seed.z);
 }
@@ -66,8 +77,11 @@ void main(){
  float r2=dot(qa,qa)/(aspect*aspect+1.);
  float falloff=r2*sqrt(r2);
  vec2 p=.5+.5*q*mix(1.,.77+.23*(.62*r2+.38*r2*r2),strength);
- vec2 delta=motion*strength;
+ vec2 delta=motion*strength,rest=p;
  p+=delta*q.y*.32;
+ float hand=held(rest);
+ // Perde kayması dünyayı eğer, eldekini eğmez.
+ if(max(hand,held(p))>.01)p=rest;
  if(tracking>0.){
   float row=floor(v.y*180.);
   p.x+=tracking*((noise(vec2(row,floor(clock*24.)))-.5)*.047+.11*step(.91,fract(v.y+clock*1.7)));
@@ -75,9 +89,17 @@ void main(){
  vec2 fringe=q*strength*(.0003+.0024*r2*r2);
  float lod=r2*r2*1.3*strength;
  vec3 color=vec3(textureLod(frame,p+fringe,lod).r,textureLod(frame,p,lod).g,textureLod(frame,p-fringe,lod).b);
- vec3 smear=textureLod(frame,p+delta*.38,lod).rgb+textureLod(frame,p-delta*.38,lod).rgb
-           +textureLod(frame,p+delta,lod).rgb+textureLod(frame,p-delta,lod).rgb;
- color=mix(color,smear*.25,min(.67,length(delta)*125.));
+ // Hareket izi: el kendi izini bırakmaz, arkasındaki duvar da elin rengini almaz.
+ delta*=1.-.9*hand;
+ float blur=min(.67,length(delta)*125.);
+ if(blur>.004){
+  vec4 smear=vec4(0.);
+  for(int i=0;i<4;i++){
+   vec2 s=p+delta*(i<2?.38:1.)*(i%2==0?1.:-1.);
+   smear+=vec4(textureLod(frame,s,lod).rgb,1.)*(1.-abs(held(s)-hand));
+  }
+  color=mix(color,smear.rgb/max(smear.a,.001),blur*min(1.,smear.a));
+ }
  float z=depth(p);
  vec3 ray=mat3(world)*(inv*vec4(p*2.-1.,1.,1.)).xyz;
  float ao=0.;
@@ -188,9 +210,10 @@ void main(){
   color=mix(color,vec3(.48*hiss),tracking)*(1.-smoothstep(.76,1.,tracking));
  }
  // The stamp is written by the camera, so it goes through the encoder with the image.
- vec4 stamp=texture2D(hud,v);
+ vec4 stamp=texture2D(hud,vec2(v.x,v.y-1.)*hudFit+vec2(0.,1.));
  color=mix(color,stamp.rgb,stamp.a*hudOn);
- gl_FragColor=vec4(clamp(color,0.,1.),1.);
+ // Kodlayıcı, kareden kareye yerinde duran eli hareketli arka plan kadar ezmez.
+ gl_FragColor=vec4(clamp(color,0.,1.),hand);
 }`
 // Yakın planın bulanıklığı ayrı derlenir: kapalıyken tek bir örnek bile okumaz.
 const sensor=new T.ShaderMaterial({uniforms:u,vertexShader:quad,fragmentShader:optics}),closeUp=new T.ShaderMaterial({uniforms:u,defines:{FOCUS:1},vertexShader:quad,fragmentShader:optics})
@@ -202,7 +225,8 @@ uniform vec2 texel;
 uniform float motionAmt;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
- vec3 c=textureLod(img,v,0.).rgb;
+ vec4 px=textureLod(img,v,0.);
+ vec3 c=px.rgb;
  // In-camera unsharp mask on luma, with the halo clamped as cheap firmware does.
  vec3 blur=(textureLod(img,v+vec2(texel.x,0.),0.).rgb+textureLod(img,v-vec2(texel.x,0.),0.).rgb
           +textureLod(img,v+vec2(0.,texel.y),0.).rgb+textureLod(img,v-vec2(0.,texel.y),0.).rgb)*.25;
@@ -216,7 +240,7 @@ void main(){
  // quantised harder in the dark and while the picture moves.
  vec2 block=(floor(gl_FragCoord.xy/8.)+.5)*8.*texel;
  float dc=luma(textureLod(img,block,3.).rgb);
- float qs=(.007+.04*motionAmt)*mix(1.8,.8,smoothstep(.06,.45,dc));
+ float qs=(.007+.04*motionAmt*(1.-.85*px.a))*mix(1.8,.8,smoothstep(.06,.45,dc));
  float ac=y-dc;
  ac=sign(ac)*max(0.,abs(ac)-qs*.5);
  ac=floor(ac/qs+.5)*qs;
@@ -256,7 +280,9 @@ async function measure(){
    const w=weights[i];sum+=w
    lr+=w*(pixels[i*4]/255*20-16);cr+=w*pixels[i*4+1]/255;cb+=w*pixels[i*4+2]/255
   }
-  reading={lum:2**(lr/sum),r:cr/sum,b:cb/sum}
+  // Çizilmemiş ya da bozuk karenin okuması beyaz dengesini kalıcı olarak bozmasın.
+  const next={lum:2**(lr/sum),r:cr/sum,b:cb/sum}
+  if(next.r>.01&&next.b>.01&&next.r+next.b<.99)reading=next
  }catch(err){console.warn(err)}
  pending=false
 }
@@ -278,22 +304,53 @@ function servo(dt,comfort){
 let stampKey=''
 const start=new Date(),origin=Date.UTC(start.getFullYear(),start.getMonth(),start.getDate(),0,12,47)
 const pad=n=>String(n).padStart(2,'0')
+// Harfin bir noktası ekranda 2-3 pikseldir: yazı küçük bir tuvale çizilir, süzgeçsiz büyütülür.
+function osd(w,h){
+ const n=Math.max(1,Math.round(h/360)),W=Math.ceil(w/n),H=Math.ceil(h/n)
+ hudCanvas.width=W;hudCanvas.height=H;u.hudFit.value.set(w/n/W,h/n/H);stampKey='';hudTex.dispose()
+}
 function drawStamp(seconds){
- const d=new Date(origin+Math.floor(seconds)*1000)
- const text=[`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`,'BC-4  X60A1127']
- const key=text.join('|')+hudCanvas.width
+ const at=Math.floor(seconds),key=at+'|'+hudCanvas.width+'×'+hudCanvas.height
  if(key===stampKey)return
  stampKey=key
- const W=hudCanvas.width,H=hudCanvas.height,size=Math.round(H*.024)
+ const d=new Date(origin+at*1000),charge=battery(seconds),odd=at%2
+ const date=`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}Z`
+ const rec=`${pad(Math.floor(at/3600))}:${pad(Math.floor(at/60)%60)}:${pad(at%60)}`
+ const W=hudCanvas.width,H=hudCanvas.height,top=Math.round(H*.042),dots=[]
+ const dot=(x,y,w=1,h=1)=>dots.push([x,y,w,h])
+ // x: yazının sol (dir 1) ya da sağ (dir -1) kenarı.
+ function print(text,x,y,dir=1){
+  if(dir<0)x-=text.length*6-1
+  ;[...text].forEach((c,i)=>GLYPHS[c]?.forEach((row,j)=>{for(let b=0;b<5;b++)if(row>>4-b&1)dot(x+i*6+b,y+j)}))
+ }
+ const L=Math.round(W*.035),R=W-L,low=top+11
+ // Solda kaydın kendisi: yanıp sönen nokta, süre, pil. Sağda ne zaman ve hangi kamera.
+ if(!odd)[[1,3],[0,5],[0,5],[0,5],[1,3]].forEach(([x,w],j)=>dot(L+x,top+j+1,w))
+ print('REC '+rec,L+9,top)
+ if(charge>LOW||!odd){
+  dot(L,low,15);dot(L,low+6,15);dot(L,low,1,7);dot(L+14,low,1,7);dot(L+15,low+2,1,3)
+  for(let i=0;i<4;i++)if(charge>i*25)dot(L+2+i*3,low+2,2,3)
+  print(charge+'%',L+20,low)
+ }
+ print(date,R,top,-1);print('BC-4 X60A1127',R,low,-1)
  hudCtx.clearRect(0,0,W,H)
- hudCtx.font=`bold ${size}px Consolas,"Lucida Console","Courier New",monospace`
- hudCtx.textAlign='right';hudCtx.textBaseline='top';hudCtx.lineJoin='round'
- hudCtx.lineWidth=Math.max(2,size*.2);hudCtx.strokeStyle='#000';hudCtx.fillStyle='#f4f4ee'
- text.forEach((line,i)=>{
-  const x=W*.965,y=H*.04+i*size*1.18
-  hudCtx.strokeText(line,x,y);hudCtx.fillText(line,x,y)
- })
+ // Koyu kontur tek yolda dolar: üst üste binen noktalar koyulaşmaz, aydınlık duvarda da okunur.
+ hudCtx.beginPath();for(const [x,y,w,h] of dots)hudCtx.rect(x-1,y-1,w+2,h+2)
+ hudCtx.fillStyle='#0009';hudCtx.fill()
+ hudCtx.fillStyle='#e4e4da';for(const [x,y,w,h] of dots)hudCtx.fillRect(x,y,w,h)
  hudTex.needsUpdate=true
+}
+// Boy değişince dokular hemen yeni boyda ayrılır. Yoksa derinliği çerçevesinden önce okuyan bir geçiş
+// (yankı salonunun dumanı, prepare) onu eski boyda ayırır, çerçeve eksik kalır, sahne hiç çizilmezdi:
+// ekranda yalnız merceğin eklediği mavi pencere huzmesi görünürdü.
+const gl=renderer.getContext()
+let fresh=false
+function allocate(){renderer.initRenderTarget(target);renderer.initRenderTarget(stage)}
+// Boy değişiminden sonraki ilk karede bir kez bakılır: çerçeve yine de eksikse baştan ayır.
+function whole(rt){
+ renderer.setRenderTarget(rt)
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE)return
+ renderer.setRenderTarget(null);rt.dispose();renderer.initRenderTarget(rt)
 }
 
 return {
@@ -317,11 +374,10 @@ async prepare(scene){
  await ready
 },
 resize(w,h){
- target.setSize(w,h);stage.setSize(w,h);u.aspect.value=w/h
+ target.setSize(w,h);stage.setSize(w,h);allocate();fresh=true;u.aspect.value=w/h
  e.texel.value.set(1/w,1/h)
  metering.uniforms.lod.value=Math.max(0,Math.log2(Math.max(w,h)/16))
- // The stamp is drawn at half resolution and enlarged without filtering, like an OSD font.
- hudCanvas.width=Math.ceil(w/2);hudCanvas.height=Math.ceil(h/2);stampKey='';hudTex.dispose()
+ osd(w,h)
 },
 // seconds: recording time; visible: whether the camera writes its stamp
 stamp(seconds,visible){u.hudOn.value=visible?1:0;if(visible)drawStamp(seconds)},
@@ -336,6 +392,7 @@ render(scene,t,comfort,exposure,shutter){
  // Kendi dumanı olan sahne, fenerin gölgesini önce, dumanı sonra çizer.
  const air=scene.userData.air
  air?.before(renderer)
+ if(fresh){fresh=false;whole(stage);whole(target)}
  renderer.setRenderTarget(target);renderer.render(scene,cam)
  air?.after(renderer,target,cam)
  u.fogOn.value=air?1:0;u.fog.value=air?.fog??null

@@ -25,7 +25,9 @@ Sayı kilidinde, elde nesne incelerken, saklanırken, bağlıyken ve nişangâht
 
 **Seken ışık.** Fenerin vurduğu yüzey odaya solgun bir ışık geri verir (`torch.js`, `BOUNCE`): hüzmenin ucuna konan, gölgesiz ikinci bir ışıktır, rengini odanın duvarından alır (`main.js`, `SPILL`), parlak zeminde lamba gibi yansımaz.
 
-Sınaması `npm run test:kamera`.
+**Kamera yazısı.** Solda kayıt süresi ve pil, sağda tarih ve cihaz numarası görüntüye yanar (`lens.js`). Pil oyunun saatiyle ağır ağır iner, %20’nin altında yanıp söner, oyunu bitirmez. Dönerken arkadaki oda bulanır, eldekiler net kalır.
+
+Sınaması `npm run test:kamera`; pencere boyu değişince görüntünün bozulmadığını `npm run test:ekran` sınar.
 
 ## Bahçıvan
 
