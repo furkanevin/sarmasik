@@ -13,11 +13,11 @@ import * as sound from './sound.js'
 export const AT=2
 const {min,max,abs,exp,log,sin,random}=Math
 const FALL={lids:[[0,1.3],[.14,1.05],[.4,.3],[.62,.5],[1,0]],blur:[[0,0],[.1,.45],[.9,1]],split:[[0,0],[.12,1],[1,1]],hz:[[0,9000],[.22,420],[1.7,420],[2.45,2200]],beats:[.4,.76,1.18,1.7]}
-const after=(a,b)=>a.concat(b)
+const after=(a,b)=>a.concat(b),SOFTLY=[[0,1.3],[1,0]]
 const SCRIPTS={
  ilk:{
   lids:after(FALL.lids,[[3.92,0],[4.28,.21],[4.6,.16],[4.8,0],[5.3,0],[5.95,.5],[6.2,.42],[6.42,.5],[6.62,0],[7.02,0],[7.75,.74],[8.05,.8],[8.35,.68],[9.3,1.3]]),
-  calm:after(FALL.lids,[[3.92,0],[5.1,.42],[5.7,.42],[6.5,0],[7,0],[8.8,1.3]]),
+  calm:after(SOFTLY,[[3.92,0],[5.1,.42],[5.7,.42],[6.5,0],[7,0],[8.8,1.3]]),
   blur:after(FALL.blur,[[4,1],[6.6,.8],[7.4,.72],[8.6,.34],[10.4,0]]),
   split:after(FALL.split,[[5.3,1],[7,.8],[9.4,0]]),
   hz:after(FALL.hz,[[3.9,2800],[6.6,4000],[7.8,8000],[9.4,18000]]),
@@ -26,7 +26,7 @@ const SCRIPTS={
   glare:[[3.98,9],[5.5,8],[7.1,6]],light:[[AT,0],[3.4,1]],awake:8,end:12,head:[3,3.9]},
  sonra:{
   lids:after(FALL.lids,[[2.95,0],[3.4,.4],[3.62,.34],[3.82,0],[4.2,0],[4.9,.78],[5.6,1.3]]),
-  calm:after(FALL.lids,[[2.95,0],[4.8,1.3]]),
+  calm:after(SOFTLY,[[2.95,0],[4.8,1.3]]),
   blur:after(FALL.blur,[[3,1],[4.2,.7],[5.2,.34],[6.6,0]]),
   split:after(FALL.split,[[3,1],[5.4,0]]),
   hz:after(FALL.hz,[[3,3200],[4.6,8000],[6,18000]]),
@@ -34,12 +34,12 @@ const SCRIPTS={
   beats:after(FALL.beats,[2.3,3,3.62,4.2,4.72,5.24,5.8,6.42,7.1]),loud:[[0,.6],[1.2,1],[4.4,1],[5.6,.42],[7.2,.1]],
   glare:[[2.95,5.5],[4.2,5]],light:[[AT,0],[2.8,1]],awake:5,end:7.2,head:[.6,3.2]},
  bag:{
-  lids:[[0,1.3],[.34,0],[2.1,0],[2.5,.5],[2.66,.46],[2.82,0],[3.02,0],[3.75,1.3]],
+  lids:[[0,1.3],[.34,0],[2.1,0],[2.5,.5],[2.66,.46],[2.82,0],[3.02,0],[3.95,1.3]],
   calm:[[0,1.3],[.7,0],[2.1,0],[3.7,1.3]],
   blur:[[0,0],[.3,.8],[2.1,.8],[3.2,.35],[4.4,0]],split:[[0,0],[.3,.7],[2.1,.7],[3.8,0]],
   hz:[[0,9000],[.3,700],[1.6,900],[2.3,4000],[4,18000]],roll:[[0,0],[.7,.2],[2.4,.16],[4,0]],
   beats:[.12,.62,1.24,1.96,2.6,3.12,3.66,4.26],loud:[[0,.8],[2.6,.85],[4.4,.15]],glare:[[2.1,4],[3.02,4]],light:[[.7,1],[4,1]],awake:3.5,end:4.4},
- olum:{lids:FALL.lids,calm:FALL.lids,blur:FALL.blur,split:FALL.split,hz:[[0,9000],[.22,420],[4.3,420],[4.5,18000]],roll:[[0,0]],
+ olum:{lids:FALL.lids,calm:SOFTLY,blur:FALL.blur,split:FALL.split,hz:[[0,9000],[.22,420],[4.3,420],[4.5,18000]],roll:[[0,0]],
   beats:[.4,.8,1.32,2.04,2.98],loud:[[0,.6],[1.2,1],[2.04,.85],[2.98,.5]],glare:[],light:[[0,0]],awake:1e9,end:4.6}
 }
 function track(keys,t,mix=(a,b,e)=>a+(b-a)*e){
@@ -52,7 +52,7 @@ const octave=(a,b,e)=>a*(b/a)**e,step=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));retu
 // ── Kapaklar ──────────────────────────────────────────────────────────────────────
 // Göze yapışık duran her şey gibi netsizdir: küçük bir tuvale piksel piksel çizilir, büyütülünce yumuşar.
 // Üst kapak çok, alt kapak az yürür; kapanınca aşağı kavisli tek çizgide birleşirler.
-const WIDE=384,SOFT=.15
+const AREA=83000,SOFT=.15
 function lids(){
  const el=document.createElement('canvas'),x=el.getContext('2d');el.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:auto;display:none'
  // Kirpik sırası: köke göre koyuluk ve boy. Her kapakta iki sıra vardır, ayrı yönlere kıvrılıp birbirini keserler.
@@ -66,24 +66,24 @@ function lids(){
   return (u,s)=>{const k=((u*(1-fan*s)+bend*s*s)*.5+.5)*N|0,q=max(0,s)/l[k];return k<0||k>=N||q>=1.3?0:d[k]**(1+1.6*q)*(1-step(.35,1.3,q))}
  }
  const up=[row(34,.0072,.85,.075,.022),row(27,.006,.7,.035,-.03)],down=[row(26,.0058,.55,.03,-.012),row(19,.005,.45,.012,.016)],noise=Float32Array.from({length:4096},()=>random()-.5)
- let img=null,H=0,last='',on=false
- const top=new Float32Array(WIDE),low=new Float32Array(WIDE)
+ let img=null,W=0,H=0,last='',on=false,top,low,warm
  return {el,
   // open: 0 kapalı, 1.3 görüntünün dışında. lamp: fenerin ekrandaki yeri; glow: kapağın ardından sızan ışığı.
   draw(open,lamp,glow){
    if(open>=1.28){if(on){on=false;el.style.display='none'};last='';return}
    if(!on){on=true;el.style.display='block'}
-   const h=max(8,Math.round(WIDE*innerHeight/max(1,innerWidth)));if(h!==H){H=el.height=h;el.width=WIDE;img=x.createImageData(WIDE,H);last=''}
+   const ratio=min(5,max(.2,innerWidth/max(1,innerHeight))),w0=Math.round(Math.sqrt(AREA*ratio)),h0=Math.round(w0/ratio)
+   if(w0!==W||h0!==H){W=el.width=w0;H=el.height=h0;img=x.createImageData(W,H);last='';[top,low,warm]=[0,0,0].map(()=>new Float32Array(W))}
    const key=[open,lamp.x,lamp.y,glow].map(v=>v.toFixed(3)).join();if(key===last)return;last=key
    const d=img.data,w=1+1.45*open,lash=.25+.1*min(1,open),lashLow=.12+.05*min(1,open)
-   for(let i=0;i<WIDE;i++){
-    const u=(i+.5)/WIDE*2-1,f=1-min(1,abs((u+.05)/w))**2.3,g=1-min(1,abs((u-.03)/w))**2,mid=-.13-.15*(1-u*u)
-    top[i]=mid+open*1.66*f-SOFT;low[i]=mid-open*1.04*g+SOFT*.92
+   for(let i=0;i<W;i++){
+    const u=(i+.5)/W*2-1,f=1-min(1,abs((u+.05)/w))**2.3,g=1-min(1,abs((u-.03)/w))**2,mid=-.13-.15*(1-u*u)
+    top[i]=mid+open*1.66*f-SOFT;low[i]=mid-open*1.04*g+SOFT*.92;warm[i]=glow*exp(-1.5*(u-lamp.x)**2)
    }
    for(let j=0,o=0;j<H;j++){
-    const y=1-(j+.5)/H*2
-    for(let i=0;i<WIDE;i++,o+=4){
-     const u=(i+.5)/WIDE*2-1,a=top[i]-y,b=y-low[i],r=noise[(i*7+j*131)&4095]
+    const y=1-(j+.5)/H*2,heat=exp(-1.5*(.62*(y-lamp.y))**2)
+    for(let i=0;i<W;i++,o+=4){
+     const u=(i+.5)/W*2-1,a=top[i]-y,b=y-low[i],r=noise[(i*7+j*131)&4095]
      let t=a<=-SOFT||b<=-SOFT?0:step(-SOFT,SOFT,a)*step(-SOFT,SOFT,b)
      if(t>0){
       const s=(a+SOFT*.7)/lash,z=(b+SOFT*.7)/lashLow
@@ -91,7 +91,7 @@ function lids(){
       if(z<1.3)t*=(1-down[0](u,z))*(1-down[1](u,z))
      }
      // Işık ince kenardan ve kapalı kapaktan koyu kızıl geçer.
-     const lx=u-lamp.x,ly=(y-lamp.y)*.62,near=exp(-(lx*lx+ly*ly)*1.5),rim=exp(-max(0,max(-a,-b)-SOFT*.4)*9),c=glow*near*(.6+.6*rim*min(1,open*3))
+     const deep=max(-a,-b)-SOFT*.4,c=t===1?0:warm[i]*heat*(.6+(open>0&&deep<.5?.6*min(1,open*3)*exp(-9*max(0,deep)):0))
      d[o]=4+56*c+r*1.6;d[o+1]=2.2+13*c+r*1.2;d[o+2]=2.2+7*c+r;d[o+3]=255*(1-t)+r*(t>0&&t<1?1.5:0)
     }
    }
