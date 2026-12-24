@@ -1,11 +1,13 @@
 import * as T from 'three'
 import * as sound from './sound.js'
+import {consciousness,AT} from './uyanis.js'
+import {FLOOR,LAMP} from './loft.js'
 
 // Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta kolu sarılı uyanır ve sağlam sayılır;
 // sonrakinde yaralı uyanır, yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kırık bir halkadan okunur, ilk
 // yarım dakikada ağır nefes de duyulur. Revirdeki iğne bir kez iyileştirir.
 const BREATH=30
-export function wounds({torch,say=()=>{}}){
+export function wounds({torch,fx,say=()=>{}}){
  const root=document.createElement('div');root.id='yara'
  root.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1'
  root.innerHTML=`<i style="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 38% 46%,#0000 34%,#3a0503b8 78%,#1c0201e6)"></i>
@@ -14,27 +16,30 @@ export function wounds({torch,say=()=>{}}){
    <path d="M17 30l6-9 3 5 6-10" fill="none" stroke="#a8261b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <b style="position:absolute;inset:0;background:#020302;opacity:0;display:flex;align-items:center;justify-content:center;font:400 19px Georgia;letter-spacing:.02em;color:#d8d4c6"></b>`
  document.body.append(root)
- const [red,ring,dark]=root.children
+ const [red,ring,dark]=root.children,mind=consciousness({fx,lamp:[LAMP[0],FLOOR+LAMP[1],LAMP[2]]});dark.before(mind.el)
  const kick=new T.Vector3(),speed=new T.Vector3()
  let hurt=0,healed=false,shown=0,breath=0,ache=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null,last=false
  const put=new Map(),set=(el,v)=>{v=+v.toFixed(3);if(put.get(el)!==v){put.set(el,v);el.style.opacity=v}}
  return {
   get hurt(){return hurt},get healed(){return healed},get down(){return down>0},
   get ready(){return hurt>0&&!healed},
+  // Göz kapakları (uyanis.js). captive.js uyandırır; asleep: oyuncu odayı daha görmedi.
+  wake:mind.wake,rise:mind.stop,get asleep(){return mind.asleep},get uyanis(){return mind},
   // yaw: darbenin geldiği yön, bakışa göre. ends: ekran kararınca çağrılır; taken ilk, dead son yakalanış.
   hit(yaw,ends={}){
    if(down)return
    speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1;pulls=.34;torch.sag(1)
-   last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;ache=0;if(after){down=1e-6;moved=false}
+   last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;ache=0;if(after){down=1e-6;moved=false;mind.faint(last)}
   },
   heal(){if(!hurt||healed)return;hurt=0;healed=true;shown=0;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
   // İlk yakalanışta yarası sarılmış uyanır (captive.js): yaralı sayılmaz, iğne de harcanmaz.
   bind(){hurt=0;shown=0;breath=9},
   // Şırınga görülünce halka yeniden belirir.
   remind(){if(hurt)shown=Math.max(shown,2.5)},
-  reset(){hurt=0;shown=0;down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
+  reset(){mind.stop();hurt=0;shown=0;down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
   update(dt,cam,comfort){
    if(!dt)return
+   mind.update(dt,cam,comfort)
    if(flash>0)flash=Math.max(0,flash-dt*1.1)
    if(pulls>0&&(pulls-=dt)<=0&&!down)torch.sag(0)
    if(shown>0)shown-=dt
@@ -49,9 +54,10 @@ export function wounds({torch,say=()=>{}}){
    down+=dt
    const fall=T.MathUtils.smoothstep(down,0,.8)
    if(!moved){cam.position.y-=.98*fall*(comfort?.5:1);cam.rotation.z+=.7*fall*k;cam.updateMatrixWorld()}
-   shade=Math.min(1,shade+dt*(down>.3?2.6:.4));set(dark,shade)
+   // Sağlam oyuncunun gözünü kapaklar karartır. Ölümde söz bu karanlığın üstündedir.
+   if(last){shade=Math.min(1,shade+dt*(down>.55?2.6:.2));set(dark,shade)}
    if(last&&down>.95&&!dark.textContent)dark.textContent='Yaralıyken tekrar yakalandın'
-   if(down>2&&!moved){moved=true;kick.set(0,0,0);speed.set(0,0,0);torch.sag(0);after()}
+   if(down>AT&&!moved){moved=true;kick.set(0,0,0);speed.set(0,0,0);torch.sag(0);after()}
    // Son yakalanışta karanlık kalkmaz.
    if(down>3&&!last)down=0
   }}

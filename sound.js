@@ -26,7 +26,7 @@ const levels={
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
  'adim-ahsap-1':.451,'adim-ahsap-2':.532,'adim-ahsap-3':.403,'adim-ahsap-4':.524,'adim-hali-1':.185,'adim-hali-2':.261,'adim-hali-3':.177,'adim-hali-4':.264,'adim-merdiven-1':.544,'adim-merdiven-2':.605,'adim-merdiven-3':.527,'adim-merdiven-4':.541,'creak':.472,'open':1.464,'sise-kir':1.261,'sise-savur':.429,'fincan':.999,'flas':1.479,'tik-ahsap':1.384,'tik-radyator':2.184,'tik-sac':2.095,'tik-damla':.918}
-let ctx,master,ring,ambience,output,back,volume=1
+let ctx,master,ring,ambience,output,back,skull,volume=1
 export function volumeLevel(value){
  volume=value
  if(output)output.gain.setTargetAtTime(volume,ctx.currentTime,.02)
@@ -64,7 +64,9 @@ export function audio(active){
   master=ctx.createDynamicsCompressor()
   master.threshold.value=-6
   output=ctx.createGain();output.gain.value=volume
-  master.connect(output).connect(ctx.destination)
+  // Bayılan kulağın süzgeci (uyanis.js). Örnekleme hızının yarısında sesi hiç değiştirmez.
+  skull=ctx.createBiquadFilter();skull.type='lowpass';skull.Q.value=0;skull.frequency.value=ctx.sampleRate/2
+  master.connect(skull).connect(output).connect(ctx.destination)
   ambience=ctx.createGain();ambience.connect(master)
   back=ctx.createGain();back.connect(master)
   preload()
@@ -201,6 +203,9 @@ export function duck(seconds=2,depth=.08){
  quiet=Math.max(quiet,t+seconds)
  g.cancelScheduledValues(t);g.setTargetAtTime(depth,t,.18);g.setTargetAtTime(1,quiet,.9)
 }
+// Bütün ev hz'in üstünü kaybeder; 0 geri verir. inner: gövdenin içinden gelen ses (kalp) süzgeçten geçmez.
+export function veil(hz=0){if(skull)skull.frequency.setTargetAtTime(hz||ctx.sampleRate/2,ctx.currentTime,.05)}
+export const inner=()=>ctx?{ctx,out:output}:null
 // Tek bir insan sesi kaydı. Oyun bunu doğrudan çağırmaz: sözler sıraya soz.js'te girer. Kayıt yoksa null.
 const live=new Set()
 const speechLevels={

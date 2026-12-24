@@ -36,6 +36,8 @@ u.mains={value:new T.Vector3(1,1,0)}
 u.tracking={value:0}
 // Yakın plan (tambur.js): x gücü, y net düzlemin uzaklığı (m). Arkası bulanır ve kararır.
 u.focus={value:new T.Vector2()}
+// Ayılan göz (uyanis.js): x bulanıklık, y çift görmenin yana kayması.
+u.dream={value:new T.Vector2()}
 u.hudFit={value:new T.Vector2(1,1)};u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
@@ -43,7 +45,7 @@ uniform sampler2D frame,depthTex,hud,fog;
 uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
-uniform vec2 motion,bay,focus;
+uniform vec2 motion,bay,focus,dream;
 uniform vec3 wb,bulb,mains;
 uniform vec2 hudFit;
 uniform float clock,strength,expScale,hudOn,aspect,tracking;
@@ -119,6 +121,11 @@ void main(){
    color=mix(color,soft/all,min(1.,back*3.));
   }
   color*=1.-.62*back-.30*focus.x*smoothstep(.22,.95,r2);
+ }
+ if(dream.x>.002){
+  float spread=.042*dream.x,level=log2(1.+spread*.42*float(textureSize(frame,0).y));vec3 soft=vec3(0.);
+  for(int i=0;i<24;i++){float a=float(i)*2.4+n*.9,q=sqrt((float(i)+.5)/24.);soft+=min(vec3(5.),textureLod(frame,p+vec2(cos(a)/aspect,sin(a))*q*spread+vec2(i%2==0?dream.y:-dream.y,0.),level).rgb);}
+  color=mix(color,soft/24.,smoothstep(.002,.05,dream.x));
  }
 #endif
  if(fogOn>0.){vec4 h=haze(p,z);color=color*h.a+h.rgb;}
@@ -378,7 +385,7 @@ resize(w,h){
  osd(w,h)
 },
 // seconds: recording time; visible: whether the camera writes its stamp
-stamp(seconds,visible){u.hudOn.value=visible?1:0;if(visible)drawStamp(seconds)},
+stamp(seconds,visible){u.hudOn.value=visible?Math.max(0,1-2.4*u.dream.value.x):0;if(visible)drawStamp(seconds)},
 render(scene,t,comfort,exposure,shutter){
  const dt=Math.min(.1,Math.max(0,t-last));last=t
  u.motion.value.copy(shutter)
@@ -399,7 +406,7 @@ render(scene,t,comfort,exposure,shutter){
   renderer.setRenderTarget(meter);renderer.render(screen,flat)
   measure()
  }
- plane.material=u.focus.value.x>0?closeUp:sensor
+ plane.material=u.focus.value.x>0||u.dream.value.x>0?closeUp:sensor
  renderer.setRenderTarget(stage);renderer.render(screen,flat)
  plane.material=encoder
  renderer.setRenderTarget(null);renderer.render(screen,flat)
@@ -408,6 +415,7 @@ render(scene,t,comfort,exposure,shutter){
 adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
 tracking(value){u.tracking.value=value},
 focus(k,distance){u.focus.value.set(k,distance)},
+dream(k,split){u.dream.value.set(k,split)},
 // Çizilen görüntüdeki nokta (ndc) → merceğin büktüğü ekrandaki yeri. HTML işaretleri buna konur.
 unwarp(x,y){
  const a=u.aspect.value,s=u.strength.value;let p=x,q=y
