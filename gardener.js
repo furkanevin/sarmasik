@@ -2,7 +2,7 @@ import * as T from 'three'
 import {ROOMS} from './layout.js'
 import {navigation,roomAt,carpet,heightAt} from './gardener-nav.js'
 import {soz} from './soz.js'
-import {gardenerBody,distanceToStrike,REACH} from './gardener-body.js'
+import {gardenerBody,distanceToStrike,knocked,REACH} from './gardener-body.js'
 import * as sound from './sound.js'
 
 // Evin sahibi. Elektrik gelince saat işler; dolunca servis kapısından ya da merdivenden girer.
@@ -508,6 +508,7 @@ export function gardener(g){
   // Şişe ya da ok. Sendelerken göremez, duyamaz, vuramaz.
   sersem(){
    const z=me.daze;me.look=0
+   {const [x,y,dx,dy,len]=z.path,l=knocked(t,len);me.x=x+dx*l;me.z=y+dy*l}
    if(z.line&&t>3.1){z.line=false;spoke=-99;speak('bahce-vuruldu-1',0)}
    if(t<z.sec)return
    me.slow=z.slow??0
@@ -667,23 +668,33 @@ export function gardener(g){
   stop();enter('toparlanma');me.rest=R.rest
   wound.hit(wrap(P.yaw-a+PI),ends)
  }
- // Savunma (defense.js). kneel: diz çöküp baygın kalır. Etki etmediyse false.
- function stun(sec,{slow=0,kneel=false}={}){
+ // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
+ function recede(dx,dz,most){
+  const id=roomAt(me.x,me.z),h=heightAt(me.x,me.z),door=max(.5,nav.narrow(me.x,me.z));let l=0
+  while(l<most-.01){const x=me.x+dx*(l+.05),z=me.z+dz*(l+.05);if(!nav.fits(x,z)||roomAt(x,z)!==id||heightAt(x,z)!==h||nav.narrow(x,z)>door)break;l+=.05}
+  return l
+ }
+ // Savunma (defense.js). kneel: diz çöküp baygın kalır. at: değen şeyin yeri [x,y,z], way: yönü [x,z]; verilmezse oyuncudan gelir. Etki etmediyse false.
+ function stun(sec,{slow=0,kneel=false,part,at,way}={}){
   // Diz çökmüşken değen şişe onu erken kaldırmaz.
   if(state==='sersem'&&me.daze.kneel&&!kneel)return true
   if(!home||puppet||['tutsak','toparlanma','sahne'].includes(state)||entry?.gone>1)return false
   if(entry){entry.shut=true;entry.gone=undefined;swing(entry,0)}
-  if(state==='vurus')body.blend()
   const hunt=state==='kovalama'||state==='vurus'||state==='sersem'&&me.daze.hunt
   voice?.stop();voice=null;stop();me.door=me.push=null;me.hit=me.v=0;me.landed=false;me.fast=false
-  enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false;me.daze={sec,slow,kneel,hunt};return true
+  enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false
+  let [dx,dz]=way??[me.x-P.x,me.z-P.z];const n=hypot(dx,dz);if(n>.01){dx/=n;dz/=n}else{dx=-sin(me.yaw);dz=-cos(me.yaw)}
+  // Yerdeyken yeniden vurulan yalnız sarsılır.
+  const free=!me.hurt||me.hurt.kneel<.2,c=cos(me.yaw),s=sin(me.yaw),most=part==='diz'?.1:kneel?.3:.5,room=free?recede(dx,dz,most+.4):0,len=min(most,room),off=at?(at[0]-me.x)*c-(at[2]-me.z)*s:0
+  me.turn=me.yaw;me.daze={sec,slow,kneel,hunt,path:[me.x,me.z,dx,dz,len]}
+  body.stagger({x:dx*c-dz*s,z:dx*s+dz*c,len,part:part??(at&&at[1]-level()>1.5?'bas':'govde'),side:abs(off)<.05?0:Math.sign(off),down:kneel?sec:0,lean:min(1,max(.35,(room-len*.5+.2)/.65)),legs:free});return true
  }
  // Kurşun (defense.js). Diz çöker, sonra limp saniye topallar. high: omuzdan yukarı değdi.
  function shot({sec,limp,high}){
   const still=state==='sersem'&&me.daze.kneel?me.daze.sec-t:0,first=!me.hurt
-  if(!stun(max(sec,still),{slow:limp,kneel:true}))return false
-  me.hurt={part:still>0?me.hurt.part:high?'omuz':'diz',kneel:still>0?me.hurt.kneel:0,hold:me.hurt?.hold??0,limp:0,jolt:1};me.daze.line=first
-  body.blend();body.stain(me.hurt.part,.3);noise('bahce-vurus',{y:1.2,volume:.55,rate:1.25});voice=sound.voice('bahce-vuruldu-2',{pos:[me.x,1.4+level(),me.z],volume:1,near:2.6,muffle:muffled()});spoke=clock
+  if(!stun(max(sec,still),{slow:limp,kneel:true,part:high?'omuz':'diz'}))return false
+  me.hurt={part:still>0?me.hurt.part:high?'omuz':'diz',kneel:still>0?me.hurt.kneel:0,hold:me.hurt?.hold??0,limp:0};me.daze.line=first
+  body.stain(me.hurt.part,.3);noise('bahce-vurus',{y:1.2,volume:.55,rate:1.25});voice=sound.voice('bahce-vuruldu-2',{pos:[me.x,1.4+level(),me.z],volume:1,near:2.6,muffle:muffled()});spoke=clock
   return true
  }
  // Duyduğu patlamaya dışarıdan gelir.
@@ -829,9 +840,10 @@ export function gardener(g){
  function ache(){
   me.sniff=T.MathUtils.damp(me.sniff,me.nose,6,dt);const h=me.hurt;if(!h)return null
   const down=state==='sersem'&&me.daze.kneel&&t<me.daze.sec-1,limp=me.slow>0&&!puppet?min(1,me.slow/3):0
-  h.kneel=T.MathUtils.damp(h.kneel,down?1:0,down?8:4.2,dt);if(h.kneel<.004)h.kneel=0
+  // Önce sendeler, sonra dizi yere iner.
+  h.kneel=T.MathUtils.damp(h.kneel,down&&(t>.24||h.kneel>.2)?1:0,down?8:4.2,dt);if(h.kneel<.004)h.kneel=0
   h.limp=T.MathUtils.damp(h.limp,state==='sersem'?0:limp,3,dt);h.hold=T.MathUtils.damp(h.hold,down||limp>.25&&!me.fast?1:0,down?7:2.4,dt);if(h.hold<.01)h.hold=0
-  h.jolt=max(0,h.jolt-dt*2.6);h.age=(h.age??0)+dt;body.stain(h.part,.3+.7*min(1,h.age/7));return h
+  h.age=(h.age??0)+dt;body.stain(h.part,.3+.7*min(1,h.age/7));return h
  }
  let seen=0,check=0,puffed=0
  function draw(){
@@ -840,7 +852,7 @@ export function gardener(g){
   const narrow=puppet?0:nav.fits(me.x-cos(me.yaw)*.36,me.z+sin(me.yaw)*.36)?nav.narrow(me.x,me.z):1;me.tuck=T.MathUtils.damp(me.tuck,narrow,9,dt)
   me.lunge=max(0,me.lunge-dt*2.8);me.sway=T.MathUtils.damp(me.sway,state==='sersem'?1:0,7,dt)
   if(state==='vurus')body.strike(me.hit,dt)
-  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.hurt?.kneel?0:me.sway,sniff:me.sniff,hurt:ache()})
+  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.hurt?.kneel||me.daze?.kneel&&state==='sersem'?0:me.sway,sniff:me.sniff,hurt:ache(),reel:state==='sersem'?t:-1})
   const push=.13*me.lunge;body.group.position.set(me.x+sin(me.yaw)*push,level(),me.z+cos(me.yaw)*push);body.group.rotation.y=me.yaw
   body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*(puppet?puppet.lamp:power.at(roomAt(me.x,me.z)??'B1')),8,dt)
   // Duvarın arkasındayken çizilmez. Gövdenin iki yanı da yoklanır: köşeden birdenbire çıkmaz.
@@ -858,7 +870,7 @@ export function gardener(g){
   }
   // Ayak sesi modelin temas anından gelir.
   for(const i of body.steps()){
-   if(me.v<.25&&state!=='vurus')continue
+   if(me.v<.25&&state!=='vurus'&&state!=='sersem')continue
    const soft=!puppet&&carpet(me.x,me.z),n=soft?1+Math.floor(Math.random()*3):1+Math.floor(Math.random()*4),v=.5+.13*min(me.v,3.4)
    noise(soft?'bahce-hali-'+n:'bahce-adim-'+n,{volume:v*(soft?.8:1),rate:.95+.1*Math.random()})
    if(++puffed%(me.fast?3:4)===0)noise('bahce-anahtar-'+(1+puffed%2),{y:.9,volume:me.fast?.6:.42})

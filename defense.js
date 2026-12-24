@@ -254,7 +254,7 @@ export function armoury(g){
    f.v.y-=9.81*h;v.copy(f.v).multiplyScalar(h);const l=v.length(),b=him()
    ray.origin.copy(f.at);ray.direction.copy(v).normalize()
    const x=f.at.x+v.x,y=f.at.y+v.y,z=f.at.z+v.z
-   if(b.home&&hypot(b.x-x,b.z-z)<.36&&y>b.level&&y<b.level+1.98&&b.stun(ARMS.stun,{slow:ARMS.slow})){sound.at('bahce-duvar',[x,y,z],{volume:.5,rate:1.3});shatter(f.at,true);return}
+   if(b.home&&hypot(b.x-x,b.z-z)<.36&&y>b.level&&y<b.level+1.98&&b.stun(ARMS.stun,{slow:ARMS.slow,at:[x,y,z],way:[f.v.x,f.v.z]})){sound.at('bahce-duvar',[x,y,z],{volume:.5,rate:1.3});shatter(f.at,true);return}
    if(y<heightAt(x,z)+.03||f.t>4||act.blocked(ray,l+.05)||!open(f.at.x,f.at.z,x,z)){shatter(f.at,false);return}
    f.at.add(v)
   }

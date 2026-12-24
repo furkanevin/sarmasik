@@ -38,7 +38,7 @@ export function workshop(k){
  })
  place(3.8,-10.74,pi/2,()=>{poster(2,0,1.885,1.385,1.137);rack()})
  place(6.02,-5.26,pi,()=>{poster(3,0,1.616,1.501,1.046);vine(-1.294,2.75,.19,.442,-1.932,.018,.017)})
- place(9.58,-12.46,0,()=>poster(2,0,1.76,1.193,.961))
+ place(9.58,-12.46,0,()=>poster(4,0,1.76,1.193,.961))
 
  function feedLine(){
   const {x,y,z}=FEED,r=.04
