@@ -112,12 +112,12 @@ function chart(c,w,h){
 const guard=(c,w,h)=>{aged(c,w,h,{tone:'#cfc19b',seed:41,rule:h*.155,torn:'a',stains:14});lines(c,'amca',['Geceleri bahçede biri','geziyor. Babam','bahçıvandır diyor.','Altı kişiyiz,','altı fişek koydum.'],w*.07,h*.19,h*.105,h*.165,{wide:w*.86})}
 // Yıllar içinde, dört ayrı kâğıtta. Aşağı indikçe kâğıt tazelenir.
 const YEARS=[['Eylül 57.','Evi satamam. Sen kal,','kimseyi sokma.'],['Mart 63.','Okulu iyi.','Bana anne dedi.'],['Kasım 94.','Eve gitmiş.','Kaseti sende kalsın.'],['Bu kış. Toprak büyüdü,','soru soruyor.','Sana gönderiyorum.']]
-const TONES=['#bda476','#c8b487','#d6ccb0','#dfdaca'],slip=i=>(c,w,h)=>{aged(c,w,h,{tone:TONES[i],seed:61+i*5,torn:['ua','a','','u'][i],stains:[24,16,8,3][i],rule:i===2?h*.2:0});lines(c,'hala',YEARS[i],w*.07,h*.33,h*.2,h*.27,{wide:w*.86,seed:i*40})}
+const TONES=['#bda476','#c8b487','#d6ccb0','#dfdaca'],SLIP=['#bda476','#c8b487','#d1c5a3','#d8cfb4'],INK=['#4d2a7a','#482472','#43206b','#3c1a63'],slip=i=>(c,w,h)=>{aged(c,w,h,{tone:SLIP[i],seed:61+i*5,torn:['ua','a','','u'][i],stains:[24,16,8,3][i],rule:i===2?h*.2:0});lines(c,'hala',YEARS[i],w*.07,h*.33,h*.2,h*.27,{wide:w*.86,seed:i*40,ink:INK[i]})}
 function strand(){
  const W=.135,H=.078,STEP=.09,group=new T.Group(),materials=[],pages=document.createElement('canvas');group.name='İpe dizili notlar';pages.width=820;pages.height=1960;const all=pages.getContext('2d');all.fillStyle='#17130d';all.fillRect(0,0,820,1960)
  const cord=new T.MeshStandardMaterial({color:0x8f7448,roughness:.95}),near={value:0}
  for(let i=0;i<4;i++){
-  const s=sheet({name:'Not '+(i+1),w:W-.006*(i%2),h:H,px:760,front:slip(i),tone:TONES[i],seed:i+4,curl:.007,torn:['ua','a','','u'][i]});s.group.position.set(.004*Math.sin(i*2.6),(1.5-i)*STEP,.002+.0012*i);s.group.rotation.z=.05*Math.sin(i*2.1+.6);group.add(s.group);materials.push(...s.materials)
+  const s=sheet({name:'Not '+(i+1),w:W-.006*(i%2),h:H,px:760,front:slip(i),tone:SLIP[i],seed:i+4,curl:.007,torn:['ua','a','','u'][i]});s.group.position.set(.004*Math.sin(i*2.6),(1.5-i)*STEP,.002+.0012*i);s.group.rotation.z=.05*Math.sin(i*2.1+.6);group.add(s.group);materials.push(...s.materials)
   all.drawImage(s.pages[0],30+8*Math.sin(i*2),20+i*484,760,456)
  }
  // İp her kâğıdın tepesinden geçer, arada düğümlenir.
@@ -315,6 +315,6 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
    captive.loft.root.add(it.paper.group);captive.loft.adopt()
    for(const p of adopt)for(const m of new Set(p.materials))readable(m,p.near)
    // Üst kattaki kâğıtların malzemesi odanınkiyle değişmiştir.
-   const swapped=new Set();s.group.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)swapped.add(o.material)});for(const m of swapped)readable(m,s.near)
+   const swapped=new Set();s.group.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial)swapped.add(o.material)});for(const m of swapped)readable(m,s.near,{tavan:true})
   }}
 }

@@ -59,16 +59,20 @@ export function leaf(w,h,{curl=.004,seed=1,folds=[],flip=false,nu=26,nv=20}={}){
 // kameranın o anki pozlamasına göre hep aynı parlaklığa çekilir. Mürekkebin rengi odanın ışığına
 // boyanmaz: ışığın biçimi ve az bir payı kalır.
 export const metering={value:1}
-const WANT=.5
-export function readable(m,near){
+const WANT=.5,ROOF='.8'
+// tavan: duvarda okunan kâğıt. Fazla ışık kendi renginde kısılır, fener onu beyaza yakmaz; ışık yeterken
+// yukarıdaki düzeltme çekilir ki kâğıt duvardan ayrı, kendi kendine parlıyor görünmesin.
+export function readable(m,near,{tavan=false}={}){
  const base=m.onBeforeCompile,key=m.customProgramCacheKey()
  m.onBeforeCompile=function(sh,r){
   base.call(m,sh,r);sh.uniforms.near=near;sh.uniforms.metering=metering
-  sh.fragmentShader='uniform float near,metering;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`
+  sh.fragmentShader='uniform float near,metering;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',`${tavan?`
+   float lit0=dot(outgoingLight,${lum})/max(.02,dot(diffuseColor.rgb,${lum})),even0=pow(max(lit0,1e-5),.12)*pow(${WANT.toFixed(3)}/metering,.88),over=max(0.,lit0/even0-1.);
+   outgoingLight*=(1.+${ROOF}*(1.-exp(-over/${ROOF})))/(1.+over);float near=near*(1.-smoothstep(0.,.5,over));`:''}
    if(near>.001){float lit=dot(outgoingLight,${lum})/max(.02,dot(diffuseColor.rgb,${lum}));float even=pow(max(lit,1e-5),.12)*pow(${WANT.toFixed(3)}/metering,.88);outgoingLight=mix(outgoingLight,mix(outgoingLight*even/max(lit,1e-5),diffuseColor.rgb*even,.78),near);}
    #include <opaque_fragment>`)
  }
- m.customProgramCacheKey=()=>key+'|elde';m.needsUpdate=true
+ m.customProgramCacheKey=()=>key+'|elde'+(tavan?'-tavan':'');m.needsUpdate=true
 }
 
 const blank=new Map()
