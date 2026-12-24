@@ -352,8 +352,12 @@ export function gardener(g){
   }
   return first
  }
+ // Yolu uzun yem her karede aranmaz: saniyede dört kez yeter.
+ let asked=0
  function lure(){
   const all=[];if(was.play&&!first)all.push({kind:'tv',at:TVS[was.tv]});if(extras.tuned)all.push({kind:'radyo',at:RADIO})
+  if(!all.length||clock<asked)return null
+  asked=clock+.25
   for(const l of all){if(hypot(l.at[0]-me.x,l.at[1]-me.z)<R.lure&&nav.reach(me.x,me.z,...l.at,R.lure)<R.lure)return l}
   return null
  }
@@ -387,6 +391,8 @@ export function gardener(g){
 
  // ── Kararlar ────────────────────────────────────────────────────────────────────
  function enter(s){
+  // Çıkarken geri dönenin dışarı adımı biter, şişe ona yine işler; kanadı uzaklaşınca kapanır (think).
+  if(state==='cekilme'&&s!==state&&entry){me.push=null;entry.gone=undefined;entry.shut=false}
   state=s;t=0;mind.peek=mind.tell=mind.glance=false;mind.row=mind.trail=null;me.nose=0
   if(mind.open){hide.door(mind.open,false);mind.open=null}
  }
@@ -444,6 +450,7 @@ export function gardener(g){
 
  function think(){
   t+=dt;mind.grace-=dt;me.bow=0
+  if(entry&&!entry.shut&&state!=='giris'&&state!=='cekilme'&&far(...entry.at)>.9){entry.shut=true;swing(entry,0)}
   const d=eyes(),busy=['vurus','toparlanma','giris','sersem'].includes(state)
   if(me.slow>0&&state!=='sersem')me.slow-=dt
   // Kapı kapandı ve anahtar döndü: evde işi kalmadı, cama gider.
@@ -718,6 +725,8 @@ export function gardener(g){
  }
  // Sahne bitti: evin içinde [x,z]'den, route'taki noktalarla başlayan bir devriyeye döner.
  function free({at,yaw=0,route=[]}){
+  // Kapanan antre ona yasaktır: içeri konursa çıkamaz, o oradayken anahtar da dönmez. Camın ardına konur.
+  if(sealed){at=[1,-9.4];route=[]}
   puppet=null;home=true;visit=0;entry={...SERVICE,shut:true};stop();me.x=at[0];me.z=at[1];me.yaw=me.turn=yaw;me.v=me.look=me.bend=me.prune=0
   body.reset();patrol();mind.queue=route.slice();mind.calm=clock+8
  }
