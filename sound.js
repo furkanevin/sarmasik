@@ -1,4 +1,4 @@
-import {reel} from './tape-sound.js'
+import {reel,steady} from './tape-sound.js'
 // Vite embeds the recordings in the portable HTML as data URLs.
 const urls=import.meta.glob('./fx/*.mp3',{eager:true,query:'?inline',import:'default'})
 const bank=new Map()
@@ -49,7 +49,8 @@ function preload(){
   pending.set(key,ready)
   ready.then(buffer=>{
    bank.set(key,buffer)
-   if(key==='room')play(key,.075,1,0,0,ambience)
+   // Ortam kaydı kendi içinde 5 dB kabarıp iniyordu; kaset izlerken nefes gibi duyuluyordu. Odaların sesi ortam.js'tedir.
+   if(key==='room'){steady(buffer);play(key,.05,1,0,0,ambience)}
   }).catch(error=>console.warn(path,error))
  }
 }

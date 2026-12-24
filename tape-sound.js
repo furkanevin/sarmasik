@@ -2,7 +2,7 @@
 // gerilim sessizlikten gelir. Alçak ton dokuz saniyede bir kabarıp iniyordu ve döngüde nefes gibi
 // duyuluyordu: çalmadan önce gürlüğü kayıt boyunca eşitlenir, yükselişini yalnız kaset belirler.
 const even=new WeakSet()
-function steady(buffer){
+export function steady(buffer){
  if(even.has(buffer))return
  even.add(buffer)
  const n=buffer.length,step=Math.round(buffer.sampleRate/8),k=Math.ceil(n/step),tracks=[]

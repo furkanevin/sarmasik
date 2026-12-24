@@ -203,8 +203,8 @@ export function ambience({sound,P,power,puzzle,layout,gardener}){
    synthWood(spot(id,.9),900);kind='ahsap-hali'
   }else if(id==='B4'){
    const roll=Math.random()
-   if(roll<.45){sound.at('cam-tik',[-10.9,1.55,-23.66],{volume:.18,rate:.85+.12*Math.random(),muffle:1400,near:2});kind='cam-tik'}
-   else if(roll<.8){sound.at('sarmasik-kipir',[-10.85,1.4,-23.66],{volume:.16,rate:.88+.14*Math.random(),muffle:1100,near:2});kind='sarmasik-kipir'}
+   // Camı tıklatan ses yalnız olaylarındır (events.js, cam-tik).
+   if(roll<.7){sound.at('sarmasik-kipir',[-10.85,1.4,-23.66],{volume:.16,rate:.88+.14*Math.random(),muffle:1100,near:2});kind='sarmasik-kipir'}
    else{synthWood(spot('B4',1.0));kind='ahsap'}
   }else if(id==='C'){
    if(Math.random()<.68){
@@ -215,12 +215,9 @@ export function ambience({sound,P,power,puzzle,layout,gardener}){
   }else if(id==='D'){
    synthRad([9.85,.65,-2.98]);kind='radyator'
   }else if(id==='E'){
-   if(Math.random()<.72){
+   {
     const [rx,rz]=pick(ROOTS)
     sound.at('sarmasik-kipir',[rx,1.5,rz],{volume:.18,rate:.88+.16*Math.random(),muffle:1600,near:2.2});kind='sarmasik-kipir'
-   }else{
-    const p=Math.random()<.5?[-3.55,2.35,-16.26]:[0,2.35,-19.8]
-    sound.at('cam-tik',p,{volume:.14,rate:.9+.12*Math.random(),muffle:1500,near:2.4});kind='cam-tik'
    }
   }else if(id==='F'){
    if(wet&&Math.random()<.28){
