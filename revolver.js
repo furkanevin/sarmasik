@@ -106,7 +106,7 @@ const across=(pts,t)=>{t=sat(t)*(pts.length-1);const i=min(pts.length-2,floor(t)
 // ── Çizgiler ── W: çerçevenin yarı kalınlığı
 const W=7.6
 // Sırt: gezin arkasından horozun iki yanından iner, tümsekten kabzaya geçer. CUT: horoz oluğunun dibi.
-const SPINE=curve([[-5.2,10.2],[-8.2,6.6],[-10.6,2],[-13.6,-2.6],[-18.4,-6.6],[-24,-9.6],[-29.6,-13],[-35.4,-18],[-39.8,-25],[-42.8,-34.5],[-45.6,-48],[-50.2,-67],[-56.6,-88],[-61.8,-104],[-63.6,-109.6]],1.6)
+const SPINE=curve([[-3.6,12.3],[-6.8,10.9],[-9.3,7],[-11.2,2.2],[-13.6,-2.6],[-18.4,-6.6],[-24,-9.6],[-29.6,-13],[-35.4,-18],[-39.8,-25],[-42.8,-34.5],[-45.6,-48],[-50.2,-67],[-56.6,-88],[-61.8,-104],[-63.6,-109.6]],1.6)
 const CUT=SPINE.findIndex(p=>p[0]<-23.4)
 const BELLY=curve([[52.6,9.4,.6],[53.7,5,.55],[53.8,-3,.55],[53.3,-13,.7],[52.2,-20.6],[49.8,-27.2],[45.8,-32.4],[39.6,-35.8],[30,-37.3],[17,-38.4],[4,-39.9],[-3.4,-42.4],[-8.2,-46.8],[-11,-53],[-14.2,-61.6],[-18.9,-73],[-24.5,-86.2],[-29.8,-98.6],[-34.4,-109.6],[-36.4,-112.8],[-40,-113.9]])
 const HEEL=curve([[-40,-113.9],[-50,-113.3],[-59.4,-112.5],[-62.6,-111.7],[-63.6,-109.6]],1.6)
@@ -129,7 +129,7 @@ export function revolverParts(){
  g.cast([[[-3.2,8.8,.1],[52.6,8.8,.1]],BELLY,HEEL,SPINE.slice(CUT).reverse(),[[SPINE[CUT][0],SPINE[CUT][1],.2],[-4.2,-12,.1],[-3.2,-11,.1],[-3.2,8.8,.1]]],
   {a:-W,b:W,r:2.5,K:5,holes:[WINDOW],data:(u,v)=>[u>-2&&u<44&&v>-32?.6:u>48?1.3:1,.6*near(u,v,46,-33,6)+.5*near(u,v,-9,-50,8)+(u>-23&&u<-3&&v>-12.5?.8:0)]})
  // Horozun iki yanındaki yanaklar: aralarında karanlık bir oluk kalır.
- {const o=[SPINE.slice(0,CUT+4),[[SPINE[CUT+3][0],SPINE[CUT+3][1],.12],[-24,-22,.12],[-1.8,-22,.12],[-1.8,10.2,.12],[-5.2,10.2,.12]]]
+ {const o=[SPINE.slice(0,CUT+4),[[SPINE[CUT+3][0],SPINE[CUT+3][1],.12],[-24,-22,.12],[-1.8,-22,.12],[-1.8,11.6,.12],[-3.6,12.3,.12]]]
   for(const s of [-1,1])g.cast(o,{a:s<0?-W:3.7,b:s<0?-3.7:W,ra:s<0?2.5:.35,rb:s<0?.35:2.5,da:s<0?0:.75,db:s<0?.75:0,K:5,wear:.85})}
  // Üst köprü: kenarları yuvarlak, ortasında geze inen oluk.
  {const arc=Array.from({length:6},(_,i)=>{const a=PI/2*i/5;return [W-2.5*(1-cos(a)),-2.5*(1-sin(a)),.75*sin(2*a)]})
@@ -207,7 +207,7 @@ export function revolverParts(){
   const outer=[];for(let j=0;j<108;j++){const c=j%18,k=c<9?c:18-c,w=s<0?FL[0]:0,q=k>5?[.82,.55,.28,0][k-6]:1;if(!w&&k>4)continue;const o=k<3?[0,1.45,1.72][k]:k===3?mix(1.72,half-w,.5):k===4?half-w-min(.5,.2*w):half-w*q,a=PI/2+floor(j/18)*PI/3+(c<9?o:2*half-o)/R,e=w&&k>4?min(r,R-FL[1]*(1-q*q)):r;outer.push([e*cos(a),e*sin(a),z])}
   d.lid([outer,...Array.from({length:6},(_,k)=>ring(...hole(k),4.9,z))],[0,0,s],p=>[p[0],p[1]],s<0?.05:.32,s<0?.4:.1)
  }
- for(let k=0;k<6;k++){const [x,y]=hole(k);d.grid(4,24,(i,j)=>{const a=j/24*2*PI,r=i?4.86:4.9;return [x+r*cos(a),y+r*sin(a),-[L,L-1,20,1,0][i],i%4?0:.3,[.3,.7,1,.7,.3][i]]},{wrap:true,flip:true})}
+ for(let k=0;k<6;k++){const [x,y]=hole(k);d.grid(4,24,(i,j)=>{const a=j/24*2*PI,r=i?4.86:4.9;return [x+r*cos(a),y+r*sin(a),-[L,L-1,20,1,0][i],0,[.75,.9,1,.9,.75][i]]},{wrap:true,flip:true})}
  d.of('celik').turn([[2.6,L],[5,L],[5,L+1.3],[4.6,L+1.7],[2.6,L+1.7]],{n:24});d.turn([[6.7,0],[6.5,-.35],[4,-.4],[3.8,-1.2],[0,-1.2]],{n:24,dirt:.15})
 
  // ── Horoz ve tetik ── kendi millerinin çevresinde örülür
