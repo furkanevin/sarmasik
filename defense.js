@@ -19,9 +19,9 @@ const {sin,cos,hypot,max,min,abs,PI}=Math,smooth=T.MathUtils.smoothstep,damp=T.M
 // Kol 0,1 sn geriye toplanır, öne savrulur; şişe elin en ileride olduğu anda (OFF) bırakılır, boş el iner.
 // Ön kol gövdeden, alttan ve hafif soldan gelir: fener kolunun aynası. Tabanı gözden 60 cm'yi geçmez: mercek eldekini oradan tanır.
 // roll: etiketin yazısı bakana döner. low: çantadayken, near: duvar dibindeyken duruşa eklenen [sağa, yukarı, geriye, öne eğilme].
-// Savururken dirsek hep elin altında kalır; öne eğilme büyürse mont kolunun açık ucu kareye girer.
+// Savururken dirsek hep elin altında kalır: bilek duruştan öne eğilirse, hızla yukarı bakınca mont kolunun açık ucu kareye girer.
 export const HOLD={at:[-.185,-.205,-.425],turn:[.93,-.16,-.35],roll:-.17,low:[-.02,-.34,.06,-.55],near:[0,-.015,.06,.2]}
-const OFF=.165,DONE=.36,THROW=[[0,0,0,0,0,0,0],[.095,-.015,.055,.08,.45,.04,0],[OFF,.075,.05,-.08,-.08,.04,0],[.21,.095,.005,-.095,-.17,.04,.02],[DONE,.025,-.36,.03,-.05,0,0]]
+const OFF=.165,DONE=.36,THROW=[[0,0,0,0,0,0,0],[.095,-.015,.055,.08,.45,.04,0],[OFF,.07,.045,-.07,.05,.04,0],[.21,.08,-.005,-.065,.08,.04,.02],[DONE,.025,-.36,.04,.05,0,0]]
 const pose=new Float32Array(6)
 function toss(t){
  let i=1;while(i<THROW.length-1&&t>THROW[i][0])i++
