@@ -1,3 +1,4 @@
+import {loudness} from './sound.js'
 import {TALKS,choose,recording} from './conversations.js'
 // Önceden üretilmiş replikleri Vite ile çevrimdışı pakete al.
 const voices=import.meta.glob(['./voices/ev-*.mp3','./voices/salon-*.mp3','./voices/donus-*.mp3','./voices/tel-*.mp3'],{eager:true,query:'?inline',import:'default'})
@@ -25,7 +26,7 @@ export function telephone({sfx,state=()=>({}),cue=()=>{}}){
   clip=null
   if(url){
    const voice=clip=new Audio(url)
-   voice.volume=levels[key]??.85
+   voice.volume=(levels[key]??.85)*loudness()
    voice.play().catch(()=>{if(clip===voice)clip=null})
   }else if(speaker!=='Ben')sfx('line')
  }

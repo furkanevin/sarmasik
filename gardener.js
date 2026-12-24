@@ -373,7 +373,7 @@ export function gardener(g){
   const [u,v]=mind.way;return u*((a+b)/2-x)+v*((c+d)/2-z)>.5
  }
  function lookInside(){enter('arama');me.fast=false;mind.check=null;mind.points=[];mind.dwell=0;mind.row=hide.spots.filter(s=>s.door!==undefined).sort(()=>Math.random()-.5).slice(0,2);stop();speak(pick(['bahce-ara-1','bahce-ara-4']),7)}
- function patrol(){enter('devriye');me.fast=false;mind.back=max(mind.back,any(4,8));mind.kind='';mind.check=mind.spot=null;mind.dwell=0;stop()}
+ function patrol(){mind.spared=false;enter('devriye');me.fast=false;mind.back=max(mind.back,any(4,8));mind.kind='';mind.check=mind.spot=null;mind.dwell=0;stop()}
  // Oyuncunun ilerlediği bulmacanın odaları ve son gürültüler ağır basar.
  function choose(){
   const task=stage===3?S.key?{B1:1.8,C:1.4,F:1.2}:{E:1.7,F:1.5,B1:1.2,C:1.2}:!S.shears?{C:2.6,B1:1.5,B3:1.2,B4:1.2,D:1.3}:!S.vine||S.feed?{C:2.8,F:1.7}:!S.drain?{F:3,C:1.6}:{E:2.4,F:1.7,B3:1.2}
@@ -617,6 +617,8 @@ export function gardener(g){
  }
  // Savunma (defense.js). kneel: diz çöküp baygın kalır. Etki etmediyse false.
  function stun(sec,{slow=0,kneel=false}={}){
+  // Diz çökmüşken değen şişe onu erken kaldırmaz.
+  if(state==='sersem'&&me.daze.kneel&&!kneel)return true
   if(!home||puppet||['tutsak','toparlanma','sahne'].includes(state)||entry?.gone>1)return false
   if(entry){entry.shut=true;entry.gone=undefined;swing(entry,0)}
   if(state==='vurus')body.blend()
@@ -848,7 +850,10 @@ export function gardener(g){
     if(!sealed&&S.key&&stage===3&&P.room==='A'&&!inside())shut()
     hiding();think()
     // Ekrana bakarken yaklaşırsa ekran kapanır, darbe için pay kalır.
-    if(home&&reading&&state!=='sersem'&&(mind.meter>.25||near<8&&nav.sight(P.x,P.z,me.x,me.z)||state==='kovalama'&&near<7)){close();mind.grace=1.4}
+    if(home&&reading&&state!=='sersem'&&(mind.meter>.25||near<8&&nav.sight(P.x,P.z,me.x,me.z)||state==='kovalama'&&near<7)){
+     // Aynı karşılaşmada pay bir kez: günlüğü aç kapa yapmak onu durdurmaz.
+     close();if(!mind.spared){mind.spared=true;mind.grace=1.4}
+    }
    }else if(!sealed&&S.key&&stage===3&&P.room==='A')shut()
    if(home||me.stage){move();draw()}
    shadow();score(true)

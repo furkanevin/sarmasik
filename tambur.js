@@ -66,7 +66,7 @@ export function drumLock({cam,fx,notes,comfort=()=>false}){
 #tambur i.alt{border-width:1.35vw 1.5vw 0;border-top-color:#ffdd87}
 body:has(#tambur.on) :is(#act,#aim){display:none}
 .gunluk:has(#tambur.on) #notes{left:2vw;top:8vh;width:45vw;max-height:78vh}
-.gunluk:has(#tambur.on) :is(.clocks){flex-wrap:wrap}
+.gunluk:has(#tambur.on) :is(.clocks){flex-wrap:wrap}.gunluk:has(#tambur.on) .kagitlar{display:none}
 .gunluk #tambur{background:none}.gunluk #tambur footer{left:47vw}`;document.head.append(style)
  const root=document.createElement('section');root.id='tambur';root.setAttribute('aria-label','Sayı kilidi')
  root.innerHTML='<i></i><i class="alt"></i><footer><kbd>A D</kbd>Tambur seç <kbd>W S</kbd>ya da tekerlek: çevir <kbd>J</kbd>Günlük <kbd>E</kbd>Bırak</footer>'
@@ -81,7 +81,7 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
  }
  return {
   // s: {frame, eye, look, lamp (yerel noktalar), fov, drums:[{at,rise}], spin(i,d), solved(), done()}
-  open(s){if(on)return;spec=s;on=true;solved=0;sel=0;scroll=0;side=notes()?.open?1:0;t=0;root.classList.add('on');sound.at('latch',null,{volume:.5,rate:1.1})},
+  open(s){if(on)return;spec=s;on=true;solved=s.solved()?.52:0;sel=0;scroll=0;side=notes()?.open?1:0;t=0;root.classList.add('on');sound.at('latch',null,{volume:.5,rate:1.1})},
   close,get active(){return on},get selected(){return sel},get spec(){return spec},
   // Kameranın açısı ve kilide düşen ışık; kapalıyken boş.
   get fov(){return on?fov:null},get work(){return work},

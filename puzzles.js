@@ -288,6 +288,7 @@ export function puzzles(g){
    const t='Bakım levhası: iki pim yuvası ve altında eski bir anahtar deliği.'
    say(`${t}${state.pins?` ${state.pins} pim kalkmış.`:''}`,4200);notes.know('kapi');return
   }
+  if(g.hunted?.()){sfx('locked');say('O buradayken olmaz. Önce antreden uzaklaşmalı.',2800);return}
   keyIn.visible=true
   if(state.pins<2){sfx('locked');say('Anahtar girdi ama dönmüyor. Pimler hâlâ boş.',2600);return}
   state.turned=true;keyIn.rotation.z=0;sfx('latch');progress()

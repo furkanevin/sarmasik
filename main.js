@@ -85,6 +85,7 @@ btn.onclick=async()=>{
  catch {menu.error('Fare kilidi için tekrar tıkla.')}
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)document.exitPointerLock()})
 onmousemove=e=>{if(active){
  if(intro?.playing||puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
@@ -105,6 +106,8 @@ onkeydown=e=>{
  if(ended&&!dead){if(['KeyE','Space'].includes(e.code))closing.skip();return}
  if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
+ // Açık günlük E'yi ve Boşluk'u yutar: saklanandan çıkarmaz, eldekini bırakmaz.
+ if(notes.open&&!puzzle.lock.active&&['KeyE','Space'].includes(e.code)){if(e.code==='KeyE'){notes.toggle(false);sfx('page')}return}
  if(active&&puzzle.lock.active){
   if(e.code==='KeyE'&&notes.open){notes.toggle(false);return}
   puzzle.lock.input(e.code)
@@ -115,7 +118,7 @@ onkeydown=e=>{
  keys.add(e.code)
  if(e.code==='KeyE'&&active&&echo.cine){echo.skip();return}
  if(e.code==='Space'&&held.back){held.flip();sfx('page');return}
- if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.drop()}else if(hide.active)hide.leave();else act.use()}
+ if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.release()}else if(hide.active)hide.leave();else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
  if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
  if(e.code==='KeyC'){menu.toggleComfort();say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
@@ -226,7 +229,7 @@ function gameFrame(t,dt){
  power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
  if(!echo.active)puzzle.update(active?dt:0,t,{x,z,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
  prompt.classList.toggle('held',held.holding)
- if(held.holding&&prompt.dataset.text!=='held'){prompt.dataset.text='held';prompt.innerHTML='<b>Fare</b>Çevir　'+(held.back?'<b>Boşluk</b>Arkası　':'')+'<b>E</b>'+held.verb}
+ if(held.holding&&prompt.dataset.text!=='held '+held.verb){prompt.dataset.text='held '+held.verb;prompt.innerHTML='<b>Fare</b>Çevir　'+(held.back?'<b>Boşluk</b>Arkası　':'')+'<b>E</b>'+held.verb}
  if(!echo.active){
   torch.hide(()=>arms.hide(()=>cctv.draw(renderer,dt,P.room==='B1',P,time)))
   torch.shadows(renderer,shadowsDirty);shadowsDirty=false
@@ -319,7 +322,7 @@ const leafHits=parts.door.map((leaf,i)=>{
  leaf.add(target);leaf.updateMatrixWorld()
  return target
 })
-act.add({targets:leafHits,enabled:()=>!upstairs()&&!secim.open,label:()=>glassDoor.open?'Kapat':'Aç',
+act.add({targets:leafHits,enabled:()=>!upstairs()&&!secim.open&&!puzzle.state.turned,label:()=>glassDoor.open?'Kapat':'Aç',
  use(){
   if(power.at('A')<.5){sfx('locked');say('Kilit elektrikli. Otomatın ışığı sönük.',2600);return}
   if(glassDoor.open&&Math.abs(x)<1.3&&z<-4.1&&z>-6.3){say('Eşikteyken kapatamazsın.',1800);return}
@@ -370,14 +373,17 @@ function finish(open){ended=true;keys.clear();notes.toggle(false);closing.start(
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
-const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled()})
+const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled(),hunted:()=>bahce.inHall})
 const echo=echoHall(parts.surfaces,{say,sfx,move:pose=>{
  x=pose.x;z=pose.z;yaw=pose.yaw;pitch=pose.pitch;vx=vz=bob=0
  keys.clear();notes.toggle(false);inspecting=false
  document.querySelector('#cut').animate([{opacity:1},{opacity:0}],{duration:comfort?300:890,easing:'ease-out'})
 }})
 const cut=cutouts(),cctv=monitor(scene,layout.salon.devices.B1,cut)
-const doors=houseDoors({scene,layout,act,moving,blockers,where:()=>[x,z],say})
+const doors=houseDoors({scene,layout,act,moving,blockers,where:()=>[x,z],say,
+ // Karanlıkta revirin kolunu içeriden biri tutar: Bahçıvan'ı çağıracak elektrik gelmeden evin ardına geçilmez.
+ // Anahtar döndükten sonra da antreden çıkılmaz.
+ shut:id=>id!=='A-D'?null:!power.on?(notes.know('pano'),'Kolu öbür yandan biri tutuyor. Işık olmadan girmem.'):puzzle.state.turned?'Kol dönmüyor.':null})
 const props=houseProps({scene,layout,parts,cut})
 // Kâğıtlar ve kapının yanındaki boş çerçeve. Elektrikten önce kurulur ki odalarının gücüne bağlansınlar.
 const izler=clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,cabinet,dirty})

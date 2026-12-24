@@ -1,5 +1,5 @@
 // Hikâyenin sınaması: node tests/hikaye.mjs [bölüm süzgeci]
-// Bölümler: kagitlar, mesaj, gunluk, ustkat, secim, hala, atla, teyze, amca, bahcivan, unutma
+// Bölümler: kagitlar, mesaj, gunluk, ustkat, secim, hala, atla, teyze, amca, bahcivan, unutma, kenar
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {open} from './ortak.mjs'
@@ -196,8 +196,35 @@ const PARTS={
    await g.p.addInitScript(()=>{Object.defineProperty(window,'localStorage',{get(){throw new DOMException('engelli','SecurityError')}})});await again();assert.equal(await g.js(()=>{try{localStorage;return 'var'}catch{return 'yok'}}),'yok');await g.js(()=>oyun.secim.wrong('amca'))
    assert.deepEqual(g.errors,[]);console.log('ev hatırlıyor')
   }finally{await g.close()}
+ },
+ // Girişlerin birbirine karıştığı yerler: hepsi bağımsız incelemede bulundu.
+ async kenar(){
+  const d=await start({hash:''})
+  try{
+   // Elektrik gelmeden revirden geçilip Bahçıvan atlatılamaz.
+   await d.js(()=>{G.start();G.events.enabled=false});await d.run(3);await d.use([2.5,1.5,3.98,1.2,1.5],'Aç');await d.run(1.5);assert.equal(await d.js(()=>G.doors['A-D'].open),false);assert.match(await d.hint(),/Kolu öbür yandan/)
+   assert.deepEqual(d.errors,[])
+  }finally{await d.close()}
+  const g=await start()
+  try{
+   await calm(g);await g.use([2.5,1.5,3.98,1.2,1.5],'Aç');await g.run(1.5);assert.ok(await g.js(()=>G.doors['A-D'].open),'Işık gelince revir açılmıyor');await g.js(()=>G.doors['A-D'].set(false))
+   // Fotoğrafın arkası görülmeden cebe girmez.
+   await g.use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await g.use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.4);assert.equal(await g.js(()=>G.held.verb),'Arkasını çevir');await g.key('KeyE');await g.run(1.3)
+   assert.deepEqual(await g.js(()=>[G.held.holding,G.held.verb,oyun.izler.photo.owned]),[true,'Cebine koy',false]);await g.key('KeyE');await g.run(1);assert.equal(await g.js(()=>oyun.izler.photo.owned),true)
+   // Saklanırken günlüğü kapatan E dışarı çıkarmaz.
+   await g.js(()=>oyun.hide.enter(oyun.hide.spots[0]));await g.run(1.5);await g.key('KeyJ');await g.run(.2);await g.key('KeyE');await g.run(1.2);assert.deepEqual(await g.js(()=>[G.notes.open,oyun.hide.active]),[false,true]);await g.key('KeyE');await g.run(1.2);assert.equal(await g.js(()=>oyun.hide.active),false)
+   // Doğru dizide yarım bırakılan kilit, yeniden bakınca açılır.
+   await g.use([9.42,-8.9,10.2,1.02,-8.9],'Kilidi incele');await g.run(.8);for(const n of [7,2,9,3]){for(let j=0;j<n;j++)await g.key('KeyW');await g.key('KeyD')}await g.key('KeyE');await g.run(1.5);assert.equal(await g.js(()=>G.puzzle.state.pins),0)
+   await g.use([9.42,-8.9,10.2,1.02,-8.9],'Kilidi incele');await g.run(2.5);assert.equal(await g.js(()=>G.puzzle.state.pins),1,'Doğru dizi tanınmadı')
+   // Bahçıvan antredeyken anahtar dönmez.
+   await g.js(()=>{Object.assign(G.puzzle.state,{shears:true,vine:true,feed:false,pressure:0,root:true,unlocked:true,pins:2,key:true});oyun.bahce.enabled=true;G.at(1.32,3.4,3.14);oyun.bahce.koy(-.4,-2.6,0,'dur');oyun.bahce.stun(30,{kneel:true})});await g.run(.2)
+   await g.use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');assert.deepEqual(await g.js(()=>[G.puzzle.state.turned,oyun.bahce.inHall]),[false,true]);assert.match(await g.hint(),/O buradayken olmaz/)
+   // Diz çökmüşken değen şişe onu kaldırmaz.
+   await g.js(()=>oyun.bahce.stun(2.5,{slow:6}));await g.run(4);assert.equal(await g.js(()=>oyun.bahce.state),'sersem')
+   assert.deepEqual(g.errors,[]);console.log('kenar durumlar tamam')
+  }finally{await g.close()}
  }
 }
-// Alet kutusunu kadranlarla açar.
-async function solve(g){for(const [i,n] of [7,2,9,3].entries())for(let j=0;j<n;j++){const z=-9.08+i*.12;await g.use([9.42,z,10.128,1,z],'Çevir')}await g.run(1.2)}
+// Alet kutusunu tam ekran kilitle açar (tambur.js).
+async function solve(g){await g.use([9.42,-8.9,10.2,1.02,-8.9],'Kilidi incele');await g.run(.8);for(const n of [7,2,9,3]){for(let j=0;j<n;j++)await g.key('KeyW');await g.key('KeyD')}await g.run(3);assert.ok(await g.js(()=>!G.puzzle.lock.active&&G.puzzle.state.pins),'Kutu açılmadı')}
 for(const [name,part] of Object.entries(PARTS))if(re.test(name)){const t=Date.now();await part();console.log(name,((Date.now()-t)/1000).toFixed(0)+' sn')}

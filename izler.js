@@ -45,7 +45,7 @@ function envelope(c,w,h,seed,back){
  c.fillStyle='#5f7a68';c.fillRect(11,11,90,112);c.fillStyle='#d8ceab';c.beginPath();c.moveTo(24,96);c.lineTo(24,66);c.lineTo(56,44);c.lineTo(88,66);c.lineTo(88,96);c.fill();c.fillStyle='#5f7a68';for(const x of [34,52,70])c.fillRect(x,72,9,15)
  c.fillStyle='#e7dcbb';c.font='bold 15px Georgia';c.textAlign='center';c.fillText('15 KURUŞ',56,115);c.restore()
  stamp(c,w-196,112,-.2+.3*r(),'#33343a',q=>{q.globalAlpha=.62;q.lineWidth=3.4;q.beginPath();q.arc(0,0,58,0,7);q.stroke();q.beginPath();q.arc(0,0,38,0,7);q.stroke();q.font='bold 17px Georgia';q.fillText(['TEM','AĞU','HAZ'][seed%3]+' 57',0,0);for(let i=0;i<4;i++){q.beginPath();q.moveTo(56,-24+i*16);q.bezierCurveTo(90,-34+i*16,120,-12+i*16,158,-24+i*16);q.stroke()}},seed,180,[-60,-60,230,130])
- lines(c,'abla',['Kardeşime','Halam eliyle','İstasyon Caddesi 14'],w*.09,h*.42,h*.142,h*.19,{seed,wide:w*.7})
+ lines(c,'abla',['Kardeşime','Halamın evi','İstasyon Caddesi 14'],w*.09,h*.42,h*.142,h*.19,{seed,wide:w*.7})
 }
 // Demet: üst üste altı zarf, ortadan iki kez dolanmış ip. Ağızları hiç açılmamış.
 function bundle(k){
@@ -97,13 +97,13 @@ function chart(c,w,h){
  aged(c,w,h,{tone:'#d6c99f',seed:71,stains:18});const u=w/900;c.save();c.scale(u,u);h/=u
  c.fillStyle='#2b241a';c.textAlign='center';c.font='bold 52px Georgia';c.fillText('HASTA MÜŞAHEDE KÂĞIDI',450,150,800);c.fillRect(66,176,768,3)
  c.textAlign='left';c.font='36px Georgia';c.fillText('Adı :',66,248);c.fillText('Yaşı :',66,316);c.fillText('Tarih :',430,316);c.fillStyle='#2b241a66';for(const [a,b,y] of [[150,834,258],[166,390,326],[540,834,326]])c.fillRect(a,y,b-a,2)
- write(c,'doktor','7',206,314,70);write(c,'doktor','9.VIII.1957',560,314,66)
+ write(c,'doktor','7',206,314,70);write(c,'doktor','11.VIII.1957',560,314,66)
  // Adın üzeri kazınmış.
  const r=dice(77);for(let i=0;i<46;i++){c.strokeStyle=i%3?'#241b12cc':'#efe3bdaa';c.lineWidth=2+r()*4;c.beginPath();c.moveTo(156+r()*50,224+r()*28);c.lineTo(470+r()*70,220+r()*32);c.stroke()}
  c.strokeStyle='#8f5a4a6e';c.lineWidth=2;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(66,380+i*76);c.lineTo(834,380+i*76);c.stroke()}for(const x of [66,300,560,834]){c.beginPath();c.moveTo(x,380);c.lineTo(x,836);c.stroke()}
  c.fillStyle='#2b241a';c.font='bold 32px Georgia';c.fillText('Saat',96,430);c.fillText('Ateş',330,430);c.fillText('Nabız',590,430)
- ;[['08.00','36,5','88'],['14.00','36,6','90'],['21.00','36,5','86']].forEach((l,i)=>l.forEach((t,j)=>write(c,'doktor',t,[104,346,608][j],512+i*76,66,{seed:i*3+j})))
- lines(c,'doktor',['Sağlam çocuk.','Halası yatsın istiyor.'],80,950,92,112,{wide:760});c.restore()
+ ;[['07.30','36,5','88'],['08.00','36,6','90'],['08.30','36,5','86']].forEach((l,i)=>l.forEach((t,j)=>write(c,'doktor',t,[104,346,608][j],512+i*76,66,{seed:i*3+j})))
+ lines(c,'doktor',['Ateşi yok. Sağlam.','Halası yine de','yatsın istiyor.'],80,935,86,98,{wide:760});c.restore()
 }
 const guard=(c,w,h)=>{aged(c,w,h,{tone:'#cfc19b',seed:41,rule:h*.155,torn:'a',stains:14});lines(c,'amca',['Geceleri bahçede biri','geziyor. Babam','bahçıvandır diyor.','Altı kişiyiz,','altı fişek koydum.'],w*.07,h*.19,h*.105,h*.165,{wide:w*.86})}
 // Yıllar içinde, dört ayrı kâğıtta. Aşağı indikçe kâğıt tazelenir.
@@ -163,7 +163,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  const picture={owned:false,held:false,near:photo.userData.near,pages:photo.userData.pages}
  const inDrawer=()=>({pos:new T.Vector3(photoHome.x+right.position.x,photoHome.y,photoHome.z),quat:photoTurn})
  adopt.push({near:picture.near,materials:photo.children.filter(o=>o.visible).map(o=>o.material)})
- act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.12,rise:.004,home:inDrawer,back:true,verb:'Cebine koy',
+ act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.12,rise:.004,home:inDrawer,back:true,must:'Arkasını çevir',verb:'Cebine koy',
   onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera. Pirinç halkalı saksıda bir fidan, yanında demir kollu bank. Arkasında bir not var.',4600);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
   onEnd(){picture.held=false;picture.owned=true;photo.visible=false;sfx('page');dirty()}})}})
 

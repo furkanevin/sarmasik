@@ -30,6 +30,8 @@ export function volumeLevel(value){
  if(output)output.gain.setTargetAtTime(volume,ctx.currentTime,.02)
 }
 
+export const loudness=()=>volume
+
 function play(key,volume,rate=1,pan=0,delay=0,out=master){
  const source=ctx.createBufferSource(),gain=ctx.createGain(),position=ctx.createStereoPanner()
  source.buffer=bank.get(key)
@@ -68,7 +70,7 @@ export function audio(active){
  if(active)ctx.resume()
  else ctx.suspend()
  // Oyun durunca yarım kalan söz de durur.
- for(const el of live)active?el.play().catch(()=>{}):el.pause()
+ for(const el of live)if(!active){el.cut??=!el.paused;el.pause()}else if(el.cut!==undefined){if(el.cut)el.play().catch(()=>{});delete el.cut}
 }
 
 // soft: halıda adım boğulur; Bahçıvan da orada yürüyeni duymaz.

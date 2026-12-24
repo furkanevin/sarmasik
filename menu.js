@@ -8,9 +8,10 @@ export function mainMenu(panel,{preview,camera}){
  const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),dot=find('#dot'),volume=find('#volume')
  const storageKey='sarmasik.ayarlar'
  // Dosyadan açılan sürümde tarayıcı yerel depolamayı engelleyebilir.
+ comfort.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey))
-  comfort.checked=saved?.comfort??matchMedia('(prefers-reduced-motion: reduce)').matches
+  comfort.checked=saved?.comfort??comfort.checked
   stamp.checked=saved?.stamp??true;dot.checked=saved?.dot??true;volume.value=saved?.volume??100
  }catch{}
  function apply(){

@@ -105,11 +105,13 @@ export function inspector(cam){
   get holding(){return !!item},
   get settled(){return !!item&&t===1},
   // back: arkasında da yazı var, tek tuşla çevrilir. verb: bırakmanın ekrandaki adı.
-  get back(){return !!item?.back},get verb(){return item?.verb??'Bırak'},get object(){return item?.obj??null},
-  flip(){if(item&&t===1&&!turn)turn=Math.PI},
-  pick(obj,{base=new T.Quaternion(),distance=.45,rise=-.02,home,back,verb,onStart,onEnd}={}){
+  get back(){return !!item?.back},get verb(){return item?.must&&!item.seen?item.must:item?.verb??'Bırak'},get object(){return item?.obj??null},
+  flip(){if(item&&t===1&&!turn){turn=Math.PI;item.seen=true}},
+  // E: arkası görülmeden bırakılmayan eşya önce çevrilir. must: o sırada ekrandaki adı.
+  release(){if(item?.must&&!item.seen)this.flip();else this.drop()},
+  pick(obj,{base=new T.Quaternion(),distance=.45,rise=-.02,home,back,must,verb,onStart,onEnd}={}){
    if(item)return
-   item={obj,base,distance,rise,back,verb,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
+   item={obj,base,distance,rise,back,must,verb,home:home??(()=>({pos:obj.userData.homePos,quat:obj.userData.homeQuat})),onStart,onEnd}
    obj.userData.homePos??=obj.position.clone();obj.userData.homeQuat??=obj.quaternion.clone()
    user.identity();turn=0;dir=1;onStart?.()
   },

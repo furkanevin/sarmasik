@@ -67,7 +67,7 @@ Açılıştaki sesli mesajın sahibi, fotoğraf alındıktan ve elektrik geldikt
 Oyuncu iki ayrı soruyu çözer: bizi kim gönderdi ve Bahçıvan'a işi kim verdi. Cevap aynı kişi: hala. Aile o yaz çocuğu geri isteyince, onu vermemek için altı kişiyi öldürttü. Sonra çocuğu büyüttü; çocuk o geceyi sormaya başlayınca onu da eve gönderdi. Oyunun içinde bunu kimse söylemez, oyuncunun sesi de sonuç çıkarmaz.
 
 - **Kanıt el yazısıdır.** Herkes aynı fontla ama kendi eliyle yazar (`el-yazisi.js`). Halanın yazısı mor kopya kalemi, sola yatık, i noktaları halka, yedinin beli çizgilidir; bu renk evde başka hiçbir yazıda yoktur.
-- **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki “filizim”, “Halam eliyle” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
+- **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki “filizim”, “Halamın evi” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
 - **Fotoğraf.** Ön planda makineyi kullananın gölgesi vardır: etek, kenarlı şapka, üç ayak.
 - **Günlük.** `J` açıkken `←` `→` kâğıtları büyütür, `↓` birini sabitler ve öteki yanına gelir, `↑` bulmacalara döner. Elde tutulan kâğıdın arkası `Boşluk` ile çevrilir.
 - **Seçim** (`secim.js`). Dış kapının kilidi dönünce kız sorar: “Bizi ona kim verdi?” Cam kapının altından dört resim itilir. Fotoğraf ve seçilen resim kapının yanındaki çerçeveye konur; dış kapıyı açmak seçimi kesinleştirir.

@@ -121,7 +121,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
     if(!over){over=heard();if(over&&!jump&&i<TALE.length-1&&TALE[i+1][1]!==page)show(0,gap*.8)}else rest+=dt
     return jump&&telling||over&&rest>=gap&&(page!=='kesik'||cuts===6)
    }
-   if(jump){voice?.stop();hush();show(0,.3);yield .35}
+   if(jump){voice?.stop();hush();show(0,.3);last='';yield .35}
   }
   telling=false;pass.hidden=true
  }

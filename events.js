@@ -411,6 +411,7 @@ export function director(g){
   if(glassDoor.open){glassDoor.rate=2.4;glassDoor.toggle();yield 1.2;glassDoor.rate=1}
   sound.at('otomat',[0,1.3,-4.9],{volume:.4,rate:.8})
   yield ()=>state.turned
+  doors['A-D'].slam()
   if(glassDoor.open){glassDoor.rate=2.4;glassDoor.toggle();yield 1;glassDoor.rate=1}
   sound.at('cokus',[0,3.4,0],{volume:.7,near:3});power.fade('A',.3,2);power.fade('B1',1,1)
   const line=[[-.86,1.84],[-.52,1.63],[-.2,1.79],[.17,1.6],[.5,1.43],[.8,1.3]]

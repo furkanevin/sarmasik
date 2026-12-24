@@ -5,7 +5,8 @@ import * as sound from './sound.js'
 // Üç eşiğin kapısı: revir, pompa, sera. Kapalı kanat yolu, bakışı ve sesi keser.
 // Oyuncunun üstüne kapanmaz, içinden geçirmez; hep yeniden açılabilir.
 const KIND={'A-D':'ahsap','F-C':'metal','F-E':'metal'}
-export function houseDoors({scene,layout,act,moving,blockers,where,say}){
+// shut(id): o an açılmayan kapının sözü; açılabiliyorsa boş.
+export function houseDoors({scene,layout,act,moving,blockers,where,say,shut:held=()=>null}){
  const all={}
  for(const [id,model] of Object.entries(layout.doors)){
   const d=DOORS.find(o=>o.id===id),x=d.axis==='x'
@@ -48,7 +49,10 @@ export function houseDoors({scene,layout,act,moving,blockers,where,say}){
   const hit=proxy(scene,x?[cx-.05,cx+.05,.05,2.1,cz-w,cz+w]:[cx-w,cx+w,.05,2.1,cz-.05,cz+.05])
   model.leaf.updateMatrixWorld(true);model.leaf.attach(hit)
   act.occlude(model.leaf)
-  act.add({targets:[hit],label:()=>m.open?'Kapat':'Aç',use(){if(!door.toggle())say('Eşikteyken kapatamazsın.',1800)}})
+  act.add({targets:[hit],label:()=>m.open?'Kapat':'Aç',use(){
+   const why=!m.open&&held(id);if(why){press=1;sound.at('kol',mid,{volume:.8});say(why,3200);return}
+   if(!door.toggle())say('Eşikteyken kapatamazsın.',1800)
+  }})
  }
  return all
 }
