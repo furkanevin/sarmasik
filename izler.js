@@ -211,7 +211,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  const inDrawer=()=>({pos:new T.Vector3(photoHome.x+right.position.x,photoHome.y,photoHome.z),quat:photoTurn})
  adopt.push({near:picture.near,materials:photo.children.filter(o=>o.visible).map(o=>o.material)})
  act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.12,rise:.004,home:inDrawer,back:true,must:'Arkasını çevir',verb:'Cebine koy',
-  onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera. Pirinç halkalı saksıda bir fidan, yanında demir kollu bank. Arkasında bir not var.',4600);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
+  onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera. Arkasında bir not var.',3200);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
   onEnd(){picture.held=false;picture.owned=true;photo.visible=false;sfx('page');dirty()}})}})
 
  // ── Dönem salonları ───────────────────────────────────────────────────────────────
@@ -290,7 +290,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
   if(!picture.owned&&!picture.held){const x=photoHome.x+right.position.x;if(photo.position.x!==x)photo.position.x=x}
   return false
  }})
- return {items,photo:picture,machine,note:note.group,table,
+ return {items,photo:picture,machine,get stage(){return stage},note:note.group,table,
   // Evin elektriği malzemeleri bağladıktan sonra: eldeki kâğıdın ışığı kameranın pozlamasına uyar.
   join(g){
    stage=g.stage;fx=g.fx;captive=g.captive;album=g.extras.albums[0]

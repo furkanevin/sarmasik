@@ -14,7 +14,7 @@ import {keyCabinet,MARKS} from './key-cabinet.js'
 //       kesiklerin sayısı. Bir kez denetlemeye çıkar: otur, saklan ya da yeniden bağlan.
 //  çıkış: kapı açılınca Bahçıvan antreden B1'e yürür. Merdivenin yarısında kapı kapanır, kilitlenir.
 // Dışarıya: up (oyuncu bu katta; altındaki B1 ile aynı x,z), bound (yürüyemez), clear(a,b), height.
-export const TIMES={rope:18,again:8,work:[3.4,6.2],watch:[1.1,1.9],warn:.75,limit:58,visit:62,hint:45}
+export const TIMES={rope:12,again:8,work:[3.4,6.2],watch:[1.1,1.9],warn:.75,limit:58,visit:80,hint:45}
 const {sin,cos,atan2,hypot,min,max,abs,PI}=Math,ease=t=>{t=min(1,max(0,t));return t*t*(3-2*t)},lerp=T.MathUtils.lerp
 const wrap=a=>atan2(sin(a),cos(a)),any=([a,b])=>a+(b-a)*Math.random()
 const DOOR=-2.84,WORK=[-2.74,-7.2],SEAT=CHAIR.eye-1.46,LYING=.17-1.46,SEAT_X=CHAIR.x+CHAIR.back
@@ -189,7 +189,7 @@ export function captivity(g){
  const rest={pos:loft.cover.position.clone(),quat:loft.cover.quaternion.clone()},aside={pos:new T.Vector3(-3.47,FLOOR+1.046,-8.02),quat:new T.Quaternion().setFromEuler(new T.Euler(-PI/2,0,1.5))}
  act.add({targets:[loft.cover],range:2.3,enabled:free,label:()=>moved?'İncele':'Kâğıdı kaldır',use(){if(!moved)progress();held.pick(loft.cover,{distance:.42,home(){if(held.settled)moved=true;return moved?aside:rest},onStart(){sfx('page')},onEnd(){sfx('page')}})}})
  const box=(...b)=>proxy(g.scene,b)
- act.add({targets:[box(.1,.2,FLOOR+1.1,FLOOR+1.75,-7.6,-5.85)],enabled:free,label:()=>'Fotoğraflara bak',use(){sfx('page');say(g.toy?.known?'Altı kişi. Yedincinin yerinde küçük bir teker asılı. Benim atımın tekeri.':'Altı kişi. Salonlardaki fotoğraflardan kesilenler bunlar. Yedincinin yerine küçük bir teker asılmış.',4800)}})
+ act.add({targets:[box(.1,.2,FLOOR+1.1,FLOOR+1.75,-7.6,-5.85)],enabled:free,label:()=>'Fotoğraflara bak',use(){sfx('page');say('Kesilip iğnelenmiş altı kişi. Boş iğnede küçük bir teker asılı.'+(g.toy?.known?' Atımın tekeri.':''),4200)}})
  act.add({targets:[box(-1.02,-.55,FLOOR+.42,FLOOR+1,-7.23,-6.77)],enabled:()=>free()&&!key,label:()=>'Bağlıymış gibi otur',use:sit})
  act.add({targets:[box(BED[0]+.15,BED[1]-.1,FLOOR+.25,FLOOR+.52,BED[3]-.16,BED[3]+.015)],range:2.3,enabled:()=>free()&&!key,label:()=>'Yatağın altına saklan',use:crawl})
  // Dört tamburun yakın planı (tambur.js). Süre bu sırada da işler; o gelince ekran kapanır.

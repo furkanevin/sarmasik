@@ -5,6 +5,7 @@ import {lineup} from './lineup.js'
 import * as sound from './sound.js'
 import {beats} from './sound.js'
 import {fincan} from './fincan.js'
+import {makineOlay} from './makine-olay.js'
 
 // Korku yönetmeni. Her olay bir kez olur; aynı anda tek olay yürür. İki olay arasında
 // sessizlik payı vardır: küçükler kısa, büyükler uzun bekletir. Okurken, elde bir şey
@@ -266,6 +267,7 @@ export function director(g){
     sound.voice('olay-yedi',{pos:ear(P.x>0?1:-1),volume:1});hit('vurus-1',.3);torch.sag(.8);yield .35;torch.sag(0)
    }finally{her.hide();torch.sag(0)}
   }},
+  'makine':makineOlay(g,{far,facing,anim,soft:()=>comfort}),
   // E: kök kesilince ağaçların arasında biri başını yana eğmiş bakıyor.
   'agaclar':{room:'E',big:true,when:()=>state.root&&P.time>1&&!puzzle.lock.active&&state.unlocked,*run(){
    const him=ghost('dede'),spot=[[-3,-16.9],[2.9,-15],[-1.2,-13.3],[.6,-19.3],[2.9,-17.2],[-.8,-17.6]].filter(s=>free(...s)&&far(...s)>2.6).sort((a,b)=>facing(...a)-facing(...b))[0]
