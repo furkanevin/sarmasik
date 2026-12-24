@@ -3,6 +3,7 @@ import {mergeGeometries} from './batches.js'
 import {material} from './held-torch.js'
 import {NEAR} from './hand-torch.js'
 import {revolver,gunHand,GRASP} from './revolver.js'
+import {steel} from './celik.js'
 import {bottleHand,GRASP as NECK} from './sise-el.js'
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -114,27 +115,25 @@ export function arsenal(k,scene){
   return {room,group,model,hit:target(group,.17,.36,.17,.16)}
  })
 
- // Toplu tabanca. Renk köşelerdedir; kabzanın cevizine baklava dilimi işlenmiştir.
- const {leather,ceil}=k.surfaces,grain=(c,w,h)=>{
-  c.fillStyle='#b9a48c';c.fillRect(0,0,w,h);for(let i=0;i<260;i++){c.strokeStyle=i%3?'#4a2c1650':'#efdcc040';c.lineWidth=1+i%3;c.beginPath();const x=i*71%w;c.moveTo(x,0);c.bezierCurveTo(x+18*Math.sin(i),h*.3,x-22*Math.cos(i*2),h*.6,x+12*Math.sin(i*3),h);c.stroke()}
-  // İşlemenin çerçevesi ve dilimleri; ortası vidaya açık
-  c.save();c.beginPath();c.roundRect(w*.14,h*.13,w*.72,h*.76,46);c.clip();c.fillStyle='#5b412c';c.fillRect(0,0,w,h);c.lineWidth=2.4
-  for(const s of [-1,1])for(let i=-40;i<80;i++){c.strokeStyle='#1d0f07';c.beginPath();c.moveTo(i*15,0);c.lineTo(i*15+s*h*.62,h);c.stroke();c.strokeStyle='#d9bd9a55';c.lineWidth=1.4;c.beginPath();c.moveTo(i*15+3,0);c.lineTo(i*15+3+s*h*.62,h);c.stroke();c.lineWidth=2.4}
-  c.fillStyle='#8d6c4c';c.beginPath();c.moveTo(w*.5,h*.27);c.lineTo(w*.74,h*.45);c.lineTo(w*.5,h*.63);c.lineTo(w*.26,h*.45);c.fill();c.restore()
-  c.strokeStyle='#2a170a';c.lineWidth=3;c.beginPath();c.roundRect(w*.14,h*.13,w*.72,h*.76,46);c.stroke()
- },carved=k.texture(256,512,grain)
- const white3=o=>({color:0xffffff,...o}),old=(o,m)=>fit.skin(0xffffff,{vertexColors:true,env:.55,bump:.25,...o,...m})
- const gun=revolver({mavi:old({rust:.16,under:0x3a2013,rough:.4,metal:.72,size:.16}),celik:old({rust:.12,under:0x46301f,rough:.38,metal:.75,size:.16}),
-  agac:k.mat(0xffffff,.6,{vertexColors:true,map:carved,bumpMap:carved,bumpScale:.5}),pirinc:old({rust:.05,under:0x4b3a1b,rough:.36,metal:.6,size:.12}),kara:k.mat(0xffffff,.9,{vertexColors:true})})
- const own=(kind,o)=>material(kind,white3({env,skin:leather.map,soil:ceil.map,...o}))
- const drawn=revolver({mavi:own('mavi',{roughness:.36,metalness:.7}),celik:own('celik',{roughness:.36,metalness:.72}),agac:own('agac',{roughness:.52,env:null}),pirinc:own('pirinc',{roughness:.34,metalness:.6}),kara:own('kara',{roughness:.95,env:null})},{held:true})
- // Mavi çelik camgöbeği ışıkta boyanmış gibi parlıyordu: elde tutulan çelik rengini yitirir, parlaklığını korur.
- for(const m of new Set(['mavi','celik'].flatMap(k=>{const l=[];drawn.group.traverse(o=>{if(o.isMesh&&o.name.endsWith(k))l.push(o.material)});return l}))){
-  const make=m.onBeforeCompile,key=m.customProgramCacheKey()
-  m.onBeforeCompile=sh=>{make(sh);sh.fragmentShader=sh.fragmentShader.replace('vec3 nw=normalize(','outgoingLight=mix(outgoingLight,vec3(.93,1.,1.07)*dot(outgoingLight,vec3(.2126,.7152,.0722)),.78);\n    vec3 nw=normalize(')}
-  m.customProgramCacheKey=()=>key+'-soluk'
- }
- {const wood=drawn.group.children.find(o=>o.name.endsWith('agac')).material;wood.map=wood.bumpMap=carved;wood.bumpScale=.4}
+ // Toplu tabanca: çeliğin aşınması celik.js'ten gelir, kabzanın cevizi burada boyanır.
+ const {leather,ceil}=k.surfaces
+ // Yanak 31 x 86 mm: iki yönde yatan ince baklava dilimleri, çevresinde düz çerçeve, vidanın çevresinde elmas.
+ const walnut=relief=>k.texture(512,1024,(c,w,h)=>{
+  const frame=(d,e=46)=>{c.beginPath();c.moveTo(w*.11+d,h*.27);c.bezierCurveTo(w*.13+d,h*.17+d,w*.87-d,h*.17+d,w*.89-d,h*.27);c.lineTo(w*.89-d,h*.93-d-e);c.quadraticCurveTo(w*.89-d,h*.93-d,w*.89-d-e,h*.93-d);c.lineTo(w*.11+d+e,h*.93-d);c.quadraticCurveTo(w*.11+d,h*.93-d,w*.11+d,h*.93-d-e);c.closePath()}
+  const gem=d=>{c.beginPath();c.moveTo(w*.5,h*.52-h*.115+d);c.lineTo(w*.5+w*.21-d,h*.52);c.lineTo(w*.5,h*.52+h*.115-d);c.lineTo(w*.5-w*.21+d,h*.52);c.closePath()}
+  c.fillStyle=relief?'#b4b4b4':'#6d4123';c.fillRect(0,0,w,h)
+  // Damar: boyuna, hafif dalgalı; koyu yağ lekesi avucun değdiği yerde
+  for(let i=0;i<230;i++){const x=i*97%w+6*Math.sin(i*3.1),d=i%4;c.strokeStyle=relief?(d?'#8c8c8c40':'#d0d0d030'):d===0?'#a86a3a48':d===1?'#24100670':'#3a1d0c58';c.lineWidth=.8+i*7%5*.55;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+30*Math.sin(i),h*.3,x-34*Math.cos(i*2),h*.62,x+20*Math.sin(i*3),h);c.stroke()}
+  c.save();frame(0);c.clip();if(!relief){c.fillStyle='#2b140880';c.fillRect(0,0,w,h)}
+  for(const s of [-1,1])for(let i=-30;i<62;i++){const x=i*17.5,y=s*h*.56;c.lineWidth=relief?7:5;c.strokeStyle=relief?'#50505090':'#160a04a8';c.beginPath();c.moveTo(x,0);c.lineTo(x+y,h);c.stroke();c.lineWidth=2;c.strokeStyle=relief?'#e8e8e870':'#a56b3f40';c.beginPath();c.moveTo(x+7.5,0);c.lineTo(x+7.5+y,h);c.stroke()}
+  gem(0);c.fillStyle=relief?'#b4b4b4':'#5f361b';c.fill();c.restore()
+  c.strokeStyle=relief?'#4a4a4a':'#1a0c05';c.lineWidth=5;frame(0);c.stroke();gem(0);c.stroke()
+  // Sivrileri avuçta silinmiş yerler
+  if(!relief)for(const [x,y,r] of [[.3,.34,.24],[.74,.62,.3],[.42,.84,.26]]){const g=c.createRadialGradient(x*w,y*h,4,x*w,y*h,r*w);g.addColorStop(0,'#8a553066');g.addColorStop(1,'#8a553000');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ }),wood=walnut(false),carved=walnut(true)
+ const gun=revolver({metal:steel(new T.MeshStandardMaterial({envMap:env,envMapIntensity:.9})),agac:k.mat(0xffffff,.46,{vertexColors:true,map:wood,bumpMap:carved,bumpScale:.9,envMap:env,envMapIntensity:.18})})
+ const grain=material('agac',{color:0xffffff,roughness:.46,env,skin:leather.map,soil:ceil.map});grain.map=wood;grain.bumpMap=carved;grain.bumpScale=.9
+ const drawn=revolver({metal:steel(material('silah',{color:0xffffff,roughness:.4,env,skin:leather.map,soil:ceil.map}),{held:true}),agac:grain},{held:true})
  // Sol eller: aynı deri, aynı mont kolu; x'te aynalanır, kabzaya ve boyna kendi duruşlarıyla sarılır.
  const hands=[],wear=(group,name,glove,grasp)=>{
   const grip=new T.Group(),side=new T.Group();side.matrixAutoUpdate=false;side.matrix.copy(grasp);grip.scale.x=-1;grip.add(side);group.add(grip);hands.push({name,glove,side})
