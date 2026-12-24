@@ -47,7 +47,7 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
  const model=surfaces&&handModel(surfaces,env);let hand=null
  if(model)scene.add(model.group)
  const yaw={at:0,v:0},pitch={at:0,v:0},e=new T.Euler(0,0,0,'YXZ'),q=new T.Quaternion(),dir=new T.Vector3(),offset=new T.Vector3()
- let on=false,level=0,far=4,fresh=true,t=0,sag=0,close=0
+ let on=false,level=0,far=4,fresh=true,t=0,sag=0,close=0,wall=0
  function follow(s,goal,dt,w,z){
   const n=Math.max(1,Math.ceil(dt*160)),h=dt/n
   for(let i=0;i<n;i++){s.v+=((goal-s.at)*w*w-2*z*w*s.v)*h;s.at+=s.v*h}
@@ -81,7 +81,9 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
    // Sayı kilidinin yakın planı: aynı ışık, elden bırakılıp kilidin karşısına çekilmiş gibi yumuşar.
    const w=work?.k??0;if(w){light.position.lerp(work.at,w);light.target.position.lerp(work.to,w)}
    light.updateMatrixWorld();light.target.updateMatrixWorld()
-   const weak=1-sag*(comfort?.6:1),power=level*weak*(1+(comfort?0:.012*Math.sin(t*9.3)))
+   // Bir adım ötedeki yüzeyde hüzme kendini kısar: dolabın içindeki kâğıt, pano ve levhalar beyaza yanmasın.
+   wall=T.MathUtils.damp(wall,1-T.MathUtils.smoothstep(far,.7,2.1),5,dt)
+   const weak=(1-sag*(comfort?.6:1))*(1-.5*wall),power=level*weak*(1+(comfort?0:.012*Math.sin(t*9.3)))
    light.intensity=T.MathUtils.lerp(560*power*(1-.45*close),work?.power??0,w)
    TORCH.torchPos.value.copy(light.position);TORCH.torchDir.value.copy(dir);TORCH.torchOn.value=power
    if(!model)return

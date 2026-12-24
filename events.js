@@ -153,7 +153,8 @@ export function director(g){
     },90)
     if(!center||P.room!==id)return
     // Oda kısılır. Yandan gelen soluk ekran ışığı yüzlerin yarısını karanlıkta bırakır.
-    for(const w of who)ghost(w).show(1);power.fade(id,.07,.9)
+    // Pil de çekilir: düz fener ışığı onları mankene çeviriyordu.
+    for(const w of who)ghost(w).show(1);power.fade(id,.07,.9);torch.sag(.66)
     const out=[(center[0]-P.x)/1.5,(center[1]-P.z)/1.5];face.position.set(P.x+out[0]*.95-out[1]*1.75,1.25,P.z+out[1]*.95+out[0]*1.75);face.intensity=4.6
     // Çıt yok. Yalnız arkadaki tahta, bir kez, ağırlık değiştirir.
     const turned=()=>facing(...center)>.62||P.room!==id
