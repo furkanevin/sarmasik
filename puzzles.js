@@ -13,6 +13,7 @@ import {placeCards} from './graft-cards.js'
 import {graftLock} from './graft-lock.js'
 import {lockPlate,PIN} from './lock-plate.js'
 import {makeTin,growth} from './tin.js'
+import {felling} from './kok.js'
 
 // Üç bulmaca (tasarım belgesi, 07. sayfa). Dış kapının kilidinde iki boş pim ve bir anahtar
 // deliği var. Oyun hiçbir yerde "şunu yap" demez: kilit biçimiyle sorar, ev cevaplar.
@@ -244,13 +245,16 @@ export function puzzles(g){
  const stump=mesh(stumpShape(1),[trunkMat,cut,rootMat],0,.25,0,tree.g)
  stump.visible=false
  const {tin,key,hinge:caseLid,map:lidFace}=makeTin(tree.g,graft.canvas,mesh,mat,motion,moving,kit)
+ tree.others=roots.filter(R=>R!==tree)
+ const kok=felling({tree,stump,tin,bark:trunkMat,ivy:parts.surfaces.ivy,cam:g.cam,lights:g.lights,comfort:g.comfort,dirty})
+ let sawing=null
  const updateDrawerCard=placeCards(g,graft,{mesh,mat,canvas,progress,onChange(){lidFace.needsUpdate=true}})
  let inspectingLock=false,wasNear=false
  let hissAt=0
  for(const R of roots){
-  act.add({targets:[R.trunk,...R.embed],enabled:()=>!state.root,label:()=>state.pressure>0||!state.shears?'İncele':'Kes',
+  const spec=act.add({targets:[R.trunk,...R.embed],enabled:()=>!state.root,label:()=>state.pressure>0||!state.shears?'İncele':'Kes',
    hold:()=>state.pressure<=0&&state.shears?2:0,
-   start(){sfx('rustle')},
+   start(){sfx('rustle');if(R===tree)kok.grip()},
    // Kısa basış da incelemedir: kesmeye başlamadan gövdedekini anlatır.
    release(){say('Kesik yarım kaldı. '+R.text,3600)},
    use(){
@@ -263,18 +267,17 @@ export function puzzles(g){
      R.sacs.forEach(o=>o.userData.pulse=1.2)
      say('Kabuk geri kapandı. Bunu bütün ev duydu.',3200);return
     }
-    state.root=true;sfx('wire');sfx('fall')
-    sound.at('kok-cigligi',[R.x,1.2,R.z],{volume:.9,near:2.4})
+    state.root=true;kok.fell()
     sound.at('sarmasik-cekil',[0,1.6,4.8],{volume:.8,muffle:700,delay:2.2,roll:.35})
     vines.goal=.38
-    R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
-    stump.visible=tin.visible=true;dirty()
-    say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',4000);notes.know('kural')
+    // Söz ve not, ışık dönüp kütük görününce gelir (kok.js).
+    after(2.5,()=>{say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',3100);notes.know('kural')})
     after(5.6,()=>say('Antre tarafından kopan dalların sesi geldi.',3200))
    }})
+  if(R===tree)sawing=spec
  }
  // Kökün gövdesi oyuncuyu geride tutar; 2 m sınırında istem nefesle yanıp sönüyordu.
- act.add({range:2.35,targets:[tin,stump],enabled:()=>state.root&&!state.unlocked,label:()=>'Aşı kilidini incele',use:()=>graft.show()})
+ act.add({range:2.35,targets:[tin,stump],enabled:()=>state.root&&kok.open&&!state.unlocked,label:()=>'Aşı kilidini incele',use:()=>graft.show()})
  act.add({range:2.35,targets:[tin,stump],enabled:()=>caseLid.t===1&&!state.key,label:()=>'Anahtarı al',use(){
   state.key=true;key.visible=false;sfx('pick');progress();dirty()
   say('Ağır bir pirinç anahtar. Antredeki kilide uyar.',3200)}})
@@ -360,7 +363,7 @@ export function puzzles(g){
  // tuşlar yalnız buraya bakar.
  const dial=g.lock,lock_={canvas:graft.canvas,collect:graft.collect,hint:graft.hint,show:graft.show,get count(){return graft.count},
   get active(){return graft.active||!!dial?.active},input(code){dial?.active?dial.input(code):graft.input(code)},close(){if(graft.active)graft.close();dial?.close()}}
- return {state,lock:lock_,drums,water,vines,wheel,
+ return {state,lock:lock_,drums,water,vines,wheel,kok,
   update(dt,t,player){
    moveVines(dt,player.exit)
    updateDrawerCard()
@@ -378,6 +381,7 @@ export function puzzles(g){
     R.thorns.forEach(o=>o.scale.setScalar(.15+.85*p))
     R.sacs.forEach((o,i)=>{const q=o.userData.pulse||0;if(q)o.userData.pulse=Math.max(0,q-dt);o.scale.setScalar(.5+.5*p+.04*Math.sin(t*3+i)*p+.5*q)})
    }
+   kok.update(dt,t,act.progress?.(sawing)??0,state.root)
    const flowing=!state.feed&&state.drain&&p>0,force=state.drain&&state.feed?p:flowing?.24+.72*p:0
    if(!state.feed)state.sprayed=false
    glass(dt,state.feed?1:flowing?.75:0,state.feed?1:p)

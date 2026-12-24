@@ -7,7 +7,7 @@ import {mergeGeometries} from './batches.js'
 const V=T.Vector3,{sin,cos,PI,min,max,round,hypot}=Math
 
 // Yaprak: orta damarından kırık, sapı dahil. Orijini sapın dala değdiği yer, +y dışarı.
-function leafShape(curl,fine){
+export function leafShape(curl,fine){
  const g=new T.PlaneGeometry(1,1,...(fine?[4,5]:[2,4])),a=g.attributes.position,colors=[]
  for(let j=0;j<a.count;j++){
   const u=a.getX(j),v=a.getY(j)-.312

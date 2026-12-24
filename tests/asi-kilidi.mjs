@@ -147,6 +147,8 @@ try{
   use([-.6,-17.5,-2,1,-18.6],'Kes',42)
   check(!s.root&&s.wrong===1,'Yanlış kök')
   use(root,'Kes',42);check(s.root&&!s.key&&!s.unlocked,'Kutuda anahtar hâlâ kilitli')
+  // Kutu, gövde yukarı çekilip ışık dönünce görünür ve o zaman açılabilir (kok.js).
+  check(!aim(...tin),'Kopuş sürerken kutu istemi çıkmaz');step(40)
   use(tin,'Aşı kilidini incele')
   check(puzzle.lock.active,'Yakın plan açıldı')
   press('KeyJ');press('KeyJ');check(document.querySelector('#notes').hidden,'Günlük kapanır')
