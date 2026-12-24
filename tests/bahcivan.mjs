@@ -262,9 +262,9 @@ const PARTS={
   for(;t<12&&!(await S()).hurt;t+=.25){await run(.25);bend=Math.max(bend,await js(()=>B.me.bend))}
   assert.ok(bend>.8,'Eğilmedi');assert.ok(await g.heard('bahce-sakli-1'));await run(.6);assert.ok(await js(()=>!oyun.hide.active&&G.clear(G.pos.x,G.pos.z)));assert.equal((await S()).state,'toparlanma');console.log('görerek yakaladı',t.toFixed(1),'sn')
   await js(()=>{oyun.wound.reset();B.git()})
-  // İlk uyarı bir kez ipucu verir ve günlükte bölümü açar.
-  assert.ok(await js(()=>document.querySelector('#notes section').hidden));await js(()=>{G.at(0,2,0);B.enabled=true;B.left=31});await run(2);assert.match(await js(()=>G.hint),/Saklanacak bir yer/);await js(()=>{B.enabled=false;G.notes.toggle(true)});await run(.1,{draw:true})
-  assert.deepEqual(await js(()=>[document.querySelector('#notes section h3').textContent,document.querySelectorAll('#notes section p').length]),['SAKLANACAK YERLER',9]);await g.shot('gunluk-yerler');await js(()=>G.notes.toggle(false))
+  // İlk uyarı bir kez söylenir; saklanacak yerler günlüğe yazılmaz.
+  await js(()=>{G.at(0,2,0);B.enabled=true;B.left=31});await run(2);assert.match(await js(()=>G.hint),/Saklanacak bir yer/);assert.doesNotMatch(await js(()=>G.hint),/Günlük/);await js(()=>{B.enabled=false;G.notes.toggle(true)});await run(.1)
+  assert.doesNotMatch(await js(()=>document.querySelector('#notes').textContent),/saklan/i);await js(()=>G.notes.toggle(false))
   assert.deepEqual(g.errors,[]);console.log('saklanma tamam')
  },
  // Atölyedeki beş dolap: iki tanesini rastgele açar.

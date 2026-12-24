@@ -4,12 +4,19 @@ import * as sound from './sound.js'
 // Tam ekran sayı kilidi: atölyedeki alet kutusu ve üst kattaki anahtar dolabı. Kamera dünyadaki kilidin
 // kendisine yaklaşır; arkası bulanıklaşıp kararır (lens.js, focus), kilide önden yumuşak bir ışık düşer
 // (torch.js, work). A/D tambur seçer, W/S ya da tekerlek çevirir. Doğru dizide kendiliğinden düşer.
+// Seçili tambur ışıktan ve hareketten anlaşılır: hüzme daralıp ona döner, yuvasından öne çıkar, halkası
+// ısınır; ötekiler gölgede bekler.
 const {sin,cos,abs,sign,min,max,PI}=Math,STEP=PI/5
 const ease=t=>t*t*(3-2*t)
 
+// SHADE: seçilmeyenin kararması. WARM: seçilenin halkasındaki sıcaklık. NEAR: ışığın lambadan kilide yaklaşması.
+const EMBER=new T.Color(0xff8a2c),warm=new T.Color(),SHADE=.62,WARM=.1,NEAR=.36
 // Rakam tamburu: her adım 36°. Yaylı mandal adımı biraz aşıp yerine oturur.
 export function tumbler(node){
  let turn=0,at=0,v=0
+ // Tek başına parlayıp kararabilsin diye her tamburun malzemesi kendinindir; dokular ve program ortaktır.
+ node.userData.tambur=true
+ node.traverse(o=>{if(!o.isMesh)return;const m=o.material,n=o.material=m.clone();for(const f of ['onBeforeCompile','customProgramCacheKey'])if(Object.hasOwn(m,f))n[f]=m[f]})
  return {node,get turn(){return turn},get value(){return (turn%10+10)%10},
   spin(d=1){turn+=d},set(n){turn=at=n;v=0;node.rotation.z=-at*STEP},
   // Hareket sürüyorsa true.
@@ -73,6 +80,27 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
  document.body.append(root);const [up,down]=root.children
  let spec=null,k=0,on=false,sel=0,solved=0,nudge=[0,0],scroll=0,side=0,t=0,fov=60
  const eye=new T.Vector3(),look=new T.Vector3(),m=new T.Matrix4(),q=new T.Quaternion(),Y=new T.Vector3(0,1,0),v=new T.Vector3(),right=new T.Vector3(),work={k:0,at:new T.Vector3(),to:new T.Vector3(),power:0}
+ // Yakın plandaki tamburlar: yuvadaki yeri, öne doğru yönü, malzemelerinin asıl rengi. w: seçilmişlik, 0-1.
+ let row=[]
+ const spot=new T.Vector3()
+ function gather(s){
+  const nodes=[],a=s.eye.map((n,i)=>n-s.look[i]),i=a.reduce((b,n,j)=>abs(n)>abs(a[b])?j:b,0)
+  s.frame.updateWorldMatrix(true,true);s.frame.traverse(o=>{if(o.userData.tambur)nodes.push(o)})
+  row=s.drums.map(({at})=>{
+   const p=s.frame.localToWorld(new T.Vector3(...at)),far=o=>o.getWorldPosition(v).distanceToSquared(p),node=nodes.reduce((b,o)=>far(o)<far(b)?o:b)
+   const base=node.position.clone(),out=new T.Vector3().setComponent(i,sign(a[i])).transformDirection(s.frame.matrixWorld).add(node.getWorldPosition(v));node.parent.worldToLocal(out).sub(base)
+   const skins=[];node.traverse(o=>{if(o.isMesh){const m=o.material;skins.push({m,color:m.color.clone(),glow:m.emissive.clone(),rim:o===node})}})
+   return {node,base,out,skins,frame:s.frame,w:0}
+  })
+ }
+ function stage(e,dt){
+  row.forEach((d,i)=>{
+   d.w=T.MathUtils.damp(d.w,i===sel?1:0,11,dt)
+   const lift=e*d.w,dim=1-(spec.shade??SHADE)*e*(1-d.w)
+   d.node.position.copy(d.base).addScaledVector(d.out,(spec.out??.004)*lift)
+   for(const {m,color,glow,rim} of d.skins){m.color.copy(color).multiplyScalar(dim);m.emissive.copy(glow);if(rim)m.emissive.add(warm.copy(EMBER).multiplyScalar((spec.warm??WARM)*lift))}
+  })
+ }
  function close(){if(!on)return;on=false;root.classList.remove('on');up.style.opacity=down.style.opacity=0}
  function turn(d){
   spec.spin(sel,d);nudge[d>0?0:1]=1;sound.at('tambur-tik',null,{volume:.9,rate:.94+.12*Math.random()})
@@ -81,7 +109,8 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
  }
  return {
   // s: {frame, eye, look, lamp (yerel noktalar), fov, drums:[{at,rise}], spin(i,d), solved(), done()}
-  open(s){if(on)return;spec=s;on=true;solved=s.solved()?.52:0;sel=0;scroll=0;side=notes()?.open?1:0;t=0;root.classList.add('on');sound.at('latch',null,{volume:.5,rate:1.1})},
+  // out: seçilenin öne çıkışı (m). shade, warm: ötekilerin kararması, halkanın sıcaklığı.
+  open(s){if(on)return;spec=s;on=true;solved=s.solved()?.52:0;sel=0;scroll=0;side=notes()?.open?1:0;t=0;if(!k||row[0]?.frame!==s.frame){if(row.length)stage(0,0);gather(s);spot.set(...s.drums[0].at)}root.classList.add('on');sound.at('latch',null,{volume:.5,rate:1.1})},
   close,get active(){return on},get selected(){return sel},get spec(){return spec},
   // Kameranın açısı ve kilide düşen ışık; kapalıyken boş.
   get fov(){return on?fov:null},get work(){return work},
@@ -99,7 +128,7 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
   view(dt){
    if(on&&solved>0&&(solved-=dt)<=0){solved=0;const s=spec;sound.at('tambur-ac',null,{volume:1});close();s.done()}
    k=on?min(1,k+dt*1.9):max(0,k-dt*2.1);work.k=ease(k);fx.focus(work.k,0)
-   if(!k)return
+   if(!k){if(row.length){stage(0,0);row=[]}return}
    t+=dt;side=T.MathUtils.damp(side,notes()?.open?1:0,9,dt)
    const e=ease(k),{frame}=spec;fov=spec.fov
    frame.localToWorld(eye.set(...spec.eye));frame.localToWorld(look.set(...spec.look))
@@ -111,7 +140,9 @@ body:has(#tambur.on) :is(#act,#aim){display:none}
    v.set(...spec.look);v.setComponent(spec.axis??2,v.getComponent(spec.axis??2)+lean);frame.localToWorld(v);right.set(...spec.look);frame.localToWorld(right);v.sub(right);look.add(v);eye.addScaledVector(v,.6)
    m.lookAt(eye,look,Y);q.setFromRotationMatrix(m);cam.position.lerp(eye,e);cam.quaternion.slerp(q,e);cam.updateMatrixWorld()
    fx.focus(e,cam.position.distanceTo(frame.localToWorld(right.set(...spec.look))))
-   frame.localToWorld(work.at.set(...spec.lamp));frame.localToWorld(work.to.set(...spec.look));work.to.addScaledVector(v,3);work.power=spec.power??150
+   // Işık seçili tambura döner ve yaklaşır: hüzmenin göbeği bir tambur enine iner, komşusu kenarında kalır.
+   right.set(...s.at);spot.lerp(right,1-Math.exp(-dt*9));work.at.set(...spec.lamp).sub(right.set(...spec.look)).multiplyScalar(NEAR).add(spot);frame.localToWorld(work.at);frame.localToWorld(work.to.copy(spot));work.power=(spec.power??150)*.8
+   stage(e,dt)
    nudge=nudge.map(n=>max(0,n-dt*5))
    for(const [i,el] of [up,down].entries()){
     if(!on||k<.75){el.style.opacity=0;continue}

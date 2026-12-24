@@ -19,9 +19,10 @@ export function keyCabinet(k,parent,{at,yaw=0}){
   block(paint,0,0,.002,w,h,.004,.001);for(const s of [-1,1])block(paint,s*(w/2-.002),0,d/2,.004,h,d,.0015);block(paint,0,h/2-.002,d/2,w,.004,d,.0015);block(paint,0,-h/2+.002,d/2,w,.004,d,.0015)
   block(paint,0,cut,d/2,w-.006,.004,d-.004,.001);block(dark,0,(h/2+cut)/2,.0045,w-.01,h/2-cut-.01,.0012,0);block(dark,0,(-h/2+cut)/2,.012,w-.01,h/2+cut-.01,.001,0);block(paint,0,cut-.027,d,w,.05,.005,.0015)
   // Tamburların önündeki döküm çerçeve; pencerede öndeki rakamın üstündeki ve altındaki de görünür.
+  // Uçtaki dikmeler dardır: dört pencere eşittir, dört tamburun da iki halkası görünür.
   const y=-.175,f=d+.002
   block(S.cast,0,y+.0405,f,w,.018,.012,.002);block(S.cast,0,y-.042,f,w,.021,.012,.002)
-  for(let i=0;i<5;i++)block(S.cast,(i-2)*GAP,y,f,i===0||i===4?.05:.0225,.067,.012,.002)
+  for(let i=0;i<5;i++){const e=i===0||i===4;block(S.cast,e?(i-2)/2*(w/2-.0176):(i-2)*GAP,y,f,e?.0352:.0225,.067,.012,.002)}
   for(let i=0;i<4;i++)for(const s of [-1,1]){const p=new T.Shape(),x=(i-1.5)*GAP;p.moveTo(-s*.0058,.0042);p.lineTo(s*.0008,0);p.lineTo(-s*.0058,-.0042);p.closePath();k.fit.plate(S.brass,p,.0012,[x-s*.0298,y,f+.0068],{bevel:0})}
   for(const s of [-1,1])for(const e of [-1,1])screw([s*(w/2-.012),y+e*.0412-.0006,f+.006],[0,0,1],.0042)
   // Duvara dört vida, iç kancalar ve boş künyeler
@@ -66,7 +67,7 @@ export function keyCabinet(k,parent,{at,yaw=0}){
 
  const code=[0,0,0,0];let open=0,want=0,shake=0
  return {box,lid,key,drums,hits:{lid:hitLid,key:hitKey,dials:hitDials},code,
-  view:{frame:box,eye:[0,-.112,d+.372],look:[0,-.147,d],lamp:[-.42,.36,1.15],fov:47,power:120,axis:0,drums:MARKS.map((_,i)=>({at:[(i-1.5)*GAP,-.175,d+.004],rise:.0335}))},
+  view:{frame:box,eye:[0,-.112,d+.372],look:[0,-.147,d],lamp:[-.42,.36,1.15],fov:47,power:120,axis:0,out:.009,shade:.7,warm:.1,drums:MARKS.map((_,i)=>({at:[(i-1.5)*GAP,-.175,d+.004],rise:.0335}))},
   get open(){return want>0},get wide(){return open>.85},
   set(digits){digits.forEach((n,i)=>{code[i]=n;drums[i].set(n)});want=open=0;lid.rotation.y=0;key.visible=true},
   spin(i,n=1){drums[i].spin(n);code[i]=drums[i].value},

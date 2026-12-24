@@ -6,7 +6,7 @@ import {aged,dice,metering,readable,sheet,stamp,texture} from './kagit.js'
 import {bellowsCamera} from './makine.js'
 import {scrawl} from './toy-horse.js'
 
-// Evdeki kâğıtlar. Hepsi elde incelenir ve günlüğe düşer. Kimse onlardan sonuç çıkarmaz: oyuncunun
+// Evdeki kâğıtlar. Elde incelenir ve günlüğe düşerler; üst katta ipe dizili dört not duvarda okunur. Kimse onlardan sonuç çıkarmaz: oyuncunun
 // sesi yalnız gördüğünü söyler. İki soruyu birlikte cevaplarlar: bizi kim gönderdi, işi kim verdi.
 // Kimin eliyle yazıldıkları el-yazisi.js'tedir; aynı el dört ayrı yerde çıkar.
 const PI=Math.PI,lift=new T.Quaternion(),X=new T.Vector3(1,0,0),Y=new T.Vector3(0,1,0)
@@ -186,16 +186,17 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  // Elde ne kadar uzakta durur: kâğıt karenin yarısından biraz fazlasını doldurur.
  const reach=(w,h)=>1.27*Math.max(h/(1.65*.68),w/(2.64*.62))
  // spec: {id,title,at,quat,parent?,label,text,ready?,box?,hidden?,onTake?,pages?}
- function place(paper,{id,entry=id,title,at,quat,parent=null,label='Kâğıdı oku',text,ms=3400,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,far=1,thick=.03,rest:calm=0}){
+ function place(paper,{id,entry=id,title,at,quat,parent=null,label='Kâğıdı oku',text,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,thick=.03,rest:calm=0,fixed=false}){
   const g=paper.group,home={pos:new T.Vector3(...at),quat:quat.clone()},item={id,paper,calm,taken:false,held:false,seen:false,home:parent?()=>{parent.updateWorldMatrix(true,false);return {pos:rest.copy(home.pos).applyMatrix4(parent.matrixWorld),quat:turn.setFromRotationMatrix(parent.matrixWorld).multiply(home.quat)}}:()=>home}
   const rest=new T.Vector3(),turn=new T.Quaternion(),h=item.home();g.position.copy(h.pos);g.quaternion.copy(h.quat);scene.add(g)
   const hit=new T.Mesh(new T.BoxGeometry(paper.w*box[0],paper.h*box[1],thick),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=thick/2-.007;g.add(hit)
   const cast=v=>{g.traverse(o=>{if(o.isMesh)o.castShadow=v&&o!==hit});dirty()}
-  // Günlüğe düşmesi için okunması gerekir; bazıları gözün önündeyken de kaydedilir.
-  item.log=()=>{if(item.seen)return;item.seen=true;notes.paper({id:entry,title,pages})}
-  item.take=()=>held.pick(g,{base:new T.Quaternion(),distance:reach(paper.w,paper.h)*far,rise:.05*reach(paper.w,paper.h),home:item.home,back:paper.back,
-   onStart(){sfx('page');item.held=item.taken=true;cast(false);if(text)say(text,ms);item.log();onTake?.()},onEnd(){item.held=false;cast(true);sfx('page')}})
-  act.add({targets:[hit],range,enabled:()=>!held.holding&&g.visible&&ready()&&!hunted(),label:typeof label==='string'?()=>label:label,use:item.take})
+  // Günlüğe düşmesi için okunması gerekir; bazıları gözün önündeyken de kaydedilir. quiet: ekranda haber vermez.
+  item.log=quiet=>{if(item.seen)return;item.seen=true;notes.paper({id:entry,title,pages,quiet})}
+  item.take=()=>held.pick(g,{base:new T.Quaternion(),distance:reach(paper.w,paper.h),rise:.05*reach(paper.w,paper.h),home:item.home,back:paper.back,
+   onStart(){sfx('page');item.held=item.taken=true;cast(false);if(text)say(text,3400);item.log();onTake?.()},onEnd(){item.held=false;cast(true);sfx('page')}})
+  // fixed: yerinde okunur, ele alınmaz.
+  if(!fixed)act.add({targets:[hit],range,enabled:()=>!held.holding&&g.visible&&ready()&&!hunted(),label:typeof label==='string'?()=>label:label,use:item.take})
   item.sync=()=>{
    if(item.held)return
    if(hidden){const show=!hidden();if(g.visible!==show){g.visible=show;dirty()}}
@@ -215,19 +216,19 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  const inDrawer=()=>({pos:new T.Vector3(photoHome.x+right.position.x,photoHome.y,photoHome.z),quat:photoTurn})
  adopt.push({near:picture.near,materials:photo.children.filter(o=>o.visible).map(o=>o.material)})
  act.add({targets:[photo],enabled:()=>!picture.owned&&!held.holding&&open(right),label:()=>'Fotoğrafı al',use(){held.pick(photo,{base:reading,distance:.12,rise:.004,home:inDrawer,back:true,must:'Arkasını çevir',verb:'Cebine koy',
-  onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera. Arkasında bir not var.',3200);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
+  onStart(){picture.held=true;sfx('page');say('Ağustos 1957, sera.',2600);notes.know('fidan');notes.know('kural');notes.paper({id:'foto',title:'Fotoğraf',pages:picture.pages})},
   onEnd(){picture.held=false;picture.owned=true;photo.visible=false;sfx('page');dirty()}})}})
 
  // ── Dönem salonları ───────────────────────────────────────────────────────────────
  for(const [i,[room,year,x,y,z,yaw,words]] of BAKIM.entries()){
   const {paper,title,pos}=tag(scene,world(room,x,y,z),yaw,year,words,TONES[i])
-  place(paper,{id:'bakim'+year,title,at:pos.toArray(),quat:wall(yaw),label:'Bakım fişini oku',text:'Eşyaya bağlanmış bir etiket.',rest:.32})
+  place(paper,{id:'bakim'+year,title,at:pos.toArray(),quat:wall(yaw),label:'Bakım fişini oku',rest:.32})
  }
  // İkiz salonlarda aynı kapağın arasından çıkar. Günlükte de tek kâğıt.
  for(const room of ['B3','B5']){
   const id=room==='B3'?'ninni':'ninni5',title='Plak kabındaki not'
   const paper=sheet({name:title,w:.196,h:.142,px:840,front:lullaby,tone:'#e1d5b7',seed:52,curl:.003,folds:[.5],torn:'a'})
-  const {hit}=place(paper,{id,entry:'ninni',title,at:world(room,1.154,.425,-.796),quat:wall(ROOMS[room].rot+.29,-.09),label:'Plaktaki notu oku',text:'Kapağın arasına bir not sıkıştırılmış.',hidden:()=>!stage?.echo.escaped,rest:.4})
+  const {hit}=place(paper,{id,entry:'ninni',title,at:world(room,1.154,.425,-.796),quat:wall(ROOMS[room].rot+.29,-.09),label:'Plaktaki notu oku',hidden:()=>!stage?.echo.escaped,rest:.4})
   // Sandığın geniş hedefi kapakların üzerinde biter (extras.js). Yalnız notu gerçekten
   // kesen ışını, o hedefin üst sınırında karşıla. Kalan plaklar karıştırılabilir.
   hit.raycast=function(ray,hits){
@@ -244,7 +245,7 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  let album=null
  const print=sheet({name:'İskele fotoğrafı',w:.125,h:.112,px:960,front:albumPrint,tone:'#d9cdae',seed:8,curl:.0025})
  {const c=document.createElement('canvas');c.width=892;c.height=602;ferry(c.getContext('2d'),892,602).then(()=>{const x=print.pages[0].getContext('2d');x.drawImage(c,34,34);print.materials[0].map.needsUpdate=true}).catch(()=>{})}
- place(print,{id:'iskele',title:'İskele fotoğrafı',at:world('B2',.502,.4918,1.466),quat:flat(PI-.2),label:'Fotoğrafı al',text:'Vapur iskelesi. Altına bir şey yazılmış.',ready:()=>album?.t>.9,thick:.085,box:[1.1,1.1],hidden:()=>!(album?.t>.35)})
+ place(print,{id:'iskele',title:'İskele fotoğrafı',at:world('B2',.502,.4918,1.466),quat:flat(PI-.2),label:'Fotoğrafı al',ready:()=>album?.t>.9,thick:.085,box:[1.1,1.1],hidden:()=>!(album?.t>.35)})
  // B3: telefonun yanında, üçe katlanıp açılmış mektup
  place(sheet({name:'Amcanın mektubu',w:.148,h:.2,px:760,front:uncle,tone:'#d5c8a6',seed:21,curl:.006,folds:[.34,.67]}),{id:'amca',title:'Dedeme mektup',at:world('B3',-1.035,.4682,.23),quat:flat(PI/2+.32),label:'Mektubu oku',box:[1.15,1.1],thick:.06,text:'Amcam dedeme yazmış.'})
  // B4: ablanın son mektubu. Sesi yedinci.js çalar.
@@ -262,19 +263,19 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  place(sheet({name:'Açılmış zarf',w:.19,h:.125,px:1000,front:(c,w,h)=>{envelope(c,w,h,7);c.globalCompositeOperation='destination-out';const r=dice(6);c.beginPath();c.moveTo(-9,-9);for(let x=0,y=10;x<=w;x+=7+r()*14){y=Math.max(3,Math.min(30,y+(r()-.5)*18));c.lineTo(x,y)}c.lineTo(w+9,-9);c.fill();c.globalCompositeOperation='source-over'},back:(c,w,h)=>envelope(c,w,h,7,true),tone:'#cdbb92',seed:7,curl:.004,torn:' '}),{id:'zarf7',title:'Açılmış zarf',at:world('B4',-1.383,.4726,-.366),quat:flat(PI+.09),label:'Zarfa bak',text:'Mektubun zarfı. Ağzı açılmış.'})
  // B6: “KASIM 94” kasetinin üstündeki not
  const tall=mistakes().length,note=sheet({name:'1994 notu',w:.142,h:.142*(tall?580+76*tall:588)/852,px:852,front:mine,tone:'#d3ccb4',seed:9,curl:.004,folds:[.5],torn:'u'})
- place(note,{id:'not94',title:'Kasım 94',at:world('B6',-3.13,.7787,-.418),quat:flat(PI/2+ROOMS.B6.rot+.12),label:'Notu oku',text:'Kasetlerin üstüne bırakılmış bir not. Kasım 94.',ms:3000})
+ place(note,{id:'not94',title:'Kasım 94',at:world('B6',-3.13,.7787,-.418),quat:flat(PI/2+ROOMS.B6.rot+.12),label:'Notu oku'})
 
  // ── İşlevli odalar ────────────────────────────────────────────────────────────────
  // C: makas bu kâğıdın üstünde yatar.
- place(sheet({name:'İş emri',w:.205,h:.142,px:1000,front:order,tone:'#cdbb90',seed:11,curl:.004,torn:'u'}),{id:'emir',title:'Alet kutusundaki kâğıt',at:[10.452,1.0028,-8.9],quat:flat(-PI/2-.09),text:'Bahçe işi için bırakılmış bir kâğıt.',ready:()=>puzzle.state.shears,range:2.3})
+ place(sheet({name:'İş emri',w:.205,h:.142,px:1000,front:order,tone:'#cdbb90',seed:11,curl:.004,torn:'u'}),{id:'emir',title:'Alet kutusundaki kâğıt',at:[10.452,1.0028,-8.9],quat:flat(-PI/2-.09),ready:()=>puzzle.state.shears,range:2.3})
  // D: dolabın arkalığında teyzenin notu, ucunda zımbalı bilet
  const auntNote=sheet({name:'Teyzenin notu',w:.15,h:.21,px:800,front:aunt,tone:'#d6ccaa',seed:33,curl:.007,folds:[.5]}),card=sheet({name:'Tren bileti',w:.088,h:.0484,px:640,front:ticket,tone:'#c9a35f',seed:18,curl:.001,torn:' '})
  card.group.position.set(.022,-.071,.0062);card.group.rotation.z=-.07;auntNote.group.add(card.group);auntNote.materials.push(...card.materials)
  {const steel=new T.MeshStandardMaterial({color:0x8d8b84,roughness:.4,metalness:.7}),clip=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.004,-.012,0],[.004,.012,0],[-.004,.012,0],[-.004,-.016,0],[.0065,-.016,0],[.0065,.008,0]].map(p=>new T.Vector3(...p)),false,'catmullrom',.15),50,.0006,6),steel);clip.position.set(.05,-.05,.0085);clip.rotation.z=-.2;auntNote.group.add(clip);auntNote.materials.push(steel)}
  const both=document.createElement('canvas');both.width=800;both.height=1120;const pair=()=>{const c=both.getContext('2d');c.drawImage(auntNote.pages[0],0,0);c.save();c.translate(400+.022/.15*800,560+.071/.21*1120);c.rotate(.07);c.shadowColor='#0008';c.shadowBlur=12;c.shadowOffsetY=5;c.drawImage(card.pages[0],-235,-129,470,258);c.restore();return both};pair()
  const tack=new T.Mesh(new T.SphereGeometry(.0052,14,10).scale(1,1,.6),new T.MeshStandardMaterial({color:0xb98a45,roughness:.4,metalness:.55}));tack.position.set(9.927,1.437,-.835);tack.rotation.y=-PI/2;scene.add(tack)
- place(auntNote,{id:'teyze',title:'Anneme not ve bilet',at:[9.936,1.345,-.835],quat:wall(-PI/2,.015),label:'Notu oku',text:'Teyzem anneme bırakmış. Ucunda bir tren bileti var.',ready:()=>cabinet.t>.94,range:2.4,pages:[both]})
- place(sheet({name:'Hasta kâğıdı',w:.2,h:.27,px:760,front:chart,tone:'#d6c99f',seed:71,curl:.002}),{id:'doktor',title:'Hasta kâğıdı',at:[7.8872,.594,2.275],quat:wall(PI/2,.05),label:'Hasta kâğıdını oku',text:'Hasta kâğıdı. Adın üstü kazınmış.'})
+ place(auntNote,{id:'teyze',title:'Anneme not ve bilet',at:[9.936,1.345,-.835],quat:wall(-PI/2,.015),label:'Notu oku',text:'Teyzem anneme bırakmış.',ready:()=>cabinet.t>.94,range:2.4,pages:[both]})
+ place(sheet({name:'Hasta kâğıdı',w:.2,h:.27,px:760,front:chart,tone:'#d6c99f',seed:71,curl:.002}),{id:'doktor',title:'Hasta kâğıdı',at:[7.8872,.594,2.275],quat:wall(PI/2,.05),label:'Hasta kâğıdını oku',text:'Adın üstü kazınmış.'})
  // E: fotoğrafın çekildiği yerde kalan makine. Tezgâhın arkasında durur, kimsenin yolunu kesmez.
  const cam=[.12,-15.4],machine=bellowsCamera(kit,parts.surfaces,{at:cam,yaw:Math.atan2(2-cam[0],-18.7-cam[1])});scene.add(machine)
  layout.obstacles.push([cam[0]-.27,cam[0]+.27,-15.82,cam[1]+.26])
@@ -283,8 +284,18 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  const slide=layout.arms.slide,shut=slide.position.x
  place(sheet({name:'Amcanın notu',w:.15,h:.112,px:820,front:guard,tone:'#cfc19b',seed:41,curl:.003,torn:'a'}),{id:'fisek',title:'Çekmecedeki not',at:[.158,-.056,.0735],quat:wall(.06,-.55),parent:slide,label:'Notu oku',text:'Çekmeceye amcam bir not bırakmış.',ready:()=>shut-slide.position.x>.16,range:2.3})
 
- let fx=null,captive=null
+ let fx=null,captive=null,eye=null,stare=0
+ const mark=new T.Vector3()
+ // İpe dizili notlar: yazısı seçilecek kadar yakından (ya da yakınlaşarak) bir an bakan okumuştur.
+ // Kamera kaydeder; ekranda yazı çıkmaz. Bakarken mürekkep biraz koyulaşır.
+ function gaze(dt,i){
+  let on=captive.up&&!captive.bound&&!held.holding
+  if(on){i.paper.group.getWorldPosition(mark);const size=i.paper.h*eye.projectionMatrix.elements[5]/(2*mark.distanceTo(eye.position));mark.project(eye);on=size>.17&&mark.z<1&&Math.abs(mark.x)<.4&&Math.abs(mark.y)<.5}
+  i.calm=on?.7:.55;stare=on?stare+dt:Math.max(0,stare-dt)
+  if(stare>1.1)i.log(true)
+ }
  moving.push({tick(dt){
+  if(items.ip)gaze(dt,items.ip)
   if(fx)metering.value=Math.max(.05,fx.metering.exposure)
   for(const id in items){const i=items[id];i.sync();const n=i.paper.near,to=i.held?1:i.calm;if(n.value!==to)n.value=Math.abs(n.value-to)<.004?to:T.MathUtils.damp(n.value,to,9,dt)}
   // Aşı kartını ya da makası alan, altındaki kâğıdı da görmüştür: kamera kaydeder.
@@ -297,10 +308,10 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  return {items,photo:picture,machine,get stage(){return stage},note:note.group,table,
   // Evin elektriği malzemeleri bağladıktan sonra: eldeki kâğıdın ışığı kameranın pozlamasına uyar.
   join(g){
-   stage=g.stage;fx=g.fx;captive=g.captive;album=g.extras.albums[0]
-   // Üst kat: tezgâhın yanında, ipe dizili dört not. Oda malzemeleri kendi lambasını hesaplar.
+   stage=g.stage;fx=g.fx;captive=g.captive;eye=stage.cam;album=g.extras.albums[0]
+   // Üst kat: tezgâhın yanında, ipe dizili dört not. Duvardan inmezler (gaze). Oda malzemeleri kendi lambasını hesaplar.
    const s=strand(),nail=new T.Mesh(new T.CylinderGeometry(.0024,.0024,.03,8).rotateZ(PI/2),new T.MeshStandardMaterial({color:0x4a4640,roughness:.6,metalness:.5}));nail.position.set(-3.79,2.827+1.72,-6.03);captive.loft.root.add(nail)
-   const it=place(s,{id:'ip',title:'İpe dizili notlar',at:[-3.786,2.827+1.475,-6.03],quat:wall(PI/2),label:'Notlara bak',text:'İpe dizilmiş dört not. En eskisi üstte.',ready:()=>captive.up&&!captive.bound,range:2.3,far:.88,rest:.55})
+   const it=place(s,{id:'ip',title:'İpe dizili notlar',at:[-3.786,2.827+1.475,-6.03],quat:wall(PI/2),fixed:true,rest:.55})
    captive.loft.root.add(it.paper.group);captive.loft.adopt()
    for(const p of adopt)for(const m of new Set(p.materials))readable(m,p.near)
    // Üst kattaki kâğıtların malzemesi odanınkiyle değişmiştir.
