@@ -277,7 +277,7 @@ export function director(g){
      t+=dt;if((check-=dt)<=0){check=.1;view=clear()>.6}
      if(sees(6.8,2.2,.8)&&view)seen+=dt
      // Yatağa döndü ama kapak örtüyor: kapak ağır ağır çekilir, arkasında o vardır.
-     else if(sees(6.8,2.2,.55)&&!view&&!goal&&cabinet.open&&cabinet.t===1&&(hidden+=dt)>.5){
+     else if(sees(6.8,2.2,.75)&&!view&&!goal&&cabinet.open&&cabinet.t===1&&(hidden+=dt)>.5){
       // Kapağın yolunda duruyorsa üstüne kapanamaz: öteye, dolabın yanına kadar açılır.
       const near=Math.hypot(P.x-8.785,P.z)<1.35&&P.z<.35
       if(!near&&clear(0)>.6){goal=-1;cabinet.rate=.28;cabinet.quiet=true;cabinet.toggle()}
