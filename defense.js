@@ -1,4 +1,4 @@
-import {trail,HAND} from './bodycam.js'
+import {trail} from './bodycam.js'
 import * as T from 'three'
 import {heightAt} from './gardener-nav.js'
 import {motion} from './interact.js'
@@ -283,13 +283,13 @@ export function armoury(g){
    still();kit.update(0,{});kit.update(1,{});kit.update(1,{});cool=0},
   hide(draw){const w=root.visible;root.visible=false;draw();root.visible=w},
   // busy: eller başka işte; eşya kadrajın altına iner. caught: yakalandı, eldeki düşer. sight: sağ tıkla nişan.
-  // point: {yaw,pitch,k,dir}, nişan. k 1 iken eldeki kameradan önce döner; nişangâhtan bakarken ikisi birleşir.
-  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false,point=null}={}){
+  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false}={}){
    if(!dt)return
-   if(point)line.copy(point.dir);else cam.getWorldDirection(line)
-   const grip=kit.now==='sise'||gone,follow=point?.k??0
+   cam.getWorldDirection(line)
+   const grip=kit.now==='sise'||gone,r=cam.rotation
    // Şişe fener elinin yayıyla döner, ağırlığı kadar geç.
-   {const r=cam.rotation,k=follow,mix=T.MathUtils.lerp,w=comfort?40:grip?HAND.w*.88:24,far=mix(.35,grip?HAND.max:.09,k);e.set(tip.to(mix(r.x,point?.pitch??0,k),dt,w,.8,far),turn.to(mix(r.y,point?.yaw??0,k),dt,w,.8,far),r.z);base.copy(cam.quaternion).slerp(q.setFromEuler(e),k*(1-aim))}
+   // Şişe fener elinin yayıyla döner, ağırlığı kadar geç; tabanca kameraya bağlıdır.
+   {const w=comfort?38:14.5,z=comfort?1:.8;e.set(tip.to(r.x,dt,w,z),turn.to(r.y,dt,w,z),r.z);base.copy(cam.quaternion);if(grip)base.setFromEuler(e)}
    if(caught)drop()
    if(puzzle.state.pressure===0&&puzzle.state.drain&&!drawer.open){drawer.toggle();sound.at('cekmece-kendi',slide.position.toArray(),{volume:.9,near:2,muffle:P.room==='E'?0:900})}
    cool-=dt;kit.update(dt,{busy,hidden:busy||caught,near:him().near<7&&him().state==='kovalama'})
@@ -319,10 +319,10 @@ export function armoury(g){
    if(pistolUp)mid.copy(cam.quaternion).slerp(base,.5)
    else{
     // Fener elindeki gibi: bilek nişana döner, kol yarısı kadar yer değiştirir. Ağır taban dönüşte geride kalır, sallanmadan yetişir.
-    const r=cam.rotation,rate=spun===null?0:T.MathUtils.clamp((turn.at-spun)/dt,-4,4),rise=spun===null?0:T.MathUtils.clamp((tip.at-nodded)/dt,-4,4),c=comfort?0:follow
+    const rate=spun===null?0:T.MathUtils.clamp((turn.at-spun)/dt,-4,4),rise=spun===null?0:T.MathUtils.clamp((tip.at-nodded)/dt,-4,4),c=comfort?0:.5
     spun=turn.at;nodded=tip.at
     root.quaternion.multiply(q.setFromAxisAngle(f3.set(0,0,1),lag.to(-.026*rate*c,dt,13,.95))).multiply(q.setFromAxisAngle(f3.set(1,0,0),dip.to(-.02*rise*c,dt,13,.95)))
-    mid.setFromEuler(eye.set(r.x+(tip.at-r.x)*.25*follow,r.y+(turn.at-r.y)*.5*follow,r.z))
+    mid.setFromEuler(eye.set(r.x+(tip.at-r.x)*.5,r.y+(turn.at-r.y)*.5,r.z))
    }
    root.position.copy(one).applyQuaternion(mid).add(cam.position)
    root.quaternion.multiply(q.setFromEuler(e));root.updateMatrixWorld(true)

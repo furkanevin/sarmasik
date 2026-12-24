@@ -3,7 +3,7 @@ import {echoHall} from './echo.js'
 import {houseExtras} from './extras.js'
 import {prepareView} from './visibility.js'
 import {stackBooks} from './books.js'
-import {chestMount,torso} from './bodycam.js'
+import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
 import {pauseTheme} from './pause-theme.js'
 import {mainMenu} from './menu.js'
@@ -48,7 +48,7 @@ renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 document.body.append(renderer.domElement)
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(79,1,.04,30),fx=lens(renderer,cam)
-const pose=chestMount(cam),trunk=torso()
+const pose=chestMount(cam)
 if(import.meta.env.DEV)window.fx=fx
 function resize(){
  // Simge durumunda pencere sıfır boydur: son görüntü kalsın.
@@ -59,15 +59,13 @@ function resize(){
 }
 resize();window.onresize=resize
 const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),hint=document.querySelector('#hint'),osd=document.querySelector('#osd')
-// yaw, pitch nişandır: fare, el, fener ve E bunu izler. Kameranın yönü gövdeninkidir (bodycam.js). free: ayarlardan.
-let free=true
 let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false
 const keys=new Set()
 // Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
 const rooms=['#donemler','#odalar'].includes(location.hash)
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 const aim=document.querySelector('#aim')
-const menu=mainMenu(panel,{preview:lit,camera(c,h,l){comfort=c;osd.hidden=!h;free=l}})
+const menu=mainMenu(panel,{preview:lit,camera(c,h){comfort=c;osd.hidden=!h}})
 let inspecting=false,started=false
 window.addEventListener('mousedown',event=>{if(active&&!intro?.playing&&!puzzle.lock.active&&event.button===2)inspecting=true})
 window.addEventListener('mouseup',event=>{if(event.button===2)inspecting=false})
@@ -97,7 +95,7 @@ onmousemove=e=>{if(active){
  if(intro?.playing||puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
- yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,free&&!comfort?-1.3:-1.42,free&&!comfort?1.15:1.41)
+ yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
 }}
 let left=0
 // Düğmenin basılışı ile bırakılışı ayrı kayıtlardır; her basış bir öncekinden biraz farklı duyulur.
@@ -168,33 +166,6 @@ function loop(){
  requestAnimationFrame(loop)
 }
 const still=new T.Vector2()
-// Nişanın dünyadaki yönü ve karedeki yeri. El gövdeye kilitliyken karenin ortasıdır.
-const point={yaw,pitch,k:0,dir:new T.Vector3(0,0,-1),x:0,y:0},ortho=new T.Vector3()
-function sightline(){
- cam.updateMatrixWorld()
- const k=trunk.loose*(1-arms.sight),c=Math.cos(pitch)
- point.yaw=yaw;point.pitch=pitch;point.k=trunk.loose
- cam.getWorldDirection(ortho)
- point.dir.set(-Math.sin(yaw)*c,Math.sin(pitch),-Math.cos(yaw)*c).lerp(ortho,1-k).normalize()
- ortho.copy(cam.position).add(point.dir).project(cam);point.x=k?ortho.x:0;point.y=k?ortho.y:0
- return point
-}
-// Nokta ve altındaki yazı nişanın olduğu yerde durur (merceğin büktüğü yere konur). Elde bir şey varken yazı yerinde kalır.
-let dotted=''
-function follow(){
- const [a,b]=point.x||point.y?fx.unwarp(point.x,point.y):[0,0],s=`${(a*innerWidth/2).toFixed(1)}px ${(-b*innerHeight/2).toFixed(1)}px`
- fx.beam(point.x,point.y)
- if(s!==dotted){dotted=s;aim.style.translate=s;prompt.style.translate=held.holding?'':s}
-}
-// Mikrofon göğüste: gövde hızlı dönünce ceket sürtünür, koşarken askı oynar. Soluk değildir, dururken susar.
-let rub=0,strap=0
-function cloth(dt,rate,stride){
- rub-=dt;const r=Math.abs(rate)
- if(rub<0&&r>1.1){const fast=r>2.5;sound.at('kumas-'+(fast?1+Math.floor(Math.random()*2):3),null,{volume:T.MathUtils.clamp(.16*r,.3,.8),rate:.93+.14*Math.random()});rub=.55+.5*Math.random()}
- if(stride&&++strap%2===0)sound.at('kumas-4',null,{volume:.45,rate:.92+.16*Math.random()})
-}
-// Öne eğilecek yer: önünde masa ya da duvar varsa ona kadar.
-function lean(a,m){for(let d=.08;d<m+.16;d+=.08)if(!clear(x-Math.sin(a)*d,z-Math.cos(a)*d))return Math.max(0,d-.24);return m}
 // Seken ışığın rengi: hüzmenin çoğunlukla vurduğu duvarın boyası (dört yöne bakılarak ölçüldü, revirin beyazına göre).
 const SPILL=Object.fromEntries(Object.entries({A:[.69,.48],B1:[.74,.43],B2:[.8,.52],B3:[.7,.55],B4:[.83,.71],B5:[.71,.55],B6:[.86,.62],C:[.94,.93],D:[1,1],E:[.82,.67],F:[.88,.83],U:[.72,.5]}).map(([k,[g,b]])=>[k,new T.Color(1,g,b)]))
 function gameFrame(t,dt){
@@ -235,16 +206,12 @@ function gameFrame(t,dt){
  }
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
- // Elin gövdeden ayrılabildiği anlar: sahnede, saklanırken, bağlıyken ve nişangâhta kamera nişanla birdir.
- const loose=free&&!comfort&&!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine&&!(inspecting&&arms.held==='tabanca'),speed=Math.hypot(vx,vz)
- const chest=trunk.update(dt,{yaw,pitch},{free:loose,walk:Math.min(1,speed/1.6),run:T.MathUtils.smoothstep(speed,2.2,3.6),zoom:inspecting,room:lean})
- const shutter=pose({x,z,height:height+low,yaw:chest.yaw,pitch:chest.pitch,stoop:chest.stoop,effort:1-energy/7,phase,bob,vx,vz,dt,t,comfort,impact,active})
- const point=sightline();if(active&&!ended)cloth(dt,shutter.rate,impact&&speed>2.6)
+ const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
  const title=!lit&&!active&&!started
  if(title)intro.idle(comfort?0:t)
  if(active&&!echo.active)wound.update(dt,cam,comfort)
  dials.view(active?dt:1)
- if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort,aim:point})
+ if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  if(active){
   breakerBox.update(dt);power.update(dt,comfort)
@@ -256,17 +223,16 @@ function gameFrame(t,dt){
   ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
- torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,aim:point,tint:SPILL[P.room],ceiling:P.h+2.75});sound.listen(cam)
- arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting,point})
+ torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,tint:SPILL[P.room],ceiling:P.h+2.75});sound.listen(cam)
+ arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
  // Nişan ışını bu karedeki bakıştan çıkmalı, bir önceki çizimden değil.
- sightline()
+ cam.updateMatrixWorld()
  const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||notes.open||!!echo.cine
- act.update(echo.active||busy,dt,held.holding||hide.active,point.dir)
+ act.update(echo.active||busy,dt,held.holding||hide.active)
  aim.hidden=busy||!menu.dot
- follow()
  aim.classList.toggle('ready',!!act.current&&!act.faded)
  aim.classList.toggle('holding',act.holding)
  layout.salon.update(time,comfort)

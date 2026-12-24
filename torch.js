@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {handModel,carry} from './held-torch.js'
-import {trail,HAND} from './bodycam.js'
+import {trail} from './bodycam.js'
 
 // Eldeki fener. Işığı gerçek bir SpotLight: göğüs kamerasının sağında ve aşağısında durduğu için
 // gölgeler nesnenin yanından görünür. Kaynak elin gerisinde kalır; duvara dayanınca duvarın
@@ -83,12 +83,11 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
   get gap(){return far},
   // Olaylar pili kısa süre çektirir: 0 olağan, 1 sönmüş.
   sag(v){sag=v},
-  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,near=false,room=1,hall=true,work=null,aim=null,tint=null,ceiling=2.9}={}){
+  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,near=false,room=1,hall=true,work=null,tint=null,ceiling=2.9}={}){
    t+=dt
-   // aim: {yaw,pitch,k}. k 1 iken el nişanı izler ve kameranın önünden gider; 0 iken kamerayı geriden izler.
-   const r=cam.rotation,lead=aim?.k??0,mix=T.MathUtils.lerp
-   const w0=comfort?38:mix(15.5,HAND.w,lead),z0=comfort?1:mix(.78,HAND.z,lead),far0=mix(.35,HAND.max,lead)
-   yaw.to(mix(r.y,aim?.yaw??0,lead),dt,w0,z0,far0);pitch.to(mix(r.x,aim?.pitch??0,lead),dt,w0,z0,far0)
+   // El kamerayı hafif geriden izler.
+   const r=cam.rotation,w0=comfort?38:15.5,z0=comfort?1:.78
+   yaw.to(r.y,dt,w0,z0);pitch.to(r.x,dt,w0,z0)
    level=T.MathUtils.clamp(level+(on?dt*9:-dt*14),0,1)
    const k=comfort?.15:1
    // Elde bir şey incelenirken ışık yarım metre öndeki nesneye çevrilir, yakından yakmasın diye kısılır.

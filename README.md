@@ -19,9 +19,7 @@ Kayıt elektriksiz başlar. Işıklar açık denemek için adresin sonuna `#isik
 
 ## Kamera
 
-Kamera oyuncunun göğsündedir, fare ise elini oynatır (`bodycam.js`). Fener, eldekiler, nişan noktası ve `E` fareye hemen uyar; gövde küçük bir payın dışına çıkınca ağırlığıyla arkadan döner. Hızlı dönüşte el en çok 13 derece önden gider, yürürken gövde yola hizalanır. Gövde boyun kadar eğilmez: aşağı yaklaşık 50, yukarı 40 derece; gerisini kol tamamlar, nokta karenin altına iner. Aşağı bakan oyuncu öne eğilir (önünde yer varsa), bu yüzden kendi ayaklarının yeri kareye girmez ve gövde modeli gerekmez. Yerinde dönerken küçük basışlar, koşudan sonra derinleşen göğüs hareketi vardır. Mikrofon ceketin sürtünmesini duyar (`kumas-*`).
-
-Sayı kilidinde, elde nesne incelerken, saklanırken, bağlıyken ve nişangâhtan bakarken kamera ile el birdir. Ayarlar’daki “El kameradan önce dönsün” kapatılırsa ya da kamera konforu açılırsa eski kamera döner. Değerler `BODY` ve `HAND` tablolarındadır.
+Kamera göğüstedir ve fareyi doğrudan izler (`bodycam.js`); fener eli hafif geriden süzülür (`torch.js`), şişe de aynı yayla döner (`defense.js`). Elin önden, kameranın arkadan döndüğü hâl ve ceket hışırtısı denendi, beğenilmedi, geri alındı.
 
 **Seken ışık.** Fenerin vurduğu yüzey odaya solgun bir ışık geri verir (`torch.js`, `BOUNCE`): hüzmenin ucuna konan, gölgesiz ikinci bir ışıktır, rengini odanın duvarından alır (`main.js`, `SPILL`), parlak zeminde lamba gibi yansımaz.
 

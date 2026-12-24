@@ -6,7 +6,7 @@ export function mainMenu(panel,{preview,camera}){
  const find=selector=>panel.querySelector(selector)
  const home=find('#home'),back=find('.back'),primary=find('button'),exit=find('[data-page=exit]')
  const options=[...panel.querySelectorAll('nav>*')]
- const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),loose=find('#loose'),dot=find('#dot'),volume=find('#volume')
+ const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),dot=find('#dot'),volume=find('#volume')
  const storageKey='sarmasik.ayarlar'
  find('footer span').textContent=label()
  // Dosyadan açılan sürümde tarayıcı yerel depolamayı engelleyebilir.
@@ -14,15 +14,15 @@ export function mainMenu(panel,{preview,camera}){
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey))
   comfort.checked=saved?.comfort??comfort.checked
-  stamp.checked=saved?.stamp??true;loose.checked=saved?.loose??true;dot.checked=saved?.dot??true;volume.value=saved?.volume??100
+  stamp.checked=saved?.stamp??true;dot.checked=saved?.dot??true;volume.value=saved?.volume??100
  }catch{}
  function apply(){
-  camera(comfort.checked,stamp.checked,loose.checked)
+  camera(comfort.checked,stamp.checked)
   volumeLevel(volume.value/100);themeVolume(volume.value/100)
  }
  function save(){
   apply()
-  try{localStorage.setItem(storageKey,JSON.stringify({comfort:comfort.checked,stamp:stamp.checked,loose:loose.checked,dot:dot.checked,volume:volume.value}))}catch{}
+  try{localStorage.setItem(storageKey,JSON.stringify({comfort:comfort.checked,stamp:stamp.checked,dot:dot.checked,volume:volume.value}))}catch{}
  }
  apply()
  settings.oninput=save

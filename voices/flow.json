@@ -5947,46 +5947,6 @@
       "review": "dinlendi",
       "heard": "Açık bırakma demiştim.",
       "source": "elle"
-    },
-    "kumas-1": {
-      "source": "elle",
-      "tool": "ChatGPT Sound (sound_generate_audio)",
-      "sessions": [
-        "chatgpt-2026-12-24"
-      ],
-      "prompt": "One quick 0.42 second gritty rub of two folds of thick cotton canvas jacket sliding together as torso turns, a tight dry rasp of woven fibers then stop. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
-      "review": "dinlendi",
-      "heard": "Kısa ve kuru bir sürtünme, sonuna doğru biraz sertleşip hemen kesiliyor."
-    },
-    "kumas-2": {
-      "source": "elle",
-      "tool": "ChatGPT Sound (sound_generate_audio)",
-      "sessions": [
-        "chatgpt-2026-12-24"
-      ],
-      "prompt": "A series of three separate short rough cotton canvas jacket scrunches, irregular little crackling creases as a stiff sleeve wrinkles and rubs against the jacket. Very tactile, coarse and papery, no smooth swishes. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
-      "review": "dinlendi",
-      "heard": "İki kıvrım art arda hışırdıyor. İlk kayda göre daha taneli ve kalın."
-    },
-    "kumas-3": {
-      "source": "elle",
-      "tool": "ChatGPT Sound (sound_generate_audio)",
-      "sessions": [
-        "chatgpt-2026-12-24"
-      ],
-      "prompt": "Heavy soft cotton jacket being gently bunched up by hand, sustained uneven quiet crackly cloth wrinkles and grainy rubbing folds. Several slow gentle movements, varying pressure, tiny creaks of cloth, no smooth sweeping noise. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
-      "review": "dinlendi",
-      "heard": "Yumuşak kumaş sürtünmesi yavaşça belirginleşiyor, sonuna doğru ikinci bir hafif kıvrım duyuluyor."
-    },
-    "kumas-4": {
-      "source": "elle",
-      "tool": "ChatGPT Sound (sound_generate_audio)",
-      "sessions": [
-        "chatgpt-2026-12-24"
-      ],
-      "prompt": "Nylon backpack strap shifting and crinkling, small plastic clasp rattling softly against the woven nylon several times, multiple brief little clusters of textured webbing movement and light dull plastic clicks. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
-      "review": "dinlendi",
-      "heard": "Askının kısa, pürüzlü hışırtısına birkaç küçük plastik tık eşlik ediyor."
     }
   },
   "theme": {

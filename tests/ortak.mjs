@@ -22,8 +22,7 @@ export async function open({hash='',width=1280,height=800,dir='tmp/gerilim'}={})
   code=swap(code,'fx.render(scene,t,comfort,exposure,shutter)}',`if(window.__draw!==false)fx.render(scene,t,comfort,exposure,shutter)}
    window.G??={T,scene,cam,fx,layout,parts,puzzle,echo,extras,walk,glassDoor,cabinet,moving,renderer,act,power,torch,events,doors,notes,keys,clear,upper,held,P,cctv,glass,props,sound,breakerBox,blockers,
     at(a,b,c=yaw,d=0){x=a;z=b;yaw=c;pitch=d;vx=vz=0},
-    // Yön ayaktan, eğim gözden hesaplanır: eğilen oyuncunun gözü ayaklarının önündedir. Yeni ışınlanmışsa göz henüz eski yerdedir.
-    look(a,b,c){const p=cam.position,dx=a-x,dz=c-z,own=Math.hypot(p.x-x,p.z-z)<.35;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(b-p.y,own?Math.hypot(a-p.x,c-p.z):Math.hypot(dx,dz))},
+    look(a,b,c){const h=cam.position.y,dx=a-x,dz=c-z;yaw=Math.atan2(-dx,-dz);pitch=Math.atan2(b-h,Math.hypot(dx,dz))},
     zoom(v){inspecting=v},comfort(v){comfort=v},
     get hint(){return hint.textContent},get pos(){return {x,z,yaw,pitch,active,ended,room:P.room}},
     start(){active=true;panel.hidden=true;audio(true)},pause(){active=false;audio(false)}}`)
