@@ -1,13 +1,15 @@
 import * as T from 'three'
 import {enamelShade} from './shades.js'
 import {atlas} from './salon-kit.js'
+import {toolList} from './levha.js'
 
 const pi=Math.PI
 export function serviceKit(salon,surfaces){
  const k=salon.kit
  const {mat,box,place,round,add,ball,lathe,torus,tube,contact,texture}=k
  const maps=atlas('servis-dokular.jpg',416,416,null,3)
- const prints=atlas('servis-baski.jpg',612,612)
+ // 0 sarmaşık, 1 kalp, 2 pompa, 3 limonluk; 4 alet çizelgesi
+ const prints=[...atlas('servis-baski.jpg',612,612),texture(1000,806,toolList)]
  function surface(i,color=0xffffff,rough=.85,size=1){
   const map=maps[i]
   const m=mat(color,rough,{map,bumpMap:map,bumpScale:.006})
