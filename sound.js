@@ -4,26 +4,28 @@ const urls=import.meta.glob('./fx/*.mp3',{eager:true,query:'?inline',import:'def
 const bank=new Map()
 // Kazançlar, kaydın en gür 100 ms'sinin ölçülen gürlüğünü rolünün hedefine getirir.
 const levels={
- 'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:.38,portre:.29,tirnak:.32,
+ 'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:1.641,portre:.29,tirnak:.32,
  whisper:.16,
- valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:.29,tear:.4,hiss:.33,rustle:.32,fall:.4,
+ valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
  // Darbeler ve gerilim efektleri
  carpma:.68,'servis-vurus':.65,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya
- 'dolap-ac':.83,'dolap-kapat':.38,'dolap-sac-ac':.48,'dolap-sac-kapat':.36,
+ 'dolap-ac':0.623,'dolap-kapat':.38,'dolap-sac-ac':.48,'dolap-sac-kapat':.36,
  'silah-ates':1.12,'silah-bos':.57,'silah-cek':.65,'silah-koy':.49,
  'tambur-tik':.32,'tambur-ac':.68,deklansor:.84,'kart-itis':.66,
- 'kapi-ahsap':1.1,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
+ 'kapi-ahsap':1.483,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
  karyola:.52,'sarmasik-cekil':.68,'servis-kol':.85,otomat:.58,role:.55,cokus:.93,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
  'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,'fener-ac':.8,'fener-kapa':.75,
  // Ruhlar, açılış sahnesi ve kaçış müziği
- 'ruh-surunme':2.2,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
+ 'ruh-surunme':1.512,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
  'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.5,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
  'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
- 'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
+ 'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
+ // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
+ 'adim-ahsap-1':.451,'adim-ahsap-2':.532,'adim-ahsap-3':.403,'adim-ahsap-4':.524,'adim-hali-1':.185,'adim-hali-2':.261,'adim-hali-3':.177,'adim-hali-4':.264,'adim-merdiven-1':.544,'adim-merdiven-2':.605,'adim-merdiven-3':.527,'adim-merdiven-4':.541,'creak':.472,'open':1.464,'sise-kir':1.261,'sise-savur':.429,'fincan':.999,'flas':1.479,'tik-ahsap':1.384,'tik-radyator':2.184,'tik-sac':2.095,'tik-damla':.918}
 let ctx,master,ring,ambience,output,back,volume=1
 export function volumeLevel(value){
  volume=value
@@ -73,11 +75,13 @@ export function audio(active){
  for(const el of live)if(!active){el.cut??=!el.paused;el.pause()}else if(el.cut!==undefined){if(el.cut)el.play().catch(()=>{});delete el.cut}
 }
 
-// soft: halıda adım boğulur; Bahçıvan da orada yürüyeni duymaz.
+// Oyuncunun kendi adımı: göğüs kamerası yakındadır ama ayak uzakta, adım kısık gelir. Her zeminin dört kaydı var,
+// aynısı üst üste çalmaz. soft: halı; Bahçıvan da orada yürüyeni duymaz.
+let trod=0
 export function foot(speed,stairs,side,soft){
- if(soft&&bank.has('adim-hali-1')){play('adim-hali-'+(side>0?2:1),.1+Math.min(speed,4)*.022,.95+Math.random()*.1,side*.14);return}
- const sample=(stairs?'stairs':'foot')+(side>0?'2':'')
- if(bank.has(sample))play(sample,(stairs?.2:.165)+Math.min(speed,4)*.024,.96+Math.random()*.08,side*.16)
+ const kind=soft?'hali':stairs?'merdiven':'ahsap';let i=1+Math.floor(Math.random()*4);if(i===trod)i=i%4+1
+ const name='adim-'+kind+'-'+(trod=i);if(!bank.has(name))return
+ play(name,(levels[name]??.3)*(.55+.17*Math.min(speed,4))*(.88+.24*Math.random()),.96+Math.random()*.08,side*.13)
 }
 
 let ringId=0
@@ -225,5 +229,6 @@ export function take(name,{pos,volume=.8,line=false,...o}={}){
   fade(){set(0,.03)},pause(){live.delete(el);el.pause()},drop(){live.delete(el);el.pause();gain.disconnect()}}
 }
 export const context=()=>ctx?{ctx,out:ambience}:null
+export const clip=name=>bank.get(name)??null
 // Bütün sözler aynı kapıdan geçer (soz.js).
 export {voice} from './soz.js'

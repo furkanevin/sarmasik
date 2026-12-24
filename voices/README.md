@@ -30,3 +30,11 @@ Kaset 9 için `kaset-9-0.mp3` yanında `layers` dizisindeki üç adın da `-0.mp
 3. Chrome kurulu ortamda `node tests/audio.mjs` ile kayıtların çözüldüğünü, efektlerin tetiklendiğini ve bütün görüşmelerin tamamlandığını doğrulayın. `npm run test:telefon` görüşmelerin sırasını, eksik kayıtları ve Backrooms açılış sahnesini sınar.
 4. `node tests/pause-theme.mjs` ile duraklatma ve devam etme geçişlerini iki kez sınayın.
 5. `npm run portable` ile `output/Sarmasik-Antre.html` oluşturun.
+
+## ChatGPT ile üretilenler
+
+24 Aralık 2026'da 36 kayıt ChatGPT'nin ses aracıyla (`sound_generate_audio`) üretildi: üç zeminin dörder adımı, ahşap kapı, gıcırtı, kapı kolu, `pick`, `open`, `rustle`, `dolap-ac`, şişenin savrulması ve kırılması, fincan, `flas`, `ruh-surunme`, televizyonun uğultusu (`tv-ugultu`), oda yatakları (`yatak-*`) ve tekil tıkırtılar (`tik-*`). `flow.json` içinde `tool` alanıyla ayrılırlar.
+
+* Eskisi ve yenisi, hangisi olduğu söylenmeden iki ayrı sırayla dinletildi. Ahşap kapının kapanışı, metal kapı ve `room` eskisi daha iyi bulunduğu için kaldı.
+* Döngüler düzdür: 0,1 saniyelik pencerelerde gürlük oynaması 1 dB'nin altında. Yeni bir yatak eklerken bunu ölçün; yavaş dalga nefes gibi duyuluyor.
+* Araç var olan bir sesi örnek alamaz ve ses klonlamaz. Konuşmalar bu yolla yenilenemez.

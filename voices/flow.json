@@ -101,42 +101,6 @@
         0
       ]
     },
-    "foot": {
-      "prompt": "A single leather shoe takes one soft walking step, heel touches old hardwood then sole brushes the floor, intimate real indoor foley, small scuff. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 0.38,
-      "loop": false,
-      "node": "hK0t1jFs4ZLO7EB632qy",
-      "sessions": [
-        "pUPuvT8UM1MfoVYaftZi",
-        "NZSeQFrL4O04n7rTeLXX",
-        "15fiLIAzJW9Nue0wokUh",
-        "X4Ni26i3rtkE9yCGqZTY"
-      ],
-      "takes": [
-        3,
-        0
-      ],
-      "review": "dinlendi",
-      "raw": "new-foot"
-    },
-    "stairs": {
-      "prompt": "One firm footfall in a leather shoe landing on a wooden stair, distinct hollow thud with a tiny wood creak under weight. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 0.38,
-      "loop": false,
-      "node": "YeD5N6EXrSRDs0qe3MHR",
-      "sessions": [
-        "f94WgZLdUqKBhzB9ZRFM",
-        "qh8qwFLdfYvMKMPhdf0C",
-        "fKRGDojzFkBjV4x22JZF",
-        "HRBXufr3QHultblDEIJT"
-      ],
-      "takes": [
-        0,
-        3
-      ],
-      "review": "dinlendi",
-      "raw": "new-stairs"
-    },
     "phone": {
       "prompt": "Vintage telephone rings twice in a quiet apartment",
       "node": "ZJV5rtci6sSBXiXz2xIL",
@@ -214,30 +178,22 @@
       ]
     },
     "open": {
-      "prompt": "Metal toolbox lock releases and lid pops open",
-      "node": "jiQrPf20kfSW5NsI0a1L",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "J9CM2lawLFMLjZ2JPEqp",
-        "QnMgCBiyUl5bogyXGaLu",
-        "xT6iIYLsl5kRHPvPOaTA",
-        "VRMwKER1CabtrwMzlTBu"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        2
-      ]
+      "review": "dinlendi",
+      "note": "İkinci aday kısa ve tek hamlede kilidi bırakıyor. İlkinde mekanizma iki kademeli."
     },
     "rustle": {
-      "prompt": "Dry ivy leaves brushing together close by",
-      "node": "kuAwui60Cd1173XRaF8V",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "4OMQ5itCMC6wdBSfFkNx",
-        "7D1e117TkwGRsdF64oRn",
-        "c3OLbjjKStT5c31BUr48",
-        "Vv8UgrIQVk2EvbxS9uIf"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        1
-      ]
+      "review": "dinlendi",
+      "note": "İkinci adayda kumaşın katı ve ağırlığı duyuluyor. Birincisi hızlı savurma gibi."
     },
     "snip": {
       "prompt": "One sharp pruning shears snip through a juicy stem",
@@ -363,17 +319,13 @@
       ]
     },
     "pick": {
-      "prompt": "Small solid object lifted off wooden table, soft handling knock",
-      "node": "lKQ8L9fcxFMsSryS4Og4",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "w0xSIbp07USn9WfT20nw",
-        "xUG0C3mmBPayd0qUTI5k",
-        "JUAK0mU4jEt91BErYtaw",
-        "myf0JNXogw82hbzGQ2ra"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        2
-      ]
+      "review": "dinlendi",
+      "note": "İlk adayın küçük teması ve hafif kumaş izi kavramayı anlatıyor. İkincisi tek başına kuru bir tık."
     },
     "latch": {
       "prompt": "Metal door latch retracts with double click",
@@ -389,17 +341,13 @@
       ]
     },
     "creak": {
-      "prompt": "Heavy old wooden door swinging open on groaning hinges",
-      "node": "5iS3ink3SNIfwnAOUXlh",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "kN8OEomsdciIdbKnbzcc",
-        "Guky29uz1MZrSGxFM48k",
-        "2ridhFNT9KDfKXN6sUHD",
-        "mOAAcYO37ErMzSPCPuk5"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        2
-      ]
+      "review": "dinlendi",
+      "note": "İlk iki deneme fısırtı gibi yükseliyor. Üçüncüde eski menteşenin ikinci ötüşünü çıkardım, ilkini ağırlaştırıp yeni sürtünmeyi altta kullandım."
     },
     "shut": {
       "prompt": "Heavy wooden door shuts firmly with latch click",
@@ -1053,18 +1001,13 @@
       "raw": "new-karyola"
     },
     "kapi-ahsap": {
-      "prompt": "Heavy wooden door swings open with gritty hinge creak. Realistic isolated field recording, no score.",
-      "loop": false,
-      "node": "UgfhKrjZWZilWAtv3wpG",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "bjwkPjqMlNx6Rw5hf32e"
-      ],
-      "takes": [
-        0
+        "chatgpt-2026-12-24"
       ],
       "review": "dinlendi",
-      "seconds": 1.6,
-      "source": "voices/kurgu.py"
+      "note": "Üçüncü kesitte yeni mandal ve eski menteşenin tek, daha pes bir kıvrımı var. İlk ikisi kapanışa daha yakın."
     },
     "kapi-ahsap-kapan": {
       "prompt": "Heavy wooden door closes firmly once with latch. Realistic isolated field recording, no score.",
@@ -1419,19 +1362,13 @@
       "review": "dinlendi"
     },
     "kol": {
-      "prompt": "Someone slowly tries a locked old brass door lever repeatedly, four strained squeaky rattles and a latch tick. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 2,
-      "loop": false,
-      "node": "Tvh6hNCLcwOOiecG8XA5",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "A0oGzNYK0xm1wkXjnIAY",
-        "lM6SDP07WiBvRUrpvlWE",
-        "j9SVhQEqIgdD7GTOOxES"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi"
+      "review": "dinlendi",
+      "note": "İkinci kaydın daha küçük ve kısa yay hareketi tek denemeye uyuyor. İlkinde duruş sert."
     },
     "portre": {
       "prompt": "An antique wooden picture frame slowly bending under stress, low creak and delicate cracking fibers, a faint resonance in the plaster wall, quiet and unsettling. Natural isolated field recording, no score, no synthesizer.",
@@ -3733,37 +3670,13 @@
       "source": "elle"
     },
     "ruh-surunme": {
-      "raw": "ruh-surunme-r3",
-      "prompt": "Body wrapped in heavy coarse linen pulled very slowly along wooden floor. One sustained low fabric drag over uneven boards through scattered grains of sand, several irregular hesitations under tension. Quiet room 40 cm, no impacts or footfalls. no voice, no music, no synth, close dry foley recording",
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 20,
-      "node": "jjTSO8Qy2Lh0L2Cyg9Jz",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "JraCDiYt7CkEHpHuXFTw"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        0
-      ],
-      "seconds": 12.57,
       "review": "dinlendi",
-      "loop": true,
-      "layers": [],
-      "heard": "Kesintisiz çekişte lifler yer yer takılıyor, arada ince taneli çıtırtı var",
-      "confidence": "Orta",
-      "metrics": {
-        "rms": 0.05936,
-        "peak": 0.73309,
-        "onset_ms": 0.045,
-        "envelope_acf_max": 0.1048,
-        "lag_ms": 1360,
-        "window_ms": 20
-      },
-      "source_range": [
-        6,
-        18.85
-      ],
-      "crossfade_seconds": 0.28,
-      "source": "elle"
+      "note": "İlkinde yuvarlanan darbe, ikincide sert hışırtı öndeydi. Üçüncüde çarpmalar temizlendi, kumaşın sürtünmesi kaldı. Yavaş oynatmada dört kaynağı birlikte dinlemek için düzeyi düşük tuttum."
     },
     "ruh-tahta-1": {
       "raw": "ruh-tahta-r7",
@@ -4285,82 +4198,22 @@
       "source": "elle"
     },
     "adim-hali-1": {
-      "raw": "ef3-h4",
-      "prompt": "Natural medium pace walking in soft trainers on plush thick wool carpet, a few well spaced very quiet padded footsteps. Close dry isolated indoor foley, no heel click, no hard impact, no squeaks, no m",
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 1,
-      "node": "wy6YDorKyP7KWQfUojSV",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "GeAgWmO3MGd5g59yn2fw"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        0
-      ],
-      "seconds": 0.382,
-      "loop": false,
       "review": "dinlendi",
-      "layers": [
-        {
-          "raw": "ef3-h5",
-          "prompt": "Foley of a person walking carefully in sneakers across a thick old wool rug indoors. A series of soft dull footsteps, faint short brushing of carpet pile with each step. Six second recording, no voice, no music, no synth, close dry foley recording.",
-          "model": "eleven_text_to_sound_v2",
-          "node": "cv60oLnGtwqQvNotQSGH",
-          "sessions": [
-            "sPGlseLVIekl2JL2Vdc8"
-          ],
-          "takes": [
-            0
-          ],
-          "generated_seconds": 2
-        }
-      ],
-      "heard": "Tek yumuşak basış ve kısa lif hışırtısı.",
-      "confidence": "Orta",
-      "metrics": {
-        "rms": 0.06999,
-        "peak": 0.74406,
-        "onset_ms": 0.703
-      },
-      "source": "elle"
+      "note": "İlk seride (8) taban halıya gömülüyor. İkinci seride (6) adımların arasındaki hava sesi fazla. Birinci seriden dört ayrı basış seçtim."
     },
     "adim-hali-2": {
-      "raw": "ef3-h6",
-      "prompt": "Close foley recording of soft padded footsteps on slightly damp thick carpet in running shoes at walking pace, muffled fabric compressing underfoot, quiet room. Six second recording, no voice, no music, no synth, close dry foley recording.",
-      "model": "eleven_text_to_sound_v2",
-      "node": "FnIDfY9BYdBALtCNrWhC",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "KH7sE0mNcg1Ii8gL5VHo"
+        "chatgpt-2026-12-24"
       ],
-      "takes": [
-        0
-      ],
-      "generated_seconds": 1,
-      "seconds": 0.40499,
-      "loop": false,
       "review": "dinlendi",
-      "layers": [
-        {
-          "raw": "ef3-h5",
-          "prompt": "Foley of a person walking carefully in sneakers across a thick old wool rug indoors. A series of soft dull footsteps, faint short brushing of carpet pile with each step. Six second recording, no voice, no music, no synth, close dry foley recording.",
-          "model": "eleven_text_to_sound_v2",
-          "node": "cv60oLnGtwqQvNotQSGH",
-          "sessions": [
-            "sPGlseLVIekl2JL2Vdc8"
-          ],
-          "takes": [
-            0
-          ],
-          "generated_seconds": 2
-        }
-      ],
-      "heard": "Daha dolgun, boğuk taban teması ve hafif sürtünme.",
-      "confidence": "Orta",
-      "metrics": {
-        "rms": 0.06798,
-        "peak": 0.53765,
-        "onset_ms": 1.247
-      },
-      "source": "elle"
+      "note": "İlk seride (8) taban halıya gömülüyor. İkinci seride (6) adımların arasındaki hava sesi fazla. Birinci seriden dört ayrı basış seçtim."
     },
     "olay-mektup": {
       "prompt": "[warm, soft spoken, unhurried, a young big sister quietly reading her own letter, gentle nostalgia, steady voice] Sevgili kardeşim. Dün akşam radyoda bizim şarkımız çaldı. Annem her zamanki gibi sana da çay koydu. Kimse fincanı kaldırmaya kıyamadı. [long pause] [tenderly, with quiet hope] Bu yaz eve gel.",
@@ -4428,71 +4281,13 @@
       "source": "elle"
     },
     "dolap-ac": {
-      "prompt": "One small bathroom medicine cabinet opening gently. Soft single snap as magnet releases, then a faint smooth metal pivot rub. Thin sheet steel door, light and very dry. No rattling keys. One action, close up dry natural foley recording, no voices, music or reverb.",
-      "node": "ZN62JcszMS3K3W8XBCEF",
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
       "sessions": [
-        "mWCtuHHN2zytn9Kfozjy",
-        "bMPWki5UagkujGgIJfmC"
-      ],
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 0.74,
-      "raw": "dolap-ac-b",
-      "takes": [
-        1
+        "chatgpt-2026-12-24"
       ],
       "review": "dinlendi",
-      "heard": "Hafif mıknatıs çıtı, ince sac titreşimi ve kısa kuru menteşe sürtüsü.",
-      "confidence": "Yüksek",
-      "layers": [
-        {
-          "prompt": "Tiny magnetic catch pops free with a light crisp tick, immediately followed by a very short soft dry hinge brushing as a small thin enamel tin medicine cabinet lid opens gently. One delicate movement, close mic foley, quiet studio, no squeal, no slam or reverb.",
-          "node": "PTVWAH9icg6fQsgRPI6j",
-          "sessions": [
-            "YUat6ANKX4VnBiHMQIci"
-          ],
-          "model": "eleven_text_to_sound_v2",
-          "generated_seconds": 0.78,
-          "raw": "dolap-ac",
-          "takes": [
-            0
-          ]
-        },
-        {
-          "prompt": "Very subtle short shuffling mechanical friction, a dry little metal hinge moving smoothly with a tiny high chirp at the end. Isolated, intimate, small, no impacts.",
-          "node": "UmYSSFP2B9jiFckFx3rI",
-          "sessions": [
-            "drBl7JktO6qNfunVj3RG",
-            "m64sPsHkRnXcOaSTHxe1"
-          ],
-          "model": "eleven_text_to_sound_v2",
-          "generated_seconds": 0.64,
-          "raw": "mentese",
-          "takes": [
-            0
-          ]
-        },
-        {
-          "prompt": "Tiny enameled steel medicine cabinet door gently seating into a magnetic catch. A small muted thin tin tap with a dry click of the catch, instantly damped. One action, close up dry natural foley recording, no voices, music or reverb.",
-          "node": "kROFBZc0YK27ipnMgjNa",
-          "sessions": [
-            "uasZ6UHzKBFfei4Cpr7r",
-            "frOfGlJkuRHK6MnVzxA4"
-          ],
-          "model": "eleven_text_to_sound_v2",
-          "generated_seconds": 0.54,
-          "raw": "dolap-kapat",
-          "takes": [
-            0
-          ]
-        }
-      ],
-      "source": "elle",
-      "seconds": 0.56701,
-      "metrics": {
-        "rms": 0.02474,
-        "peak": 0.76131,
-        "onset_ms": 6.59864
-      }
+      "note": "İlk adayda mandalın ardından hafif ahşap mekanizma duyuluyor. İkincisi kapatmaya yakın."
     },
     "dolap-kapat": {
       "prompt": "Tiny enameled steel medicine cabinet door gently seating into a magnetic catch. A small muted thin tin tap with a dry click of the catch, instantly damped. One action, close up dry natural foley recording, no voices, music or reverb.",
@@ -5594,6 +5389,240 @@
       "review": "dinlendi",
       "heard": "Hepimiz buradayız.",
       "confidence": "Yüksek"
+    },
+    "adim-ahsap-1": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birinci serinin kuru tahta teması (8) ikinci serideki sivri tok sesten (6) daha yumuşak. Dört farklı basışta ahşap hâlâ belirgin."
+    },
+    "adim-ahsap-2": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birinci serinin kuru tahta teması (8) ikinci serideki sivri tok sesten (6) daha yumuşak. Dört farklı basışta ahşap hâlâ belirgin."
+    },
+    "adim-ahsap-3": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birinci serinin kuru tahta teması (8) ikinci serideki sivri tok sesten (6) daha yumuşak. Dört farklı basışta ahşap hâlâ belirgin."
+    },
+    "adim-ahsap-4": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birinci serinin kuru tahta teması (8) ikinci serideki sivri tok sesten (6) daha yumuşak. Dört farklı basışta ahşap hâlâ belirgin."
+    },
+    "adim-hali-3": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlk seride (8) taban halıya gömülüyor. İkinci seride (6) adımların arasındaki hava sesi fazla. Birinci seriden dört ayrı basış seçtim."
+    },
+    "adim-hali-4": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlk seride (8) taban halıya gömülüyor. İkinci seride (6) adımların arasındaki hava sesi fazla. Birinci seriden dört ayrı basış seçtim."
+    },
+    "adim-merdiven-1": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci seride (8) kısa basamak esnemesi var. İlk serinin (6) sert çift temasları daha yorucu."
+    },
+    "adim-merdiven-2": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci seride (8) kısa basamak esnemesi var. İlk serinin (6) sert çift temasları daha yorucu."
+    },
+    "adim-merdiven-3": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci seride (8) kısa basamak esnemesi var. İlk serinin (6) sert çift temasları daha yorucu."
+    },
+    "adim-merdiven-4": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci seride (8) kısa basamak esnemesi var. İlk serinin (6) sert çift temasları daha yorucu."
+    },
+    "tv-ugultu": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlk kaydın açılış darbesini ve üst frekans ıslığını ayırınca sabit trafo tınısı kaldı. İkincide dipte hareketli bir hırıltı duyuluyor."
+    },
+    "sise-kir": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlkinde kırılma tek darbeden hemen sonra küçük parçalara ayrılıyor. İkincide büyük parçalar ayrı vurgular yapıyor."
+    },
+    "sise-savur": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci adayda bilekten çıkan tek, kısa hava hareketi var. İlkinde sona bir vurma karışıyor."
+    },
+    "fincan": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci adayda fincanın tabağa oturuşu ve porselen çınlaması birlikte net. İlk aday daha ince."
+    },
+    "flas": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlki küçük, parlak ve elektrikli bir çıt. İkinci daha kalın ve mekanik. İlkinde de kondansatör kuyruğu çok kısa."
+    },
+    "yatak-floresan": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlk adayda elektrik vızıltısı sabit ve belirgin. İkincisi havalandırmaya daha yakın."
+    },
+    "yatak-ahsap": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlk adayda sıcak ve kapalı bir oda hissi var. İkincide ince bir rezonans dikkat çekiyor."
+    },
+    "yatak-hali": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci kayıt daha boğuk ve durağan. İlkinde orta frekanslarda beliren tını dikkat dağıtıyor."
+    },
+    "yatak-sera": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkincinin ince, uzak hava dokusu cam arkasına uyuyor. Birincide üst frekanslar daha yoğun."
+    },
+    "yatak-pompa": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birincide duvarın arkasında akan su daha kesintisiz duyuluyor. İkincide boru rezonansı baskın."
+    },
+    "yatak-atolye": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İlkinde hafif metalik boşluk kalıyor. İkinci daha kalın, makineye yakın."
+    },
+    "yatak-cati": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Ayrık tıklar temizlendikten sonra ikinci kaydın ince ve sabit yanma hışırtısı gaz lambasına daha yakın. Birincide alt frekanslar güçlü."
+    },
+    "tik-ahsap": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İki ham denemede de belirgin darbe yoktu. Çatı kaydındaki iki teması temizledim. İlk kesit daha kuru ve lifli, ikinci daha yuvarlak."
+    },
+    "tik-radyator": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "Birinci fazla kısa bir çıt, ikinci daha düşük tonda ve demir gövdeli. İkinci ham denemede vuruş yoktu, bu adayda sac kaydını yavaşlattım."
+    },
+    "tik-sac": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci vuruşta ince sac daha iyi titreşiyor. İlki daha küçük bir metal parça gibi."
+    },
+    "tik-damla": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "review": "dinlendi",
+      "note": "İkinci kayıtta tek damla suya tam oturuyor ve küçük bir boşluk sesi bırakıyor. Birinci daha ince bir tık."
     }
   },
   "theme": {

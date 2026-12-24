@@ -108,7 +108,7 @@ export function armoury(g){
   v.copy(cam.position).addScaledVector(dir,7).sub(from).normalize().multiplyScalar(ARMS.speed);v.y+=ARMS.lift
   // Görünen şişe elin bıraktığı yerden, elin tuttuğu açıyla çıkar; aradaki pay ilk anda erir.
   m4.copy(held.sise.matrixWorld).multiply(UPRIGHT).decompose(o.position,o.quaternion,one)
-  flying={b,at:from.clone(),v:v.clone(),t:0,off:o.position.clone().sub(from),axis:new T.Vector3(-v.z,0,v.x).normalize()};sound.at('sakla-cik',null,{volume:.5,rate:1.5});bag.b=null;kit.lose()
+  flying={b,at:from.clone(),v:v.clone(),t:0,off:o.position.clone().sub(from),axis:new T.Vector3(-v.z,0,v.x).normalize()};sound.at('sise-savur',null,{volume:1});bag.b=null;kit.lose()
  }
  // Horoz düştü. Boş yuvada yalnız tık; doluysa ilk engele ya da gövdeye kadar gider.
  function bang(cam,comfort){
@@ -127,8 +127,7 @@ export function armoury(g){
  }
  function shatter(at,hit){
   const b=flying.b;b.state='kirik';b.group.visible=false;flying=null
-  // Kırılma sesi: cam tıkırtısı üst üste, altında ince bir metalik dağılma.
-  const p=at.toArray(),o={near:2.6,roll:.8};sound.at('cam-tik',p,{...o,volume:1.25,rate:1.18});sound.at('cam-tik',p,{...o,volume:1,rate:1.75,delay:.035});sound.at('cam-tik',p,{...o,volume:.7,rate:2.3,delay:.11});sound.at('tepsi',p,{...o,volume:.3,rate:2.2,delay:.01})
+  sound.at('sise-kir',at.toArray(),{near:2.6,roll:.8,volume:1,rate:.96+.08*Math.random()})
   shards.visible=true
   for(let i=0;i<10;i++){const a=Math.random()*6.3,s=.5+Math.random()*1.7;chips.push({i:next,at:at.clone(),v:new T.Vector3(cos(a)*s,.6+Math.random()*1.5,sin(a)*s),r:Math.random()*6,w:(Math.random()-.5)*22,k:.016+.03*Math.random(),t:0});next=(next+1)%60}
   if(hit)say('Sendeledi.',1400);else him().noise(at.x,at.z,ARMS.noise,'cam')

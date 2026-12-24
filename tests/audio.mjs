@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 
 const {assets}=JSON.parse(readFileSync('voices/flow.json','utf8'))
 const files=readdirSync('fx').filter(f=>f.endsWith('.mp3')).map(f=>f.slice(0,-4))
-const effects=files.filter(k=>!['room','foot','foot2','stairs','stairs2'].includes(k))
+const effects=files.filter(k=>k!=='room'&&!/^adim-(ahsap|merdiven)-/.test(k))
 for(const name of effects)assert.ok(assets[name]?.sessions.length,name)
 const server=await createServer({server:{host:'127.0.0.1',port:0,hmr:false},logLevel:'error'})
 await server.listen()

@@ -51,7 +51,7 @@ export function fincan(g,facing,anim){
  // Fincanı koşulun sınandığı karede koy. Sonraki karede oyuncu dönmüş olabilir.
  return {room:'B4',big:false,must:true,when:ready,run(){
   start=clock();cup.visible=true;dirty()
-  sound.at('cam-tik',[x,y,z],{volume:.25,rate:1.18,near:1.5})
+  sound.at('fincan',[x,y,z],{volume:.8,near:1.5})
   return anim(.7,e=>{mist.scale.y=.2+.8*e})
  }}
 }

@@ -139,13 +139,13 @@ const PARTS={
    await shot('fincan-once')
    await g.key('KeyJ');await away();assert.equal(await visible(),false,'Günlük açıkken belirdi')
    await g.js(()=>G.extras.calls.answer('salon'));await g.key('KeyJ');await g.run(.5);assert.equal(await visible(),false,'Görüşme sırasında belirdi')
-   await g.js(()=>G.extras.calls.stop());await g.run(1);assert.ok(await visible());assert.ok(await g.heard('cam-tik'))
+   await g.js(()=>G.extras.calls.stop());await g.run(1);assert.ok(await visible());assert.ok(await g.heard('fincan'))
    await shot('fincan-sonra');await g.use(cup,'Fincana bak');assert.equal(await g.hint(),'Hâlâ sıcak.')
    const t=await age();assert.ok(t>0&&t<10);await g.js(()=>G.pause());await g.run(5);assert.equal(await age(),t,'Duraklatınca çay soğudu')
    await g.js(()=>G.start());await away();await g.run(38)
    assert.ok(await visible());assert.equal(await g.js(()=>G.scene.getObjectByName('Çay buharı').visible),false)
    assert.equal(await g.aim(...cup),'Fincana bak');assert.equal(await g.aim(...letter),'Mektubu oku')
-   assert.deepEqual(await g.js(()=>[G.events.log.map(e=>e[0]),G.sound.heard.filter(n=>n==='cam-tik').length]),[['fincan'],1])
+   assert.deepEqual(await g.js(()=>[G.events.log.map(e=>e[0]),G.sound.heard.filter(n=>n==='fincan').length]),[['fincan'],1])
    assert.deepEqual(g.errors,[]);console.log('yedinci fincan tamam')
   }finally{await g.close()}
  },
