@@ -87,7 +87,7 @@ export function arsenal(k,scene){
   for(const x of [128,384]){c.font='bold 40px Georgia';c.fillText('GAZOZ',x,76);c.font='italic 20px Georgia';c.fillText('Bahçe Sokağı 7',x,110)}
   for(let i=0;i<120;i++){c.fillStyle=i%3?'#3a230f22':'#1c140c44';c.beginPath();c.ellipse(i*137%w,i*61%h,3+i%11,2+i%7,i,0,7);c.fill()}
  })
- {const g=bottle.kagit,uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,(uv.getY(i)+.206)/.074)}
+ {const g=bottle.kagit,uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,1-uv.getX(i),(uv.getY(i)+.206)/.074)} // torna soldan sarar, yazı ters çıkmasın
  const brown={color:0x2c1406,roughness:.13},shown={
   cam:new T.MeshStandardMaterial({...brown,transparent:true,opacity:.8,envMap:env,envMapIntensity:.95}),
   kagit:k.mat(0xb9ac90,.92,{map:label})}

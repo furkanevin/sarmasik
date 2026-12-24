@@ -92,16 +92,17 @@ function seam(X,Y,Z){
 function open(g){
  const o=g.clone(),p=o.attributes.position,n=o.attributes.normal,v=new T.Vector3(),m=new T.Vector3(),inverse=GRASP.clone().invert(),rot=new T.Quaternion(),c=new T.Vector3()
  const chain=(J,axis,turns)=>({J:J.map(j=>new T.Vector3(...j)),axis,turns})
- const list=[...FINGERS.map((f,i)=>chain(f.slice(0,4),new T.Vector3(0,0,1),[.30+.06*i,.88,.72])),chain(THUMB,new T.Vector3(.35,.1,1).normalize(),[0,-.42,-.35])],bones=[...fingers,thumb],rest=[...palm,...web]
+ const list=[...FINGERS.map((f,i)=>chain(f.slice(0,4),new T.Vector3(0,0,1),[.30+.06*i,.88,.72])),chain(THUMB,new T.Vector3(.35,.1,1).normalize(),[.25,.1,-.15])],bones=[...fingers,thumb],rest=[...palm,...web]
  for(let i=0;i<p.count;i++){
   v.fromBufferAttribute(p,i).applyMatrix4(GRASP);m.fromBufferAttribute(n,i).transformDirection(GRASP)
   let best=9,which=-1;bones.forEach((q,k)=>q.forEach(b=>{const d=bone(v.x,v.y,v.z,b);if(d<best){best=d;which=k}}))
   // Avuca ait köşe yerinde kalır; parmağın dibinde ikisi yumuşak geçer.
   let q=9;for(const b of rest)q=min(q,bone(v.x,v.y,v.z,b));const own=step(-.004,.001,q-best);if(!own)continue
-  const {J,axis,turns}=list[which]
+  // Kıvrık parmakta avuca yakın köşe uç boğumun da önünde kalır: önceki kemiği geçmemişse o eklem onu döndürmez.
+  const {J,axis,turns}=list[which],from=v.toArray()
   // Uçtan köke: her boğum kendinden ötesini döndürür, kıvrımda yumuşar.
   for(let k=2;k>=0;k--){
-   const a=J[k],b=J[k+1],dir=c.copy(b).sub(a),l=dir.length(),w=step(-.007,.009,v.clone().sub(a).dot(dir)/l)*own;if(!w)continue
+   const a=J[k],b=J[k+1],dir=c.copy(b).sub(a),l=dir.length(),w=step(-.007,.009,v.clone().sub(a).dot(dir)/l)*own*(k?step(.05,.55,along(bones[which][k-1],...from)):1);if(!w)continue
    // Kıvrımın önündeki boğumlar da bu dönüşü izlesin diye köşe zaten açılmış yerinde sayılır.
    rot.setFromAxisAngle(axis,turns[k]*w);v.sub(a).applyQuaternion(rot).add(a);m.applyQuaternion(rot)
   }
