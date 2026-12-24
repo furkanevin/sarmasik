@@ -46,7 +46,8 @@ try{
  await roll(1);await shot('00-parazit')
  const [walkable,label]=await run(()=>game.step('B2',-1.45,.2))
  assert.ok(walkable);assert.equal(label,'Kaseti oynat')
- await run(()=>game.act.use())
+ // Bakış ve basış aynı karede: arada oyunun kendi karesi girerse hedef boşalıyordu.
+ await run(()=>{game.step('B2',-1.45,.2);game.act.use()})
  assert.equal(await run(()=>game.step('B2',-1.45,.2)[1]),'Kaseti durdur')
  // Tuşun yazısı bir iki saniye sonra ekrandan çekilir; tuş çalışmayı sürdürür, kıpırdayınca yazı döner.
  const faded=await run(()=>{
