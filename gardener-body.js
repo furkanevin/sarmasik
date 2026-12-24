@@ -94,7 +94,10 @@ export async function gardenerBody(scene){
  // Sol eli gövdedeki bir noktaya götürür (omuz ve dirsek, iki kemikli çözüm).
  function reachTo(target,k,palm){
   const arm=bones['Arm.L'],fore=bones['Forearm.L'],hand=bones['Hand.L'];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
-  target(to);arm.getWorldPosition(at);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
+  target(to);const turn=k
+  // Yüze ya da göğse giden el yayı başının üstünden değil, düz çizer.
+  if(palm){to.lerpVectors(hand.getWorldPosition(mid),to,k);k=min(1,k*2.5)}
+  arm.getWorldPosition(at);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
   el.copy(to).sub(at);const d=T.MathUtils.clamp(el.length(),Math.abs(A-B)+.002,(A+B)*.995);el.normalize()
   // Dirsek dışarı ve aşağı bakar.
   mid.set(1,-.75,-.15).applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
@@ -106,7 +109,7 @@ export async function gardenerBody(scene){
   // Parmakların ve avucun baktığı yön, değdiği kemiğe göre.
   const [bone,f,p]=PALM[palm];ay.set(...f).normalize().negate();ax.set(...p).addScaledVector(ay,-ay.dot(ax.set(...p))).normalize().negate();az.crossVectors(ax,ay)
   bones[bone].getWorldQuaternion(wq).multiply(pq.setFromRotationMatrix(m4.makeBasis(ax,ay,az)));arm.updateWorldMatrix(false,true);fore.getWorldQuaternion(pq).invert().multiply(wq)
-  hand.quaternion.slerp(pq,k)
+  hand.quaternion.slerp(pq,turn)
  }
  const PALM={govde:['Chest',[-.95,.28,-.05],[0,-.1,-1]],bas:['Head',[-.34,.94,-.06],[-.1,0,-1]]}
  const rigScale=SCALE
@@ -121,10 +124,11 @@ export async function gardenerBody(scene){
  // ── Darbe ───────────────────────────────────────────────────────────────────────
  // İsabet anındaki duruştan başlar. Tabanlar bastıkları yerde kalır, birer birer geri basar; gövde önce
  // savrulur, sonra acının üstüne kapanır. x,z: darbenin gövdeye göre yönü, len: gerideki yer (m),
- // part: bas, govde (şişe), omuz, diz (kurşun), side: değdiği yan (-1 sağ, 1 sol), down: diz çöktüğü süre.
+ // part: bas, govde (şişe), omuz, diz (kurşun), side: değdiği yan (-1 sağ, 1 sol), down: diz çöktüğü süre,
+ // lean: savruluşun payı (arkası duvarsa başı duvara girmez).
  let hit=null
  const LEG=/^(Pelvis|Thigh|Shin|Foot|Toe)/,both=[0,1]
- function stagger({x,z,len,part,side=0,down=0,legs:free=true}){
+ function stagger({x,z,len,part,side=0,down=0,lean=1,legs:free=true}){
   const L=len/SCALE,brace=T.MathUtils.clamp(len/.3,.4,1),from=both.map(i=>{const f=actor.feet[i];return {x:f.position.x,z:f.position.z-74*sin(f.pitch)-f.pivot*(1-cos(f.pitch)),pitch:f.pitch,air:f.air,steps:[]}})
   const step=(i,a,b,sx,sz,h=46)=>from[i].steps.push({a,b,x:x*L+sx,z:z*L+sz,h})
   if(down){
@@ -137,11 +141,11 @@ export async function gardenerBody(scene){
    else{step(a,.04,.26,rest(a)*1.1-x*L*.4,(-.4*L+58*brace)*z,52);step(b,.29,.53,rest(b)*1.16+x*96*brace,z*96*brace,58)}
    step(a,.78,1.06,rest(a),0,30);step(b,1.34,1.62,rest(b),0,26)
   }
-  hit={x,z,len,part,side,down,free,from,hips:[bones.Pelvis.position.clone(),bones.Pelvis.quaternion.clone()],rest:all.filter(b=>!LEG.test(b.name)).map(b=>[b,b.quaternion.clone()])};mix=1
+  hit={x,z,len,part,side,down,lean,free,from,hips:[bones.Pelvis.position.clone(),bones.Pelvis.quaternion.clone()],rest:all.filter(b=>!LEG.test(b.name)).map(b=>[b,b.quaternion.clone()])};mix=1
  }
  const pulse=(t,a,b,c,d)=>smooth(t,a,b)*(1-smooth(t,c,d))
  function footing(t){
-  const {x,z,len,part,down,from}=hit,S=knocked(t,len)/SCALE,h=bones.Pelvis,snap=pulse(t,0,.07,.17,.64),low=part==='diz'
+  const {x,z,len,part,down,from,lean:back}=hit,S=knocked(t,len)/SCALE,h=bones.Pelvis,snap=pulse(t,0,.07,.17,.64),low=part==='diz'
   let lean=0
   for(const i of both){
    const o=from[i],f=actor.feet[i];let fx=o.x,fz=o.z,air=o.air*max(0,1-t/.07),pitch=T.MathUtils.lerp(o.pitch,-.2*snap,smooth(t,0,.09)),up=air>1
@@ -156,8 +160,8 @@ export async function gardenerBody(scene){
   }
   // Kalça basan ayağın üstüne kayar, son geri adımda çöker.
   const sink=(down?0:34*pulse(t,.36,.56,.8,1.5)+20*pulse(t,.4,.8,1.7,2.3))+(low?64*pulse(t,0,.12,.4,.8):0)
-  h.position.x+=15*lean;h.position.y-=sink;h.position.z-=sink*.2;h.position.x-=x*22*snap;h.position.z-=z*22*snap
-  h.quaternion.multiply(q.setFromEuler(e.set(.13*z*snap+.12*sink/50,.12*hit.side*snap,-.15*x*snap-(low?.16*snap:0))))
+  h.position.x+=15*lean;h.position.y-=sink;h.position.z-=sink*.2;h.position.x-=x*22*snap*back;h.position.z-=z*22*snap*back
+  h.quaternion.multiply(q.setFromEuler(e.set(.13*z*snap*back+.12*sink/50,.12*hit.side*snap,-.15*x*snap*back-(low?.16*snap:0))))
   const k=1-smooth(t,0,.12);h.position.lerp(hit.hips[0],k);h.quaternion.slerp(hit.hips[1],k)
   // Bacak yetişmiyorsa kalça alçalır.
   for(const i of both){
@@ -168,7 +172,7 @@ export async function gardenerBody(scene){
  }
  const keyring=root.getObjectByName('Keys')
  function whip(t,tuck){
-  const {part,x,z,side}=hit,snap=pulse(t,0,.06,.16,.64),late=pulse(t,.07,.18,.27,.76),chin=pulse(t,0,.05,.06,.16),fold=pulse(t,.36,.74,1.7,2.35),out=1-.7*tuck
+  const {part,side,lean}=hit,x=hit.x*lean,z=hit.z*lean,snap=pulse(t,0,.06,.16,.64),late=pulse(t,.07,.18,.27,.76),chin=pulse(t,0,.05,.06,.16),fold=pulse(t,.36,.74,1.7,2.35),out=1-.7*tuck
   keyring.rotation.x+=.9*z*snap;keyring.rotation.z+=.5*late
   if(part==='bas'){
    // Kafa önce gider, omuzlar arkasından; sonra yüzünü avucuna gömer.
@@ -176,17 +180,17 @@ export async function gardenerBody(scene){
    add('Spine',.26*z*late,.14*s*late,-.26*x*late);add('Chest',.24*z*late,.26*s*late,-.12*x*late)
    add('Spine',.05*fold,0,.07*fold);add('Chest',.08*fold,-.1*fold,0);add('Head',-.02*fold,(.07*sin(t*8.4)*(1-smooth(t,.9,1.9))-.12)*fold,.13*fold)
    add('Arm.R',-.06*late-.14*fold,0,(-.72*late-.14*fold)*out);add('Forearm.R',-.36*late-.2*fold,0,0)
-   add('Arm.L',-.5*snap,0,.4*snap)
+   add('Arm.L',-.12*snap,0,.3*snap)
   }else if(part==='govde'){
    // Göğüs çöker, çene bir an öne düşer, baş geri gider; sonra acının üstüne kapanır.
    add('Spine',.32*z*snap,.2*side*snap,-.3*x*snap);add('Chest',.36*z*snap,.4*side*snap,-.16*x*snap);add('Neck',-.3*z*chin+.24*z*late,0,-.1*x*late);add('Head',-.34*z*chin+.42*z*late,-.3*side*snap,-.2*x*late)
    add('Spine',.2*fold,-.06*fold,0);add('Chest',.17*fold,-.1*fold,.05*fold);add('Neck',-.12*fold,0,0);add('Head',-.2*fold,0,0)
    add('Arm.R',-.08*snap-.3*fold,0,(-.82*snap-.16*fold)*out);add('Forearm.R',-.4*snap-.3*fold,0,0)
-   add('Arm.L',-.7*snap,0,.55*snap);add('Forearm.L',-.5*snap,0,0)
+   add('Arm.L',-.12*snap,0,.6*snap);add('Forearm.L',-.35*snap,0,0)
   }else if(part==='omuz'){
    // Kurşun sağ omzu arkaya koparır, baş geride kalır.
    add('Spine',.2*z*snap,-.46*snap,-.2*x*snap);add('Chest',.3*z*snap,-.66*snap,-.12*snap);add('Neck',.14*z*late,.2*snap,0);add('Head',-.2*z*chin+.4*z*late,.5*snap,.12*late)
-   add('Arm.R',.55*snap,0,-.55*snap*out);add('Forearm.R',-.5*snap,0,0);add('Arm.L',-.6*snap,0,.5*snap);add('Forearm.L',-.5*snap,0,0)
+   add('Arm.R',.55*snap,0,-.55*snap*out);add('Forearm.R',-.5*snap,0,0);add('Arm.L',.3*snap,0,.75*snap);add('Forearm.L',-.2*snap,0,0)
   }else{
    // Bacağı altından çekilir: gövde vurulan yana, öne kapanır.
    add('Spine',.5*snap,.16*snap,-.24*snap);add('Chest',.3*snap,.1*snap,-.1*snap);add('Neck',.2*chin-.2*late,0,0);add('Head',.24*chin-.34*late,0,.12*late)

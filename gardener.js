@@ -670,11 +670,11 @@ export function gardener(g){
  }
  // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
  function recede(dx,dz,most){
-  const id=roomAt(me.x,me.z),h=heightAt(me.x,me.z);let l=0
-  while(l<most-.01){const x=me.x+dx*(l+.05),z=me.z+dz*(l+.05);if(!nav.fits(x,z)||roomAt(x,z)!==id||heightAt(x,z)!==h)break;l+=.05}
+  const id=roomAt(me.x,me.z),h=heightAt(me.x,me.z),door=max(.5,nav.narrow(me.x,me.z));let l=0
+  while(l<most-.01){const x=me.x+dx*(l+.05),z=me.z+dz*(l+.05);if(!nav.fits(x,z)||roomAt(x,z)!==id||heightAt(x,z)!==h||nav.narrow(x,z)>door)break;l+=.05}
   return l
  }
- // Savunma (defense.js). kneel: diz çöküp baygın kalır. from: değen şeyin yeri [x,y,z] ve yönü [x,z]; yoksa oyuncudan. Etki etmediyse false.
+ // Savunma (defense.js). kneel: diz çöküp baygın kalır. at: değen şeyin yeri [x,y,z], way: yönü [x,z]; verilmezse oyuncudan gelir. Etki etmediyse false.
  function stun(sec,{slow=0,kneel=false,part,at,way}={}){
   // Diz çökmüşken değen şişe onu erken kaldırmaz.
   if(state==='sersem'&&me.daze.kneel&&!kneel)return true
@@ -685,9 +685,9 @@ export function gardener(g){
   enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   let [dx,dz]=way??[me.x-P.x,me.z-P.z];const n=hypot(dx,dz);if(n>.01){dx/=n;dz/=n}else{dx=-sin(me.yaw);dz=-cos(me.yaw)}
   // Yerdeyken yeniden vurulan yalnız sarsılır.
-  const free=!me.hurt||me.hurt.kneel<.2,c=cos(me.yaw),s=sin(me.yaw),len=free?recede(dx,dz,part==='diz'?.1:kneel?.3:.5):0,off=at?(at[0]-me.x)*c-(at[2]-me.z)*s:0
+  const free=!me.hurt||me.hurt.kneel<.2,c=cos(me.yaw),s=sin(me.yaw),most=part==='diz'?.1:kneel?.3:.5,room=free?recede(dx,dz,most+.4):0,len=min(most,room),off=at?(at[0]-me.x)*c-(at[2]-me.z)*s:0
   me.turn=me.yaw;me.daze={sec,slow,kneel,hunt,path:[me.x,me.z,dx,dz,len]}
-  body.stagger({x:dx*c-dz*s,z:dx*s+dz*c,len,part:part??(at&&at[1]-level()>1.5?'bas':'govde'),side:abs(off)<.05?0:Math.sign(off),down:kneel?sec:0,legs:free});return true
+  body.stagger({x:dx*c-dz*s,z:dx*s+dz*c,len,part:part??(at&&at[1]-level()>1.5?'bas':'govde'),side:abs(off)<.05?0:Math.sign(off),down:kneel?sec:0,lean:min(1,max(.35,(room-len*.5+.2)/.65)),legs:free});return true
  }
  // Kurşun (defense.js). Diz çöker, sonra limp saniye topallar. high: omuzdan yukarı değdi.
  function shot({sec,limp,high}){
