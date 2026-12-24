@@ -43,7 +43,7 @@ export function infirmary(kit,scene){
   settle({low:.16,walls:[['z',-5.06,1]]})
   place(5.61,-5.06,0,()=>poster(1,0,1.74,.937,1.33))
   place(4.06,-1.56,pi/2,()=>{
-   poster(0,.27,1.71,1.026,1.211)
+   poster(6,.27,1.71,1.026,1.211)
    vine(1.54,2.92,.074,-.681,-1.611,.023,.019)
    block(.28,.394,1.089,.65)
    place(.28,.391,0,()=>trolley(k,1.04,.6,towels))
