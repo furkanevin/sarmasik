@@ -86,7 +86,7 @@ async function ferry(c,w,h){
 }
 function albumPrint(c,w,h){aged(c,w,h,{tone:'#e2d7bb',seed:55,stains:5});c.fillStyle='#8f8262';c.fillRect(34,34,w-68,h*.7);lines(c,'abla',['Halam yine çıkmamış.','Makineyi kimseye vermiyor.'],52,h*.845,54,66,{wide:w-110})}
 const uncle=(c,w,h)=>{aged(c,w,h,{tone:'#d5c8a6',seed:21,rule:h*.09,fold:[[],[.34,.67]]});lines(c,'amca',['Baba,','Bu evi sat dedim,','dinlemedin.','','Böyle giderse','birinizin canı','yanacak.','','Benden günah gitti.'],w*.1,h*.12,w*.082,h*.107,{wide:w*.82})}
-const order=(c,w,h)=>{aged(c,w,h,{tone:'#cdbb90',seed:11,rule:h*.17,fold:[[.5],[]],torn:'u',stains:20});lines(c,'hala',['11 Ağustos.','Altısını da dipten kes.','Küçük filiz bende,','ona dokunma.'],w*.075,h*.24,h*.145,h*.2,{wide:w*.86})}
+const order=(c,w,h)=>{aged(c,w,h,{tone:'#cdbb90',seed:11,rule:h*.17,fold:[[.5],[]],torn:'u',stains:20});lines(c,'hala',['11 Ağustos.','Altısını da dipten kes.','Küçük Toprak bende,','ona dokunma.'],w*.075,h*.24,h*.145,h*.2,{wide:w*.86})}
 function aunt(c,w,h){
  aged(c,w,h,{tone:'#d6ccaa',seed:33,rule:h*.066,fold:[[],[.5]]})
  lines(c,'teyze',['Ablacığım,','fotoğrafa kalamadım,','trenim 18.40’ta.','Borcumu ay başında','getiririm.','','Küçüğü yazın ben alayım','dedim, yine vermediniz.','Olsun.'],w*.085,h*.1,w*.098,h*.07,{wide:w*.79})
@@ -111,7 +111,7 @@ function chart(c,w,h){
 }
 const guard=(c,w,h)=>{aged(c,w,h,{tone:'#cfc19b',seed:41,rule:h*.155,torn:'a',stains:14});lines(c,'amca',['Geceleri bahçede biri','geziyor. Babam','bahçıvandır diyor.','Altı kişiyiz,','altı fişek koydum.'],w*.07,h*.19,h*.105,h*.165,{wide:w*.86})}
 // Yıllar içinde, dört ayrı kâğıtta. Aşağı indikçe kâğıt tazelenir.
-const YEARS=[['Eylül 57.','Evi satamam. Sen kal,','kimseyi sokma.'],['Mart 63.','Okulu iyi.','Bana anne dedi.'],['Kasım 94.','Eve gitmiş.','Kaseti sende kalsın.'],['Bu kış.','Filiz büyüdü, soru soruyor.','Sana gönderiyorum.']]
+const YEARS=[['Eylül 57.','Evi satamam. Sen kal,','kimseyi sokma.'],['Mart 63.','Okulu iyi.','Bana anne dedi.'],['Kasım 94.','Eve gitmiş.','Kaseti sende kalsın.'],['Bu kış. Toprak büyüdü,','soru soruyor.','Sana gönderiyorum.']]
 const TONES=['#bda476','#c8b487','#d6ccb0','#dfdaca'],slip=i=>(c,w,h)=>{aged(c,w,h,{tone:TONES[i],seed:61+i*5,torn:['ua','a','','u'][i],stains:[24,16,8,3][i],rule:i===2?h*.2:0});lines(c,'hala',YEARS[i],w*.07,h*.33,h*.2,h*.27,{wide:w*.86,seed:i*40})}
 function strand(){
  const W=.135,H=.078,STEP=.09,group=new T.Group(),materials=[],pages=document.createElement('canvas');group.name='İpe dizili notlar';pages.width=820;pages.height=1960;const all=pages.getContext('2d');all.fillStyle='#17130d';all.fillRect(0,0,820,1960)

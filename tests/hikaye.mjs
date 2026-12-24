@@ -158,7 +158,7 @@ const PARTS={
   try{
    await g.js(()=>{G.start();oyun.bahce.enabled=false});const seen=[],from=await g.js(()=>G.pos);await g.js(()=>G.keys.add('KeyW'));let moved=0
    for(let t=0;t<17;t+=.5){await g.run(.5);const c=await call();if(c&&c!==seen.at(-1))seen.push(c);if(t===5){const p=await g.js(()=>G.pos);moved=Math.hypot(p.x-from.x,p.z-from.z);await g.js(()=>G.keys.clear())}}
-   assert.equal(seen.length,6,'Mesaj eksik: '+seen);assert.ok(seen.every(s=>s.startsWith('Sesli mesaj')));assert.match(seen[0],/Filizim, benim/);assert.match(seen[2],/sağ çekmecesinde/);assert.ok(!/hala/i.test(seen.join()),'Ses kendini tanıtıyor');assert.ok(await g.heard('olay-mesaj'));assert.ok(moved>.8,'Mesaj sürerken yürünemiyor')
+   assert.equal(seen.length,6,'Mesaj eksik: '+seen);assert.ok(seen.every(s=>s.startsWith('Sesli mesaj')));assert.match(seen[0],/Toprak, benim/);assert.match(seen[2],/sağ çekmecesinde/);assert.ok(!/hala/i.test(seen.join()),'Ses kendini tanıtıyor');assert.ok(await g.heard('olay-mesaj'));assert.ok(moved>.8,'Mesaj sürerken yürünemiyor')
    assert.equal(await call(),'');assert.ok(!await g.heard('phone'),'Mesajın üstüne telefon çaldı');await g.run(20);assert.equal(await g.js(()=>oyun.extras.incoming),'bekliyor','Fotoğraf alınmadan aradı')
    // Fotoğraf elde, elektrik geldi: bir kez kendiliğinden çalar.
    await g.js(()=>{G.events.enabled=false;G.power.full();oyun.breakerBox.skip();oyun.izler.photo.owned=true});let t=0;for(;t<14&&await g.js(()=>oyun.extras.incoming)!=='caliyor';t+=.5)await g.run(.5);assert.ok(t<14,'Telefon çalmadı')
@@ -224,7 +224,7 @@ const PARTS={
   const g=await start()
   try{
    const {seen,t,lines}=await ending(g,'hala');assert.deepEqual(seen,['veda','telefon',...TALE.map((_,i)=>'anlatı '+(i+1)),'ters','sekiz','sekiz · son'],'Sıra '+seen)
-   assert.deepEqual(lines.map(l=>l.replace(/[“”]/g,'').slice(0,18)),['Fotoğrafı buldun mu, filizim?',...TALE,'Sekiz.'].map((l,i)=>lines[i].replace(/[“”]/g,'').slice(0,18)));for(const [i,s] of TALE.entries())assert.ok(lines[i+1].includes(s),'Satır '+(i+1)+': '+lines[i+1])
+   assert.deepEqual(lines.map(l=>l.replace(/[“”]/g,'').slice(0,18)),['Fotoğrafı buldun mu, Toprak?',...TALE,'Sekiz.'].map((l,i)=>lines[i].replace(/[“”]/g,'').slice(0,18)));for(const [i,s] of TALE.entries())assert.ok(lines[i+1].includes(s),'Satır '+(i+1)+': '+lines[i+1])
    assert.ok(await g.js(()=>G.glass.fig.slice(0,6).every(f=>f.w<.01)&&G.glass.kanca.value===1),'Camın ardı boşalmadı');assert.ok(await g.js(()=>G.parts.front.rotation.y<-1),'Dış kapı açılmadı')
    for(const n of ['olay-mesaj-son','olay-son-1','olay-son-11','olay-sekiz','deklansor'])assert.ok(await g.heard(n),n+' çağrılmadı');assert.equal((await g.js(()=>G.sound.heard.filter(n=>n==='snip').length))>=6,true,'Altı kesik duyulmadı')
    assert.deepEqual(await g.js(()=>oyun.closing.ready),[true,existsSync('public/ters-fotograf.jpg')]);assert.equal(await g.js(()=>localStorage.getItem('sarmasik-yanlis')),null);assert.deepEqual(g.errors,[]);await finished(g);console.log('gerçek son tamam,',t.toFixed(0),'sn')

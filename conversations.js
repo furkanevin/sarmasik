@@ -21,7 +21,7 @@ export const TALKS=[
 
  // Açılıştaki sesli mesajın sahibi. Fotoğraf alındıktan sonra arar.
  {id:'bakar',where:'ev',rings:true,lines:[
-  ['Ses','Filizim? Buldun mu fotoğrafı?'],
+  ['Ses','Toprak? Buldun mu fotoğrafı?'],
   ['Ben','Buldum. Ama kapı arkamdan kilitlendi.'],
   ['Ses','Korkma. Bahçıvan hâlâ oradadır. O sana bakar.']]},
 

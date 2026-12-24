@@ -83,7 +83,7 @@ Açılıştaki sesli mesajın sahibi, fotoğraf alındıktan ve elektrik geldikt
 Oyuncu iki ayrı soruyu çözer: bizi kim gönderdi ve Bahçıvan'a işi kim verdi. Cevap aynı kişi: hala. Aile o yaz çocuğu geri isteyince, onu vermemek için altı kişiyi öldürttü. Sonra çocuğu büyüttü; çocuk o geceyi sormaya başlayınca onu da eve gönderdi. Oyunun içinde bunu kimse söylemez, oyuncunun sesi de sonuç çıkarmaz.
 
 - **Kanıt el yazısıdır.** Herkes aynı fontla ama kendi eliyle yazar (`el-yazisi.js`). Halanın yazısı mor kopya kalemi, sola yatık, i noktaları halka, yedinin beli çizgilidir; bu renk evde başka hiçbir yazıda yoktur.
-- **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki “filizim”, “Halamın evi” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
+- **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki sesleniş (oyuncunun adı Toprak), “Halamın evi” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
 - **Bakım fişleri.** Bahçıvan 1957’de sofrayı olduğu gibi bırakır. Çocuk büyüyünce eski odayı tanımaz diye salonu yeniden döşer. B4’ten B1’e uzanan dört fiş, 1994’teki yedi gecenin ve kasetin de izini sürer.
 - **Yaş.** 2013 fişinde Bahçıvan, küçüğün, kendisinin ve dalı alanın neden yaşlanmadığını yazar.
 - **Beş nota.** Makaradaki, radyodaki ve Bahçıvan’ın mırıldandığı ezgi, mektuptaki “bizim şarkımız”dır. Yankıdan kurtulunca B3 ya da B5’te plak kabından ablanın ninni notu çıkar.

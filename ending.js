@@ -23,7 +23,7 @@ const TALE=[
  ['Gece döndüğümde uyuyordun. Saçını okşadım. Artık seni kimse benden alamazdı.','kesik',[50,50],1.02],
  ['Büyüdün. Bir gün bana anne dedin.','ip',[50,30],1.12],
  ['Bir kere o eve gittin. Yanlış ismi söyledin, yine bana döndün.','not94',[40,60],1.18],
- ['Keşke sormasaydın, filizim.','aile',[52,60],.84],
+ ['Keşke sormasaydın, Toprak.','aile',[52,60],.84],
  ['Ben senden hiçbir şey saklamadım. Fotoğrafın arkasına bile yazdım.','arka',[20,30],1.16],
  ['Hepimiz buradayız.','arka',[20,30],0]]
 const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -91,7 +91,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
   yield* face(PI,-.02,comfort?3:2.2);const a=[g.P.x,g.P.z];black(1,3.4)
   yield* anim(3.4,e=>pose(lerp(a[0],0,e),lerp(a[1],Math.max(a[1],4.2),e),g.P.yaw,g.P.pitch))
   document.body.classList.add('film');yield 1.4;scene='telefon';sound.sfx('phone');yield 2.7;sound.sfx('phone');yield 1.9;sound.sfx('pick');yield .7
-  yield speak('olay-mesaj-son','Fotoğrafı buldun mu, filizim?',2.6);yield .9;hush()
+  yield speak('olay-mesaj-son','Fotoğrafı buldun mu, Toprak?',2.6);yield .9;hush()
   yield* tale()
   // Aynı an, öbür yandan.
   sound.at('deklansor',null,{volume:1});flash.style.transition='none';flash.style.opacity=comfort?.35:.95;picture.style.transform='none';hush();yield .09

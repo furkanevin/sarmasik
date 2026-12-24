@@ -1,6 +1,6 @@
 // Kayıt açılınca telefonun hoparlöründen çalan sesli mesaj. Sevecen bir kadın sesi; kendini
 // tanıtmaz. Oyuncu o sırada yürüyebilir. Kayıt yoksa aynı sürede yalnız yazısı geçer.
-const LINES=[[0,'Filizim, benim.'],[1.48,'Kapıyı senin için açık bıraktım.'],[3.49,'Konsolun sağ çekmecesinde bir fotoğraf var.'],[6.21,'Onu al, hemen dön.'],[7.73,'Kimseye de söyleme, olur mu?'],[9.36,'Boşuna üzülmesinler.']]
+const LINES=[[0,'Toprak, benim.'],[1.55,'Kapıyı senin için açık bıraktım.'],[3.49,'Konsolun sağ çekmecesinde bir fotoğraf var.'],[6.22,'Onu al, hemen dön.'],[7.78,'Kimseye de söyleme, olur mu?'],[9.44,'Boşuna üzülmesinler.']]
 export function greeting({sound,calls}){
  let t=-1e9,voice=null,active=false,heard=false
  function stop(){if(!active)return;active=false;voice?.stop();voice=null}

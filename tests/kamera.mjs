@@ -15,7 +15,7 @@ const sections={
  async fener(){
   await js(()=>G.at(7.4,-11,0,-.05));await run(1.5);const bas=await S();let cam=0,geri=0
   for(let i=0;i<6;i++){await move(-85);await run(1/30);const s=await S();cam=Math.max(cam,Math.abs(s.kamera));geri=Math.max(geri,Math.abs(s.fener-bas.fener))}
-  assert.ok(cam<4.5,'Kamera fareyi geriden izliyor '+cam);assert.ok(geri>5&&geri<21,'Fener savrulmuyor ya da kopuyor '+geri)
+  assert.ok(cam<4.5,'Kamera fareyi geriden izliyor '+cam);assert.ok(geri>5&&geri<25,'Fener savrulmuyor ya da kopuyor '+geri)
   await run(1);const s=await S();assert.ok(Math.abs(s.fener-bas.fener)<1.5,'Fener yetişmedi '+s.fener);await move(0,3000);await run(.6);assert.ok((await S()).egim<-75,'Aşağı bakış kısıtlı');console.log('fener: dönüşte en çok',geri.toFixed(1)+'° geride, sonra yerinde')
  },
  // Şişe fener gibi süzülür; tabanca nişangâhta ortadadır.

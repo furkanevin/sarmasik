@@ -4667,120 +4667,58 @@
       }
     },
     "olay-mesaj": {
-      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Toprak, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
       "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
-      "node": "k0LBVTdeW22V4yEWrSj8",
+      "node": "8IyEyBqY4rC5dsRKYMwU",
       "sessions": [
-        "nIKcdCasa5oaWlPLE1sW",
-        "EwKwGHxVBOPg4c3De8vX"
+        "5tuBh3nHu16iJ3vcbkuS",
+        "NCrB1vAtarSVWrM5Rmfd"
       ],
       "model": "eleven_v4",
-      "raw": "olay-mesaj",
       "takes": [
-        0
+        1
       ],
       "review": "dinlendi",
-      "heard": "Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
-      "confidence": "Yüksek",
-      "attempts": [
-        {
-          "prompt": "[older mother, soft smiling voice, loving, unhurried, articulate, pauses between sentences] Filizim, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
-          "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
-          "node": "5VE9gE4z5FjVnwMkY99K",
-          "sessions": [
-            "JytmKT2DQ3rveGfV1mdx",
-            "tFPwRvEIyYJZkxs2ykrh"
-          ],
-          "model": "eleven_v4",
-          "raw": "mesaj-yavas"
-        }
-      ],
+      "heard": "Toprak, benim. Kapıyı senin için açık bıraktım. Konsolun sağ çekmecesinde bir fotoğraf var. Onu al, hemen dön. Kimseye de söyleme, olur mu? Boşuna üzülmesinler.",
       "source": "elle",
-      "seconds": 10.71322,
-      "metrics": {
-        "rms": 0.1496,
-        "peak": 0.74986,
-        "onset_ms": 0.88435
-      }
+      "seconds": 10.8,
+      "note": "Oyuncunun adı Filiz'ken üretilen kaydın yerine geçti (24 Aralık 2026)."
     },
     "olay-mesaj-son": {
-      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Fotoğrafı buldun mu, filizim?",
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Fotoğrafı buldun mu, Toprak?",
       "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
-      "node": "axI9OIdEpJGOpH1ADVb1",
+      "node": "4HTIgA7Q6o4YDTwPP4oA",
       "sessions": [
-        "EQEDCxR0rBGznTwNEcjo",
-        "mDcoZu2J7fm3OjbxLi9c"
+        "4egT89UdHbUXTBRSEmg3",
+        "kRSisRrr8Pd7SeDs8z0k"
       ],
       "model": "eleven_v4",
-      "raw": "olay-mesaj-son",
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "heard": "Fotoğrafı buldun mu, filizim?",
-      "confidence": "Yüksek",
+      "heard": "Fotoğrafı buldun mu, Toprak?",
       "source": "elle",
-      "seconds": 2.48007,
-      "metrics": {
-        "rms": 0.12356,
-        "peak": 0.74962,
-        "onset_ms": 12.97052
-      }
+      "seconds": 2.518,
+      "note": "Oyuncunun adı Filiz'ken üretilen kaydın yerine geçti (24 Aralık 2026)."
     },
     "tel-bakar-1": {
-      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
+      "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Toprak? Buldun mu fotoğrafı?",
       "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
-      "node": "5GcfMFjoPcZTu7gkFgL1",
+      "node": "2xhliqy3O1rFXKvnMkaM",
       "sessions": [
-        "Mvc4Ir0p9W1WuDkSnhMk"
+        "NQHLGMyPHRarRhyasYgq",
+        "rrHRWkCZDIsR92YfwIKr"
       ],
       "model": "eleven_v4",
-      "raw": "aday-0",
       "takes": [
         0
       ],
       "review": "dinlendi",
-      "heard": "Filizim? Buldun mu fotoğrafı?",
-      "confidence": "Yüksek",
-      "attempts": [
-        {
-          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
-          "voice_id": "EaGhLW8G52a4yYz9ESds",
-          "node": "tnVuKt7cYWncweZQQus1",
-          "sessions": [
-            "cOuM5xYXVaQYBfTQxGqx"
-          ],
-          "model": "eleven_v4",
-          "raw": "aday-1"
-        },
-        {
-          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
-          "voice_id": "DOeQSfH26xEHKDVw9sJ9",
-          "node": "KniZ7qwML0Bh5jabHf3X",
-          "sessions": [
-            "8Eyg3PYsRDL2VjzxcxNt"
-          ],
-          "model": "eleven_v4",
-          "raw": "aday-2"
-        },
-        {
-          "prompt": "[smiling warmly, a gentle sixty year old Turkish mother speaking softly and affectionately to her grown child, natural, relaxed, clear diction] Filizim? Buldun mu fotoğrafı?",
-          "voice_id": "MDhOyM8U7ErtyXmtPY5N",
-          "node": "Op2k2J7HLGPqC5XeDdur",
-          "sessions": [
-            "8kzKGKmlj2HH8libdtgF"
-          ],
-          "model": "eleven_v4",
-          "raw": "aday-3"
-        }
-      ],
+      "heard": "Toprak? Buldun mu fotoğrafı?",
       "source": "elle",
-      "seconds": 2.3163,
-      "metrics": {
-        "rms": 0.14879,
-        "peak": 0.74956,
-        "onset_ms": 7.70975
-      }
+      "seconds": 2.33,
+      "note": "Oyuncunun adı Filiz'ken üretilen kaydın yerine geçti (24 Aralık 2026)."
     },
     "tel-bakar-2": {
       "prompt": "[uneasy, tense, tired, intimate, conversational] Buldum. Ama kapı arkamdan kilitlendi.",
@@ -5301,34 +5239,23 @@
       "confidence": "Yüksek"
     },
     "olay-son-9": {
-      "prompt": "[a loving Turkish mother speaking gently to her grown child, very slowly, clear, natural and warm] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice quivers slightly with emotion] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[regretful, clear resonant speaking voice] Keşke sormasaydın, filizim.\n[long pause]\n[innocent, tender, very slowly and clearly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[with a soft smile, very slowly] Hepimiz buradayız.",
+      "prompt": "[maternal and tender, full voice, slow, warm, wistful, very clear Turkish diction] Bir kere o eve gittin. Yanlış ismi söyledin, yine bana döndün. Keşke sormasaydın, Toprak.",
       "voice_id": "EVZ9Mv5NEajeG0B2GSD5",
-      "node": "JnmKxEzaNidpLJEXBdo7",
+      "node": "EdepwUJaLXQjPy1QcH0a",
       "sessions": [
-        "gaiNRcc10nN0KM6B3LuR",
-        "VM8YAnzuLbiWqV8uXKXm"
+        "8iCfu63Q64UzsAV5NcMA",
+        "U5BvPYXz3lUeBK5npvlB"
       ],
       "model": "eleven_v4",
-      "raw": "anlatici-e",
       "takes": [
-        0
+        1
       ],
-      "generation_id": "StAx1PDlwuqmm39vyLXo",
-      "source": "elle",
-      "cut": [
-        18.199,
-        20.59
-      ],
-      "seconds": 2.391,
-      "metrics": {
-        "rms": 0.12161,
-        "peak": 0.78458,
-        "onset_ms": 14.82993
-      },
-      "gap_after": 0.84,
       "review": "dinlendi",
-      "heard": "Keşke sormasaydın, filizim.",
-      "confidence": "Yüksek"
+      "heard": "Keşke sormasaydın, Toprak.",
+      "source": "elle",
+      "seconds": 2.29,
+      "gap_after": 0.84,
+      "note": "Oyuncunun adı Filiz'ken üretilen kaydın yerine geçti (24 Aralık 2026)."
     },
     "olay-son-10": {
       "prompt": "[a loving Turkish mother speaking gently to her grown child, very slowly, clear, natural and warm] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice quivers slightly with emotion] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[regretful, clear resonant speaking voice] Keşke sormasaydın, filizim.\n[long pause]\n[innocent, tender, very slowly and clearly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[with a soft smile, very slowly] Hepimiz buradayız.",
