@@ -63,7 +63,8 @@ const PARTS={
  async oyun(){
   const g=await open(),{aim,use,state,reach,label}=tools(g)
   try{
-   await g.js(()=>G.start());await g.run(1)
+   // Işınlanan oyuncu ilk avdan kaçamaz; av kendi sınamasında (bahcivan.mjs, av ve ilkav).
+   await g.js(()=>{G.start();oyun.captive.count=1});await g.run(1)
    const heard=()=>g.js(()=>G.events.log.map(l=>l[0]))
    const box=await g.js(()=>G.layout.breaker.box),pano=[...PANO,(box[0]+box[1])/2,(box[2]+box[3])/2,(box[4]+box[5])/2]
    await use(pano,'Panoyu aç');await g.run(1);await aim(...pano);await g.key('KeyE',1.4);assert.ok((await state()).power)
@@ -82,7 +83,7 @@ const PARTS={
    await use([-8.28,-25.48,-8.28,1.67,-26.75],'Aşı kartını al');await use([9.49,-9.67,10.32,.908,-9.67],'Aşı kartını al')
    assert.equal(await g.js(()=>G.puzzle.lock.count),4)
    // Alet kutusu ve makas
-   for(const [i,n] of [7,2,9,3].entries())for(let j=0;j<n;j++){const z=-9.08+i*.12;await use([9.42,z,10.128,1,z],'Çevir')}
+   await use([9.42,-8.9,10.128,1,-8.9],'Kilidi incele');await g.run(.6);for(const n of [7,2,9,3]){for(let j=0;j<n;j++)await g.key('KeyW');await g.key('KeyD')}await g.run(.8)
    await g.run(1.2);await use([9.58,-8.9,10.45,.97,-8.9],'Al');assert.equal((await state()).pins,1)
    // Su
    const feed=[9.6,-11.5,10.9,1.4,-11.5],valve=[9.2,-18.55,9.2,1.5,-19.8]
@@ -278,7 +279,7 @@ const PARTS={
    await mark('B4');await look(24,[-10.9,-23.6]);await walk([[-8.28,-25.3]]);await use([-8.28,-25.48,-8.28,1.67,-26.75],'Aşı kartını al');await look(22,[-9,-27])
    await walk([[-6.4,-23.66],DOOR['B4-B5'],[-2,-23.66]]);await mark('B5');await look(26,[0,-27.3]);await walk([[2,-23.66],DOOR['B5-B6'],[5.6,-23.66]]);await mark('B6');await look(24,[3.7,-23.66])
    await walk([[7.2,-22.4],DOOR['B6-F'],[7.4,-18.8]]);await mark('F');await look(26,[9,-19.8]);await walk([[7.4,-14.2]]);await open_('F-C',[7.4,-13.8,7.4,1.2,-12.56]);await walk([DOOR['F-C'],[7.4,-10.6],[9.3,-8.9]]);await mark('C kutu')
-   for(const [i,n] of [7,2,9,3].entries())for(let j=0;j<n;j++){const z=-9.08+i*.12;await use([9.42,z,10.128,1,z],'Çevir')}
+   await use([9.42,-8.9,10.128,1,-8.9],'Kilidi incele');await g.run(.6);for(const n of [7,2,9,3]){for(let j=0;j<n;j++)await g.key('KeyW');await g.key('KeyD')}await g.run(.8)
    await look(5,[10.4,-9]);await use([9.58,-8.9,10.45,.97,-8.9],'Al');await mark('makas');await look(8);const feed=[9.6,-11.5,10.9,1.4,-11.5]
    await use(feed,'Kes',.95);await use(feed,'Beslemeyi kapat');await look(8);await walk([[7.4,-11]]);await open_('F-C',[7.4,-11.1,7.4,1.2,-12.56]);await walk([DOOR['F-C'],[7.4,-14.5],[8.4,-17.6]])
    await use([9.2,-18.55,9.2,1.5,-19.8],'Tahliyeyi aç');await mark('tahliye');await look(30,[9.2,-19.6]);await walk([[5.4,-15.6],[4.9,-16.26]]);await open_('F-E',[5,-16.26,3.7,1.2,-16.26])
@@ -305,7 +306,8 @@ const PARTS={
  async yonetmen(){
   const g=await open({hash:'#isikli'}),{}=tools(g)
   try{
-   await g.js(()=>G.start());await g.run(.5)
+   // İlk avda Bahçıvan evden çıkmaz, o evdeyken yeni olay başlamaz: yönetmen ilk yakalanıştan sonrasıyla sınanır.
+   await g.js(()=>{G.start();oyun.captive.count=1});await g.run(.5)
    // Okurken yeni olay başlamaz.
    await g.js(()=>{G.at(-8.2,-16.4,1.57);G.notes.toggle(true)});await g.run(14);assert.deepEqual(await g.js(()=>G.events.log),[])
    await g.js(()=>G.notes.toggle(false));await g.run(1);assert.equal(await g.js(()=>G.events.active),'cam-kosu')

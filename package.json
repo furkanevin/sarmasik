@@ -10,6 +10,7 @@
     "test:bahcivan": "node tests/bahcivan.mjs",
     "test:ana-menu": "node tests/ana-menu.mjs",
     "test:ust-kat": "node tests/ust-kat.mjs",
+    "test:kilit": "node tests/kilit.mjs",
     "test:yanki": "node tests/yanki.mjs",
     "test:asi": "node tests/asi-kilidi.mjs",
     "test:salon": "node tests/salon.mjs",

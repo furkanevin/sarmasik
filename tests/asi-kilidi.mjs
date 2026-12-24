@@ -115,11 +115,11 @@ try{
   use(cabinet,'Aç',20)
   take(cabinet)
   check(puzzle.lock.count===3,'Üç kart alındı')
-  for(const [i,digit] of [7,2,9,3].entries()){
-   const z=-9.08+i*.12
-   for(let j=0;j<digit;j++)use([9.42,z,10.128,1,z],'Çevir')
-  }
-  step(20)
+  // Kadranlar yakın planda çevrilir; doğru dizide kilit oyunun kendi karesinde düşer.
+  use([9.42,-8.9,10.128,1,-8.9],'Kilidi incele');check(puzzle.lock.active,'Kutunun yakın planı')
+  for(const digit of [7,2,9,3]){for(let j=0;j<digit;j++)puzzle.lock.input('KeyW');puzzle.lock.input('KeyD')}
+  for(let i=0;i<80&&puzzle.lock.active;i++)await new Promise(r=>setTimeout(r,100))
+  check(!puzzle.lock.active,'Kutu açılınca ekran kapanır');step(20)
   use([9.58,-8.9,10.45,.97,-8.9],'Al')
   check(s.shears&&s.pins===1,'Makas ve ilk pim')
   const valve=[9.2,-18.55,9.2,1.5,-19.8],feed=[9.6,-11.5,10.9,1.4,-11.5]

@@ -1,8 +1,8 @@
 import * as T from 'three'
 import * as sound from './sound.js'
 
-// Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta bayılır ve üst katta yaralı uyanır,
-// yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kısa, kırık bir halka ve ağır
+// Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta kolu sarılı uyanır ve sağlam sayılır;
+// sonrakinde yaralı uyanır, yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kısa, kırık bir halka ve ağır
 // nefesle okunur. Revirdeki iğne bir kez iyileştirir.
 export function wounds({torch,say=()=>{}}){
  const root=document.createElement('div');root.id='yara'
@@ -27,6 +27,8 @@ export function wounds({torch,say=()=>{}}){
    last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;if(after){down=1e-6;moved=false}
   },
   heal(){if(!hurt||healed)return;hurt=0;healed=true;shown=0;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
+  // İlk yakalanışta yarası sarılmış uyanır (captive.js): yaralı sayılmaz, iğne de harcanmaz.
+  bind(){hurt=0;shown=0;breath=9},
   // Şırınga görülünce halka yeniden belirir.
   remind(){if(hurt)shown=Math.max(shown,2.5)},
   reset(){hurt=0;shown=0;down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},

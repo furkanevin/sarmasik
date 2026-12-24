@@ -1,46 +1,64 @@
 import * as T from 'three'
 import {heightAt} from './gardener-nav.js'
 import {motion} from './interact.js'
+import {MUZZLE} from './revolver.js'
+import {inventory} from './envanter.js'
+import {blast} from './namlu.js'
 import * as sound from './sound.js'
 
-// Elde taşınan savunma. Hiçbiri öldürmez: şişe sendeletir, seradaki tek ok bayıltır.
-// Aynı anda bir eşya taşınır; yakalanınca elden düşer ve düştüğü yerden yine alınabilir.
-export const ARMS={speed:9.2,lift:1.5,stun:2.5,slow:6,noise:11,reach:5,wide:.42,sleep:12}
-const {sin,cos,hypot,max,min,PI}=Math,smooth=T.MathUtils.smoothstep
+// Oyuncunun savunması. Hiçbiri öldürmez: şişe sendeletir; seradaki toplu tabancada üç fişek var,
+// değen kurşun Bahçıvan'ı diz çöktürür, kalkınca topallatır. Ne taşındığı envanter.js'te durur.
+// Yakalanınca yalnız elindeki düşer, düştüğü yerden yine alınır.
+export const ARMS={speed:9.2,lift:1.5,stun:2.5,slow:6,noise:11,
+ // Tabanca: menzil (m), gövdenin yarı genişliği, diz çöktüğü süre (ilk ve sonraki kurşunlar), sonraki
+ // topallama, iki atım arası, patlamanın duyulduğu uzaklık. Evde değilse patlamaya bu kadar saniyede gelir.
+ rounds:3,reach:16,wide:.27,first:12,later:8,limp:14,again:.62,bang:70,call:14}
+const {sin,cos,hypot,max,min,abs,PI}=Math,smooth=T.MathUtils.smoothstep,damp=T.MathUtils.damp
 export function armoury(g){
- const {scene,act,P,layout,puzzle,say,torch,moving,notes,dirty}=g
- const {bottles,shards,slide,front,gun,held,dart}=layout.arms
+ const {scene,act,P,layout,puzzle,say,moving,notes,dirty}=g
+ const {bottles,shards,slide,front,gun,held,drawn,dress}=layout.arms
  const root=new T.Group();root.name='Eldeki eşya';root.visible=false;scene.add(root)
  for(const o of Object.values(held)){o.visible=false;root.add(o)}
- // Sol el, sağ eldeki fenerin eli ve kolunun aynadaki eşi: aynı örgü, aynı malzeme.
- const mirror=new T.Group();mirror.scale.x=-1;root.add(mirror)
+ // Şişeyi tutan sol el, fener elinin aynadaki eşi. Tabancanın kabzasındaki el kendi duruşuyla örülür (revolver.js).
+ const mirror=new T.Group();mirror.scale.x=-1;held.sise.add(mirror)
+ const skin=slot=>scene.getObjectByName('El feneri / '+slot)?.material;dress(skin)
  for(const slot of ['deri','kumas']){const o=scene.getObjectByName('El feneri / '+slot);if(!o)continue;const h=new T.Mesh(o.geometry,o.material);h.name='Sol el / '+slot;h.frustumCulled=false;h.receiveShadow=true;mirror.add(h)}
- scene.add(dart);dart.visible=false;dart.name='Ok'
- const tip=document.createElement('div');tip.id='el'
- tip.style.cssText='position:absolute;left:4%;bottom:15%;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000;opacity:0;transition:opacity .35s'
- tip.innerHTML='<b style="display:inline-block;padding:1px 6px;margin-right:8px;border:1px solid #f2f0e6a0;border-radius:3px">Sol tık</b><span></span>';document.body.append(tip)
+ const fire=blast(scene,g)
 
- // item: {kind:'sise',b} ya da {kind:'ok'}
- let item=null,raise=0,last=null,shown=0,cool=0,flying=null,shot=null,told=false,next=0,kick=0,said=''
- const chips=[],spin=[]
- const gunAt={place:'cekmece'}
- function take(it){item=it;last=it;shown=6;cool=.35;raise=0;sound.at('pick',null,{volume:.8});dirty()}
- // Yere bırak: oyuncunun ayağının dibine, yan yatmış.
- function drop(x=P.x,z=P.z){
-  if(!item)return
-  const y=P.up?null:heightAt(x,z),a=P.yaw+.9;item.kind==='sise'?lay(item.b.group,x,y??0,z,a,.037):layGun(x,y??0,z,a)
-  if(item.kind==='sise')item.b.state='yerde'
-  item=null;shown=0;dirty()
- }
+ // Tabanca: yer (cekmece, bende, yerde), kalan fişek, topun dönüşü. pull: tetik çekilirken 0-1.
+ const pistol={place:'cekmece',rounds:ARMS.rounds,turn:0,pull:0,hits:0,dry:false},bag={b:null}
+ const kit=inventory({
+  tabanca:{key:'Digit1',up:1.75,down:2.1,has:()=>pistol.place==='bende',size:ARMS.rounds,count:()=>pistol.rounds,verb:()=>pistol.rounds?'Ateş et':''},
+  sise:{key:'Digit2',has:()=>!!bag.b,verb:()=>'Fırlat'}
+ },{draw:id=>id==='tabanca'?sound.at('silah-cek',null,{volume:.7}):sound.at('sakla-cik',null,{volume:.3,rate:1.3}),
+  put:id=>id==='tabanca'?sound.at('silah-koy',null,{volume:.65}):sound.at('sakla-gir',null,{volume:.3,rate:1.3})})
+ let cool=0,flying=null,told=false,next=0,aim=0
+ // Geri tepme: elin yayı (açı, geri) ve kameranın yukarı sıçrayışı
+ const kick={a:0,v:0},climb={a:0,v:0,was:0},chips=[]
+
+ // ── Yere bırakmak, almak ────────────────────────────────────────────────────────
  function lay(o,x,y,z,a,r){o.position.set(x-.22*sin(a),y+r,z-.22*cos(a));o.rotation.set(0,a,PI/2);o.visible=true}
- function layGun(x,y,z,a){const m=gun.model;scene.attach(m);m.position.set(x-.2*sin(a),y+.025,z-.2*cos(a));m.rotation.set(0,a,0);m.visible=true;gunAt.place='yerde';gun.floor.position.copy(m.position);gun.floor.updateMatrixWorld()}
+ // Tabanca yan yatar, namlusu ileride.
+ function layGun(x,y,z,a){
+  const m=gun.model;scene.attach(m);m.position.set(x-.1*sin(a),y+.019,z-.1*cos(a));m.quaternion.setFromEuler(new T.Euler(0,a,0)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),PI/2));m.visible=true
+  pistol.place='yerde';gun.parts.set(pistol.rounds,pistol.turn);gun.floor.position.copy(m.position);gun.floor.updateMatrixWorld()
+ }
+ // Yalnız eldeki düşer: kılıftaki tabanca ve çantadaki şişe durur.
+ function drop(x=P.x,z=P.z){
+  const id=kit.want;if(!id)return
+  const y=P.up?0:heightAt(x,z),a=P.yaw+.9
+  if(id==='sise'){lay(bag.b.group,x,y,z,a,.037);bag.b.state='yerde';bag.b=null}else layGun(x,y,z,a)
+  kit.lose();dirty()
+ }
+ function grab(b){
+  // Çantada bir şişe varsa yerine o bırakılır.
+  if(bag.b){lay(bag.b.group,b.group.position.x,heightAt(b.group.position.x,b.group.position.z),b.group.position.z,P.yaw+.9,.037);bag.b.state='yerde'}
+  bag.b=b;b.state='elde';b.group.visible=false;kit.select('sise');kit.show(6);cool=.35;sound.at('pick',null,{volume:.8});dirty()
+ }
  for(const b of bottles){
   b.state='yerde'
   act.add({targets:[b.hit],range:2.3,enabled:()=>b.state==='yerde',label:()=>'Şişeyi al',use(){
-   if(item?.kind==='ok'){say('Elimde ok cihazı var.',1800);return}
-   if(item)drop(b.group.position.x,b.group.position.z)
-   b.state='elde';b.group.visible=false;take({kind:'sise',b})
-   if(!told){told=true;say('Boş bir şişe. İsabet ederse sendeler, ıskalarsam sese gider.',4200)}
+   grab(b);if(!told){told=true;say('Boş bir şişe. İsabet ederse sendeler, ıskalarsam sese gider.',4200)}
   }})
  }
  // Bakım çekmecesi: hat doluyken su sürgüyü tutar, basınç sıfırlanınca yayı iter.
@@ -48,46 +66,49 @@ export function armoury(g){
  layout.arms.home=slide.position.x;moving.push(drawer)
  act.add({targets:[front],range:2.3,enabled:()=>!drawer.open,label:()=>'Çekmeceyi çek',use(){sound.at('kol',slide.position.toArray(),{volume:.8});say('Bakım çekmecesi. Sürgüsünü borudaki su tutuyor; basınç varken açılmaz.',3800);notes.know('cekmece')}})
  const pickGun=()=>{
-  if(item)drop()
-  puzzle.state.dart=true;notes.refresh();gun.model.visible=false;gunAt.place='elde';take({kind:'ok'})
-  say('Bayıltıcı ok cihazı. İçinde tek ok var; dört beş metreden vurur.',4600)
+  const first=!puzzle.state.dart
+  puzzle.state.dart=true;notes.refresh();gun.model.visible=false;pistol.place='bende';kit.select('tabanca');kit.show(7);cool=.35;dirty()
+  if(first)say('Eski bir toplu tabanca. Altı yuvalı, üç fişek kalmış.',4600)
  }
- act.add({targets:[gun.hit],range:2.3,enabled:()=>drawer.t>.8&&gunAt.place==='cekmece',label:()=>'Ok cihazını al',use:pickGun})
+ act.add({targets:[gun.hit],range:2.3,enabled:()=>drawer.t>.8&&pistol.place==='cekmece',label:()=>'Tabancayı al',use:pickGun})
  gun.floor=new T.Mesh(new T.BoxGeometry(.34,.2,.34),new T.MeshBasicMaterial());gun.floor.visible=false;scene.add(gun.floor)
- act.add({targets:[gun.floor],range:2.3,enabled:()=>gunAt.place==='yerde',label:()=>'Ok cihazını al',use:pickGun})
+ act.add({targets:[gun.floor],range:2.3,enabled:()=>pistol.place==='yerde',label:()=>'Tabancayı al',use:pickGun})
 
  const dir=new T.Vector3(),from=new T.Vector3(),ray=new T.Ray(),v=new T.Vector3(),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),one=new T.Vector3()
  const him=()=>g.gardener
- // Sol tık. Atıldıysa true.
- function use(cam){
-  if(!item||cool>0||raise<.6)return false
-  cam.getWorldDirection(dir);from.copy(cam.position)
-  if(item.kind==='sise'){
-   const b=item.b,o=b.group;o.visible=true;b.state='havada';o.rotation.set(0,P.yaw,0)
-   v.set(-.16,-.12,-.35).applyQuaternion(cam.quaternion);from.add(v)
-   // Atan el duvarın içindeyse şişe elin önünde kırılır.
-   ray.origin.copy(cam.position);ray.direction.copy(v).normalize();if(act.blocked(ray,v.length()))from.copy(cam.position).addScaledVector(dir,.05)
-   // Elden, bakışın ortasına doğru çıkar.
-   v.copy(cam.position).addScaledVector(dir,7).sub(from).normalize().multiplyScalar(ARMS.speed);v.y+=ARMS.lift
-   flying={b,at:from.clone(),v:v.clone(),t:0};o.position.copy(from);sound.at('sakla-cik',null,{volume:.5,rate:1.5})
-   item=null
-  }else{
-   sound.at('pin',null,{volume:1,rate:1.3});sound.at('hiss',null,{volume:.55,rate:1.8});kick=1
-   // İlk engele kadar gider; Bahçıvan yolundaysa ona saplanır.
-   let l=0;ray.origin.copy(from);ray.direction.copy(dir);while(l<14&&!act.blocked(ray,l+.25)&&open(from.x,from.z,from.x+dir.x*(l+.25),from.z+dir.z*(l+.25)))l+=.25
-   const h=him(),d=h.home?hypot(h.x-from.x,h.z-from.z):99,flat=hypot(dir.x,dir.z)||1,along=((h.x-from.x)*dir.x+(h.z-from.z)*dir.z)/flat,side=Math.abs((h.x-from.x)*dir.z-(h.z-from.z)*dir.x)/flat,y=from.y+dir.y/flat*along
-   const good=d<ARMS.reach&&along>0&&side<ARMS.wide&&y>.15+h.level&&y<2+h.level&&h.clearTo(from.x,from.z)&&h.stun(ARMS.sleep,{kneel:true})
-   dart.visible=true;shot={t:0,l:good?d:l,good,from:from.clone(),dir:dir.clone()};dart.quaternion.copy(cam.quaternion)
-   if(good)sound.at('bahce-vurus',[h.x,1.2,h.z],{volume:.45,rate:1.25})
-   gunAt.place='bitti';say(good?'Diz çöktü. Uzun sürmez.':'Iskaladım. Başka ok yok.',2600)
-   // Boş cihaz elden bırakılır.
-   item.empty=true;setGone=.7
-  }
-  shown=0;return true
- }
- let setGone=0
  // Kapalı kanat ve cam da keser (yol ızgarası bilir)
  const open=(a,b,c,d)=>him().line(a,b,c,d)===1
+ // Sol tık. Kullanıldıysa true.
+ function use(cam){
+  const id=kit.now;if(!id||id!==kit.want||cool>0||kit.raise<.6)return false
+  if(id==='sise')hurl(cam);else{if(pistol.pull)return false;pistol.pull=1e-6;cool=ARMS.again}
+  return true
+ }
+ function hurl(cam){
+  cam.getWorldDirection(dir);from.copy(cam.position)
+  const b=bag.b,o=b.group;o.visible=true;b.state='havada';o.rotation.set(0,P.yaw,0)
+  v.set(-.16,-.12,-.35).applyQuaternion(cam.quaternion);from.add(v)
+  // Atan el duvarın içindeyse şişe elin önünde kırılır.
+  ray.origin.copy(cam.position);ray.direction.copy(v).normalize();if(act.blocked(ray,v.length()))from.copy(cam.position).addScaledVector(dir,.05)
+  // Elden, bakışın ortasına doğru çıkar.
+  v.copy(cam.position).addScaledVector(dir,7).sub(from).normalize().multiplyScalar(ARMS.speed);v.y+=ARMS.lift
+  flying={b,at:from.clone(),v:v.clone(),t:0};o.position.copy(from);sound.at('sakla-cik',null,{volume:.5,rate:1.5});bag.b=null;kit.lose()
+ }
+ // Horoz düştü. Boş yuvada yalnız tık; doluysa ilk engele ya da gövdeye kadar gider.
+ function bang(cam,comfort){
+  pistol.turn++;kit.show(4)
+  if(!pistol.rounds){sound.at('silah-bos',null,{volume:.8});if(!pistol.dry){pistol.dry=true;say('Boş.',1400)}return}
+  pistol.rounds--;drawn.set(pistol.rounds,pistol.turn);cam.getWorldDirection(dir);from.copy(cam.position)
+  kick.v+=comfort?6:15;climb.v+=comfort?.18:.95
+  v.set(0,.002,-MUZZLE-.01).applyMatrix4(held.tabanca.matrixWorld);fire.start(v,dir,{comfort});sound.at('silah-ates',null,{volume:1});sound.duck(2.2,.25)
+  let l=0;ray.origin.copy(from);ray.direction.copy(dir);while(l<ARMS.reach&&!act.blocked(ray,l+.25)&&open(from.x,from.z,from.x+dir.x*(l+.25),from.z+dir.z*(l+.25)))l+=.25
+  const h=him(),flat=hypot(dir.x,dir.z)||1,ax=h.x-from.x,az=h.z-from.z,along=(ax*dir.x+az*dir.z)/flat,side=(ax*dir.z-az*dir.x)/flat,y=from.y+dir.y/flat*along-h.level
+  const tall=h.kneeling?1.35:1.95,good=h.home&&!P.up&&along>0&&along/flat<l+.45&&abs(side)<ARMS.wide+.008*along&&y>.05&&y<tall&&h.clearTo(from.x,from.z)
+  if(good&&h.shot({sec:pistol.hits?ARMS.later:ARMS.first,limp:ARMS.limp,high:y>(h.kneeling?.75:1.08)})){pistol.hits++;return}
+  // Iskalayan kurşunun sesi bütün evde duyulur; kurşun duvarda toz kaldırır.
+  if(l<ARMS.reach)fire.dust(one.copy(from).addScaledVector(dir,l-.02),dir)
+  h.noise(P.x,P.z,ARMS.bang,'silah');h.summon(ARMS.call)
+ }
  function shatter(at,hit){
   const b=flying.b;b.state='kirik';b.group.visible=false;flying=null
   // Kırılma sesi: cam tıkırtısı üst üste, altında ince bir metalik dağılma.
@@ -119,35 +140,54 @@ export function armoury(g){
   }
   shards.instanceMatrix.needsUpdate=true
  }
- return {use,drop,drawer,
-  get held(){return item?.kind??null},get raised(){return raise},get flying(){return !!flying},get tip(){return shown>0},
+ // Tepme yayı: çabuk kalkar, ağır iner.
+ const spring=(s,dt,w,z)=>{const n=max(1,Math.ceil(dt*240)),h=dt/n;for(let i=0;i<n;i++){s.v+=(-s.a*w*w-2*z*w*s.v)*h;s.a+=s.v*h}}
+ function recoil(dt){
+  if(!kick.a&&!kick.v&&!climb.a&&!climb.v)return
+  spring(kick,dt,15,.62);spring(climb,dt,11,.8);if(abs(kick.a)+abs(kick.v)<1e-3)kick.a=kick.v=0;if(abs(climb.a)+abs(climb.v)<1e-4)climb.a=climb.v=0
+  const d=climb.a-climb.was;climb.was=climb.a;if(d)g.look(P.yaw+d*.22,T.MathUtils.clamp(P.pitch+d,-1.42,1.41))
+ }
+ // Çift hareketli tetik: çekilirken horoz kalkar, top bir diş döner; sonunda horoz düşer.
+ const PULL=.075
+ function trigger(dt,cam,comfort){
+  if(pistol.pull>0&&pistol.pull<1){pistol.pull=min(1,pistol.pull+dt/PULL);if(pistol.pull===1){pistol.back=1;bang(cam,comfort)}}
+  if(pistol.pull===1&&(pistol.back-=dt*5)<=0)pistol.pull=0
+  const p=pistol.pull,cocking=p>0&&p<1
+  drawn.set(pistol.rounds,pistol.turn+(cocking?smooth(p,.1,1):0),cocking?p:0,cocking?p:p===1?max(0,pistol.back):0)
+ }
+ return {use,drop,drawer,kit,pistol,
+  key:code=>kit.press(code),
+  get held(){return kit.want},get raised(){return kit.raise},get flying(){return !!flying},get tip(){return kit.shown},get rounds(){return pistol.rounds},
   // Sınama: eşyayı doğrudan ele verir.
-  give(kind,room){if(item)drop();if(kind==='ok'){drawer.open=true;drawer.t=1;pickGun()}else{const b=bottles.find(b=>room?b.room===room:b.state==='yerde')??bottles[0];b.state='elde';b.group.visible=false;take({kind:'sise',b})}raise=1;cool=0},
+  give(kind,room){
+   if(kind==='tabanca'){drawer.open=true;drawer.t=1;pistol.rounds=ARMS.rounds;pistol.turn=0;pickGun()}
+   else grab(bottles.find(b=>room?b.room===room:b.state==='yerde')??bottles[0])
+   kit.update(0,{});kit.update(1,{});kit.update(1,{});cool=0},
   hide(draw){const w=root.visible;root.visible=false;draw();root.visible=w},
-  // busy: eller başka işte; eşya kadrajın altına iner. caught: yakalandı, düşer.
-  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4}={}){
+  // busy: eller başka işte; eşya kadrajın altına iner. caught: yakalandı, eldeki düşer. sight: sağ tıkla nişan.
+  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false}={}){
    if(!dt)return
-   if(caught&&item&&!item.empty)drop()
+   if(caught)drop()
    if(puzzle.state.pressure===0&&puzzle.state.drain&&!drawer.open){drawer.toggle();sound.at('cekmece-kendi',slide.position.toArray(),{volume:.9,near:2,muffle:P.room==='E'?0:900})}
-   cool-=dt;kick=max(0,kick-dt*3.2)
-   if(setGone&&(setGone-=dt)<=0){setGone=0;item=null}
+   cool-=dt;kit.update(dt,{busy,hidden:busy||caught,near:him().near<7&&him().state==='kovalama'})
    if(flying)fly(dt)
    if(chips.length)crumbs(dt)
-   if(shot){shot.t+=dt;const l=min(shot.l,shot.t*38);dart.position.copy(shot.from).addScaledVector(shot.dir,max(0,l-.02));if(l===shot.l){if(shot.good)dart.visible=false;shot=null}}
-   // İpucu: alınca birkaç saniye, sonra yalnız o yakındayken.
-   if(shown>0)shown-=dt
-   const show=item&&!item.empty&&!busy&&(shown>0||him().near<7&&him().state==='kovalama')?'1':'0'
-   if(tip.style.opacity!==show)tip.style.opacity=show
-   if(show==='1'&&said!==item.kind){said=item.kind;tip.lastChild.textContent=said==='ok'?'Ateş et':'Fırlat'}
-   raise=T.MathUtils.clamp(raise+(item&&!busy?dt*2.6:-dt*3.6),0,1)
-   root.visible=raise>0;if(!raise)return
-   if(item)last=item
-   held.sise.visible=last.kind==='sise'&&!!item;held.ok.visible=last.kind==='ok'&&!!item
+   recoil(dt);fire.update(dt,cam,held.tabanca)
+   const raise=kit.raise;root.visible=raise>0;aim=damp(aim,sight&&kit.now==='tabanca'&&raise===1?1:0,13,dt)
+   if(!raise){if(pistol.pull)pistol.pull=0;return}
+   const pistolUp=kit.now==='tabanca';held.sise.visible=!pistolUp;held.tabanca.visible=pistolUp
    // Fener elinin duruşu, solda: adımla salınır, duvara yaklaşınca geri çekilir.
-   const h=raise*raise*(3-2*raise),low=1-h,k=comfort?.15:1,step=sin(phase+.43),nod=cos(phase*2-.83),near=smooth(.95-gap,0,.5),ok=last.kind==='ok'
-   one.set(-(ok?.135:.2)+k*bob*.0058*step-.05*low,(ok?-.165:-.215)+k*bob*.0052*nod-.03*near-.27*low,(ok?-.4:-.43)+.14*near+.06*kick+.1*low)
+   const h=raise*raise*(3-2*raise),low=1-h,k=(comfort?.15:1)*(1-.75*aim),step=sin(phase+.43),nod=cos(phase*2-.83),near=smooth(.95-gap,0,.5)*(1-.6*aim),kk=kick.a
+   if(pistolUp){
+    one.set(T.MathUtils.lerp(-.143,0,aim)+k*bob*.0058*step-.06*low,T.MathUtils.lerp(-.116,-.0245,aim)+k*bob*.0052*nod-.03*near-.26*low+.018*kk,T.MathUtils.lerp(-.352,-.31,aim)+.13*near+.075*kk+.12*low)
+    e.set(T.MathUtils.lerp(.045,.0045,aim)+.42*kk+k*bob*.0085*nod-.95*low,T.MathUtils.lerp(-.075,0,aim)+k*bob*.0098*step+.35*low,T.MathUtils.lerp(.10,0,aim)+k*bob*.014*step+.06*kk)
+   }else{
+    one.set(-.2+k*bob*.0058*step-.05*low,-.215+k*bob*.0052*nod-.03*near-.27*low,-.43+.14*near+.1*low)
+    // Şişe boynundan tutulur, gövdesi yukarı ve ileri bakar.
+    e.set(.86+k*bob*.0085*nod-.6*low,.12+k*bob*.0098*step,.1+k*bob*.014*step)
+   }
    root.position.copy(one).applyQuaternion(cam.quaternion).add(cam.position)
-   // Şişe boynundan tutulur, gövdesi yukarı ve ileri bakar.
-   e.set((ok?.03:.86)+.22*kick+k*bob*.0085*nod-.6*low,(ok?-.05:.12)+k*bob*.0098*step,(ok?0:.1)+k*bob*.014*step);root.quaternion.copy(cam.quaternion).multiply(q.setFromEuler(e));root.updateMatrixWorld(true)
+   root.quaternion.copy(cam.quaternion).multiply(q.setFromEuler(e));root.updateMatrixWorld(true)
+   if(pistolUp)trigger(dt,cam,comfort)
   }}
 }

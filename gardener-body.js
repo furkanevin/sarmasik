@@ -13,6 +13,8 @@ export async function gardenerBody(scene){
  const actor=await createBasibos(),group=new T.Group(),root=actor.root
  group.name='Bahçıvan';group.visible=false;group.add(root);scene.add(group)
  const lamp={value:1},bones={}
+ // Kurşun yarası: kumaşta ağır ağır büyüyen koyu leke. xyz bağlanma duruşunda (basibos.js), w yarıçap.
+ const stains={value:[new T.Vector4(-104,800,46,0),new T.Vector4(56,352,54,0)]}
  root.traverse(o=>{
   if(o.isBone)bones[o.name]=o
   if(o.isLight||!o.material)return
@@ -29,6 +31,13 @@ export async function gardenerBody(scene){
   const base=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.onBeforeCompile=(sh,r)=>{
    base?.call(m,sh,r);sh.uniforms.lamp=lamp
+   if(o.isSkinnedMesh){
+    sh.uniforms.stains=stains
+    sh.vertexShader='varying vec3 vBind;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBind=position;')
+    sh.fragmentShader='varying vec3 vBind;uniform vec4 stains[2];\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+     float wet=0.;for(int i=0;i<2;i++)if(stains[i].w>.5){vec3 d=vBind-stains[i].xyz;d.y+=.35*max(0.,-d.y);float n=sin(vBind.x*.31+vBind.y*.13)*sin(vBind.y*.37-vBind.z*.21)+.5*sin(vBind.x*.83+vBind.z*.5)*sin(vBind.y*.71);wet=max(wet,1.-smoothstep(stains[i].w*.5,stains[i].w,length(d)+n*stains[i].w*.16));}
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.036,.0052,.0034),wet*.93);`)
+   }
    // Üst kattayken (loft.js) B1'in antre spotu döşemenin altındadır; gölge kamerası tavanı kaçırıyor.
    const spots=T.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight );if(cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y>2.8&&abs(spotLight.decay-1.55)<.005){directLight.color=vec3(0.);directLight.visible=false;}')
    sh.fragmentShader='uniform float lamp;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',spots).replace('#include <opaque_fragment>',`
@@ -62,6 +71,37 @@ export async function gardenerBody(scene){
    foot.quaternion.copy(h.quaternion).multiply(thigh.quaternion).multiply(shin.quaternion).invert().multiply(q.setFromAxisAngle(X,actor.feet[i].pitch))
   }
  }
+ // Tek dizinin üstüne çöker: sağ diz yerde, baldır arkaya yatık; sol taban önde. Eldeki pay k ile karışır.
+ const at=new T.Vector3(),to=new T.Vector3(),el=new T.Vector3(),mid=new T.Vector3(),ax=new T.Vector3(),ay=new T.Vector3(),az=new T.Vector3(),m4=new T.Matrix4(),pq=new T.Quaternion(),wq=new T.Quaternion()
+ const ease=(b,x,y,z,k)=>bones[b].quaternion.slerp(q.setFromEuler(e.set(x,y,z)),k)
+ function kneel(k){
+  const h=bones.Pelvis;h.position.y=T.MathUtils.lerp(h.position.y,262,k);h.position.z+=24*k;h.quaternion.slerp(q.setFromEuler(e.set(.10,.16,.02)),k)
+  ease('Thigh.R',.20,0,.05,k);ease('Shin.R',1.34,0,0,k);ease('Foot.R',1.08,0,0,k);ease('Toe.R',.1,0,0,k)
+  inv.copy(h.quaternion).invert();leg.set(74,74,150).sub(h.position).applyQuaternion(inv).sub(bones['Thigh.L'].position)
+  const d=min(452,leg.length()),knee=Math.acos(T.MathUtils.clamp((d*d-227**2-230**2)/(2*227*230),-1,1)),a=Math.atan2(230*sin(knee),227+230*cos(knee))
+  bones['Thigh.L'].quaternion.slerp(pq.setFromUnitVectors(down,leg.normalize()).multiply(q.setFromAxisAngle(X,-a)),k);bones['Shin.L'].quaternion.slerp(q.setFromAxisAngle(X,knee),k)
+  wq.copy(h.quaternion).multiply(bones['Thigh.L'].quaternion).multiply(bones['Shin.L'].quaternion).invert();bones['Foot.L'].quaternion.slerp(wq,k)
+  // Önlük öndeki uyluğun üstünden sarkar.
+  if(bones['Apron1'])bones['Apron1'].rotation.x=T.MathUtils.lerp(bones['Apron1'].rotation.x,-1.0,k)
+ }
+ // Sol eli gövdedeki bir noktaya götürür (omuz ve dirsek, iki kemikli çözüm).
+ function reachTo(target,k){
+  const arm=bones['Arm.L'],fore=bones['Forearm.L'],hand=bones['Hand.L'];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
+  target(to);arm.getWorldPosition(at);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
+  el.copy(to).sub(at);const d=T.MathUtils.clamp(el.length(),Math.abs(A-B)+.002,(A+B)*.995);el.normalize()
+  // Dirsek dışarı ve aşağı bakar.
+  mid.set(1,-.75,-.15).applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
+  const c=(A*A+d*d-B*B)/(2*A*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(at).addScaledVector(el,d).sub(at).addScaledVector(upper,-A).normalize()
+  const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.addScaledVector(upper,-lower.dot(upper)).normalize();upper.negate()
+  m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.parent.getWorldQuaternion(pq).invert().multiply(wq)
+  arm.quaternion.slerp(pq,k);fore.quaternion.slerp(q.setFromAxisAngle(X,-bend),k);hand.quaternion.slerp(q.setFromEuler(e.set(-.35,-.5,.1)),k)
+ }
+ const rigScale=SCALE
+ const SPOT={
+  // Kanca tutan sağ omzun önü; sol uyluğun önü, dizin üstü
+  omuz:v=>{bones['Arm.R'].getWorldPosition(v);return v.add(az.set(62*SCALE,-4*SCALE,58*SCALE).applyQuaternion(bones.Chest.getWorldQuaternion(wq)))},
+  diz:v=>bones['Thigh.L'].localToWorld(v.set(14,-150,82))
+ }
  // Bir durumdan ötekine (yürüyüşten hamleye) kemikleri sıçratmadan geç.
  function hold(){for(const b of all)rest.set(b,[b.position.clone(),b.quaternion.clone()]);mix=0}
  function settle(dt,len){
@@ -77,9 +117,9 @@ export async function gardenerBody(scene){
    pads[i].material.uniforms.strength.value=.62*Math.exp(-f.air*.025)
   }
  }
- let clock=0
+ let clock=0,lurch=0
  // Yürüyüş bu kemiklerin yalnız x eksenini yazar; bizim eklediğimiz pay birikmesin.
- const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0)}
+ const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0);for(const n of ['Shin.R','Shin.L','Toe.R','Toe.L']){bones[n].rotation.y=0;bones[n].rotation.z=0}}
  return {group,root,bones,lamp,feet:actor.feet,
   // Bu karede yere basan ayaklar (0 sağ, 1 sol)
   steps(){const s=steps.splice(0);return s},
@@ -87,7 +127,8 @@ export async function gardenerBody(scene){
   blend:hold,
   // speed m/sn; look: başın dönüşü (rad); bend: yatağın altına eğilme; prune: dal budama;
   // tuck: dar geçitte kancayı gövdeye çekme; lunge: kapıya omuz atma; daze: sersemleme. Hepsi 0-1.
-  step(dt,{speed=0,reach=0,look=0,bend=0,prune=0,tuck=0,nod=0,lunge=0,daze=0}={}){
+  // Kurşundan sonra hurt: {part: omuz|diz, kneel, hold: eli yaranın üstünde, limp, jolt: vuruluş anı, stain}
+  step(dt,{speed=0,reach=0,look=0,bend=0,prune=0,tuck=0,nod=0,lunge=0,daze=0,sniff=0,hurt=null}={}){
    clock+=dt;zero()
    actor.update(dt,speed,max(reach,prune*(.62+.1*sin(clock*1.7))))
    if(tuck>0){
@@ -112,6 +153,21 @@ export async function gardenerBody(scene){
     const a=sin(clock*2.1),b=sin(clock*1.33+1)
     add('Spine',(.2+.05*b)*daze,0,.13*a*daze);add('Chest',.12*daze,.1*b*daze,.07*a*daze);add('Neck',.24*daze,0,0);add('Head',(.3+.08*a)*daze,.12*b*daze,.16*b*daze)
    }
+   if(hurt){
+    const {part,kneel:kn=0,hold=0,limp=0,jolt=0}=hurt,high=part==='omuz',a=sin(clock*1.9),b=sin(clock*3.1)
+    if(kn>0){
+     // Soluğu omuzlarından okunur; kancaya dayanıp ayakta kalmaya çalışır.
+     const s=kn*kn*(3-2*kn);kneel(s);add('Spine',(high?.30:.46)*s+.025*a*s,.06*s,-.05*s);add('Chest',(.20+.05*a)*s,(high?.20:-.10)*s,(high?-.12:.06)*s);add('Neck',.12*s,0,0);add('Head',(.22+.05*b)*s,(high?-.22:.12)*s,.08*a*s)
+     if(high)ease('Arm.R',-.10,0,-.10,.8*s),ease('Forearm.R',-.12,0,0,.8*s);else ease('Arm.R',-.62,-.1,-.34,.85*s),ease('Forearm.R',-.30,0,0,.85*s)
+    }
+    // Sekme: basan sol bacakta gövde çöker, öteki adım kısa ve sert gelir.
+    lurch=T.MathUtils.damp(lurch,ground[1]&&!ground[0]?1:0,9,dt)
+    if(limp>0){const l=lurch*limp;add('Spine',(.13+.12*l)*limp,0,(high?-.05:-.03)-.17*l);add('Chest',.08*limp,(high?.24:0)*limp,.07*l);add('Head',.10*l,0,.10*l);if(high)ease('Arm.R',.05,0,-.12,.7*limp)}
+    if(jolt>0){const j=jolt*jolt;if(high){add('Spine',-.16*j,-.42*j,.06*j);add('Chest',-.18*j,-.55*j,-.10*j);add('Head',.12*j,.42*j,0);add('Arm.R',.5*j,0,-.35*j)}else{add('Spine',.42*j,.12*j,.10*j);add('Chest',.24*j,0,0);add('Head',-.24*j,0,0);add('Arm.L',.3*j,0,.5*j)}}
+    if(hold>0)reachTo(SPOT[part],hold*hold*(3-2*hold))
+   }
+   // Koklama: çenesi kalkar, göğsü iki kısa solukla dolar.
+   if(sniff>0){const p=max(0,sin(clock*7.5))**2;add('Chest',(-.05-.05*p)*sniff,0,0);add('Neck',-.10*sniff,0,0);add('Head',(-.24-.07*p)*sniff,0,.05*sin(clock*1.7)*sniff)}
    if(look||nod){
     // Boyun 1,2 radyana kadar döner; omzunun üstünden bakarken gerisini gövde tamamlar.
     const near=T.MathUtils.clamp(look,-1.2,1.2),far=look-near
@@ -122,6 +178,8 @@ export async function gardenerBody(scene){
   },
   // Hamle: t 0-2 sn. Ötelemeyi çağıran yapar (distanceToStrike).
   strike(t,dt){zero();actor.attack(t);settle(dt,.2);contact()},
+  // Yaranın lekesi: 0-1 büyür, bir daha küçülmez.
+  stain(part,v){const w=stains.value[part==='omuz'?0:1],r=v*(part==='omuz'?54:50);if(r>w.w)w.w=r},clean(){for(const w of stains.value)w.w=0},
   bladeTip(v){return root.getObjectByName('Billhook').localToWorld(v.set(219,-74,1))}
  }
 }

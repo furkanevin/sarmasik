@@ -145,7 +145,7 @@ export const GROUPS=[
   {id:'yanki-kapi',name:'Çıkış kapısı',echo:'door'},
   {id:'el-feneri',name:'El ve fener',node:g=>[g.torch],yaw:-.6,pitch:.5,hang:true},
   {id:'sise',name:'Gazoz şişesi',node:g=>[g.layout.arms.bottles[2].group],yaw:.4,hang:true},
-  {id:'bayiltici',name:'Bayıltıcı ok cihazı',node:g=>[g.layout.arms.gun.model],yaw:-pi/2+.5,pitch:.6,hang:true},
+  {id:'tabanca',name:'Toplu tabanca',node:g=>[g.layout.arms.gun.model],yaw:.35,pitch:1,hang:true},
   {id:'top',name:'Lastik top',node:g=>[g.ball],yaw:.4},
  ]],
 ]

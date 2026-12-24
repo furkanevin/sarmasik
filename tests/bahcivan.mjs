@@ -1,5 +1,6 @@
 // Bahçıvan'ın sınaması: node tests/bahcivan.mjs [bölüm süzgeci]
-// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, yem, yonetmen, final, performans, oyun [oyun sayısı], denge [deneme sayısı]
+// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
+// Hepsi ilk yakalanıştan sonraki kurallarla koşar (captive.count=1); av ve ilkav hiç yakalanmamış oyuncunun avıdır.
 // hiz, saklan, dolap, savunma, arkasi ve darbe aynı tarayıcıyı sırayla kullanır: 'hiz|saklan|dolap' tek açılıştır.
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
@@ -16,7 +17,7 @@ async function start({width=960,height=600}={}){
  }
  const g={...box,close:async()=>{}}
  await g.js(()=>{
-  G.start();G.events.enabled=false;window.B=oyun.bahce
+  G.start();G.events.enabled=false;window.B=oyun.bahce;oyun.captive.count=1
   // Oyuncuyu gözden uzak, sessiz bir yere koyar; adamı verilen yere.
   window.sahne=(p,b,s='devriye')=>{if(oyun.hide.active)oyun.hide.leave({silent:true});oyun.wound.reset();G.keys.clear();G.at(...p);B.koy(...b,s);B.mind.heard.length=0;B.mind.calm=0;B.mind.beam=9}
  });await g.run(.5)
@@ -235,7 +236,7 @@ const PARTS={
    assert.equal(await js(()=>oyun.hide.spot?.id),s.id);assert.ok(await js(y=>oyun.hide.settled&&!G.torch.on&&Math.abs(G.cam.position.y-y)<.05,s.y),s.id+' yerine oturmadı');await run(.05,{draw:true});await g.shot('sakli-'+s.id)
    await js(()=>{G.keys.add('KeyW')});const p=await js(()=>G.pos);await run(.6);await js(()=>{G.keys.clear();G.at(G.pos.x,G.pos.z,G.pos.yaw+2,1)});await run(.1)
    const q=await js(()=>G.pos);assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<.01,'Saklanırken yürüdü');assert.ok(Math.abs(Math.atan2(Math.sin(q.yaw-s.yaw),Math.cos(q.yaw-s.yaw)))<=s.wide+.01&&q.pitch<.45,'Bakış serbest kaldı')
-   await key('KeyF');await run(.1);assert.equal(await js(()=>G.torch.on),false);assert.match(await js(()=>document.querySelector('#act').textContent),/Çık/);await key('KeyE');await run(1.4)
+   await key('KeyF');await run(.1);assert.equal(await js(()=>G.torch.on),false);assert.match(await js(()=>document.querySelector('#act').textContent),/Çık/);await key('KeyE');await run(1.6)
    assert.ok(await js(()=>!oyun.hide.active&&G.torch.on&&G.clear(G.pos.x,G.pos.z)),s.id+' çıkışı');assert.ok((await js(()=>G.cam.position.y))>1.3)
    if(s.door!==undefined)assert.ok(await js(()=>G.layout.lockers.doors.every(d=>d.motion.t===0)),'Kapak açık kaldı')
   }
@@ -293,7 +294,7 @@ const PARTS={
   // Yerden E ile alınır, elde görünür.
   for(const [r,x,z] of [['A',2.3,1.9],['D',9.2,-3.8],['C',9.6,-10],['B4',-8.2,-22.6],['F',8,-14],['B6',8.3,-24.1]]){
    const p=await js(r=>G.layout.arms.bottles.find(b=>b.room===r).group.position.toArray(),r);await js(([x,z,p])=>{G.at(x,z);G.look(p[0],p[1]+.14,p[2])},[x,z,p]);await run(.1);await js(p=>G.look(p[0],p[1]+.14,p[2]),p);await run(.1);assert.equal(await js(()=>G.act.current?.label()),'Şişeyi al',r)}
-  await key('KeyE');await run(1);assert.deepEqual(await js(()=>[oyun.arms.held,oyun.arms.raised]),['sise',1]);assert.match(await js(()=>document.querySelector('#el').textContent),/Sol tık.*Fırlat/)
+  await key('KeyE');await run(1);assert.deepEqual(await js(()=>[oyun.arms.held,oyun.arms.raised]),['sise',1]);assert.match(await js(()=>document.querySelector('#envanter').textContent),/Sol tık.*Fırlat/)
   // Meşgul eller atmaz: günlük, saklanma, kilit ekranı, düşüş.
   for(const [name,on,off] of [['günlük',()=>G.notes.toggle(true),()=>G.notes.toggle(false)],['kilit',()=>G.puzzle.lock.show(),()=>G.puzzle.lock.close()],['saklanma',()=>oyun.hide.enter(oyun.hide.spots[0]),()=>oyun.hide.leave({silent:true})],['duraklatma',()=>G.pause(),()=>G.start()]]){await js(on);await run(.1);await click();await run(.1);assert.equal(await js(()=>oyun.arms.held),'sise',name+' sırasında fırladı');await js(off);await run(.8)}
   // İsabet: sendeler, göremez, duyamaz; sonra altı saniye ağır yürür.
@@ -307,14 +308,87 @@ const PARTS={
   assert.ok(await js(()=>G.layout.arms.bottles.filter(b=>b.state==='kirik').length>=3&&G.layout.arms.shards.visible));await run(.1,{draw:true})
   // Duvarın içinden geçmez: kapalı kapıya atılan önünde kırılır.
   await js(()=>{B.git();G.doors['F-C'].set(false);G.at(7.4,-10.8,0);G.look(7.4,1.4,-13);oyun.arms.give('sise')});await run(.1);await click();await run(1);assert.ok(await js(()=>!oyun.arms.flying&&G.sound.heard.includes('cam-tik')))
-  // Çekmece basınçla kilitli, sıfırlanınca açılır; ok bir kezdir.
-  const see=[2.8,-15,3.42,.76,-14.86],aim=async()=>{await js(a=>{G.at(a[0],a[1]);G.look(...a.slice(2))},see);await run(.1);await js(a=>G.look(...a.slice(2)),see);await run(.1);return js(()=>G.act.current?.label())}
-  assert.equal(await aim(),'Çekmeceyi çek');await key('KeyE');await run(.1);assert.match(await js(()=>G.hint),/basınç/);await js(()=>Object.assign(G.puzzle.state,{drain:true,feed:false,pressure:0,pins:2}));await run(1.2);assert.equal(await aim(),'Ok cihazını al');await key('KeyE');await run(1);assert.equal(await js(()=>oyun.arms.held),'ok')
-  await put([7.4,-6.6],[7.4,1.2,-10.6],[7.4,-10.4,0],'kovalama');await js(()=>{B.mind.last=[7.4,-6.6];B.mind.grace=9});await run(.1);await click();await run(.1);assert.equal((await S()).state,'sersem','Ok işlemedi');await run(1.6,{draw:true});await g.shot('ok-isabet');assert.ok(await js(()=>B.me.bend>.8),'Diz çökmedi')
-  let z=1.7;while((await S()).state==='sersem'&&z<16){await run(.2);z+=.2}console.log('baygın',z.toFixed(1),'sn');assert.ok(z>11.5&&z<12.6);assert.equal(await js(()=>oyun.arms.held),null)
-  // Yakalanınca elden düşer, yerden yine alınır.
+  // Çekmece basınçla kilitli, sıfırlanınca açılır. Tabanca E ile alınır, üç fişeği var.
+  const see=[2.75,-14.95,3.27,.75,-14.95],aim=async()=>{await js(a=>{G.at(a[0],a[1]);G.look(...a.slice(2))},see);await run(.1);await js(a=>G.look(...a.slice(2)),see);await run(.1);return js(()=>G.act.current?.label())}
+  assert.equal(await aim(),'Çekmeceyi çek');await key('KeyE');await run(.1);assert.match(await js(()=>G.hint),/basınç/);await js(()=>Object.assign(G.puzzle.state,{drain:true,feed:false,pressure:0,pins:2}));await run(1.2);assert.equal(await aim(),'Tabancayı al');await key('KeyE');await run(1.2);assert.deepEqual(await js(()=>[oyun.arms.held,oyun.arms.rounds,G.puzzle.state.dart]),['tabanca',3,true]);assert.match(await js(()=>G.hint),/Altı yuvalı, üç fişek/)
+  // İlk kurşun 12, ikincisi 8 saniye diz çöktürür; kalkınca topallar. Öldürmez.
+  const shoot=async(y,z)=>{await put([7.4,-6.6],[7.4,y,-10.4],[7.4,z??-10.4,0],'kovalama');await js(()=>{B.mind.last=[7.4,-6.6];B.mind.grace=9});await run(.4);await click();await run(.15)}
+  for(const [y,part,want] of [[1.35,'omuz',12],[.5,'diz',8]]){
+   await shoot(y);assert.equal((await S()).state,'sersem','Kurşun işlemedi');assert.equal(await js(()=>B.me.hurt.part),part);await run(1.6,{draw:true});await g.shot('kursun-'+part);assert.ok(await js(()=>B.me.hurt.kneel>.9&&B.me.hurt.hold>.8),'Diz çökmedi');assert.ok(await g.heard('bahce-vuruldu-2'))
+   let z=1.75;while((await S()).state==='sersem'&&z<16){await run(.1);z+=.1}console.log('diz çöktü',part,z.toFixed(1),'sn');assert.ok(z>want-.4&&z<want+.5);await js(()=>{B.mind.grace=9});await run(.6);const l=await js(()=>[B.me.slow,B.me.hurt.limp]);assert.ok(l[0]>12&&l[1]>.6,'Topallamıyor '+l)}
+  assert.ok(await g.heard('bahce-vuruldu-1'));assert.equal(await js(()=>oyun.arms.rounds),1)
+  // Kapalı kapı keser: ardındaki vurulmaz, kurşun gider, ses onu getirir. Evdeki her yerden duyulur.
+  await js(()=>{B.git();G.doors['F-C'].set(false);sahne([7.4,-10.8,0],[7.4,-15,Math.PI],'devriye');B.mind.dwell=9;G.look(7.4,1.3,-15)});await run(.5);await click();await run(.2);d=await S();assert.notEqual(d.state,'sersem','Kapalı kapının ardındaki vuruldu');assert.deepEqual([d.kind,await js(()=>oyun.arms.rounds)],['silah',0])
+  // Boş: kuru tık, silah elde kalır.
+  await js(()=>B.git());await run(1);await click();await run(.2);assert.ok(await g.heard('silah-bos'));assert.equal(await js(()=>oyun.arms.held),'tabanca')
+  // Uzak odadaki patlama duyulur; evde değilse kısa sürede gelir.
+  await js(()=>{oyun.arms.give('tabanca');sahne([7.4,-6.4,0],[-7.4,-24,0],'devriye');B.mind.dwell=9;G.look(4,1.4,-6.4)});await run(.1);await click();await run(.3);assert.equal((await S()).kind,'silah','Uzaktan duymadı');await js(()=>{B.git();B.enabled=true;B.left=200});await run(.6);await click();await run(.2);assert.ok(await js(()=>B.durum.left<=14),'Patlamaya gelmiyor');await js(()=>{B.enabled=false;B.git()})
+  // Vuruş hazırlığında da işler; göğsün yanından geçen kurşun ıska sayılır.
+  await js(()=>oyun.arms.give('tabanca'));await put([7.4,-8],[7.4,1.3,-10],[7.4,-9.9,0],'dur');await js(()=>{B.mind.sees=true;B.strike()});await run(.1);await click();await run(1.6);assert.equal((await S()).hurt,0,'Vurulmuşken vurdu')
+  await put([7.4,-6.6],[8.2,1.3,-10.4],[7.4,-10.4,0],'dur');await run(.6);await click();await run(.2);assert.notEqual((await S()).state,'sersem','Yanından geçen kurşun değdi')
+  // Envanter: 1 ve 2 ele alır, aynı tuş kılıfa koyar; ikisi birlikte taşınır, meşgulken tuşlar işlemez.
+  await js(()=>{B.git();oyun.arms.give('tabanca');oyun.arms.give('sise');G.at(7.4,-6.4,0)});await run(.6);const hold=()=>js(()=>[oyun.arms.held,oyun.arms.kit.now,+oyun.arms.raised.toFixed(1)]);assert.deepEqual(await hold(),['sise','sise',1])
+  await key('Digit1');await run(1);assert.deepEqual(await hold(),['tabanca','tabanca',1]);await key('Digit1');await run(1);assert.deepEqual(await hold(),[null,null,0]);await click();await run(.2);assert.equal(await js(()=>oyun.arms.rounds),3,'Kılıftaki tabanca ateş etti');await key('Digit2');await run(1);assert.deepEqual(await hold(),['sise','sise',1]);await key('Digit1');await run(1)
+  assert.deepEqual(await js(()=>['silah-cek','silah-koy'].map(n=>G.sound.heard.includes(n))),[true,true]);assert.deepEqual(await js(()=>[...document.querySelectorAll('#envanter .yuva')].map(e=>e.className)),['yuva elde','yuva']);assert.equal(await js(()=>document.querySelectorAll('#envanter u.dolu').length),3);await run(6);assert.equal(await js(()=>document.querySelector('#envanter').style.opacity),'0','Gösterge solmadı')
+  for(const [name,on,off] of [['günlük',()=>G.notes.toggle(true),()=>G.notes.toggle(false)],['kilit',()=>G.puzzle.lock.show(),()=>G.puzzle.lock.close()],['saklanma',()=>oyun.hide.enter(oyun.hide.spots[0]),()=>oyun.hide.leave({silent:true})],['inceleme',()=>G.held.pick(G.parts.journal,{distance:.5}),()=>G.held.drop()]]){await js(on);await run(.1);await key('Digit2');await run(.2);assert.equal(await js(()=>oyun.arms.held),'tabanca',name+' sırasında tuş işledi');await js(off);await run(1.2)}
+  // Yalnız eldeki düşer: tabanca yerde, şişe çantada kalır; yerden fişekleriyle alınır.
+  await js(()=>{G.at(7.4,-7,0);oyun.arms.pistol.rounds=2;oyun.wound.reset();oyun.wound.hit(0,{taken(){},dead(){}})});await run(.3);assert.deepEqual(await js(()=>[oyun.arms.held,oyun.arms.pistol.place]),[null,'yerde']);await js(()=>oyun.wound.reset());await run(.5);await key('Digit2');await run(1);assert.equal(await js(()=>oyun.arms.held),'sise');await js(()=>{const p=G.layout.arms.gun.model.position;G.at(7.4,-6.2);G.look(p.x,p.y,p.z)});await run(.1);await js(()=>{const p=G.layout.arms.gun.model.position;G.look(p.x,p.y,p.z)});await run(.1,{draw:true});await g.shot('tabanca-yerde');assert.equal(await js(()=>G.act.current?.label()),'Tabancayı al');await key('KeyE');await run(1.2);assert.deepEqual(await js(()=>[oyun.arms.held,oyun.arms.rounds]),['tabanca',2])
+  // Kılıftaki tabanca yakalanınca kalır.
+  await key('Digit1');await run(1);await js(()=>{oyun.wound.reset();oyun.wound.hit(0,{taken(){},dead(){}})});await run(.3);assert.equal(await js(()=>oyun.arms.pistol.place),'bende');await js(()=>oyun.wound.reset());await run(.5)
+  // Şişe de yakalanınca elden düşer, yerden yine alınır.
   await js(()=>{B.git();G.at(7.4,-7,0);oyun.arms.give('sise');oyun.wound.reset();oyun.wound.hit(0,{taken(){},dead(){}})});await run(.3);assert.equal(await js(()=>oyun.arms.held),null);await js(()=>oyun.wound.reset());await run(.5);const lie=await js(()=>G.layout.arms.bottles.find(b=>b.state==='yerde'&&Math.hypot(b.group.position.x-7.4,b.group.position.z+7)<1)?.group.position.toArray());assert.ok(lie,'Şişe yere düşmedi');await js(p=>{G.at(7.4,-6.2);G.look(...p)},lie);await run(.1);await js(p=>G.look(...p),lie);await run(.1);assert.equal(await js(()=>G.act.current?.label()),'Şişeyi al')
   assert.deepEqual(g.errors,[]);console.log('savunma tamam')
+ },
+ // İlk av: hiç yakalanmamış oyuncunun Bahçıvan'ı. Güçlü ama belirtili; ilk yakalanışla bütünüyle biter.
+ async av(){
+  const g=await start(),{js,run,S,wait}=g
+  try{
+   const {RULES,HUNT}=await js(async()=>{const m=await import('/gardener.js');return JSON.parse(JSON.stringify({RULES:m.RULES,HUNT:{...m.HUNT,visit:1e9}}))})
+   const now=()=>js(()=>JSON.parse(JSON.stringify({...B.now,visit:Math.min(1e9,B.now.visit)})))
+   // Değerler: yakalanmadan HUNT, ilk yakalanıştan sonra her alan bugünküyle birebir aynı.
+   await js(()=>{oyun.captive.count=0});await run(.1);let v=await now();for(const k in HUNT)assert.deepEqual(v[k],HUNT[k],k);assert.equal((await S()).fierce,true)
+   await js(()=>{oyun.captive.count=1});await run(.1);assert.deepEqual(await now(),RULES,'İlk yakalanıştan sonra değer farklı');assert.equal((await S()).fierce,false)
+   // Saat: elektrikten sonra daha erken, makastan sonra en geç bir dakika içinde evde. Suyu boşaltmak geciktirmez.
+   await js(()=>{oyun.captive.count=0;B.git();G.at(0,2,0);G.puzzle.state.power=false;B.enabled=true});await run(.2);await js(()=>{G.puzzle.state.power=true});await run(.3);let d=await S();assert.ok(d.left>165&&d.left<=170,'İlk sayaç '+d.left)
+   await js(()=>{G.at(9.42,-8.9);G.puzzle.state.shears=true});await run(.2);assert.ok((await S()).left<=45);await run(2);await js(()=>{G.puzzle.state.pressure=0});const t=await wait(()=>B.home,70,.25);console.log('makastan sonra evde',(t+2.2).toFixed(0),'sn');assert.ok(t!==null&&t<58,'Bir dakikayı geçti '+t);assert.ok(await g.heard('bahce-zil')&&await g.heard('bahce-kilit'),'Belirtisiz geldi')
+   // Ziyaret yakalayana dek sürer: 140 saniye saklı kalan oyuncu için de gitmez.
+   // (Bu arada yakalarsa üst kata çıkmaz: av bitmesin.)
+   await js(()=>{window.asil=oyun.captive.begin;oyun.captive.begin=()=>oyun.wound.bind();B.enabled=false;G.puzzle.state.pressure=1;G.at(-10.2,-20.7,0);B.koy(7.4,-9,0,'devriye');G.torch.toggle(false)});await run(140,{dt:1/20});assert.ok((await S()).home,'İlk avda gitti');await js(()=>oyun.wound.reset())
+   // Hız 3,4 ve yorulmaz.
+   const pace=await js(()=>{window.__draw=false;window.__dt=1/60;B.git();sahne([-7.4,-26.3,0],[-7.4,-20.8,Math.PI],'devriye');B.mind.meter=1;let top=0;for(let i=0;i<70;i++){const x=B.me.x,z=B.me.z;__loop();top=Math.max(top,Math.hypot(B.me.x-x,B.me.z-z)*60)}window.__dt=0;return +top.toFixed(2)});console.log('ilk avda kovalama',pace,'m/sn');assert.ok(pace>3.25&&pace<3.5)
+   // İz: gözden kaybedince durur, koklar (ses ve yazı), sonra oyuncunun bastığı yerden yürür. Işınlanmaz.
+   const lay=(pts)=>js(async pts=>{window.__draw=false;window.__dt=1/30;G.at(...pts[0]);for(const [a,b] of pts.slice(1))for(let i=0;i<400&&Math.hypot(a-G.pos.x,b-G.pos.z)>.2;i++){G.look(a,1.4,b);G.keys.add('KeyW');__loop()}G.keys.clear();window.__dt=0},pts)
+   await js(()=>{oyun.wound.reset();B.git();B.unut();G.torch.toggle(false)});await lay([[-5,-9],[-7.4,-9.6],[-7.4,-14.6],[-5.2,-15.6]]);await js(()=>{G.sound.heard.length=0;B.koy(-4.6,-9,-Math.PI/2,'kovalama');B.mind.last=[-5.2,-9];B.mind.lost=1.2;B.mind.guess=true;B.mind.sees=false})
+   const s=await wait(()=>B.mind.trail,6,.05);assert.ok(s!==null,'İzi almadı');await run(.3);assert.ok(await js(()=>B.me.nose===1&&B.me.v<.4&&G.sound.heard.includes('nefes-ense')),'Koklamadan iz sürdü');assert.match(await js(()=>G.hint),/Havayı kokluyor/);await run(.2,{draw:true})
+   const r=await js(()=>{window.__draw=false;window.__dt=1/30;let far=0,jump=0,near=99,top=0;for(let i=0;i<30*9&&B.state==='arama'&&B.mind.trail;i++){const x=B.me.x,z=B.me.z;__loop();const v=Math.hypot(B.me.x-x,B.me.z-z);jump=Math.max(jump,v);top=Math.max(top,v*30);far=Math.max(far,Math.min(...B.crumbs.map(c=>Math.hypot(c.x-B.me.x,c.z-B.me.z))));near=Math.min(near,B.durum.near)}window.__dt=0;return {far,jump,near,top,state:B.state}});console.log('iz sürme',r);assert.ok(r.far<1.3,'İzin dışında yürüdü '+r.far);assert.ok(r.jump<.13,'Sıçradı');assert.ok(r.near<4&&r.state!=='devriye','İz oyuncuya götürmedi')
+   // İzi olmayan oyuncuyu bilmez: soğumuş izin sonunda devriyeye döner.
+   await js(()=>{B.git();B.unut()});await js(()=>{G.at(-9.6,-22,0);B.koy(-5,-8.8,-1.57,'kovalama');B.mind.last=[-5.2,-8.8];B.mind.lost=2;B.mind.guess=true});const blind=await js(()=>{window.__draw=false;window.__dt=1/30;let n=0;for(let i=0;i<30*14;i++){__loop();if(B.mind.trail)n++}window.__dt=0;return n});assert.equal(blind,0,'İzsiz iz sürdü')
+   // Saklanma: önünde durur, koklar, söyler, sonra çeker. İlkinde oyuncunun çıkıp koşacak zamanı var.
+   const den=async(leave,k=0)=>{await js(()=>{oyun.wound.reset();G.keys.clear();if(oyun.hide.active)oyun.hide.leave({silent:true});B.git();if(!window.keep)B.unut();G.torch.toggle(false)});await lay([[-3.6,-23.6],[-6,-23.4],[-6.6,-24.6]]);await js(()=>{const s=oyun.hide.spots.find(s=>s.id==='B4');G.at(...s.out);oyun.hide.enter(s)});await run(1);await js(()=>{G.sound.heard.length=0;B.crumbs.push({x:oyun.hide.spot.out[0],z:oyun.hide.spot.out[1],t:1e9});B.koy(-5.4,-23.5,-1.5,'kovalama');B.mind.last=[-6,-23.6];B.mind.lost=2;B.mind.guess=true})
+    const a=await wait(()=>B.mind.trail?.den?.step===1,14,.05);if(a===null)return {none:true,s:await S()};await js(()=>{B.mind.trail.den.sure=true});const from=await js(()=>B.durum.near);const line=await wait(()=>G.sound.heard.includes('bahce-sakli-1'),4,.05);if(leave){await run(.25);await js(()=>oyun.hide.leave())}
+    const e=await js(async leave=>{window.__draw=false;window.__dt=1/30;let t=0,path=null,k=1;for(;t<11&&!oyun.wound.down;t+=1/30){if(leave&&!oyun.hide.active){path??=B.nav.path(G.pos.x,G.pos.z,-9.6,-16.4).pts;const [a,b]=path[Math.min(k,path.length-1)];if(Math.hypot(a-G.pos.x,b-G.pos.z)<.25)k++;G.look(a,1.4,b);G.keys.add('KeyW');if(t<7)G.keys.add('ShiftLeft')}__loop();if(leave&&t>3.4)break}G.keys.clear();window.__dt=0;return {t:+t.toFixed(1),down:oyun.wound.down,near:+B.durum.near.toFixed(1)}},leave);return {from:+from.toFixed(1),line,...e}}
+   const pull=await den(false);console.log('saklanınca',pull);assert.ok(pull.from>1.9,'Dibine sokuldu');assert.ok(pull.line!==null&&pull.line<2,'Söylemeden çekti');assert.ok(pull.down&&pull.t>2.4,'Çıkmaya zaman kalmadı '+pull.t)
+   const flee=await den(true);console.log('söze çıkıp koşunca',flee);assert.equal(flee.down,false,'İlk saklanışta kaçılamıyor')
+   // Tabanca ve şişe işe yarar, yalnız geciktirir.
+   await js(()=>{oyun.wound.reset();B.git();B.unut();G.doors['F-C'].set(false);oyun.arms.give('tabanca');sahne([7.4,-6.6,0],[7.4,-10.4,0],'kovalama');B.mind.last=[7.4,-6.6];B.mind.grace=3;G.look(7.4,1.3,-10.4)});await run(.3);await js(()=>window.dispatchEvent(new MouseEvent('mousedown',{button:0})));await run(.2);assert.equal((await S()).state,'sersem');await run(12.6);d=await S();assert.ok(d.home&&d.state!=='sersem');console.log('kurşundan sonra',d.state,d.trail)
+   // İlk yakalanış: üst kat, yaralı değil; sonra RULES.
+   await js(()=>{oyun.captive.begin=asil;oyun.wound.reset();sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama');oyun.captive.count=0});for(let i=0;i<90&&!await js(()=>oyun.wound.down);i++)await run(.1);await run(3.4);d=await S();assert.deepEqual([d.state,d.hurt,d.fierce,await js(()=>oyun.captive.count),await js(()=>oyun.wound.healed)],['tutsak',0,false,1,false]);assert.deepEqual(await now(),RULES)
+   // Antre kapanıp anahtar dönünce hiç yakalanmamış oyuncu için de av biter.
+   await js(()=>{oyun.captive.birak();B.git();oyun.captive.count=0;G.events.enabled=false;if(!G.glassDoor.open)G.glassDoor.toggle();Object.assign(G.puzzle.state,{shears:true,vine:true,feed:false,drain:true,pressure:0,pins:2,root:true,unlocked:true,key:true});G.at(.4,3,Math.PI);B.koy(1.4,-8,0,'devriye')});await run(1.5);d=await S();assert.deepEqual([d.sealed,d.fierce],[true,false]);await js(()=>{G.puzzle.state.turned=true});await run(20,{dt:1/20});assert.equal((await S()).hurt,0);assert.equal(await js(()=>oyun.wound.down),false,'Antrede yakaladı')
+   assert.deepEqual(g.errors,[]);console.log('ilk av tamam')
+  }finally{await g.close()}
+ },
+ // İlk avın ölçümü: üç tür oyuncu. acele: makastan çıkışa en kısa yol. gezen: kart ve saat arayan, odadan odaya
+ // dolaşan. silahli: gezen gibi, ama üç fişekli tabancası ve bir şişesi var, yaklaşınca kullanıyor.
+ async ilkav(){
+  const n=ONLY||24,med=l=>l.length?l.slice().sort((a,b)=>a-b)[l.length>>1]:null
+  for(const kind of ['acele','gezen','silahli']){
+   const l=await hunts(kind,n),hit=l.filter(r=>r.caught),t=hit.map(r=>r.since)
+   console.log('ilk av',{oyuncu:kind,deneme:n,'yakalanan %':Math.round(100*hit.length/n),'gelişinden yakalamaya sn (en az, ortanca, en çok)':[Math.min(...t),med(t),Math.max(...t)].map(v=>+(v??0).toFixed(0)),'0-30 / 30-60 / 60-120 / 120+ sn':[t.filter(v=>v<30).length,t.filter(v=>v>=30&&v<60).length,t.filter(v=>v>=60&&v<120).length,t.filter(v=>v>=120).length].join(' / '),'görülünce kaçış, ortalama':+(l.reduce((a,r)=>a+r.chases,0)/n).toFixed(1),koklama:+(l.reduce((a,r)=>a+r.sniffs,0)/n).toFixed(1),'saklanma / çekilen':l.reduce((a,r)=>a+r.hides,0)+' / '+l.filter(r=>r.pulled).length,...kind==='silahli'&&{'değen kurşun ve şişe, ortalama':+(l.reduce((a,r)=>a+r.shots,0)/n).toFixed(1)}})
+   console.log(l.map(r=>(r.caught?'✗':'·')+r.since.toFixed(0)+(r.where?'@'+r.where:'')).join(' '))
+   if(process.env.IZ)for(const r of l)console.log(r.caught?'yakalandı':'KURTULDU',r.log.join(' '))
+   assert.ok(hit.length/n>=.8,'İlk av zayıf')
+  }
  },
  // Devriyede omzunun üstünden bakış: önce belirtisi, sonra gerçekten arkası.
  async arkasi(){
@@ -478,6 +552,8 @@ function player(){
    if(oyun.hide.active){
     hidden+=t;const close=Math.hypot(d.x-P.x,d.z-P.z)
     // Gördüğü yere geldiyse fırlar; sesler uzaklaşınca çıkar.
+    // İlk avda önünde durup söylenince, yarım saniye sonra yarısında fırlar, yarısında donup kalır.
+    const den=B.mind.trail?.den;if(den?.step>0){if(den.nerve===undefined)den.nerve=Math.random()<.5?1.5:99;if((den.nerve-=t)<0)oyun.hide.leave()}
     if(d.state==='kovalama'&&close<3&&hidden>1&&B.mind.spot||target&&hidden>7&&(close>7||!d.home))oyun.hide.leave()
     __loop();return false
    }
@@ -532,6 +608,38 @@ async function trials(mode,n){
    }
    G.keys.clear();window.__dt=0;res.tools=[...bot.tools];res.end||='süre';return res
   },[mode,i]))
+  assert.deepEqual(g.errors,[])
+ }finally{await g.close()}
+ return out
+}
+// Hiç yakalanmamış oyuncu. Makası yeni almıştır; sayaç gerçek kuralla işler, Bahçıvan kendi gelir.
+async function hunts(kind,n){
+ const g=await start({width:320,height:200}),out=[]
+ try{
+  await g.js(()=>{oyun.captive.begin=()=>{};B.enabled=true});await g.js(player)
+  for(let i=0;i<n;i++)out.push(await g.js(async([kind,i])=>{
+   const S=G.puzzle.state,posts=B.nav.posts
+   window.__draw=false;window.__dt=1/30;oyun.wound.reset();if(oyun.hide.active)oyun.hide.leave({silent:true});B.git();for(let j=0;j<60;j++)__loop()
+   for(const d of Object.values(G.doors))d.set(false);if(!G.glassDoor.open)G.glassDoor.toggle();for(let j=0;j<60;j++)__loop()
+   oyun.captive.count=0;Object.assign(S,{shears:false,vine:false,root:false,pressure:1});B.unut();G.keys.clear();G.at(9.42,-8.9);__loop();G.torch.toggle(true);S.shears=true;__loop();bot.reset(null);if(kind==='silahli'){for(const b of G.layout.arms.bottles)b.state='yerde';oyun.arms.give('sise');oyun.arms.give('tabanca')}
+   // [x,z,bekleme]. acele: çark, vana, çekmece, kök, kilit, antre.
+   const quick=[[9.6,-10.9,3],[7.6,-18.6,4],[2.8,-15,4],[1.11,-17.26,5],[1.11,-17.26,24],[.6,-8.4,.2],[1.2,3.3,3]]
+   const wander=()=>{const ids=['B1','C','D','F','B2','B4','B6','B3','B5','E','A'].filter(r=>posts[r].length),r=ids[Math.floor(Math.random()*ids.length)],p=posts[r][Math.floor(Math.random()*posts[r].length)];return [...p,3+Math.random()*6]}
+   const res={caught:false,since:0,time:0,chases:0,sniffs:0,hides:0,shots:0,pulled:false,where:'',log:[]};let k=0,job=kind==='acele'?quick[0]:wander(),wait=0,came=null,was='',nose=0,hid=false
+   for(let f=0;f<30*480;f++){
+    const d=B.durum,t=1/30;res.time+=t;if(d.home&&came===null)came=res.time
+    const mark=d.state+(d.trail?':'+d.trail:'')+(oyun.hide.active?'*':'');if(mark!==was){if(d.state==='kovalama'&&!was.startsWith('kovalama'))res.chases++;was=mark;res.log.push(res.time.toFixed(0)+mark+'@'+Math.min(99,d.near).toFixed(1))}
+    if(B.me.nose>nose)res.sniffs++;nose=B.me.nose;const h=oyun.hide.active;if(h&&!hid)res.hides++
+    if(oyun.wound.down){res.caught=true;res.pulled=hid&&!h||h;res.where=d.room??'';break}hid=h
+    if(kind!=='acele'&&came!==null&&res.time-came>300)break
+    // Görüş açıkken döner, nişan alır, basar. Fişek bitince şişeyi çıkarır.
+    const arms=oyun.arms;if(kind==='silahli'&&!h&&d.state==='kovalama'&&d.near<4.5&&d.sees&&(arms.rounds>0||arms.kit.want==='sise')){const s0=B.state;for(let j=0;j<8&&B.state==='kovalama';j++){G.keys.clear();G.look(d.x,1.2,d.z);__loop();res.time+=t;if(j===3)window.dispatchEvent(new MouseEvent('mousedown',{button:0}))}for(let j=0;j<8&&B.state==='kovalama';j++){__loop();res.time+=t}if(B.state==='sersem')res.shots++;if(!arms.rounds&&arms.kit.want!=='sise')arms.key('Digit2');continue}
+    const at=[job[0],job[1]],there=bot.step(at)
+    if(there){wait+=t;if(wait>job[2]){wait=0;if(kind==='acele'){if(k===3)S.root=true;if(++k>=quick.length){res.where='çıkış';break}job=quick[k]}else job=wander()}}
+    if(f%300===0)await new Promise(r=>setTimeout(r))
+   }
+   G.keys.clear();window.__dt=0;res.since=res.time-(came??res.time);return res
+  },[kind,i]))
   assert.deepEqual(g.errors,[])
  }finally{await g.close()}
  return out

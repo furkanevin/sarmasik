@@ -60,7 +60,7 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
   get gap(){return far},
   // Olaylar pili kısa süre çektirir: 0 olağan, 1 sönmüş.
   sag(v){sag=v},
-  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,near=false,room=1,hall=true}={}){
+  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,near=false,room=1,hall=true,work=null}={}){
    t+=dt
    const r=cam.rotation
    if(fresh||dt>.5){yaw.at=r.y;pitch.at=r.x;yaw.v=pitch.v=0;fresh=false}
@@ -74,9 +74,11 @@ export function torch(scene,{surfaces,env,probe=()=>4}={}){
    offset.set(.15,-.19,-.02).applyQuaternion(cam.quaternion)
    light.position.copy(cam.position).add(offset)
    light.target.position.copy(light.position).addScaledVector(dir,4)
+   // Sayı kilidinin yakın planı: aynı ışık, elden bırakılıp kilidin karşısına çekilmiş gibi yumuşar.
+   const w=work?.k??0;if(w){light.position.lerp(work.at,w);light.target.position.lerp(work.to,w)}
    light.updateMatrixWorld();light.target.updateMatrixWorld()
    const weak=1-sag*(comfort?.6:1),power=level*weak*(1+(comfort?0:.012*Math.sin(t*9.3)))
-   light.intensity=560*power*(1-.45*close)
+   light.intensity=T.MathUtils.lerp(560*power*(1-.45*close),work?.power??0,w)
    TORCH.torchPos.value.copy(light.position);TORCH.torchDir.value.copy(dir);TORCH.torchOn.value=power
    if(!model)return
    hand??=carry(model,cam)

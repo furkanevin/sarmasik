@@ -22,6 +22,23 @@ export const RULES={
  back:[7,12],
  search:12,rest:2.5,tired:.65
 }
+// İlk av: oyuncu hiç yakalanmadıysa (captive.js, count) RULES'un üstüne bunlar geçer, ilk yakalanışla
+// birlikte bütünüyle kalkar. Güçlüdür ama hile yapmaz: yerini bilmediği oyuncuyu ancak bıraktığı izden
+// bulur; önce durur, havayı koklar, sonra o izi adım adım yürür. Her üstünlüğün duyulan bir belirtisi var.
+export const HUNT={
+ first:170,second:45,hold:9,visit:Infinity,
+ walk:1.45,curious:2.05,hurry:2.6,chase:3.4,most:3.4,tired:0,
+ cone:1.12,see:11,torch:16,dark:4.5,
+ run:13,walk_:6,softRun:7,phone:16,dolap:8,
+ force:1.35,glass:.95,search:9,
+ // İz: süresi (sn), burnunun yettiği uzaklık (m), izde yürüyüşü, durup kokladığı süre, iki koklama arası (m).
+ // Çiftlerin ilki ziyaretin başı, ikincisi ağırlaştığı zaman; harden: bu geçişin saniyeleri.
+ trail:[34,85],nose:[1,2.6],track:[2.15,2.6],sniff:[1.35,.95],every:[6,10],harden:[25,150],
+ // Saklanma yeri: ilkinde uzakta durur, koklar, ağır yürür; oyuncuya çıkıp koşacak zaman kalır.
+ // gap: durduğu uzaklık, wait: kokladığı süre, creep: son adımların hızı, reach: eğilip çekene dek, find: kokuyu bulma payı.
+ den:[{gap:2.6,wait:2.1,creep:1,reach:1.2,find:.7},{gap:1.5,wait:1.1,creep:1.6,reach:.8,find:.95}]
+}
+const FIERCE={...RULES,...HUNT}
 const {sin,cos,atan2,hypot,min,max,abs,PI}=Math,lerp=T.MathUtils.lerp,smooth=T.MathUtils.smoothstep
 const wrap=a=>atan2(sin(a),cos(a)),pick=l=>l[Math.floor(Math.random()*l.length)],any=(a,b)=>a+(b-a)*Math.random()
 const SERVICE={id:'F',at:[10.5,-17.1],yaw:-PI/2,out:[10.98,-17.1],say:'Pompa tarafında anahtar sesi',near:['F','C','E','B6']}
@@ -31,7 +48,8 @@ const LINES={
  'bahce-ara-1':'Buralarda bir yerdesin.','bahce-ara-2':'Halıya basmışsın. Akıllıca.','bahce-ara-3':'Işığın duvara vuruyor.','bahce-ara-4':'Çıkarsan canını yakmam. Çok yakmam.',
  'bahce-gordu-1':'Hah. Oradasın.','bahce-gordu-2':'Kıpırdama. Düzgün keseyim.','bahce-gordu-3':'Koşma, ter kokuyorsun.',
  'bahce-kayip-1':'Neyse. Kökler bulur seni.','bahce-kayip-2':'Acelem yok benim.','bahce-yem-1':'Kim açtı bunu?','bahce-sakli-1':'Orası küçük gelmiyor mu sana?',
- 'bahce-vurdu-1':'Bu ilk budama.','bahce-kok-1':'Köküme mi dokundun?','bahce-cam-1':'O kapı bana kapanmaz.'}
+ 'bahce-vurdu-1':'Bu ilk budama.','bahce-kok-1':'Köküme mi dokundun?','bahce-cam-1':'O kapı bana kapanmaz.',
+ 'bahce-sardim-1':'Kesilen dal sarılır. Kıpırdama.','bahce-vuruldu-1':'Yaşlı ağaç bir kurşunla devrilmez.'}
 
 // g: stage (main.js) ve antre, blockers, hide, wound, close (açık ekranları kapatır).
 export function gardener(g){
@@ -39,9 +57,13 @@ export function gardener(g){
  const S=puzzle.state,nav=navigation({antre,walk,pillars:layout.pillars,blockers,doors,glassDoor})
  const music=sound.loop('muzik-bahce',null),breath=sound.loop('bahce-nefes',[0,1.6,0],{near:1.1,roll:1.4})
  let body=null,state='yok',clock=0,dt=0,left=Infinity,stage=0,visits=0,home=false,enabled=true,sealed=false
+ // Geçerli değerler. İlk yakalanışa dek HUNT ile, sonra yalnız R.
+ let R=RULES,fierce=false
+ const hunting=()=>!!captive&&!captive.count&&!sealed
+ const heat=()=>smooth(visit,...HUNT.harden),mid=([a,b])=>lerp(a,b,heat())
  let warned=false,entry=null,held=0,bell=0,lampAt=0,visit=0,t=0,since=0,met=false,looked=0,near=Infinity
  // Kendisi
- const me={x:0,z:0,yaw:0,v:0,want:0,path:null,i:0,goal:null,door:null,look:0,turn:0,bend:0,prune:0,tuck:0,stuck:0,plan:0,fast:false,slow:0,lunge:0,sway:0,daze:null}
+ const me={x:0,z:0,yaw:0,v:0,want:0,path:null,i:0,goal:null,door:null,look:0,turn:0,bend:0,prune:0,tuck:0,stuck:0,plan:0,fast:false,slow:0,lunge:0,sway:0,daze:null,sniff:0,nose:0,hurt:null}
  // Bildikleri: son görülen yer, duyulanlar, gezilen odalar
  const mind={meter:0,sees:false,lost:9,last:null,way:[0,0],guess:false,heard:[],rooms:{},kind:'',far:0,spot:null,check:null,dwell:0,carpet:false,lure:null,calm:0,grace:0,plan:0,miss:0,row:null,open:null,peek:false,back:9,tell:false,glance:false}
  const far=(x,z)=>hypot(me.x-x,me.z-z)
@@ -97,7 +119,7 @@ export function gardener(g){
   me.turn=atan2(at[0]-me.x,at[2]-me.z)
   if(!f.open&&f.t===0&&me.fast&&!d.go){
    // Önce kolu iki kez zorlar, sonra omuz atar; oyuncu bunu arkasından duyar.
-   const T1=glazed?RULES.glass:RULES.force,hit=T1-.16,o={near:2.4,roll:.85,muffle:muffled()}
+   const T1=glazed?R.glass:R.force,hit=T1-.16,o={near:2.4,roll:.85,muffle:muffled()}
    if(cross(.12))sound.at('kol',at,{...o,volume:1})
    if(cross(.68)&&!glazed)sound.at('kol',at,{...o,volume:1,rate:.9})
    if(cross(hit-.12))noise('bahce-anahtar-2',{y:1,volume:.6})
@@ -107,7 +129,7 @@ export function gardener(g){
   }else if(!f.open&&me.fast){
    // Yüzüne kapanan kanadı yetişirse tutar; yetişemezse kapanmasını bekler, baştan zorlar.
    if(f.t>.8&&far(at[0],at[2])<.8)glazed?glassDoor.toggle():doors[f.id].toggle({rate:1});else{d.t=0;d.go=false}
-  }else if(!f.open&&d.t>RULES.calm){d.t=0;glazed?glassDoor.toggle():doors[f.id].toggle({rate:1.1});noise('bahce-anahtar-1',{y:1,volume:.35})}
+  }else if(!f.open&&d.t>R.calm){d.t=0;glazed?glassDoor.toggle():doors[f.id].toggle({rate:1.1});noise('bahce-anahtar-1',{y:1,volume:.35})}
   // Kanat ona doğru açılıyorsa çekerken geriler.
   if(f.open&&d.side&&far(at[0],at[2])<1.36){
    const x=me.x-sin(me.yaw)*1.5*dt,z=me.z-cos(me.yaw)*1.5*dt;if(nav.fits(x,z)){me.x=x;me.z=z;d.step=.7}else d.step=0
@@ -126,7 +148,7 @@ export function gardener(g){
     else if(a&&a.d<keep+.5)want=min(want,1.4)
    }
   }else want=me.push??0
-  if(me.slow>0)want*=RULES.slow
+  if(me.slow>0)want*=R.slow
   let aim=null
   if(want&&!me.push&&!me.door){
    const [a,b]=me.path[me.i];aim=atan2(a-me.x,b-me.z)
@@ -176,9 +198,86 @@ export function gardener(g){
   mind.carpet=carpet(x,z)
   if(state==='kovalama'){if(!mind.sees&&mind.lost>1&&!mind.spot){mind.last=at;mind.guess=false;go(...at,me.want)}return}
   if(state==='cekilme'&&kind==='adim'&&d>4)return
+  // Koklarken ya da izdeyken hafif bir ses onu izden ayırmaz.
+  if(mind.trail&&kind==='adim')return
   // Yemin başına giderken uzaktaki tek adıma dönmez.
   if(mind.kind==='yem'&&kind==='adim'&&d>3)return
-  suspect(at[0],at[1],kind,d<5&&kind==='kosu'||kind==='cam')
+  suspect(at[0],at[1],kind,d<5&&kind==='kosu'||kind==='cam'||kind==='silah')
+ }
+ // ── İz ──────────────────────────────────────────────────────────────────────────
+ // Oyuncunun gerçekten yürüdüğü noktalar. Yalnız ilk avda ve yalnız koklayınca okunur.
+ const crumbs=[];let tracked=false,dens=0
+ function shed(){
+  if(P.up||hide.active)return
+  const l=crumbs.at(-1);if(l&&hypot(l.x-P.x,l.z-P.z)<.4){l.t=clock;return}
+  crumbs.push({x:P.x,z:P.z,t:clock});if(crumbs.length>420){crumbs.shift();if(mind.past>=0)mind.past--;if(mind.trail)mind.trail.i=max(0,mind.trail.i-1)}
+ }
+ // Burnunun yettiği yerdeki en taze iz. after: bundan öncekiler çoktan bakıldı.
+ function scent(x,z,r,after=-1){
+  let best=-1;const old=clock-mid(R.trail)
+  for(let i=crumbs.length-1;i>after&&crumbs[i].t>old;i--){const c=crumbs[i];if(hypot(c.x-x,c.z-z)<r&&nav.sight(x,z,c.x,c.z)){best=i;break}}
+  return best
+ }
+ // Durur, havayı koklar; sonra izi baştan sona yürür. i: sıradaki iz.
+ function follow(i){
+  enter('arama');me.fast=false;mind.check=null;mind.points=[];mind.dwell=0;stop()
+  mind.trail={i,wait:mid(R.sniff),run:0,next:any(...R.every),den:null};snuffle()
+ }
+ function snuffle(){
+  me.nose=1;noise('nefes-ense',{y:1.6,volume:1.25,rate:1.22})
+  if(!tracked&&near<12){tracked=true;say('Durdu. Havayı kokluyor.',3000)}
+  else if(Math.random()<.4)speak(pick(['bahce-gordu-3','bahce-ara-1']),14)
+ }
+ function track(){
+  const q=mind.trail,s=hide.active?hide.spot:null
+  if(q.den){den(q);return}
+  if(q.wait>0){q.wait-=dt;me.look=.55*sin(t*2.6);if(q.wait<=0){me.nose=0;me.look=0;q.run=0;q.next=any(...R.every)}return}
+  // İz saklanma yerinin önünde bitiyorsa orada durur.
+  const end=q.i>=crumbs.length-1,c=crumbs[min(q.i,crumbs.length-1)]
+  if(s&&far(...s.out)<4.2&&(nav.sight(me.x,me.z,...s.out)||far(...s.out)<2)&&crumbs.length-1-q.i<16){
+   const k=R.den[min(dens,1)];mind.trail.den={s,k,t:0,step:0,sure:Math.random()<k.find};stop();return
+  }
+  if(!c||clock-c.t>mid(R.trail)||end&&far(c.x,c.z)<.9){
+   // İz soğudu ya da burada bitti: çevresine bakar, sonra devriyeye döner.
+   mind.past=q.i;mind.trail=null;t=0;mind.points=(nav.posts[roomAt(me.x,me.z)]??[]).filter(p=>far(...p)>1).sort(()=>Math.random()-.5).slice(0,1);return
+  }
+  me.look=.34*sin(t*2.1);me.bow=.10
+  if(!me.path||arrived()||(q.plan=(q.plan??0)-dt)<=0){
+   // Yaklaşık bir adım ilerideki ize yürür: kestirme bilmez, oyuncunun geçtiği yerden geçer.
+   while(q.i<crumbs.length-1&&far(crumbs[q.i].x,crumbs[q.i].z)<1.1)q.i++
+   q.plan=.5;const n=crumbs[q.i];if(!go(n.x,n.z,mid(R.track),1)){q.i=min(crumbs.length-1,q.i+3);if(q.i===crumbs.length-1&&(q.fail=(q.fail??0)+1)>3){mind.trail=null;patrol()}}
+  }
+  q.run+=me.v*dt;if(q.run>q.next){stop();q.wait=mid(R.sniff);snuffle()}
+ }
+ // Saklanan oyuncunun önü: durur, koklar, söyler, ağır ağır gelir, eğilir ve çeker. Bu arada çıkıp kaçılabilir.
+ function den(q){
+  const o=q.den,{s,k}=o;o.t+=dt
+  if(hide.spot!==s){
+   // Çıktı: kapağı ya da hışırtıyı duyar, son bastığı yere bakar.
+   me.nose=0;dens++;mind.trail=null;if(mind.open){hide.door(mind.open,false);mind.open=null}mind.last=[...s.out];enter('kovalama');me.fast=true;mind.lost=1;mind.guess=true;mind.plan=0;mind.grace=dens===1?.9:.35;since=clock;return
+  }
+  if(o.step===0){
+   // Saklandığı yere gap kadar kala durur.
+   if(far(...s.stand)>k.gap&&o.t<6){if(!me.path||arrived()){if(!go(...s.stand,mid(R.track),1))o.t=9}return}
+   stop();me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);o.step=1;o.t=0;snuffle();return
+  }
+  if(o.step===1){
+   me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);me.look=.4*sin(o.t*2.4)
+   if(o.t>k.wait*.5&&!mind.said){mind.said=true;spoke=-99;if(o.sure)speak('bahce-sakli-1',0);else speak('bahce-kayip-1',0)}
+   if(o.t<k.wait)return
+   me.nose=0;me.look=0;o.t=0
+   // Kokuyu ayıramadı: döner gider.
+   if(!o.sure){dens++;mind.said=false;mind.past=crumbs.length-1;mind.nose=clock+14;patrol();return}
+   o.step=2;return
+  }
+  if(o.step===2){
+   if(far(...s.stand)>.32&&o.t<6){if(!me.path||arrived()){if(!go(...s.stand,k.creep,.8))o.t=9}else me.want=k.creep;return}
+   stop();o.step=3;o.t=0;return
+  }
+  me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);me.bow=s.door===undefined?1:o.t>k.reach*.6?.3:0
+  if(o.t>k.reach*.35&&s.door!==undefined&&!mind.open){mind.open=s;hide.door(s,true)}
+  if(o.t>.25&&!o.hook){o.hook=true;noise('bahce-kanca',{y:.6,volume:.8})}
+  if(o.t>k.reach){dens++;mind.trail=null;drag(s)}
  }
  const was={x:0,z:0,step:0,call:0,phone:null,tv:null,play:false,clack:0}
  const counts=()=>[S.vine,S.feed,S.drain,S.curtain,S.wrong,S.root,cabinet.open,parts.drawer.map(d=>d.userData.motion.open).join(),puzzle.lock.active,S.shears,S.turned].map(String)
@@ -190,22 +289,22 @@ export function gardener(g){
   const v=s/dt;was.v=v<6?lerp(was.v??0,v,min(1,dt*8)):0
   was.step-=dt;if(was.v>2.5)was.step=min(was.step,.34)
   if(!hide.active&&!P.up&&was.v>.7&&was.step<=0){
-   const soft=carpet(P.x,P.z),run=was.v>2.5,r=run?soft?RULES.softRun:RULES.run:soft?0:RULES.walk_
+   const soft=carpet(P.x,P.z),run=was.v>2.5,r=run?soft?R.softRun:R.run:soft?0:R.walk_
    was.step=run?.34:.52;if(r)listen(P.x,P.z,r,run?'kosu':'adim')
   }
-  if(hide.clack!==was.clack){was.clack=hide.clack;const s=hide.spot;if(s)listen(...s.out,RULES.dolap,'dolap')}
+  if(hide.clack!==was.clack){was.clack=hide.clack;const s=hide.spot;if(s)listen(...s.out,R.dolap,'dolap')}
   const now=counts();if(old)now.forEach((v,i)=>{if(v!==old[i])listen(P.x,P.z,SCALE[i],KIND[i])});old=now
   const open=nav.leaves.map(f=>f.open);if(leafs)open.forEach((v,i)=>{const f=nav.leaves[i];if(v!==leafs[i]&&me.door?.f!==f)listen(f.x?f.at:f.d.c,f.x?f.d.c:f.at,8,'kapi')});leafs=open
   // Telefon görüşmesi: ahizenin başında, açık kaldığı sürece.
   const c=extras.calls.active
-  if(c){if(!was.phone)was.phone=PHONES.slice().sort((a,b)=>hypot(a[0]-P.x,a[1]-P.z)-hypot(b[0]-P.x,b[1]-P.z))[0];if((was.call-=dt)<=0){was.call=1.6;listen(...was.phone,RULES.phone,'telefon')}}
+  if(c){if(!was.phone)was.phone=PHONES.slice().sort((a,b)=>hypot(a[0]-P.x,a[1]-P.z)-hypot(b[0]-P.x,b[1]-P.z))[0];if((was.call-=dt)<=0){was.call=1.6;listen(...was.phone,R.phone,'telefon')}}
   else was.phone=null
   const tv=extras.kaset.playing;if(tv&&!was.play)was.tv=hypot(P.x-TVS.B2[0],P.z-TVS.B2[1])<hypot(P.x-TVS.B6[0],P.z-TVS.B6[1])?'B2':'B6';was.play=tv
  }
  // Açık unutulmuş alet: gidip kapatır.
  function lure(){
   const all=[];if(was.play)all.push({kind:'tv',at:TVS[was.tv]});if(extras.tuned)all.push({kind:'radyo',at:RADIO})
-  for(const l of all){if(hypot(l.at[0]-me.x,l.at[1]-me.z)<RULES.lure&&nav.reach(me.x,me.z,...l.at,RULES.lure)<RULES.lure)return l}
+  for(const l of all){if(hypot(l.at[0]-me.x,l.at[1]-me.z)<R.lure&&nav.reach(me.x,me.z,...l.at,R.lure)<R.lure)return l}
   return null
  }
  const running=l=>l.kind==='tv'?extras.kaset.playing:extras.tuned
@@ -213,10 +312,10 @@ export function gardener(g){
   const d=far(P.x,P.z)
   if(state==='sersem'){mind.sees=false;mind.meter=0;mind.lost+=dt;mind.seenAt=null;return d}
   const dark=power.at(P.room)<.35&&!torch.on,still=P.still>.6
-  const range=torch.on?RULES.torch:dark&&still?RULES.dark:RULES.see
+  const range=torch.on?R.torch:dark&&still?R.dark:R.see
   const off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw-me.look)),clearly=hide.active||P.up||d>range?0:nav.sight(me.x,me.z,P.x,P.z)
   const touch=d<1.15&&clearly&&!mind.peek
-  mind.sees=!!clearly&&(off<RULES.cone||!!touch)&&abs(heightAt(P.x,P.z)-heightAt(me.x,me.z))<2.9
+  mind.sees=!!clearly&&(off<R.cone||!!touch)&&abs(heightAt(P.x,P.z)-heightAt(me.x,me.z))<2.9
   if(mind.sees){
    // Fark etmek uzaklıkla uzar; kenardan ve camın ardından yavaş.
    const q=d/range,rate=lerp(6.5,.62,smooth(q,.12,.92))*(off>.6?.6:1)*(still?.7:1.1)*clearly*(1+.1*min(4,visits-1))*(mind.glance?P.still>.3?.09:.7:1)
@@ -232,18 +331,18 @@ export function gardener(g){
   let l=0;const s=-sin(P.yaw),c=-cos(P.yaw)
   while(l<8&&nav.sight(P.x,P.z,P.x+s*(l+.4),P.z+c*(l+.4)))l+=.4
   const x=P.x+s*l,z=P.z+c*l,d=far(x,z)
-  if(l<1||d>9||abs(wrap(atan2(x-me.x,z-me.z)-me.yaw-me.look))>RULES.cone||!nav.sight(me.x,me.z,x,z))return null
+  if(l<1||d>9||abs(wrap(atan2(x-me.x,z-me.z)-me.yaw-me.look))>R.cone||!nav.sight(me.x,me.z,x,z))return null
   return [x,z]
  }
 
  // ── Kararlar ────────────────────────────────────────────────────────────────────
  function enter(s){
-  state=s;t=0;mind.peek=mind.tell=mind.glance=false;mind.row=null
+  state=s;t=0;mind.peek=mind.tell=mind.glance=false;mind.row=mind.trail=null;me.nose=0
   if(mind.open){hide.door(mind.open,false);mind.open=null}
  }
  function suspect(x,z,kind,hurry=false){
   const again=state==='suphe'&&t<1.2;enter('suphe');mind.kind=kind;mind.dwell=0;mind.check=null
-  me.fast=false;mind.pause=again?0:any(.45,.85);mind.at=[x,z];mind.speed=hurry?RULES.hurry:RULES.curious
+  me.fast=false;mind.pause=again?0:any(.45,.85);mind.at=[x,z];mind.speed=hurry?R.hurry:R.curious
   stop();me.turn=atan2(x-me.x,z-me.z)
  }
  function chase(){
@@ -251,10 +350,12 @@ export function gardener(g){
   if(fresh){if(clock-(mind.quit??-99)>6)since=clock;const v=hypot(...mind.way);speak(v>2.6?'bahce-gordu-3':near<4.5&&v<.6?'bahce-gordu-2':'bahce-gordu-1',5)}
  }
  // Uzayan kovalamada o da yorulur: altıncı saniyeden sonra adımı ağırlaşır.
- const pace=()=>min(RULES.most,RULES.chase+.05*(visits-1)+(stage===3?.05:0))-RULES.tired*smooth(clock-since,6,11)
+ const pace=()=>min(R.most,R.chase+.05*(visits-1)+(stage===3?.05:0))-R.tired*smooth(clock-since,6,11)
  function search(){
   mind.quit=clock;enter('arama');me.fast=false;mind.guess=false;mind.points=[];mind.dwell=0
   const from=mind.last??[me.x,me.z]
+  // İlk avda gözden kaybettiği yerde durur, koklar ve izi sürer.
+  if(fierce){const i=max(scent(...from,2.6),scent(me.x,me.z,3.2));if(i>=0){follow(max(0,i));return}}
   // Atölyede kaybettiyse rastgele iki dolabı açıp bakar. Hangisinde olduğunu bilmez.
   if(rows(...from)){lookInside();return}
   // Yakındaki boş bir saklanma yerine eğilip bakabilir. Oyuncu oradaysa görmemiştir: yanında durur, geçer.
@@ -289,7 +390,7 @@ export function gardener(g){
  }
  const sweep=(k=1)=>{me.look=.85*k*sin(t*1.15+me.x)*min(1,t)}
  const inside=()=>home&&(me.z>-5.62&&me.x<3.98&&hypot(me.x,me.z)<9)
- const leaving=()=>visit>RULES.visit&&stage!==3
+ const leaving=()=>visit>R.visit&&stage!==3
 
  function think(){
   t+=dt;mind.grace-=dt;me.bow=0
@@ -324,7 +425,7 @@ export function gardener(g){
  // Yürürken arada bir omzunun üstünden arkasına bakar. Yarım saniye önce susar ve ağırlaşır:
  // peşinden gelen oyuncunun durup sinmesi için. Bakarken gerçekten arkasını görür.
  function behind(){
-  if(!me.path||arrived()||me.door){if(mind.tell){mind.tell=mind.glance=false;mind.back=any(...RULES.back)}return false}
+  if(!me.path||arrived()||me.door){if(mind.tell){mind.tell=mind.glance=false;mind.back=any(...R.back)}return false}
   mind.back-=dt
   if(!mind.tell){
    if(mind.back>.5)return false
@@ -335,13 +436,13 @@ export function gardener(g){
   me.want=mind.base*(mind.back>0?.45:.3);const u=-mind.back
   if(u<0){me.look=T.MathUtils.damp(me.look,0,5,dt);return true}
   mind.glance=u<1.35;me.look=T.MathUtils.damp(me.look,mind.glance?mind.side*2.35:0,mind.glance?9:7,dt)
-  if(u>1.8){mind.tell=mind.glance=false;mind.back=any(...RULES.back);me.want=mind.base;me.look=0}
+  if(u>1.8){mind.tell=mind.glance=false;mind.back=any(...R.back);me.want=mind.base;me.look=0}
   return true
  }
  // Dolap sırası: önüne gelir, kapağı açar, içeri bakar. O sırada sırtı odaya dönüktür.
  function lockers(){
   const s=mind.row[0]
-  if(!s){mind.row=null;t=RULES.search+1;return}
+  if(!s){mind.row=null;t=R.search+1;return}
   if(!mind.dwell&&far(...s.stand)>.3&&arrived()&&!go(...s.stand,1.5,.6)){mind.row.shift();return}
   if(me.path&&!arrived()){me.look=.3*sin(t*1.7);return}
   if(me.path)stop()
@@ -354,7 +455,8 @@ export function gardener(g){
  const STATES={
   // Şişe ya da ok. Sendelerken göremez, duyamaz, vuramaz.
   sersem(){
-   const z=me.daze;me.look=0;me.bow=z.kneel&&t<z.sec-1.1?1:0
+   const z=me.daze;me.look=0
+   if(z.line&&t>3.1){z.line=false;spoke=-99;speak('bahce-vuruldu-1',0)}
    if(t<z.sec)return
    me.slow=z.slow??0
    if(sealed)patrol()
@@ -364,7 +466,7 @@ export function gardener(g){
   giris(){
    // Kapıdan birkaç adım içeri; ilk hedefi olduğu yerden seçer.
    if(t>1.5&&!entry.shut){entry.shut=true;swing(entry,0)}
-   if(t>.55&&!me.path&&t<1.2){const p=entry.id==='F'?[8.6,-17.2]:[-2.8,1.9];go(...p,RULES.walk)}
+   if(t>.55&&!me.path&&t<1.2){const p=entry.id==='F'?[8.6,-17.2]:[-2.8,1.9];go(...p,R.walk)}
    if(t>2.2&&(arrived()||t>9||mind.meter>=1)){
     if(stage===3&&!sealed){speak('bahce-kok-1',0);const r=nav.near(1.4,-17.3,1.5);suspect(...(r??[1.4,-17.3]),'kok')}
     else patrol()
@@ -373,12 +475,15 @@ export function gardener(g){
   devriye(){
    if(sealed){watch();return}
    if(leaving()){retreat();return}
+   // Oyuncunun geçtiği yerden geçerken izi alır.
+   if(fierce&&clock>(mind.nose??0)&&(mind.whiff=(mind.whiff??0)-dt)<=0){mind.whiff=.4;const i=scent(me.x,me.z,mid(R.nose),mind.past??-1);if(i>=0){follow(i);return}}
    if(!me.path&&!mind.dwell){
     if(!mind.queue?.length)choose()
-    const p=mind.queue.shift();if(!go(...p,RULES.walk*(1+.04*min(4,visits)))){mind.queue=[];return}
+    const p=mind.queue.shift();if(!go(...p,R.walk*(1+.04*min(4,visits))*(fierce?1+.2*heat():1))){mind.queue=[];return}
     me.look=0
    }
-   if(me.path&&arrived()){stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}
+   // Tam bakacakken vardıysa bakış da belirtisi de bozulur: yarım kalan belirti beklemenin ardından bakışa dönmesin.
+   if(me.path&&arrived()){if(mind.tell){mind.tell=mind.glance=false;mind.back=any(...R.back)}stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}
    if(mind.dwell>0){sweep();if((mind.dwell-=dt)<=0){mind.dwell=0;me.look=0}}
    else if(behind())return
    else me.look=T.MathUtils.damp(me.look,.22*sin(clock*.9),4,dt)
@@ -435,6 +540,7 @@ export function gardener(g){
   },
   arama(){
    me.fast=false
+   if(mind.trail){track();return}
    if(mind.row){lockers();if(mind.row||state!=='arama')return}
    // Baktığı yere bu arada oyuncu girdiyse bilmez: vazgeçer.
    if(mind.check&&mind.check===hide.spot){mind.check=null;mind.dwell=0;if(me.path)stop()}
@@ -447,7 +553,7 @@ export function gardener(g){
     if(mind.dwell>2.9){mind.check=null;mind.dwell=0;mind.said=false;t=max(t,5)}
     return
    }
-   if(t>RULES.search){
+   if(t>R.search){
     // Kökten sonra her kaybedişte daha uzağa gider, daha geç döner: kilide zaman kalır.
     speak(pick(['bahce-kayip-1','bahce-kayip-2']),7);mind.far=clock+(stage===3?30+15*min(4,mind.miss++):18);mind.meter=0
     if(leaving())retreat();else patrol();return
@@ -460,14 +566,14 @@ export function gardener(g){
    if(stage===3){patrol();return}
    const [x,z]=entry.at
    if(entry.gone===undefined){
-    if(!me.path&&far(x,z)>.4&&!go(x,z,RULES.walk*1.1)){patrol();return}
+    if(!me.path&&far(x,z)>.4&&!go(x,z,R.walk*1.1)){patrol();return}
     if(!arrived()&&far(x,z)>.4)return
     stop();entry.gone=0;me.turn=entry.yaw+PI;swing(entry,1);noise('bahce-anahtar-2',{y:1,volume:.7});return
    }
    entry.gone+=dt
    if(entry.gone>1){const [a,b]=entry.out,l=far(a,b),s=min(l,me.v*dt);me.push=l>.02?.85:0;if(l>.02){me.x+=(a-me.x)/l*s;me.z+=(b-me.z)/l*s}}
    if(entry.gone>1.7)swing(entry,0)
-   if(entry.gone>2.2)gone(any(...RULES.again))
+   if(entry.gone>2.2)gone(any(...R.again))
   },
   vurus(d){
    const a=min(2,me.hit+dt),step=(distanceToStrike(me.hit)-distanceToStrike(a))*me.scale
@@ -498,7 +604,7 @@ export function gardener(g){
   body.blend();noise('bahce-kanca',{y:1.3,volume:.85})
  }
  function land(){
-  me.landed=true;me.rest=RULES.rest-1.2;noise('bahce-vurus',{y:1.2,volume:1})
+  me.landed=true;me.rest=R.rest-1.2;noise('bahce-vurus',{y:1.2,volume:1})
   const a=atan2(P.x-me.x,P.z-me.z);wound.hit(wrap(P.yaw-a),ends)
  }
  // Kancayla dışarı çeker: ışık kısılınca kendisi bir adım geri çekilmiştir.
@@ -506,7 +612,7 @@ export function gardener(g){
   mind.open=null;noise('bahce-vurus',{y:.5,volume:.9});hide.leave({to:s.out});mind.spot=mind.check=null;mind.said=false;mind.dwell=0
   const a=atan2(s.stand[0]-s.out[0],s.stand[1]-s.out[1])
   for(let l=1.25;l>.2;l-=.15){const p=[s.out[0]+sin(a)*l,s.out[1]+cos(a)*l];if(nav.fits(...p)&&nav.sight(...s.out,...p)){me.x=p[0];me.z=p[1];break}}
-  stop();enter('toparlanma');me.rest=RULES.rest
+  stop();enter('toparlanma');me.rest=R.rest
   wound.hit(wrap(P.yaw-a+PI),ends)
  }
  // Savunma (defense.js). kneel: diz çöküp baygın kalır. Etki etmediyse false.
@@ -518,6 +624,16 @@ export function gardener(g){
   voice?.stop();voice=null;stop();me.door=me.push=null;me.hit=me.v=0;me.landed=false;me.fast=false
   enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false;me.daze={sec,slow,kneel,hunt};return true
  }
+ // Kurşun (defense.js). Diz çöker, sonra limp saniye topallar. high: omuzdan yukarı değdi.
+ function shot({sec,limp,high}){
+  const still=state==='sersem'&&me.daze.kneel?me.daze.sec-t:0,first=!me.hurt
+  if(!stun(max(sec,still),{slow:limp,kneel:true}))return false
+  me.hurt={part:still>0?me.hurt.part:high?'omuz':'diz',kneel:still>0?me.hurt.kneel:0,hold:me.hurt?.hold??0,limp:0,jolt:1};me.daze.line=first
+  body.blend();body.stain(me.hurt.part,.3);noise('bahce-vurus',{y:1.2,volume:.55,rate:1.25});voice=sound.voice('bahce-vuruldu-2',{pos:[me.x,1.4+level(),me.z],volume:1,near:2.6,muffle:muffled()});spoke=clock
+  say('Diz çöktü. Uzun sürmez.',2600);return true
+ }
+ // Duyduğu patlamaya dışarıdan gelir.
+ const summon=sec=>{if(!home&&stage&&!sealed&&enabled)left=min(left,sec)}
  // Oyuncunun odadan çıkan yollarından uzak, yakın bir köşe
  function aside(){
   const id=roomAt(me.x,me.z);let best=null,top=-9
@@ -539,7 +655,7 @@ export function gardener(g){
   return {
    place(x,z,yaw,y=puppet.y){stop();me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;puppet.y=y;body.reset()},
    // points: [[x,z],…]
-   walk(points,speed=RULES.walk){me.path=points;me.i=0;me.want=speed},stop,
+   walk(points,speed=R.walk){me.path=points;me.i=0;me.want=speed},stop,
    get arrived(){return arrived()},get x(){return me.x},get z(){return me.z},get yaw(){return me.yaw},
    turn(yaw){me.turn=yaw},
    // look: başın dönüşü (rad), bend: eğilme, prune: elleriyle çalışma (0-1)
@@ -556,7 +672,7 @@ export function gardener(g){
  function watch(){
   // Kanatlar daha kapanmadıysa eşikte durur, içeri bakar.
   const open=glassDoor.t>.02,x=open?0:.74,z=-5.8;if(open!==mind.gap){mind.gap=open;me.path=null}
-  if(far(x,z)>.35){if(!me.path)go(x,z,me.want||RULES.curious,1);if(me.path)me.want=S.turned||open?RULES.most:RULES.curious
+  if(far(x,z)>.35){if(!me.path)go(x,z,me.want||R.curious,1);if(me.path)me.want=S.turned||open?R.most:R.curious
    // Kimse görmüyorken geç kalmaz.
    if(S.turned&&far(x,z)>5&&!nav.sight(P.x,P.z,me.x,me.z)&&!nav.sight(P.x,P.z,1,-9.4)){me.x=1;me.z=-9.4;me.path=null}
    return
@@ -605,28 +721,29 @@ export function gardener(g){
   const s=step()
   if(s!==stage){
    // İlerlemek saati baştan kurar; kök kesilince beklemez.
-   if(s===1)left=RULES.first
-   if(s===2)left=RULES.second
-   if(s===4)left=visits?max(left,120):Infinity
-   if(s===3){left=min(left,RULES.last);if(state==='uyari'){held=0;entry=null}}
+   if(s===1)left=R.first
+   // İlk avda makastan sonra en geç bir dakika içinde evdedir; suyu boşaltmak onu geciktirmez.
+   if(s===2)left=fierce?min(left,R.second):R.second
+   if(s===4)left=fierce&&!visits?min(left,R.second):visits?max(left,120):Infinity
+   if(s===3){left=min(left,R.last);if(state==='uyari'){held=0;entry=null}}
    stage=s
   }
   if(home||!stage||!enabled||events.active==='bahce-cam')return
-  if(reading&&left>0&&!(stage===3&&left<=RULES.key))return
+  if(reading&&left>0&&!(stage===3&&left<=R.key))return
   if(left===Infinity)return
   const before=left;left-=dt
-  if(left>RULES.warn&&state==='uyari'){state='yok';entry=null;if(lampAt){lampAt=0;power.fade('F',1,1)}}
-  if(left<RULES.warn&&stage!==3&&left>0){
+  if(left>R.warn&&state==='uyari'){state='yok';entry=null;if(lampAt){lampAt=0;power.fade('F',1,1)}}
+  if(left<R.warn&&stage!==3&&left>0){
    if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;g.notes?.hides(hide.notes);say('Biri geliyor. Saklanacak bir yer bulmalıyım. J · Günlük',5200)}}
    // Uzak zil ve pompa odasının ağır ağır kısılan lambası
-   if((bell-=dt)<=0&&left>RULES.key){bell=10;sound.at('bahce-zil',[10.4,2.2,-17.1],{volume:.9,near:3.4,roll:.75,muffle:P.room==='F'?0:900})}
-   const down=(RULES.warn-left)%4.6<2.2&&left>RULES.key?1:0;if(down!==lampAt){lampAt=down;power.fade('F',down?.24:1,1.9)}
+   if((bell-=dt)<=0&&left>R.key){bell=10;sound.at('bahce-zil',[10.4,2.2,-17.1],{volume:.9,near:3.4,roll:.75,muffle:P.room==='F'?0:900})}
+   const down=(R.warn-left)%4.6<2.2&&left>R.key?1:0;if(down!==lampAt){lampAt=down;power.fade('F',down?.24:1,1.9)}
   }
-  if(left>RULES.key)return
+  if(left>R.key)return
   // Büyük bir olay sürerken kapıya dayanmaz; ama sonsuza dek de beklemez.
-  if(!entry&&events.big&&(held+=dt)<(stage===3?10:40)){left=RULES.key;return}
+  if(!entry&&events.big&&(held+=dt)<(stage===3?10:fierce?HUNT.hold:40)){left=R.key;return}
   if(!entry||before>0&&left<=0&&!ready(entry)){
-   const e=door();left=RULES.key;state='uyari'
+   const e=door();left=R.key;state='uyari'
    if(!e){entry=null;return}
    entry=e;const p=e===SERVICE?[10.9,1.1,-17.1]:[-2.8,3.8,-4.9]
    sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+(warned?'.':'. Saklanmalıyım. J · Günlük'),warned?3600:5200);if(!warned){warned=true;g.notes?.hides(hide.notes)}return
@@ -653,6 +770,14 @@ export function gardener(g){
  }
 
  // ── Görünüş ─────────────────────────────────────────────────────────────────────
+ // Kurşun yarası: diz çöküş, yarayı tutan el, sonra topallayan yürüyüş. İyice toparlanınca el iner, leke kalır.
+ function ache(){
+  me.sniff=T.MathUtils.damp(me.sniff,me.nose,6,dt);const h=me.hurt;if(!h)return null
+  const down=state==='sersem'&&me.daze.kneel&&t<me.daze.sec-1,limp=me.slow>0&&!puppet?min(1,me.slow/3):0
+  h.kneel=T.MathUtils.damp(h.kneel,down?1:0,down?8:4.2,dt);if(h.kneel<.004)h.kneel=0
+  h.limp=T.MathUtils.damp(h.limp,state==='sersem'?0:limp,3,dt);h.hold=T.MathUtils.damp(h.hold,down||limp>.25&&!me.fast?1:0,down?7:2.4,dt);if(h.hold<.01)h.hold=0
+  h.jolt=max(0,h.jolt-dt*2.6);h.age=(h.age??0)+dt;body.stain(h.part,.3+.7*min(1,h.age/7));return h
+ }
  let seen=0,check=0,puffed=0
  function draw(){
   const w=me.stage||home;if(!w)return
@@ -660,7 +785,7 @@ export function gardener(g){
   const narrow=puppet?0:nav.fits(me.x-cos(me.yaw)*.36,me.z+sin(me.yaw)*.36)?nav.narrow(me.x,me.z):1;me.tuck=T.MathUtils.damp(me.tuck,narrow,9,dt)
   me.lunge=max(0,me.lunge-dt*2.8);me.sway=T.MathUtils.damp(me.sway,state==='sersem'?1:0,7,dt)
   if(state==='vurus')body.strike(me.hit,dt)
-  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.sway})
+  else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.hurt?.kneel?0:me.sway,sniff:me.sniff,hurt:ache()})
   const push=.13*me.lunge;body.group.position.set(me.x+sin(me.yaw)*push,level(),me.z+cos(me.yaw)*push);body.group.rotation.y=me.yaw
   body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*(puppet?puppet.lamp:power.at(roomAt(me.x,me.z)??'B1')),8,dt)
   // Duvarın arkasındayken çizilmez. Gövdenin iki yanı da yoklanır: köşeden birdenbire çıkmaz.
@@ -705,18 +830,18 @@ export function gardener(g){
   // İlk karede bir kez çizilir: kaplama, iskelet ve fener gölgesi baştan hazır olsun.
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},
-  get home(){return home},get busy(){return home||state==='uyari'&&left<=RULES.key+.5},get absent(){return !home&&state==='yok'&&!me.stage},
+  get home(){return home},get busy(){return home||state==='uyari'&&left<=R.key+.5},get absent(){return !home&&state==='yok'&&!me.stage},
   // Savunma ve saklanma için: yeri, sersemletme, ses ve iki nokta arası açık mı (1 açık, .5 camdan).
-  get x(){return me.x},get z(){return me.z},get level(){return level()},stun,noise:listen,line:nav.sight,clearTo:(x,z)=>nav.sight(x,z,me.x,me.z)===1,
+  get x(){return me.x},get z(){return me.z},get level(){return level()},get kneeling(){return !!me.hurt&&me.hurt.kneel>.5},stun,shot,summon,noise:listen,line:nav.sight,clearTo:(x,z)=>nav.sight(x,z,me.x,me.z)===1,
   get inHall(){return !puppet&&inside()},get sealed(){return sealed},pruning,custody,free,
   // over: oyun bitti; olduğu yerde durur, açılan kapıdan bakar.
   update(d,{quiet=false,over=false,reading=false}={}){
    if(!d||!body)return
    if(over){dt=d;near=far(P.x,P.z);if(home){stop();me.look=0;move();draw()}shadow();score(false);return}
    if(quiet){score(false);return}
-   dt=d;clock+=d;near=apart()
+   dt=d;clock+=d;near=apart();fierce=hunting();R=fierce?FIERCE:RULES
    if(puppet){hinges();drift();draw();shadow();score(true);return}
-   ears();hinges();schedule(reading);radio()
+   shed();ears();hinges();schedule(reading);radio()
    if(home){
     visit+=dt
     // Son yürüyüş: oyuncu anahtarla antredeyse ve o dışarıdaysa antre kapanır.
@@ -729,13 +854,15 @@ export function gardener(g){
    shadow();score(true)
   },
   // Sınama ve geliştirme (oyun.bahce)
-  get durum(){return {state,home,left:+left.toFixed(1),stage,visits,visit:+visit.toFixed(1),x:me.x,z:me.z,yaw:me.yaw,v:me.v,near,meter:+mind.meter.toFixed(2),sees:mind.sees,kind:mind.kind,room:roomAt(me.x,me.z),entry:entry?.id??null,hit:me.hit,look:me.look,sealed,met,hurt:wound.hurt,door:me.door?.f.id??null,t,dwell:mind.dwell,check:mind.check?.id??null,visible:!!body?.group.visible}},
-  cagir(){if(home)return false;if(!stage)stage=1;enabled=true;held=99;left=min(left,RULES.key);entry=null;return true},
-  git(){if(home||me.stage)gone(any(...RULES.again));return true},
+  get durum(){return {fierce,trail:mind.trail?mind.trail.den?'in':'iz':null,state,home,left:+left.toFixed(1),stage,visits,visit:+visit.toFixed(1),x:me.x,z:me.z,yaw:me.yaw,v:me.v,near,meter:+mind.meter.toFixed(2),sees:mind.sees,kind:mind.kind,room:roomAt(me.x,me.z),entry:entry?.id??null,hit:me.hit,look:me.look,sealed,met,hurt:wound.hurt,door:me.door?.f.id??null,t,dwell:mind.dwell,check:mind.check?.id??null,visible:!!body?.group.visible}},
+  cagir(){if(home)return false;if(!stage)stage=1;enabled=true;held=99;left=min(left,R.key);entry=null;return true},
+  git(){if(home||me.stage)gone(any(...R.again));return true},
   set enabled(v){enabled=v},get enabled(){return enabled},set left(v){left=v},set visits(v){visits=v},
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},
-  go,stop,nav,me,mind,body:()=>body,rules:RULES,strike:()=>strike(near)
+  // Sınama: izi ve ilk avın belleğini siler.
+  unut(){crumbs.length=0;tracked=false;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
+  go,stop,nav,me,mind,crumbs,body:()=>body,rules:RULES,get now(){return R},strike:()=>strike(near)
  }
  function shut(){
   sealed=nav.sealed=true;if(home){if(state==='kovalama')mind.meter=0;if(state!=='sersem')patrol()}else{left=min(left,8);entry=null}

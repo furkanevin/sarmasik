@@ -53,9 +53,9 @@ export function lockerRow(k,scene){
   const leaf=new T.Group(),skin=new T.Group(),off=[1.7*i,.61*i,.9*i]
   leaf.name='Dolap kapağı '+(i+1);leaf.position.set(AT[0]+D+.001,LOW+.036,z+DW/2);leaf.rotation.y=pi/2;skin.position.set(-off[0],-off[1],-off[2]);leaf.add(skin);scene.add(leaf)
   start(()=>place(off[0],off[2],0,()=>face(i),off[1]));flush(leaf.name,skin)
-  const m=motion({speed:2.7,move:e=>{leaf.rotation.y=pi/2-TURN*e}})
+  const m=motion({speed:2.2,move:e=>{leaf.rotation.y=pi/2-TURN*e}})
   return {leaf,motion:m,get open(){return m.open},
-   set(v,o={}){if(m.open===v)return;m.toggle();if(!o.silent)sound.at('dolap-kapi',[AT[0]+D,1.2,z],{volume:v?.75:.6,rate:v?1.06:.94,near:1.7,...o})},
+   set(v,o={}){if(m.open===v)return;m.toggle();if(!o.silent)sound.at(v?'dolap-sac-ac':'dolap-sac-kapat',[AT[0]+D,1.2,z],{volume:v?.8:.75,delay:v?0:.16,near:1.7,...o})},
    reset(){m.open=false;m.t=0;leaf.rotation.y=pi/2}}
  })
  return {doors}

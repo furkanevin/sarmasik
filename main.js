@@ -32,6 +32,7 @@ import {gardener} from './gardener.js'
 import {carpet} from './gardener-nav.js'
 import {hiding} from './hiding.js'
 import {armoury} from './defense.js'
+import {drumLock} from './tambur.js'
 import {wounds} from './wound.js'
 import {captivity} from './captive.js'
 import {toyHorse} from './toy-horse.js'
@@ -55,6 +56,8 @@ resize();window.onresize=resize
 const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),hint=document.querySelector('#hint'),osd=document.querySelector('#osd')
 let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false
 const keys=new Set()
+// Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
+const rooms=['#donemler','#odalar'].includes(location.hash)
 const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 const aim=document.querySelector('#aim')
 const menu=mainMenu(panel,{preview:lit,camera(c,h){comfort=c;osd.hidden=!h}})
@@ -107,6 +110,8 @@ onkeydown=e=>{
   puzzle.lock.input(e.code)
   return
  }
+ // Envanter: 1 tabanca, 2 şişe. Oda önizlemesinde sayılar odalara aittir.
+ if(!rooms&&armed()&&arms.key(e.code))return
  keys.add(e.code)
  if(e.code==='KeyE'&&active&&echo.cine){echo.skip();return}
  if(e.code==='Space'&&held.back){held.flip();sfx('page');return}
@@ -183,7 +188,7 @@ function gameFrame(t,dt){
  // Açılış sahnesinde bakışı sahne yönetir.
  if(echo.cine)({yaw,pitch}=echo.cine)
  document.body.classList.toggle('sinema',!!echo.cine)
- const targetFov=inspecting?44:79
+ const targetFov=dials.fov??(inspecting?44:79)
  if(Math.abs(cam.fov-targetFov)>.01){
   cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
   cam.updateProjectionMatrix()
@@ -194,6 +199,7 @@ function gameFrame(t,dt){
  const title=!lit&&!active&&!started
  if(title)intro.idle(comfort?0:t)
  if(active&&!echo.active)wound.update(dt,cam,comfort)
+ dials.view(active?dt:1)
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  if(active){
@@ -204,8 +210,8 @@ function gameFrame(t,dt){
   bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
- torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A'});sound.listen(cam)
- arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed(),caught:wound.down||captive.bound,gap:torch.gap})
+ torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work});sound.listen(cam)
+ arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(dt)
@@ -249,8 +255,7 @@ if(location.hash==='#salon-1950'){
  [x,z]=layout.salon.entry
  yaw=0;layout.labels.visible=false
 }
-// Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
-if(['#donemler','#odalar'].includes(location.hash)){
+if(rooms){
  const all=location.hash==='#odalar'
  const entries={7:[4.38,-8.85,-1.505],8:[4.5,1.58,-.78],9:[7.4,-13.09,0],0:[.02,-13.18,0]}
  layout.labels.visible=false
@@ -336,7 +341,7 @@ for(const d of parts.drawer){
  act.add({targets:[d],label:()=>m.open?'Kapat':'Aç',use:()=>{tried.drawer=true;m.toggle()}})
 }
 // Revirdeki dolap, kapak açıldıktan sonra aşı kartına erişim verir.
-const cabinet=motion({speed:1.3,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start'&&!m.quiet)sfx(m.open?'creak':'shut')}})
+const cabinet=motion({speed:1.6,move:e=>{layout.cabinet.rotation.y=1.66*e},onChange:(m,p)=>{if(p==='start'&&!m.quiet)sound.at(m.open?'dolap-ac':'dolap-kapat',[9.6,1.3,-.5],{volume:.8,near:1.7,delay:m.open?0:.26})}})
 moving.push(cabinet)
 act.add({targets:[layout.cabinet],label:()=>cabinet.open?'Kapat':'Aç',use:()=>cabinet.toggle()})
 // Katilin servis kapısı: katil adımında kullanılacak.
@@ -356,14 +361,16 @@ moving.push(service)
 // Kamera günlüğü (J): toplanan kartlar ve çözülmemiş bulmacaya gereken bilgi.
 const notesPanel=document.querySelector('#notes')
 const notes=notebook(notesPanel,{stationery:layout.salon.stationery,state:()=>puzzle.state,toast:osdNote})
-window.addEventListener('wheel',e=>{if(notes.open)notesPanel.scrollTop+=e.deltaY})
+window.addEventListener('wheel',e=>{if(notes.open)notesPanel.scrollTop+=e.deltaY;else if(active)dials.wheel(e.deltaY)})
 let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: çerçevedeki seçime göre son (ending.js). Sahne bitince düğme oyunu baştan başlatır.
 let ended=false,dead=false
 function finish(open){ended=true;keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
-const puzzle=puzzles({scene,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled()})
+// Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
+const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
+const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled()})
 const echo=echoHall(parts.surfaces,{say,sfx,move:pose=>{
  x=pose.x;z=pose.z;yaw=pose.yaw;pitch=pose.pitch;vx=vz=bob=0
  keys.clear();notes.toggle(false);inspecting=false
@@ -386,7 +393,7 @@ const power=mains(scene,{night:layout.salon.kit.night,
 const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Elektrik geldi. Cam kapının otomatı vızıldıyor.',3600)}})
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
-const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,guest:null}
+const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
 const wound=wounds({torch,say})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const mesaj=stage.mesaj=greeting({sound,calls:extras.calls})
@@ -406,10 +413,10 @@ const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,bl
  pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
-// Elde taşınan şişe ya da ok. Sol tık, eller ve bakış boştayken fırlatır.
+// Taşınan tabanca ve şişe (defense.js, envanter.js). Sol tık eller boştayken ateş eder ya da fırlatır; sağ tık tabancayla nişan alır.
 const arms=armoury(Object.assign(stage,{act,moving,notes}))
-function armed(){return !ended&&!held.holding&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down&&!inspecting}
-window.addEventListener('mousedown',event=>{if(event.button===0&&active&&armed())arms.use(cam)})
+function armed(){return !ended&&!held.holding&&!secim.carrying&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down}
+window.addEventListener('mousedown',event=>{if(event.button===0&&active&&armed()&&(!inspecting||arms.held==='tabanca'))arms.use(cam)})
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
 const intro=lit?null:menuTape(scene,cam,fx,parts.surfaces.ivy)
 // Oda önizlemelerinde saat işlemez: gezerken kimse gelmez.
