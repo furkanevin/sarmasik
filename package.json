@@ -11,6 +11,7 @@
     "test:ana-menu": "node tests/ana-menu.mjs",
     "test:ust-kat": "node tests/ust-kat.mjs",
     "test:kamera": "node tests/kamera.mjs",
+    "test:ekran": "node tests/ekran.mjs",
     "test:geri": "node tests/geri.mjs",
     "test:kilit": "node tests/kilit.mjs",
     "test:yanki": "node tests/yanki.mjs",
