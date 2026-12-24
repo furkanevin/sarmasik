@@ -16,7 +16,7 @@ try{
   const r=await route.fetch()
   await route.fulfill({response:r,body:(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    window.game={fx,act,layout,cam,scene,glassDoor,renderer,puzzle,walk,moving,T,
-    ${before?'':'echo,extras,'}
+    ${before?'':'echo,extras,soz,'}
     shot([x,z,u,y,v,fov=68,h=1.46]){
      cam.position.set(x,h,z);cam.lookAt(u,y,v);cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld()
      layout.labels.visible=false;layout.salon.update(2,false);scene.updateMatrixWorld()
@@ -95,7 +95,7 @@ try{
  }
  if(!before){
   const result=await p.evaluate(()=>{
-   const {act,extras,echo,shot,walk,layout,puzzle}=game
+   const {act,extras,soz,echo,shot,walk,layout,puzzle}=game
    echo.chaser.position.set(0,0,-40.8)
    // Son iki saniye yakalanma anı: ışık söner, aile fotoğraftaki sırayla dizilir.
    for(let j=0;j<760&&echo.active;j++)echo.update(.02,0,-48)
@@ -131,7 +131,7 @@ try{
      act.use()
      if(id==='telefon'||id==='ahize'){
       if(!extras.calls.active)throw Error(id)
-      for(let j=0;j<600;j++)extras.update(.05,x,z)
+      for(let j=0;j<600;j++){extras.update(.05,x,z);soz.update(.05)}
       window.Audio=AudioClass
       if(extras.calls.active)throw Error('Telefon kapanmadı')
      }
