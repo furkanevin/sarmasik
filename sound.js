@@ -211,3 +211,4 @@ export function voice(name,{pos,volume=.8,...o}={}){
   pause(){el.pause()},play(){if(el.paused&&!el.ended)el.play().catch(()=>{})},
   stop(){gain.gain.setTargetAtTime(0,ctx.currentTime,.05);live.delete(el);setTimeout(()=>{el.pause();gain.disconnect()},260)}}
 }
+export const context=()=>ctx?{ctx,out:ambience}:null
