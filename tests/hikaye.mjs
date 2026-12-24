@@ -7,7 +7,10 @@ const re=new RegExp(process.argv[2]??'.'),DIR='tmp/hikaye'
 const start=async(o={})=>{
  const g=await open({hash:'#isikli',dir:DIR,...o})
  // Aynı yere iki kez bakılır: ilk karede kamera yeni yerine yürür.
- const aim=async(x,z,a,b,c)=>{for(let i=0;i<2;i++){await g.js(([x,z,a,b,c])=>{G.at(x,z);G.look(a,b,c)},[x,z,a,b,c]);await g.run(.1)}return g.js(()=>G.act.current?.label()??null)}
+ const aim=async(x,z,a,b,c)=>{for(let i=0;i<2;i++){await g.js(([x,z,a,b,c])=>{G.at(x,z);G.look(a,b,c)},[x,z,a,b,c]);await g.run(.1)}
+  // Aşağı bakan öne eğilir: göz yerine oturunca bakış yeniden hedefe çevrilir.
+  const label=()=>g.js(()=>G.act.current?.label()??null);for(let i=0;i<3&&await label()===null;i++){await g.run(.3);await g.js(([a,b,c])=>G.look(a,b,c),[a,b,c]);await g.run(.05)}
+  return label()}
  const use=async(pose,want)=>{assert.equal(await aim(...pose),want,'Hedef '+pose);await g.key('KeyE');await g.run(.1)}
  return {...g,aim,use,hint:()=>g.js(()=>G.hint),papers:()=>g.js(()=>G.notes.papers),heard:n=>g.js(n=>G.sound.heard.includes(n),n)}
 }

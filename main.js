@@ -95,7 +95,7 @@ onmousemove=e=>{if(active){
  if(intro?.playing||puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
- yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,free&&!comfort?-1.15:-1.42,free&&!comfort?1.15:1.41)
+ yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,free&&!comfort?-1.3:-1.42,free&&!comfort?1.15:1.41)
 }}
 let left=0
 // Düğmenin basılışı ile bırakılışı ayrı kayıtlardır; her basış bir öncekinden biraz farklı duyulur.

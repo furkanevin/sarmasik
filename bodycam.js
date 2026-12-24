@@ -4,7 +4,7 @@ import {MathUtils as M, Vector2} from 'three'
 // nişan küçük bir payın dışına çıkınca ağırlığıyla arkasından döner. Gövde boyun kadar eğilemez,
 // geri kalanını kol tamamlar: aşağıya bakınca nişan karenin altına iner.
 // dead: gövdenin hiç kıpırdamadığı pay, max: elin gövdeden en çok ayrıldığı açı, w ve z: gövdenin yayı.
-export const BODY={yaw:{dead:.052,max:.23,w:8.2,z:.88},pitch:{dead:.034,max:.15,w:10.5,z:.92},down:1.15,up:.80,stoop:.21}
+export const BODY={yaw:{dead:.052,max:.23,w:8.2,z:.88},pitch:{dead:.034,max:.15,w:10.5,z:.92},down:1.08,up:.80,stoop:.21}
 // Gövdenin eğimi: küçük açıda bakışla aynı, sonra doyar (aşağı en çok ~48°, yukarı ~41°).
 const bend=p=>{const l=p<0?BODY.down:BODY.up;return l*Math.tanh(.94*p/l)}
 

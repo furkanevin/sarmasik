@@ -137,7 +137,7 @@ const PARTS={
   // Kapalıyken: aynı kare, oda sahnedeyken ve sahneden çıkarılmışken aynı çizim sayısı. Oda hiçbir hücreden görünmez.
   const views=[[0,-7,0,.9],[-2.8,-4,0,0],[-2.7,.5,0,.8],[1.5,2,1,.6],[-3,-8,.4,1.2]]
   const cost=await js(async views=>{const r=G.renderer,out=[];r.info.autoReset=false
-   const frame=async v=>{G.at(v[0],v[1],v[2],v[3]);window.__dt=1/30;window.__draw=true;let n=1e9;for(let i=0;i<8;i++){r.info.reset();__loop();n=Math.min(n,r.info.render.calls);await new Promise(q=>setTimeout(q,20))}window.__dt=0;return [n]}
+   const frame=async v=>{G.at(v[0],v[1],v[2],v[3]);window.__dt=1/30;window.__draw=false;for(let i=0;i<45;i++)__loop();window.__draw=true;let n=1e9;for(let i=0;i<8;i++){r.info.reset();__loop();n=Math.min(n,r.info.render.calls);await new Promise(q=>setTimeout(q,20))}window.__dt=0;return [n]}
    for(const v of views){const a=await frame(v),root=C.loft.root,p=root.parent;p.remove(root);const b=await frame(v);p.add(root);out.push([a[0],b[0]])}
    r.info.autoReset=true;return out},views)
   console.log('  çizim çağrısı (odayla / odasız)',cost.map(c=>c.join('/')).join('  '));for(const [a,b] of cost)assert.ok(a<=b+1,'Kapalı oda çiziliyor '+a+' '+b)

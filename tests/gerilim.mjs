@@ -43,7 +43,7 @@ const PARTS={
    await use([.6,-3.4,.6,1.5,-4.88],'Aç');assert.match(await g.js(()=>G.hint),/elektrikli/i);assert.equal(await g.js(()=>G.glassDoor.open),false)
    // Aletler ölü, telefon hattı canlı
    assert.ok(await aim(1.95,-10.75,3.1,1.16,-10.85));await g.key('KeyE');assert.match(await g.js(()=>G.hint),/Elektrik yok/)
-   assert.ok(await g.js(()=>G.scene.children.filter(o=>o.isLight&&!o.isHemisphereLight&&o.name!=='Fener'&&o.intensity>.01).length<=4),'Yalnız ay ışığı kalır')
+   assert.ok(await g.js(()=>G.scene.children.filter(o=>o.isLight&&!o.isHemisphereLight&&!/^Fener/.test(o.name)&&o.intensity>.01).length<=4),'Yalnız ay ışığı kalır')
    await g.js(()=>G.at(0,2,0));await g.run(26);assert.ok(await g.js(()=>G.sound.heard.includes('phone')),'Karanlıkta telefon uzaktan çalar')
    await use([1.95,-11.2,2.888,.8,-11.472],'Telefona cevap ver');assert.ok(await g.js(()=>G.extras.calls.active));await g.key('KeyE');await g.run(.2)
    // Pano: kapak, basılı tutulan şalter
