@@ -290,7 +290,7 @@ export function house(scene,surfaces){
  return {halls:halls(scene,surfaces),apparitions:apparitions(scene,surfaces),breaker:breaker(scene,service,surfaces),exitVines:exitVines(scene,service,surfaces),doors:roomDoors(scene,service,surfaces),
   // press: kol 0–1 iner. push: kanat sürgüye −1..1 dayanır, birkaç milimetre.
   serviceDoor:{leaf:service.serviceLeaf,handle:service.serviceGrip,press(e){service.serviceGrip.rotation.z=-.6*e},push(e){service.serviceLeaf.rotation.y=.0052*e}},
-  service,lockers,arms,labels,pillars,obstacles,curtain,cabinet:leaf,clocks,paintings,salon,
+  service,lockers,arms,labels,pillars,obstacles,curtain,cabinet:leaf,pane:glass,clocks,paintings,salon,
   // Etkileşim için işaret kutuları [x0,x1,y0,y1,z0,z1]
   spots:{service:[10.9,11.05,0,2.1,-17.6,-16.6],curtain:[-1,1,0,2.25,z1-.1,z1+.1]}}
 }

@@ -6,6 +6,7 @@ import * as sound from './sound.js'
 import {beats} from './sound.js'
 import {fincan} from './fincan.js'
 import {makineOlay} from './makine-olay.js'
+import {best,sightline} from './gorus.js'
 
 // Korku yönetmeni. Her olay bir kez olur; aynı anda tek olay yürür. İki olay arasında
 // sessizlik payı vardır: küçükler kısa, büyükler uzun bekletir. Okurken, elde bir şey
@@ -29,7 +30,9 @@ const within=(id,x,z,pad=0)=>x>ROOMS[id].x[0]-pad&&x<ROOMS[id].x[1]+pad&&z>ROOMS
 
 export function director(g){
  const {P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,extras,cabinet,upper,walk,say,dirty}=g
- const state=puzzle.state,done=new Set(),visits={},log=[]
+ const state=puzzle.state,done=new Set(),visits={},log=[],tries={}
+ // Gözden hedefe engelsiz çizgi. Bir olay "gördü" demeden önce buraya da sorar.
+ const gorus=g.gorus=sightline(g)
  const hum=sound.loop('uhultu',null)
  let now=null,parallel=null,mood=-1,dt=0,clock=0,wait=9,ended=-99,heavy=false,comfort=false,enabled=true
 
@@ -39,6 +42,12 @@ export function director(g){
  const facing=(x,z)=>{const d=far(x,z)||1;return ((x-P.x)*-Math.sin(P.yaw)+(z-P.z)*-Math.cos(P.yaw))/d}
  const sees=(x,z,c=.8)=>facing(x,z)>c
  const free=(x,z)=>within('A',x,z,-.3)?Math.abs(x)<3.2:walk.inside(x,z)
+ // Bakıyor ve önü açık: x,z'de duran birinin en az yarısı görünüyor.
+ const spots=(x,z,c,o)=>sees(x,z,c)&&gorus.share(x,z,o)>=.5
+ // Pahalı koşul saniyede birkaç kez sorulur, arada son cevap geçerlidir.
+ const often=(f,every=.25)=>{let at=-9,v=false;return ()=>{if(clock-at>=every){at=clock;v=f()}return v}}
+ // Görülmeden biten olay yaşanmış sayılmaz; en çok iki kez daha denenir.
+ const missed=name=>{if((tries[name]=(tries[name]??0)+1)<3){done.delete(name);const i=log.findLastIndex(l=>l[0]===name);if(i>=0)log.splice(i,1)}}
  const until=(f,limit=1e9)=>{let t=0;return ()=>{t+=dt;return f()||t>limit}}
  function*anim(len,f){let t=0;while(t<len){t+=dt;f(ease(t/len),t);yield 0}}
  const ghost=who=>layout.apparitions.get(who)
@@ -116,8 +125,8 @@ export function director(g){
    yield* sprint('B3','abla',-4.6,4.6,3.9,5.1)
   }},
   // B3'ün öbür camı, sera: sırtı dönük biri dal buduyor. Evin sahibi ilk kez görülür (gardener.js).
-  'bahce-cam':{room:'B3',big:true,urgent:true,when:()=>P.time>2&&(done.has('cam-kosu')||P.time>16)&&!!g.gardener?.absent&&sees(-3.7,-16.6,.6)&&!state.root,*run(){
-   yield* g.gardener.pruning({until,far,sees})
+  'bahce-cam':{room:'B3',big:true,urgent:true,when:often(()=>P.time>2&&(done.has('cam-kosu')||P.time>16)&&!!g.gardener?.absent&&sees(-3.7,-16.6,.6)&&!state.root&&!!g.gardener.perch(P.time<45?.85:.5)),*run(){
+   if(!(yield* g.gardener.pruning({until,far,sees,soft:comfort})))missed('bahce-cam')
   }},
   // B5: aynı cam. Bu kez duruyor, lamba her çöktüğünde daha yakın.
   'cam-yakin':{room:'B5',big:true,when:()=>P.time>3&&sees(0,-27.3,.72)&&P.z>-26.6,*run(){
@@ -482,7 +491,7 @@ export function director(g){
  }
  function end(){const big=now.big;now=null;ended=clock;heavy=big;wait=(big?GAP.buyuk:GAP.kucuk)*(.85+Math.random()*.35)}
  return {
-  names:Object.keys(EVENTS),done,visits,log,
+  names:Object.keys(EVENTS),done,visits,log,gorus,
   get active(){return now?.name??null},get big(){return !!now?.big},get ending(){return !!parallel},get time(){return clock},
   set enabled(v){enabled=v},get enabled(){return enabled},
   // Geliştirme ve sınama: olayı adıyla hemen başlat.

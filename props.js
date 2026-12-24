@@ -101,13 +101,25 @@ export function props({scene,layout,parts,cut}){
   for(let i=0;i<2600;i++){c.globalAlpha=r()*.4;c.beginPath();c.arc(r()*w,r()*h,.6+r()*2.4,0,7);c.fill()}
  })
  const palms=[0,1,2].map(()=>{
-  const m=new T.MeshStandardMaterial({color:0x9fb0a8,roughness:.3,emissive:0x4c5a54,emissiveIntensity:.3,alphaMap:hand,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})
+  const m=new T.MeshStandardMaterial({color:0x5d6963,roughness:.45,emissive:0x4c5a54,emissiveIntensity:.12,alphaMap:hand,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide})
   const o=mesh(new T.PlaneGeometry(.17,.255),m);o.renderOrder=3;o.name='Avuç izi';return o})
  let palmUsed=0
  function palm(x,y,z,yaw,{mirror=false,opacity=.62}={}){
   const o=palms[palmUsed++%palms.length];o.position.set(x,y,z);o.rotation.set(0,yaw,(mirror?-1:1)*.14);o.scale.x=mirror?-1:1
   o.material.opacity=opacity;o.visible=true;return o
  }
+
+ // Bahçıvan'ın seraya astığı iş lambası: emaye şapka, çıplak ampul, çatıya giden kablo. Işığını olay verir (gardener.js).
+ const lamp=(()=>{
+  const group=new T.Group(),enamel=new T.MeshStandardMaterial({color:0x2a3228,roughness:.55,metalness:.1,side:T.DoubleSide}),cord=new T.MeshStandardMaterial({color:0x0c0b0a,roughness:.8}),hot=new T.MeshBasicMaterial({color:0})
+  hot.userData.mains=false
+  const put=(g,m,y)=>{const o=new T.Mesh(g,m);o.position.y=y;group.add(o);return o}
+  put(new T.LatheGeometry([[.024,.15],[.034,.13],[.036,.085],[.07,.062],[.125,.012],[.146,-.03],[.15,-.034]].map(p=>new T.Vector2(...p)),40),enamel,0)
+  put(new T.CylinderGeometry(.02,.024,.05,20),cord,.165);put(new T.CylinderGeometry(.0045,.0045,1.85,8),cord,1.1);put(new T.SphereGeometry(.031,20,14),hot,.012)
+  group.name='İş lambası';group.visible=false;scene.add(group)
+  // level 0-1: ampulün parlaklığı
+  return {group,at(x,y,z){group.position.set(x,y,z)},on(v){group.visible=v>=0;hot.color.setRGB(2.8,1.3,.42).multiplyScalar(Math.max(0,v))}}
+ })()
 
  // Kırmızı lastik top. Merdivenden iner, dibinde kalır.
  const rubber=canvas(256,128,(c,w,h)=>{
@@ -161,5 +173,5 @@ export function props({scene,layout,parts,cut}){
   o.position.set(x+nx/l*h.off,1.45,z+nz/l*h.off)
   o.rotation.y=Math.atan2(nx,nz);return {key:p.key,mesh:o,at:p.at,stand:p.stand}
  })
- return {footprint,feet,palm,palms,ball,shade,guests}
+ return {footprint,feet,palm,palms,lamp,ball,shade,guests}
 }

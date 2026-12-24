@@ -163,7 +163,7 @@ export function turntable(k,album){
   box(glow,-.2712,.9035,.1552,.0014,.008,.013,0,-.74)
   for(let i=0;i<28;i++){const a=i*pi/14;box(rough,-.283+.0166*Math.sin(a),.9015,.166+.0166*Math.cos(a),.0012,.015,.0007,0,a)}
   // Arkaya yatırılmış akrilik kapak. Yalnız kenarları ve ince yansıması seçilir.
-  const acrylic=k.mat(0x51483d,.09,{transparent:true,opacity:.15,depthWrite:false,envMap:k.patina.envMap,envMapIntensity:.3})
+  const acrylic=k.acrylic=k.mat(0x51483d,.09,{transparent:true,opacity:.15,depthWrite:false,envMap:k.patina.envMap,envMapIntensity:.3})
   const rimMat=k.mat(0x9b8b74,.12,{transparent:true,opacity:.42,depthWrite:false,envMap:k.patina.envMap,envMapIntensity:.6})
   const lean=-.1,H=.405,z0=-.236,cy=.893,at=(y,z)=>[cy+y*Math.cos(lean)-z*Math.sin(lean),z0+y*Math.sin(lean)+z*Math.cos(lean)]
   const slab=(m,x,y,z,w,h,d)=>{const [b,c]=at(y,z);box(m,x,b,c,w,h,d,0,0,lean)}
