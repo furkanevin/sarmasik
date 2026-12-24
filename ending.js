@@ -34,7 +34,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
  const style=document.createElement('style');style.textContent=`#fade.film>div,#fade.film>p{position:absolute;opacity:0;transition:opacity 1.6s;top:46%}#fade.film>p{top:50%}#fade.film.bitti>div{opacity:1}#fade.film.bitti>p{opacity:.7}
 #fade.film canvas{margin:0 0 7vh;transition:none;width:auto;height:auto;max-width:76vw;max-height:74vh;transform:none}
 #fade.film #sar{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;opacity:0}#isik{position:fixed;inset:0;background:#fff8e6;opacity:0;pointer-events:none}
-.film #soz{bottom:7%;grid-template-rows:auto}.film #call{font-size:clamp(16px,2.7vh,27px);background:none;box-shadow:none;max-width:72vw}.film #call b{display:none}.film #skip{z-index:2;opacity:.6}`;document.head.append(style)
+.film #soz{bottom:7%;grid-template-rows:auto}.film #call{font-size:clamp(16px,2.7vh,27px);background:none;box-shadow:none;max-width:72vw}.film #call :is(b,span){display:none}.film #skip{z-index:2;opacity:.6}`;document.head.append(style)
  const flash=document.createElement('i');flash.id='isik';fade.append(flash)
  const x=picture.getContext('2d');let pictures=[null,null];load('son-fotograf.jpg').then(i=>pictures[0]=i);load('ters-fotograf.jpg').then(i=>pictures[1]=i)
  let gen=null,need=null,left=0,dt=0,comfort=false,finished=false,scene='',lines=[],telling=false,jump=false,voice=null

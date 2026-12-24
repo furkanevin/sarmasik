@@ -38,10 +38,36 @@ export function armoury(g){
  dress(slot=>scene.getObjectByName('El feneri / '+slot)?.material)
  const fire=blast(scene,g)
 
+ // Tabanca eldeyken sağ tık: okunacak bir şeye bakıyorsa eski yakınlaşmadır, tabanca kadrajın altına iner; değilse
+ // nişandır. Bahçıvan görünürken, kovalarken ve ateşin ardından (tetik, sn) hep nişandır. Kip, hedef bir süre
+ // değişmeden değişmez: nişangâh kenarda gezerken el inip kalkmaz. acele: tehlikede tabanca hızlı kalkar.
+ const okuma={on:false,basili:false,t:0,tetik:0,acele:false},KOVAR=new Set(['kovalama','vurus','sersem'])
+ const goz=new T.Raycaster(),orta=new T.Vector2();goz.layers.enable(1)
+ function okunur(cam){
+  if(act.current)return true
+  goz.setFromCamera(orta,cam);goz.far=3.2
+  const hit=goz.intersectObjects([g.secim.box,...Object.values(g.izler.items).filter(i=>i.id!=='ip'&&i.paper.group.visible).map(i=>i.hit)],true)[0]
+  return !!hit&&!act.blocked(goz.ray,hit.distance-.02)
+ }
+ function bakis(dt,cam,sight){
+  okuma.tetik=max(0,okuma.tetik-dt)
+  if(kit.raise===1||kit.want!=='tabanca')okuma.acele=false
+  if(!sight||kit.want!=='tabanca'){okuma.on=okuma.basili=false;okuma.t=0;return false}
+  const h=him();if(KOVAR.has(h.state)||!h.absent&&h.line(P.x,P.z,h.x,h.z)>0)okuma.tetik=max(okuma.tetik,1.5)
+  if(okuma.tetik>0){if(okuma.on)okuma.acele=true;okuma.on=false;okuma.t=0}
+  else{
+   const to=okunur(cam)
+   if(!okuma.basili)okuma.on=to
+   else if(to===okuma.on)okuma.t=0
+   else if((okuma.t+=dt)>(okuma.on?.6:.35)){okuma.on=to;okuma.t=0}
+  }
+  okuma.basili=true;return okuma.on
+ }
+
  // Tabanca: yer (cekmece, bende, yerde), kalan fişek, topun dönüşü. pull: tetik çekilirken 0-1.
  const pistol={place:'cekmece',rounds:ARMS.rounds,turn:0,pull:0,hits:0,dry:false},bag={b:null}
  const kit=inventory({
-  tabanca:{key:'Digit1',up:1.75,down:2.1,has:()=>pistol.place==='bende',size:ARMS.rounds,count:()=>pistol.rounds,verb:()=>pistol.rounds?'Ateş et':''},
+  tabanca:{key:'Digit1',get up(){return okuma.acele?4.5:1.75},down:2.1,has:()=>pistol.place==='bende',size:ARMS.rounds,count:()=>pistol.rounds,verb:()=>pistol.rounds?'Ateş et':''},
   sise:{key:'Digit2',has:()=>!!bag.b,verb:()=>'Fırlat'}
  },{draw:id=>id==='tabanca'?sound.at('silah-cek',null,{volume:.7}):sound.at('sakla-cik',null,{volume:.3,rate:1.3}),
   put:id=>id==='tabanca'?sound.at('silah-koy',null,{volume:.65}):sound.at('sakla-gir',null,{volume:.3,rate:1.3})})
@@ -104,6 +130,8 @@ export function armoury(g){
  const open=(a,b,c,d)=>him().line(a,b,c,d)===1
  // Sol tık. Kullanıldıysa true.
  function use(cam){
+  // Okurken basılan tetik ateş etmez, tabancayı kaldırır.
+  if(okuma.on){okuma.tetik=2.5;return false}
   const id=kit.now;if(!id||id!==kit.want||cool>0||kit.raise<.6||swing>=0)return false
   if(id==='sise')swing=0;else{if(pistol.pull)return false;pistol.pull=1e-6;cool=ARMS.again}
   return true
@@ -122,7 +150,7 @@ export function armoury(g){
  }
  // Horoz düştü. Boş yuvada yalnız tık; doluysa ilk engele ya da gövdeye kadar gider.
  function bang(cam,comfort){
-  pistol.turn++;kit.show(4)
+  pistol.turn++;kit.show(4);okuma.tetik=2.5
   if(!pistol.rounds){sound.at('silah-bos',null,{volume:.8});kick.v-=comfort?.1:.28;if(!pistol.dry){pistol.dry=true;say('Boş.',1400)}return}
   pistol.rounds--;drawn.set(pistol.rounds,pistol.turn);dir.copy(line);from.copy(cam.position)
   kick.v+=comfort?2.6:7.6;shove.v+=comfort?.5:1.7;climb.v+=comfort?.18:.95
@@ -280,7 +308,7 @@ export function armoury(g){
  }
  return {use,drop,drawer,kit,pistol,
   key:code=>kit.press(code),
-  get held(){return kit.want},get sight(){return aim},get raised(){return kit.raise},get flying(){return !!flying},get tip(){return kit.shown},get rounds(){return pistol.rounds},
+  get held(){return kit.want},get reading(){return okuma.on},get sight(){return aim},get raised(){return kit.raise},get flying(){return !!flying},get tip(){return kit.shown},get rounds(){return pistol.rounds},
   // Sınama: eşyayı doğrudan ele verir.
   give(kind,room){
    if(kind==='tabanca'){drawer.open=true;drawer.t=1;pistol.rounds=ARMS.rounds;pistol.turn=0;pickGun()}
@@ -290,6 +318,7 @@ export function armoury(g){
   // busy: eller başka işte; eşya kadrajın altına iner. caught: yakalandı, eldeki düşer. sight: sağ tıkla nişan.
   update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false}={}){
    if(!dt)return
+   if(bakis(dt,cam,sight)){busy=true;sight=false}
    cam.getWorldDirection(line)
    const grip=kit.now==='sise'||gone,r=cam.rotation
    // Şişe fener elinin yayıyla döner, ağırlığı kadar geç.

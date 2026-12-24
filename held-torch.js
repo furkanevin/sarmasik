@@ -4,6 +4,9 @@ import {handTorch,NEAR} from './hand-torch.js'
 // Evdeki el ve fener. Model yankı salonundakiyle aynı; burada odanın gerçek ışıklarıyla
 // aydınlanır. Kendi hüzmesi eli arkadan vurmaz, yalnız çarptığı yerden döneni alır.
 const dir=new T.Vector3(0,0,-1),glow={value:new T.Vector3()},lit={value:1},spot={value:1},ahead={value:dir}
+// Eldekine düşen ışığın yumuşak tavanı: diz, üstündeki pay, soldurma. Cam kapının dibindeki iki yeşil lamba eli
+// yarım metreden vurur; rengi dizden önce solmaya başlar, az ışıkta ikisi de işlemez: karanlık odada el aynı kalır.
+const CAP=new T.Vector3(1,.75,.75)
 const WARM=new T.Color(1,.83,.6)
 
 // Dimi dokuma: ince çapraz kabartma, yer yer solmuş.
@@ -45,14 +48,30 @@ export const GRAIN=`{
      vec3 grad=sign(det)*(dFdx(hgt)*r1+dFdy(hgt)*r2);normal=normalize(abs(det)*normal-grad*(1.-strap));
     }`
 
-export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
+const LUM='vec3(.2126,.7152,.0722)'
+const SOFTEN=`
+    {vec3 was=reflectedLight.directDiffuse+reflectedLight.directSpecular,fall=reflectedLight.directDiffuse/max(material.diffuseContribution,vec3(1e-4)),shine=reflectedLight.directSpecular;
+     float g=dot(fall,${LUM}),low=.3*tavan.x;
+     if(g>low){
+      float over=max(0.,g-tavan.x),k=(min(g,tavan.x)+tavan.y*(1.-exp(-over/tavan.y)))/g,pale=tavan.z*smoothstep(low,tavan.x+tavan.y,g);
+      reflectedLight.directDiffuse=material.diffuseContribution*mix(fall,vec3(g),pale)*k;reflectedLight.directSpecular=mix(shine,vec3(dot(shine,${LUM})),pale)*k;
+      outgoingLight+=reflectedLight.directDiffuse+reflectedLight.directSpecular-was;
+     }}`
+// Aynı tavan, eldeki olmayan bir malzemeye (breaker.js: cam kapıya dönen pano kapağı).
+export function soften(m,cap){
+ const base=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.onBeforeCompile=function(sh,r){base.call(m,sh,r);sh.uniforms.tavan={value:cap};sh.fragmentShader='uniform vec3 tavan;\n'+sh.fragmentShader.replace('#include <opaque_fragment>',SOFTEN+'\n#include <opaque_fragment>')}
+ m.customProgramCacheKey=()=>key+'|tavan';return m
+}
+// soft: tabancanın çeliği kendi ayarıyla kalır (defense-models.js).
+export function material(kind,{color,roughness,metalness=0,map,env,skin,soil,soft=!['mavi','celik'].includes(kind)}){
  const m=new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,...env&&{envMap:env,envMapIntensity:.45}})
  if(kind==='kumas'){m.map=map;m.bumpMap=map;m.bumpScale=.35;m.side=T.DoubleSide}
  m.defines={...m.defines,HELD:1}
  // Gücü kendi okur: ana elektrik dağıtımı bu malzemeye dokunmaz.
  m.userData.mains=false
  m.onBeforeCompile=sh=>{
-  Object.assign(sh.uniforms,{glow,litRoom:lit,hallSpot:spot,ahead,skin:{value:skin},soil:{value:soil}})
+  Object.assign(sh.uniforms,{glow,litRoom:lit,hallSpot:spot,ahead,tavan:{value:CAP},skin:{value:skin},soil:{value:soil}})
   sh.vertexShader='varying vec3 vAt,vN0,vW;varying float vCut;varying vec2 vLathe;\n#ifdef DERI\nattribute float cut;\n#endif\n'+sh.vertexShader
    .replace('#include <begin_vertex>',`#include <begin_vertex>
     vAt=position;vN0=normal;vLathe=uv;vW=(modelMatrix*vec4(position,1.)).xyz;
@@ -62,7 +81,7 @@ export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
    // Eldeki nesne duvara yaklaşınca içine girmesin: derinliği yarıya sıkıştır.
    .replace('#include <project_vertex>',`#include <project_vertex>
     vec4 near=projectionMatrix*vec4(0.,0.,mvPosition.z*.42,1.);gl_Position.z=near.z/near.w*gl_Position.w;`)
-  sh.fragmentShader='varying vec3 vAt,vN0,vW;varying float vCut;varying vec2 vLathe;uniform sampler2D skin,soil;uniform vec3 glow,ahead;uniform float litRoom,hallSpot;'+FADE+'\n'+sh.fragmentShader
+  sh.fragmentShader='varying vec3 vAt,vN0,vW;varying float vCut;varying vec2 vLathe;uniform sampler2D skin,soil;uniform vec3 glow,ahead,tavan;uniform float litRoom,hallSpot;'+FADE+'\n'+sh.fragmentShader
    .replace('#include <color_fragment>','#include <color_fragment>\n'+({
     deri:LEATHER.replace('ARMAT','.0365,-.0005,.090').replace('ARMDIR','.262,-.262,.929'),
     kumas:'float dust=textureLod(soil,vLathe*1.4,5.).r;diffuseColor.rgb*=.55+2.1*dust;',
@@ -84,7 +103,7 @@ export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
      diffuseColor.rgb*=mix(1.,.4+.9*(1.-max(r.x,r.y)),fine);
     }`
    }[kind]??''))
-   .replace('#include <opaque_fragment>',`
+   .replace('#include <opaque_fragment>',`${soft?SOFTEN:''}
     vec3 direct=min(outgoingLight,reflectedLight.directDiffuse+reflectedLight.directSpecular);
     outgoingLight=direct+(outgoingLight-direct)*mix(vec3(.05,.082,.115),vec3(1.),litRoom);
     // Hüzmenin vurduğu yerden dönen sıcak ışık önden gelir; dumandan ele ince bir pay daha.
@@ -94,13 +113,13 @@ export function material(kind,{color,roughness,metalness=0,map,env,skin,soil}){
     #include <opaque_fragment>`)
  }
  if(kind==='deri')m.defines.DERI=1
- m.customProgramCacheKey=()=>'fener-'+kind
+ m.customProgramCacheKey=()=>'fener-'+kind+(soft?'-tavan':'')
  return m
 }
 
 export function handModel({leather,ceil},env){
  const group=new T.Group(),geo=handTorch(),skin=leather.map,soil=ceil.map
- const m=(kind,o)=>material(kind,{skin,soil,...o})
+ const m=(kind,o)=>material(kind,{skin,soil,soft:true,...o})
  const power={value:0},flat=(fragment,o={})=>{
   const m=new T.ShaderMaterial({uniforms:{on:power},vertexShader:'varying vec2 v;void main(){v=uv;'+NEAR+'}',fragmentShader:'varying vec2 v;uniform float on;void main(){'+fragment+'}',...o})
   m.userData.mains=false;return m
