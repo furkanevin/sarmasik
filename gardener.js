@@ -482,7 +482,8 @@ export function gardener(g){
     const p=mind.queue.shift();if(!go(...p,R.walk*(1+.04*min(4,visits))*(fierce?1+.2*heat():1))){mind.queue=[];return}
     me.look=0
    }
-   if(me.path&&arrived()){stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}
+   // Tam bakacakken vardıysa bakış da belirtisi de bozulur: yarım kalan belirti beklemenin ardından bakışa dönmesin.
+   if(me.path&&arrived()){if(mind.tell){mind.tell=mind.glance=false;mind.back=any(...R.back)}stop();mind.dwell=any(2,3.6)*(1-.08*min(4,visits));t=0;me.turn=me.yaw+any(-1.4,1.4)}
    if(mind.dwell>0){sweep();if((mind.dwell-=dt)<=0){mind.dwell=0;me.look=0}}
    else if(behind())return
    else me.look=T.MathUtils.damp(me.look,.22*sin(clock*.9),4,dt)

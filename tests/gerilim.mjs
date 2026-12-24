@@ -301,7 +301,8 @@ const PARTS={
  async yonetmen(){
   const g=await open({hash:'#isikli'}),{}=tools(g)
   try{
-   await g.js(()=>G.start());await g.run(.5)
+   // İlk avda Bahçıvan evden çıkmaz, o evdeyken yeni olay başlamaz: yönetmen ilk yakalanıştan sonrasıyla sınanır.
+   await g.js(()=>{G.start();oyun.captive.count=1});await g.run(.5)
    // Okurken yeni olay başlamaz.
    await g.js(()=>{G.at(-8.2,-16.4,1.57);G.notes.toggle(true)});await g.run(14);assert.deepEqual(await g.js(()=>G.events.log),[])
    await g.js(()=>G.notes.toggle(false));await g.run(1);assert.equal(await g.js(()=>G.events.active),'cam-kosu')
