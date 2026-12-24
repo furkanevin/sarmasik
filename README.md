@@ -17,6 +17,16 @@ WASD yürü · Fare bak · E etkileşim (kesmek ve şalteri kaldırmak için bas
 
 Kayıt elektriksiz başlar. Işıklar açık denemek için adresin sonuna `#isikli` ekle. Geliştirme sürümünde tarayıcı konsolundan `oyun.events.fire('saklambac')` gibi bir çağrı istenen korku olayını hemen başlatır; adların listesi `oyun.events.names`.
 
+## Kamera
+
+Kamera oyuncunun göğsündedir, fare ise elini oynatır (`bodycam.js`). Fener, eldekiler, nişan noktası ve `E` fareye hemen uyar; gövde küçük bir payın dışına çıkınca ağırlığıyla arkadan döner. Hızlı dönüşte el en çok 13 derece önden gider, yürürken gövde yola hizalanır. Gövde boyun kadar eğilmez: aşağı yaklaşık 50, yukarı 40 derece; gerisini kol tamamlar, nokta karenin altına iner. Aşağı bakan oyuncu öne eğilir (önünde yer varsa), bu yüzden kendi ayaklarının yeri kareye girmez ve gövde modeli gerekmez. Yerinde dönerken küçük basışlar, koşudan sonra derinleşen göğüs hareketi vardır. Mikrofon ceketin sürtünmesini duyar (`kumas-*`).
+
+Sayı kilidinde, elde nesne incelerken, saklanırken, bağlıyken ve nişangâhtan bakarken kamera ile el birdir. Ayarlar’daki “El kameradan önce dönsün” kapatılırsa ya da kamera konforu açılırsa eski kamera döner. Değerler `BODY` ve `HAND` tablolarındadır.
+
+**Seken ışık.** Fenerin vurduğu yüzey odaya solgun bir ışık geri verir (`torch.js`, `BOUNCE`): hüzmenin ucuna konan, gölgesiz ikinci bir ışıktır, rengini odanın duvarından alır (`main.js`, `SPILL`), parlak zeminde lamba gibi yansımaz.
+
+Sınaması `npm run test:kamera`.
+
 ## Bahçıvan
 
 Evin sahibi. Elektrik gelmeden gelmez. Aşağıdaki sayılar ilk yakalanıştan sonrası içindir; ondan önceki av aşağıda. Makası 4 dakikada bulamazsan ya da makastan sonra suyu 5 dakikada boşaltamazsan girer. Kök kesilince altı saniyede gelir ve gitmez. Gelmeden önce uzak bir zil çalar, pompa odasının lambası kısılır, son altı saniyede hangi kapıda olduğu duyulur.

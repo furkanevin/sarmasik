@@ -43,7 +43,7 @@ export function loftLit(m,{wet=0}={}){
  n.onBeforeCompile=function(sh,r){
   base.call(n,sh,r);Object.assign(sh.uniforms,U)
   const own=T.ShaderChunk.lights_fragment_begin.replace(/\( NUM_(POINT|DIR|SUN|RECT_AREA|HEMI)_LIGHTS > 0 \)/g,'( 0 > 1 )')
-   .replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight );if(abs(spotLight.decay-1.91)>.005){directLight.color=vec3(0.);directLight.visible=false;}')
+   .replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight );if(abs(spotLight.decay-1.91)>.01){directLight.color=vec3(0.);directLight.visible=false;}')
   sh.fragmentShader=glsl+'\n'+sh.fragmentShader
    .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
     vec3 loftP=cameraPosition-vViewPosition*mat3(viewMatrix)-vec3(0.,${FLOOR},0.);`)

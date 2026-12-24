@@ -48,8 +48,22 @@ const LINES={
  'bahce-ara-1':'Buralarda bir yerdesin.','bahce-ara-2':'Halıya basmışsın. Akıllıca.','bahce-ara-3':'Işığın duvara vuruyor.','bahce-ara-4':'Çıkarsan canını yakmam. Çok yakmam.',
  'bahce-gordu-1':'Hah. Oradasın.','bahce-gordu-2':'Kıpırdama. Düzgün keseyim.','bahce-gordu-3':'Koşma, ter kokuyorsun.',
  'bahce-kayip-1':'Neyse. Kökler bulur seni.','bahce-kayip-2':'Acelem yok benim.','bahce-yem-1':'Kim açtı bunu?','bahce-sakli-1':'Orası küçük gelmiyor mu sana?',
+ 'bahce-gordu-4':'Buldum seni.','bahce-gordu-5':'Uzatma. Budarım.','bahce-gordu-6':'Gözüm sende.','bahce-gordu-7':'Yine sen.','bahce-gordu-8':'Bu sefer kaçırmam.',
+ 'bahce-gordu-9':'Koş. Anahtarlar bende.','bahce-gordu-10':'Kaçan dal eğri büyür.','bahce-gordu-11':'Yorulursun. Kökler yorulmaz.',
+ 'bahce-gordu-12':'Titreme. Elim kayar.','bahce-gordu-13':'Aferin. Öyle dur.','bahce-gordu-14':'Yerlere damlatmışsın.','bahce-gordu-15':'Işığı kapat. Uyuyorlar.',
+ 'bahce-ara-5':'Nefesini duyuyorum.','bahce-ara-6':'Saklan. Gece uzun.','bahce-ara-7':'Bu evin her köşesini bilirim.','bahce-iz-1':'Buradan geçmişsin.','bahce-iz-2':'Korkunca başka kokuyorsun.',
+ 'bahce-kayip-3':'Nereye gideceksin ki?','bahce-kayip-4':'Dışarısı da benim bahçem.','bahce-sakli-2':'Çık. Karanlıkta çürürsün.','bahce-sakli-3':'Ayakkabın görünüyor.','bahce-yem-2':'Açık bırakma demiştim.',
  'bahce-vurdu-1':'Bu ilk budama.','bahce-kok-1':'Köküme mi dokundun?','bahce-cam-1':'O kapı bana kapanmaz.',
  'bahce-sardim-1':'Kesilen dal sarılır. Kıpırdama.','bahce-vuruldu-1':'Yaşlı ağaç bir kurşunla devrilmez.'}
+
+// Hangi durumda ne der. Bir söz, o durumun bütün sözleri söylenmeden yinelenmez. ILK: o durumda ağzından ilk çıkan.
+const WORDS={
+ gordu:['bahce-gordu-1','bahce-gordu-4','bahce-gordu-5','bahce-gordu-6'],yine:['bahce-gordu-7','bahce-gordu-8'],
+ kos:['bahce-gordu-3','bahce-gordu-9','bahce-gordu-10','bahce-gordu-11'],dur:['bahce-gordu-2','bahce-gordu-12','bahce-gordu-13'],
+ kan:['bahce-gordu-14'],isik:['bahce-gordu-15'],
+ ara:['bahce-ara-1','bahce-ara-4','bahce-ara-5','bahce-ara-6','bahce-ara-7'],iz:['bahce-iz-1','bahce-iz-2','bahce-ara-1'],
+ kayip:['bahce-kayip-1','bahce-kayip-2','bahce-kayip-3','bahce-kayip-4'],sakli:['bahce-sakli-1','bahce-sakli-2','bahce-sakli-3'],yem:['bahce-yem-1','bahce-yem-2']}
+const ILK={sakli:'bahce-sakli-1',yem:'bahce-yem-1'}
 
 // İlk izleyiş: açık televizyon onun için yemdir ve kaseti ilk kez izleyeni hep yarıda bırakıyordu. Kaset bir kez
 // sonuna varana dek, oyuncu ekranın odasındayken Bahçıvan gelmez; evdeyse ve oyuncu onu görmüyorsa sessizce çıkar.
@@ -81,12 +95,29 @@ export function gardener(g){
 
  // ── Ses ve söz ──────────────────────────────────────────────────────────────────
  let voice=null,spoke=-99,hum=20,hummed=false
+ // said: bu turda söylenenler, ever: bir kez bile söylenenler, sights: oyuncuyu kaçıncı görüşü.
+ const said=new Set(),ever=new Set();let last=null,sights=0
+ function words(...kinds){
+  const first=ILK[kinds[0]];if(first&&!ever.has(first))return first
+  const all=kinds.flatMap(k=>WORDS[k]);let l=all.filter(n=>!said.has(n)&&n!==last)
+  if(!l.length){for(const n of all)said.delete(n);l=all.filter(n=>n!==last)}
+  return pick(l.length?l:all)
+ }
+ // Seni gördüğü anın sözü: koşuyor musun, donup kaldın mı, yaralı mısın, ışığın açık mı, daha önce kaçtın mı.
+ function greet(){
+  const v=was.v??0,k=v>2.6?['kos']:near<4.5&&v<.6?['dur']:['gordu']
+  if(sights++&&k[0]!=='dur')k.push('yine')
+  if(wound.hurt>0&&!ever.has('bahce-gordu-14'))k.push('kan')
+  if(torch.on&&k[0]!=='kos'&&!ever.has('bahce-gordu-15'))k.push('isik')
+  return words(...k)
+ }
  const muffled=()=>puppet?puppet.visible?0:900:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?0:near<6?1150:720
  const noise=(name,o={})=>sound.at(name,[me.x,(o.y??.1)+level(),me.z],{near:1.9,roll:1.05,muffle:muffled(),...o})
  // Söz yalnız duyulacak kadar yakındaysa söylenir; arası gap saniyeden kısa olmaz. Başka söz varsa kimin susacağına soz.js bakar.
  // Yüzü görülene kadar altyazıda adı yoktur.
  function speak(name,gap=11){
   if(clock-spoke<gap||near>13)return false
+  said.add(name);ever.add(name);last=name
   spoke=clock;voice=sound.voice(name,{pos:()=>[me.x,1.62+level(),me.z],volume:1,near:2.3,muffle:muffled(),ad:met||captive?.count?'Bahçıvan':'Ses',satir:LINES[name]??[]});return true
  }
  function murmur(){
@@ -231,7 +262,7 @@ export function gardener(g){
  function snuffle(){
   me.nose=1;noise('nefes-ense',{y:1.6,volume:1.25,rate:1.22})
   if(!tracked&&near<12){tracked=true;say('Durdu. Havayı kokluyor.',3000)}
-  else if(Math.random()<.4)speak(pick(['bahce-gordu-3','bahce-ara-1']),14)
+  else if(Math.random()<.4)speak(words('iz'),14)
  }
  function track(){
   const q=mind.trail,s=hide.active?hide.spot:null
@@ -268,7 +299,7 @@ export function gardener(g){
   }
   if(o.step===1){
    me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);me.look=.4*sin(o.t*2.4)
-   if(o.t>k.wait*.5&&!mind.said){mind.said=true;spoke=-99;if(o.sure)speak('bahce-sakli-1',0);else speak('bahce-kayip-1',0)}
+   if(o.t>k.wait*.5&&!mind.said){mind.said=true;spoke=-99;speak(words(o.sure?'sakli':'kayip'),0)}
    if(o.t<k.wait)return
    me.nose=0;me.look=0;o.t=0
    // Kokuyu ayıramadı: döner gider.
@@ -366,7 +397,7 @@ export function gardener(g){
  }
  function chase(){
   const fresh=state!=='kovalama';enter('kovalama');me.fast=true;mind.last=[P.x,P.z];mind.guess=false;mind.spot=null;mind.plan=0;mind.meter=1
-  if(fresh){if(clock-(mind.quit??-99)>6)since=clock;const v=hypot(...mind.way);speak(v>2.6?'bahce-gordu-3':near<4.5&&v<.6?'bahce-gordu-2':'bahce-gordu-1',5)}
+  if(fresh){if(clock-(mind.quit??-99)>6)since=clock;speak(greet(),5)}
  }
  // Uzayan kovalamada o da yorulur: altıncı saniyeden sonra adımı ağırlaşır.
  const pace=()=>min(R.most,R.chase+.05*(visits-1)+(stage===3?.05:0))-R.tired*smooth(clock-since,6,11)
@@ -383,7 +414,7 @@ export function gardener(g){
   const room=nav.posts[roomAt(...from)]??[];mind.points=room.filter(p=>hypot(p[0]-from[0],p[1]-from[1])>1&&!(sealed&&p[1]>-5)).sort(()=>Math.random()-.5).slice(0,3)
   if(spots[0]&&spots[0].s===hide.spot&&Math.random()<.7)mind.points.unshift([...spots[0].s.stand])
   me.turn=me.yaw+any(-1,1)
-  speak(mind.carpet&&carpet(...from)?'bahce-ara-2':pick(['bahce-ara-1','bahce-ara-4']),9)
+  speak(mind.carpet&&carpet(...from)&&last!=='bahce-ara-2'?'bahce-ara-2':words('ara'),9)
  }
  // Son bilinen yer atölyenin içi ya da oraya açılan bir eşik mi
  function rows(x,z){
@@ -391,7 +422,7 @@ export function gardener(g){
   if(x<a-1.1||x>b||z<c-1.1||z>d+1.1)return false
   const [u,v]=mind.way;return u*((a+b)/2-x)+v*((c+d)/2-z)>.5
  }
- function lookInside(){enter('arama');me.fast=false;mind.check=null;mind.points=[];mind.dwell=0;mind.row=hide.spots.filter(s=>s.door!==undefined).sort(()=>Math.random()-.5).slice(0,2);stop();speak(pick(['bahce-ara-1','bahce-ara-4']),7)}
+ function lookInside(){enter('arama');me.fast=false;mind.check=null;mind.points=[];mind.dwell=0;mind.row=hide.spots.filter(s=>s.door!==undefined).sort(()=>Math.random()-.5).slice(0,2);stop();speak(words('ara'),7)}
  function patrol(){mind.spared=false;enter('devriye');me.fast=false;mind.back=max(mind.back,any(4,8));mind.kind='';mind.check=mind.spot=null;mind.dwell=0;stop()}
  // Oyuncunun ilerlediği bulmacanın odaları ve son gürültüler ağır basar.
  function choose(){
@@ -516,7 +547,7 @@ export function gardener(g){
    mind.dwell+=dt
    if(mind.kind==='yem'){
     me.look=0;const l=mind.lure;me.turn=l.kind==='radyo'?PI:l.at[0]<0?-PI/2:PI/2
-    if(mind.dwell>1&&!mind.said){mind.said=true;speak('bahce-yem-1',4)}
+    if(mind.dwell>1&&!mind.said){mind.said=true;speak(words('yem'),4)}
     if(mind.dwell>1.7&&mind.dwell<3)me.bow=.35
     if(mind.dwell>2.5&&running(l)){l.kind==='tv'?extras.kaset.toggle():extras.untune();sound.at('button',[l.at[0],1,l.at[1]],{volume:.5,muffle:muffled()})}
     if(mind.dwell>5.2){mind.said=false;patrol()}
@@ -536,7 +567,7 @@ export function gardener(g){
     stop();me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);mind.dwell+=dt
     me.bow=s.door===undefined?1:mind.dwell>.9?.3:0
     if(mind.dwell>.5&&s.door!==undefined&&!mind.open){mind.open=s;hide.door(s,true)}
-    if(mind.dwell>.35&&!mind.said){mind.said=true;speak('bahce-sakli-1',2);noise('bahce-kanca',{y:.6,volume:.8})}
+    if(mind.dwell>.35&&!mind.said){mind.said=true;speak(words('sakli'),2);noise('bahce-kanca',{y:.6,volume:.8})}
     if(mind.dwell>1.5)drag(s)
     return
    }
@@ -574,7 +605,7 @@ export function gardener(g){
    }
    if(t>R.search){
     // Kökten sonra her kaybedişte daha uzağa gider, daha geç döner: kilide zaman kalır.
-    speak(pick(['bahce-kayip-1','bahce-kayip-2']),7);mind.far=clock+(stage===3?30+15*min(4,mind.miss++):18);mind.meter=0
+    speak(words('kayip'),7);mind.far=clock+(stage===3?30+15*min(4,mind.miss++):18);mind.meter=0
     if(leaving())retreat();else patrol();return
    }
    if(me.path&&!arrived()){me.look=.5*sin(t*1.9);return}

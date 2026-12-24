@@ -1,5 +1,5 @@
 // Bahçıvan'ın sınaması: node tests/bahcivan.mjs [bölüm süzgeci]
-// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, seyir, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
+// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, laf, seyir, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
 // Hepsi ilk yakalanıştan sonraki kurallarla koşar (captive.count=1); av ve ilkav hiç yakalanmamış oyuncunun avıdır.
 // hiz, saklan, dolap, savunma, arkasi ve darbe aynı tarayıcıyı sırayla kullanır: 'hiz|saklan|dolap' tek açılıştır.
 import assert from 'node:assert/strict'
@@ -426,6 +426,27 @@ const PARTS={
   // Yaralıyken ikinci darbe kaydı bitirir. Oyunu kapattığı için en sonda.
   await js(()=>{B.git();sahne([7.4,-6.4,0],[7.4,-9,0],'devriye');oyun.wound.hit(0)});await g.wait(()=>oyun.wound.down,9,.1);await run(1.4);assert.match(await js(()=>document.querySelector('#yara b').textContent),/Yaralıyken tekrar yakalandın/);await run(1.4);assert.deepEqual(await js(()=>[uyanis,G.pos.ended]),[1,true],'İkinci darbe oyunu bitirmedi')
   assert.deepEqual(g.errors,[]);console.log('darbe ve iğne tamam')
+ },
+ // Görünce söyledikleri: art arda on iki görülüşte aynı söz yinelenmez, duruma uyar.
+ async laf(){
+  const g=await start(),{js,run,wait}=g,all=[]
+  try{
+   await js(()=>{G.torch.toggle(true)})
+   const see=async(ad,how)=>{
+    await js(()=>{B.git();G.keys.clear();G.sound.heard.length=0});await run(9,{dt:1/15})
+    // uzak: karşısında durur, yakin: dibinde donup kalır, kos: çoktan koşuyordur
+    if(how==='kos'){await js(()=>{G.at(-1.6,-6.2,-Math.PI/2);G.keys.add('KeyW');G.keys.add('ShiftLeft')});await run(.5);await js(()=>{B.koy(G.pos.x+.3,-11.6,0,'devriye');B.mind.heard.length=0;B.mind.calm=0})}
+    else await js(z=>sahne([0,-6.4,Math.PI],[0,z,0]),how==='yakin'?-9.6:-12.2)
+    // Koşan duvara varınca geri döner.
+    const t=await wait(()=>{if(G.keys.has('ShiftLeft')&&Math.abs(G.pos.x)>1.7)G.at(G.pos.x,G.pos.z,G.pos.x>0?Math.PI/2:-Math.PI/2);return G.sound.heard.some(n=>/^bahce-gordu-/.test(n))},12,.05);assert.ok(t!==null,ad+': görünce konuşmadı');const n=await js(()=>G.sound.heard.find(n=>/^bahce-gordu-/.test(n)));all.push([ad,n]);await js(()=>{G.keys.clear();oyun.wound.reset()});return n
+   }
+   for(let i=0;i<7;i++)await see('uzakta','uzak');for(let i=0;i<3;i++)await see('dibinde','yakin');for(let i=0;i<4;i++)await see('koşarken','kos')
+   const kind=ad=>all.filter(a=>a[0]===ad).map(a=>+a[1].slice(12));assert.ok(kind('dibinde').every(n=>[2,12,13].includes(n)),'Dibinde '+kind('dibinde'));assert.ok(kind('koşarken').filter(n=>[3,9,10,11].includes(n)).length>=2,'Koşarken '+kind('koşarken'))
+   const say=all.map(a=>a[1]);for(let i=1;i<say.length;i++)assert.notEqual(say[i],say[i-1],'Aynı sözü üst üste söyledi '+say[i])
+   assert.ok(new Set(say).size>=10,'Çeşit az: '+[...new Set(say)].join(' '));assert.ok(say.filter(n=>n==='bahce-gordu-1').length<=2,'Hâlâ hep Oradasın')
+   console.log('laf:',say.map(n=>n.slice(12)).join(' '),'|',new Set(say).size,'ayrı söz')
+   assert.deepEqual(g.errors,[]);console.log('laf tamam')
+  }finally{await g.close()}
  },
  // İlk izleyiş: kaset bir kez sonuna kadar izlenir; kovalanan, uzaklaşan ya da ikinci kez izleyen korunmaz.
  async seyir(){

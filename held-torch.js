@@ -143,7 +143,8 @@ export function carry(model,cam){
    const h=raise*raise*(3-2*raise),low=1-h,r=cam.rotation,step=Math.sin(phase+.43),nod=Math.cos(phase*2-.83)
    reach=T.MathUtils.damp(reach,T.MathUtils.smoothstep(.95-gap,0,.5),9,dt)
    offset.set(.158+k*bob*.0058*step+.05*low,-.178+k*bob*.0052*nod+k*.0018*Math.sin(t*1.67)-.03*reach-.27*low,-.405+.16*reach+k*bob*.004*step+.10*low)
-   e.set((r.x+pitch)/2,(r.y+yaw)/2,r.z);q.setFromEuler(e)
+   // Omuz gövdededir: el, bileğin döndüğü kadar yer değiştirmez.
+   e.set(r.x+(pitch-r.x)*.25,(r.y+yaw)/2,r.z);q.setFromEuler(e)
    model.group.position.copy(offset).applyQuaternion(q).add(cam.position)
    e.set(pitch+.022+k*bob*.0085*nod+.05*reach-.75*low,yaw+.021+k*bob*.0098*step+.25*low,r.z+k*bob*.014*step,'YXZ')
    model.group.quaternion.setFromEuler(e);model.group.updateMatrixWorld(true)

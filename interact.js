@@ -20,11 +20,12 @@ export function interactions(cam,prompt,walls=[]){
   }
  }
  ray.layers.enable(1)
+ const sight=new T.Vector3()
  let current=null,holding=null,progress=0,need=0,shown=null,rest=0
  const spot=new T.Vector3(),aim=new T.Vector3(),now=new T.Vector3()
  // Bakılan nesne değişince ya da oyuncu kıpırdayınca süre baştan işler. Kameranın salınımı kıpırtı sayılmaz.
  function settle(dt,text){
-  now.set(0,0,-1).applyQuaternion(cam.quaternion)
+  now.copy(sight)
   if(current!==shown||prompt.dataset.text!==text||now.dot(aim)<TURN||spot.distanceTo(cam.position)>STIR){shown=current;rest=0;aim.copy(now);spot.copy(cam.position)}
   else rest+=dt
  }
@@ -40,10 +41,11 @@ export function interactions(cam,prompt,walls=[]){
   get current(){return current},
   // Yazı çekildi: nişan halkası da görünmez.
   get faded(){return rest>SHY&&!holding&&!!current?.shy?.()},
-  update(blocked,dt=0,inspecting=false){
-   current=null
+  // dir: nişanın yönü. Kamera arkadan geldiği için karenin ortası olmayabilir.
+  update(blocked,dt=0,inspecting=false,dir=null){
+   current=null;if(dir)sight.copy(dir);else sight.set(0,0,-1).applyQuaternion(cam.quaternion)
    if(!blocked){
-    ray.setFromCamera(center,cam);ray.far=2.95
+    ray.setFromCamera(center,cam);ray.ray.direction.copy(sight);ray.far=2.95
     let best=Infinity,spare=null,wide=Infinity
     for(const it of items){
      if(it.enabled&&!it.enabled())continue

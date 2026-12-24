@@ -54,17 +54,17 @@ export function flashlight(air,surfaces){
  // Bakışı yaklaşık 80 ms geriden izle. İkinci dereceden yayda gecikme 2ζ/ω.
  const yaw={at:0,v:0},pitch={at:0,v:0},offset=new T.Vector3(),q=new T.Quaternion(),qe=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),lamp=new T.Vector3(),f=new T.Vector3()
  let fresh=true,reach=0
- function chase(s,goal,dt,w,z){
+ function chase(s,goal,dt,w,z,m=.3){
   const n=Math.max(1,Math.ceil(dt*160)),h=dt/n
   for(let i=0;i<n;i++){s.v+=((goal-s.at)*w*w-2*z*w*s.v)*h;s.at+=s.v*h}
-  s.at=T.MathUtils.clamp(s.at,goal-.3,goal+.3)
+  s.at=T.MathUtils.clamp(s.at,goal-m,goal+m)
  }
  return {group,reset(){fresh=true},
   get lag(){return yaw.at},
-  update(dt,cam,{phase=0,bob=0,comfort=false,t=0}){
-   const r=cam.rotation
+  update(dt,cam,{phase=0,bob=0,comfort=false,t=0,aim=null}){
+   const c=cam.rotation,lead=aim?.k??0,r={x:c.x+((aim?.pitch??0)-c.x)*lead,y:c.y+((aim?.yaw??0)-c.y)*lead,z:c.z}
    if(fresh||dt>1){yaw.at=r.y;pitch.at=r.x;yaw.v=pitch.v=0}
-   else{const w=comfort?40:17,z=comfort?1:.76;chase(yaw,r.y,dt,w,z);chase(pitch,r.x,dt,w,z)}
+   else{const w=comfort?40:17+15*lead,z=comfort?1:.76,m=.3-.23*lead;chase(yaw,r.y,dt,w,z,m);chase(pitch,r.x,dt,w,z,m)}
    const k=comfort?.15:1,step=Math.sin(phase+.43),nod=Math.cos(phase*2-.83)
    const breath=.0036*Math.sin(t*.93)+.0021*Math.sin(t*2.17+1.2)
    // Duvara burun buruna gelince kol geri çekiliyor.
@@ -75,7 +75,7 @@ export function flashlight(air,surfaces){
    offset.set(.158+k*bob*.0058*step,-.178+k*bob*.0052*nod+k*.0018*Math.sin(t*1.67)-.03*reach,-.405+.16*reach+k*bob*.004*step)
    e.set(pitch.at+.022+k*(breath+bob*.0085*nod)+.05*reach,yaw.at+.021+k*(.0031*Math.sin(t*.71)+bob*.0098*step),r.z+k*bob*.014*step,'YXZ')
    q.setFromEuler(e)
-   e.set(mix(r.x,pitch.at,.5),mix(r.y,yaw.at,.5),r.z);qe.setFromEuler(e)
+   e.set(mix(c.x,pitch.at,.5),mix(c.y,yaw.at,.5),c.z);qe.setFromEuler(e)
    group.position.copy(offset).applyQuaternion(qe).add(cam.position)
    group.quaternion.copy(q);group.updateMatrixWorld(true)
    lamp.set(0,0,-LENS).applyQuaternion(q).add(group.position)

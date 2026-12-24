@@ -29,6 +29,8 @@ u.mains={value:new T.Vector3(1,1,0)}
 u.tracking={value:0}
 // Yakın plan (tambur.js): x gücü, y net düzlemin uzaklığı (m). Arkası bulanır ve kararır.
 u.focus={value:new T.Vector2()}
+// Hüzmenin karedeki yeri (0-1): el kameradan önce döndüğü için hep ortada değildir.
+u.beam={value:new T.Vector2(.5,.47)}
 u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
@@ -36,7 +38,7 @@ uniform sampler2D frame,depthTex,hud,fog;
 uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
-uniform vec2 motion,bay,focus;
+uniform vec2 motion,bay,focus,beam;
 uniform vec3 wb,bulb,mains;
 uniform float clock,strength,expScale,hudOn,aspect,tracking;
 float depth(vec2 p){return 1.2/(30.-texture2D(depthTex,p).r*29.96);}
@@ -151,7 +153,7 @@ void main(){
  color+=vec3(.012,.024,.04)*moon*z/16.;
  // Fener sağ elde: huzme ekranın sağ altından ortaya doğru tozu aydınlatır.
  if(mains.z>.001){
-  vec2 f=(p-vec2(.5,.47))*vec2(aspect,1.);
+  vec2 f=(p-beam)*vec2(aspect,1.);
   float near=min(1.,z*.55);
   color+=mains.z*vec3(1.,.86,.66)*near*(.0075*exp(-dot(f,f)*9.)+.003*exp(-dot(f,f)*2.2));
  }
@@ -358,6 +360,7 @@ unwarp(x,y){
  return [p,q]
 },
 door(open){u.door.value=open},
+beam(x,y){u.beam.value.set(.5+.5*x,.47+.5*y)},
 mains(hall,bulb,torch){u.mains.value.set(hall,bulb,torch)},
 salon({window,bulb}){u.bay.value.set(...window);u.bulb.value.copy(bulb)},
 // Exposed for calibration in the console.

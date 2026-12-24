@@ -24,6 +24,8 @@ const levels={
  'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
+ // Göğüs kamerasının mikrofonuna sürten ceket
+ 'kumas-1':.42,'kumas-2':.42,'kumas-3':.36,'kumas-4':.4,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
  'adim-ahsap-1':.451,'adim-ahsap-2':.532,'adim-ahsap-3':.403,'adim-ahsap-4':.524,'adim-hali-1':.185,'adim-hali-2':.261,'adim-hali-3':.177,'adim-hali-4':.264,'adim-merdiven-1':.544,'adim-merdiven-2':.605,'adim-merdiven-3':.527,'adim-merdiven-4':.541,'creak':.472,'open':1.464,'sise-kir':1.261,'sise-savur':.429,'fincan':.999,'flas':1.479,'tik-ahsap':1.384,'tik-radyator':2.184,'tik-sac':2.095,'tik-damla':.918}
 let ctx,master,ring,ambience,output,back,volume=1
@@ -201,6 +203,8 @@ const speechLevels={
  'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
  'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-sekiz':1.45,
  'olay-amca':.93,'olay-teyze':1,
+ // Bahçıvan'ın 24 Aralık'ta eklenen sözleri kısık kayıtlardır; burada eskilerin gürlüğüne gelir.
+ 'bahce-gordu-4':1.21,'bahce-gordu-5':1.6,'bahce-gordu-6':1.08,'bahce-gordu-7':.93,'bahce-gordu-8':1.17,'bahce-gordu-9':1.6,'bahce-gordu-10':1.34,'bahce-gordu-11':1.08,'bahce-gordu-12':1.28,'bahce-gordu-13':1.38,'bahce-gordu-14':1.08,'bahce-gordu-15':1.6,'bahce-ara-5':1.08,'bahce-ara-6':1.54,'bahce-ara-7':1.16,'bahce-iz-1':1.08,'bahce-iz-2':1.3,'bahce-kayip-3':1.17,'bahce-kayip-4':1.18,'bahce-sakli-2':1.45,'bahce-sakli-3':1.6,'bahce-yem-2':1.47,
  'bahce-son-1':.96,'bahce-sardim-1':1,'bahce-vuruldu-1':1,'bahce-vuruldu-2':1.22,
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86

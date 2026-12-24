@@ -5623,6 +5623,370 @@
       ],
       "review": "dinlendi",
       "note": "İkinci kayıtta tek damla suya tam oturuyor ve küçük bir boşluk sesi bırakıyor. Birinci daha ince bir tık."
+    },
+    "bahce-gordu-4": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, quietly satisfied but flat] Buldum seni.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "u472V7kkTiwWeb0lLs27",
+      "sessions": [
+        "UgzcM7IlS6QHweVFEOhP"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Buldum seni.",
+      "source": "elle"
+    },
+    "bahce-gordu-5": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, dry, decisive, even low voice] Uzatma. Budarım.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "jhaC2GtRH9HFMSfDLw5Z",
+      "sessions": [
+        "dihOXYcmXg9PC8JMZirp",
+        "ff7LHjI8wLyNyl9ypY3P"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Uzatma. Budarım.",
+      "source": "elle"
+    },
+    "bahce-gordu-6": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, low and heavy] Gözüm sende.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "xi4Q7FBry2DVgwuKkkYg",
+      "sessions": [
+        "Vb9HPtrg3B7PEZqNI5Ka",
+        "5vDN2xCIYpsnP0ppXPgZ"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Gözüm sende.",
+      "source": "elle"
+    },
+    "bahce-gordu-7": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, weary and tired] Yine sen.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "X5snmTrNqzoHEa77ZitJ",
+      "sessions": [
+        "OwOHkXJJpDCGQaz7jWH5"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yine sen.",
+      "source": "elle"
+    },
+    "bahce-gordu-8": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, firm promise to himself, even volume] Bu sefer kaçırmam.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "7dyDWYU8YYsqvLLr2C1x",
+      "sessions": [
+        "XdKIL0Xu6xdIfgpVcIf2",
+        "f1TBZa3G4HxLjKSH93Lk"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Bu sefer kaçırmam.",
+      "source": "elle"
+    },
+    "bahce-gordu-9": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, slightly raised voice, unhurried, clear Turkish] Koş. Anahtarlar bende.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "UH44GWgFIQYMSGMIxg3z",
+      "sessions": [
+        "37Khw7XI5uvLaRN1osd3",
+        "JhdPZI26U2VwI7GY7257"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Koş. Anahtarlar bende.",
+      "source": "elle"
+    },
+    "bahce-gordu-10": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, steady, like an old saying, fluent Turkish] Kaçan dal eğri büyür.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "mBebEiJ615rFTSJCTJnC",
+      "sessions": [
+        "j5GKh2TMMrOs5OyRjOkM",
+        "CxkS7MgWSdA1g3TSKGNp"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Kaçan dal eğri büyür.",
+      "source": "elle"
+    },
+    "bahce-gordu-11": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, calm, slightly breathy] Yorulursun. Kökler yorulmaz.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "1D6vKlbWzUBNk0JTtoOc",
+      "sessions": [
+        "8kvhZvPHJnlds1jNHxg4"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yorulursun. Kökler yorulmaz.",
+      "source": "elle"
+    },
+    "bahce-gordu-12": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, very close, gently reassuring, even voice] Titreme. Elim kayar.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "OiUN77bB7tX6pBbjZaMp",
+      "sessions": [
+        "SdbxvUcj0S71wSkZrmRn",
+        "kpskW2aBnTEsYOYy8eba"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Titreme. Elim kayar.",
+      "source": "elle"
+    },
+    "bahce-gordu-13": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, as to a child] Aferin. Öyle dur.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "BvqzO01MsYisX3emm3M5",
+      "sessions": [
+        "POLPhTvyqBH47Ju4UMnn",
+        "MDGpXkJjPT6vDtuqbjF8"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Aferin. Öyle dur.",
+      "source": "elle"
+    },
+    "bahce-gordu-14": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, homeowner annoyed by a mess] Yerlere damlatmışsın.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "8PoUQim1B97QZ0cjPKDh",
+      "sessions": [
+        "tDCdEdrJlQYHHztj46WU"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Yerlere damlatmışsın.",
+      "source": "elle"
+    },
+    "bahce-gordu-15": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, soft warning, almost whispering, clear Turkish] Işığı kapat. Uyuyorlar.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "8ZatreHm2Zi3SaKBT3xb",
+      "sessions": [
+        "MTlJEdeyZHE2PCqpCBsd",
+        "eSz95q1GeVtOZGCBYMkq"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Işığı kapat. Uyuyorlar.",
+      "source": "elle"
+    },
+    "bahce-ara-5": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, listening, pausing] Nefesini duyuyorum.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "zbh6PN3n05ZPfpDmFwrL",
+      "sessions": [
+        "fs2yeZ6nOqgBQoEsJl6X"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Nefesini duyuyorum.",
+      "source": "elle"
+    },
+    "bahce-ara-6": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, unhurried, even low voice] Saklan. Gece uzun.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "lIxn4MYYieXgljwtxl4I",
+      "sessions": [
+        "rswMEXLingBQQj7tip24",
+        "c6n6mHmt4RrLuGmBVBJw"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Saklan. Gece uzun.",
+      "source": "elle"
+    },
+    "bahce-ara-7": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, murmuring, clearly articulated Turkish] Bu evin her köşesini bilirim.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "vj4Bhw9qZgTjCWMrddob",
+      "sessions": [
+        "tcguv8Cqb8moCWhEgkTv",
+        "nbtvOdj7Cva8Vtt9fUlZ"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Bu evin her köşesini bilirim.",
+      "source": "elle"
+    },
+    "bahce-iz-1": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, to himself, clear Turkish, deliberate articulation] Buradan geçmişsin.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "oVFaQuzo8yIrDwtTMWND",
+      "sessions": [
+        "UCae5mavTiDcsjMAfgN4",
+        "zzsiJjeLNRflNJ8XcUNd"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Burdan geçmişsin.",
+      "source": "elle"
+    },
+    "bahce-iz-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, curious, nasal breath, articulate Turkish, even voice] Korkunca başka kokuyorsun.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "7rVx5Bx1jdC8F76qanw0",
+      "sessions": [
+        "QHzpfhQTLKyv5KMmRzTI",
+        "GRDjtLJSH69atmj88OwB"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Korkunca başka kokuyorsun.",
+      "source": "elle"
+    },
+    "bahce-kayip-3": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, casual, indifferent, fluent Turkish] Nereye gideceksin ki?",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "zEC3Yj9vZK7e7LwOk5Wi",
+      "sessions": [
+        "e4QTlQflhceKkN9UP38e",
+        "ExTOmPTriMVRIwSzIZoc"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Nereye gideceksin ki?",
+      "source": "elle"
+    },
+    "bahce-kayip-4": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, walking away] Dışarısı da benim bahçem.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "LxLm4OggAweR5vIPQKVI",
+      "sessions": [
+        "lWXvJnuYHrmWK8cOWokC"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Dışarısı da benim bahçem.",
+      "source": "elle"
+    },
+    "bahce-sakli-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, leaning down close] Çık. Karanlıkta çürürsün.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "h5HoTs06AOVchpfI4LjR",
+      "sessions": [
+        "XG23YXzmflN6cWe6RQrD",
+        "F8Xl0Sk3s0xOLqr4iuyy"
+      ],
+      "takes": [
+        0
+      ],
+      "review": "dinlendi",
+      "heard": "Çık. Karanlıkta çürürsün.",
+      "source": "elle"
+    },
+    "bahce-sakli-3": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, flat, clear Turkish pronunciation] Ayakkabın görünüyor.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "vh64caneX1Ls9r33NYuv",
+      "sessions": [
+        "wmIgn3bAQrnG64lrLUm6",
+        "fny0i7kHTdaGeUEGCVn5"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Ayakkabın görünüyor.",
+      "source": "elle"
+    },
+    "bahce-yem-2": {
+      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, mildly annoyed, clear Turkish diction] Açık bırakma demiştim.",
+      "voice_id": "RVA2BqRR4pXnnydAyOpv",
+      "node": "jk5RhhjSQTFg4Zlih8pj",
+      "sessions": [
+        "DBHCS9a3zZAXUM127iBl",
+        "5YkKXCgZBT5BKPPkialC"
+      ],
+      "takes": [
+        1
+      ],
+      "review": "dinlendi",
+      "heard": "Açık bırakma demiştim.",
+      "source": "elle"
+    },
+    "kumas-1": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "prompt": "One quick 0.42 second gritty rub of two folds of thick cotton canvas jacket sliding together as torso turns, a tight dry rasp of woven fibers then stop. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
+      "review": "dinlendi",
+      "heard": "Kısa ve kuru bir sürtünme, sonuna doğru biraz sertleşip hemen kesiliyor."
+    },
+    "kumas-2": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "prompt": "A series of three separate short rough cotton canvas jacket scrunches, irregular little crackling creases as a stiff sleeve wrinkles and rubs against the jacket. Very tactile, coarse and papery, no smooth swishes. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
+      "review": "dinlendi",
+      "heard": "İki kıvrım art arda hışırdıyor. İlk kayda göre daha taneli ve kalın."
+    },
+    "kumas-3": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "prompt": "Heavy soft cotton jacket being gently bunched up by hand, sustained uneven quiet crackly cloth wrinkles and grainy rubbing folds. Several slow gentle movements, varying pressure, tiny creaks of cloth, no smooth sweeping noise. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
+      "review": "dinlendi",
+      "heard": "Yumuşak kumaş sürtünmesi yavaşça belirginleşiyor, sonuna doğru ikinci bir hafif kıvrım duyuluyor."
+    },
+    "kumas-4": {
+      "source": "elle",
+      "tool": "ChatGPT Sound (sound_generate_audio)",
+      "sessions": [
+        "chatgpt-2026-12-24"
+      ],
+      "prompt": "Nylon backpack strap shifting and crinkling, small plastic clasp rattling softly against the woven nylon several times, multiple brief little clusters of textured webbing movement and light dull plastic clicks. Isolated realistic clothing Foley, mic pressed right against fabric, dry and intimate, silence around it. No breathing, air whoosh, voices, music, footsteps, zipper, metal or reverb.",
+      "review": "dinlendi",
+      "heard": "Askının kısa, pürüzlü hışırtısına birkaç küçük plastik tık eşlik ediyor."
     }
   },
   "theme": {

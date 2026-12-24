@@ -1,3 +1,4 @@
+import {trail} from './bodycam.js'
 import * as T from 'three'
 import {heightAt} from './gardener-nav.js'
 import {motion} from './interact.js'
@@ -86,6 +87,7 @@ export function armoury(g){
  gun.floor=new T.Mesh(new T.BoxGeometry(.34,.2,.34),new T.MeshBasicMaterial());gun.floor.visible=false;scene.add(gun.floor)
  act.add({targets:[gun.floor],range:2.3,enabled:()=>pistol.place==='yerde',label:()=>'Tabancayı al',use:pickGun})
 
+ const line=new T.Vector3(0,0,-1),base=new T.Quaternion(),mid=new T.Quaternion(),turn=trail(),tip=trail()
  const dir=new T.Vector3(),from=new T.Vector3(),ray=new T.Ray(),v=new T.Vector3(),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(0,0,0,'YXZ'),one=new T.Vector3()
  // Yerdeki şişenin tabanı → eldekinin ekseni (defense-models.js: örgü .235 kaldırılıp yatırılır)
  const UPRIGHT=new T.Matrix4().makeTranslation(0,0,-.235).multiply(new T.Matrix4().makeRotationX(PI/2))
@@ -99,7 +101,7 @@ export function armoury(g){
   return true
  }
  function hurl(cam){
-  cam.getWorldDirection(dir);from.copy(cam.position)
+  dir.copy(line);from.copy(cam.position)
   const b=bag.b,o=b.group;o.visible=true;b.state='havada'
   v.set(-.16,-.12,-.35).applyQuaternion(cam.quaternion);from.add(v)
   // Atan el duvarın içindeyse şişe elin önünde kırılır.
@@ -114,7 +116,7 @@ export function armoury(g){
  function bang(cam,comfort){
   pistol.turn++;kit.show(4)
   if(!pistol.rounds){sound.at('silah-bos',null,{volume:.8});if(!pistol.dry){pistol.dry=true;say('Boş.',1400)}return}
-  pistol.rounds--;drawn.set(pistol.rounds,pistol.turn);cam.getWorldDirection(dir);from.copy(cam.position)
+  pistol.rounds--;drawn.set(pistol.rounds,pistol.turn);dir.copy(line);from.copy(cam.position)
   kick.v+=comfort?6:15;climb.v+=comfort?.18:.95
   v.set(0,.002,-MUZZLE-.01).applyMatrix4(held.tabanca.matrixWorld);fire.start(v,dir,{comfort});sound.at('silah-ates',null,{volume:1});sound.duck(2.2,.25)
   let l=0;ray.origin.copy(from);ray.direction.copy(dir);while(l<ARMS.reach&&!act.blocked(ray,l+.25)&&open(from.x,from.z,from.x+dir.x*(l+.25),from.z+dir.z*(l+.25)))l+=.25
@@ -172,7 +174,7 @@ export function armoury(g){
  }
  return {use,drop,drawer,kit,pistol,
   key:code=>kit.press(code),
-  get held(){return kit.want},get raised(){return kit.raise},get flying(){return !!flying},get tip(){return kit.shown},get rounds(){return pistol.rounds},
+  get held(){return kit.want},get sight(){return aim},get raised(){return kit.raise},get flying(){return !!flying},get tip(){return kit.shown},get rounds(){return pistol.rounds},
   // Sınama: eşyayı doğrudan ele verir.
   give(kind,room){
    if(kind==='tabanca'){drawer.open=true;drawer.t=1;pistol.rounds=ARMS.rounds;pistol.turn=0;pickGun()}
@@ -180,8 +182,11 @@ export function armoury(g){
    still();kit.update(0,{});kit.update(1,{});kit.update(1,{});cool=0},
   hide(draw){const w=root.visible;root.visible=false;draw();root.visible=w},
   // busy: eller başka işte; eşya kadrajın altına iner. caught: yakalandı, eldeki düşer. sight: sağ tıkla nişan.
-  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false}={}){
+  // point: {yaw,pitch,k,dir}, nişan. k 1 iken eldeki kameradan önce döner; nişangâhtan bakarken ikisi birleşir.
+  update(dt,cam,{phase=0,bob=0,comfort=false,busy=false,caught=false,gap=4,sight=false,point=null}={}){
    if(!dt)return
+   if(point)line.copy(point.dir);else cam.getWorldDirection(line)
+   {const r=cam.rotation,k=point?.k??0,mix=T.MathUtils.lerp,w=comfort?40:24,far=mix(.35,.09,k);e.set(tip.to(mix(r.x,point?.pitch??0,k),dt,w,.8,far),turn.to(mix(r.y,point?.yaw??0,k),dt,w,.8,far),r.z);base.copy(cam.quaternion).slerp(q.setFromEuler(e),k*(1-aim))}
    if(caught)drop()
    if(puzzle.state.pressure===0&&puzzle.state.drain&&!drawer.open){drawer.toggle();sound.at('cekmece-kendi',slide.position.toArray(),{volume:.9,near:2,muffle:P.room==='E'?0:900})}
    cool-=dt;kit.update(dt,{busy,hidden:busy||caught,near:him().near<7&&him().state==='kovalama'})
@@ -205,8 +210,9 @@ export function armoury(g){
     one.set(px+k*bob*.0058*step-.05*low+c*s[0],py+k*bob*.0052*nod-.03*near-.30*low+sink*s[1],pz+.14*near+.1*low+c*s[2])
     e.set(rx+k*bob*.0085*nod-.6*low+c*s[3],ry+k*bob*.0098*step+c*s[4],rz+k*bob*.014*step+c*s[5])
    }
-   root.position.copy(one).applyQuaternion(cam.quaternion).add(cam.position)
-   root.quaternion.copy(cam.quaternion).multiply(q.setFromEuler(e));root.updateMatrixWorld(true)
+   // Omuz gövdeyle, bilek nişanla döner: kol ikisinin ortasında durur.
+   root.position.copy(one).applyQuaternion(mid.copy(cam.quaternion).slerp(base,.5)).add(cam.position)
+   root.quaternion.copy(base).multiply(q.setFromEuler(e));root.updateMatrixWorld(true)
    if(pistolUp)trigger(dt,cam,comfort)
    if(swing>=OFF&&!gone){hurl(cam);gone=true;release(true)}
   }}

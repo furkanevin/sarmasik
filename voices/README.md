@@ -17,6 +17,8 @@ Oyun yerel MP3 kayıtlarını kullanır. Vite konuşmaları, efektleri ve menü 
 
 * Duraklatma teması Eleven Music v2 ile üretildi. 64 saniyelik kaydın 11,8 ile 63,8. saniyeleri arasındaki bölüm kullanıldı. Başlangıçta 0,6 saniyelik açılma ve sonda 3 saniyelik kapanma uygulanarak 192 kb/sn stereo MP3 olarak kaydedildi. Menü tekrar açıldığında tema kaldığı yerden çalar. Sekme gizlenince susar.
 
+* Bahçıvan'ın sözleri duruma göre seçilir (`gardener.js`, `WORDS`): gördü, yine gördü, koşuyorsun, donup kaldın, yaralısın, ışığın açık, arıyor, iz sürüyor, kaybetti, saklandığın yeri buldu. Bir durumun bütün sözleri bitmeden hiçbiri yinelenmez. Yeni söz eklemek için kaydı `voices/bahce-<durum>-<sıra>.mp3` adıyla koyup `LINES` ve `WORDS` tablolarına yazın; kısık kayıtların payı `sound.js` içindeki `speechLevels` tablosundadır.
+
 ## Yeniden hazırlama
 
 Tek bir dosyayı mevcut ham kayıtlardan hazırlamak için örneğin `python voices/master.py kaset-9` çalıştırın. Birden çok ad boşlukla ayrılabilir. Adsız çalıştırma kurgu.py ile hazırlanan iki efekt dışındaki kayıtları yeniden yazar. Süreli kayıtlarda `seconds` hedef süreyi, kasetlerde süre üst sınırını belirtir. `review` alanı dinleme durumunu gösterir. `source: voices/kurgu.py` yazan iki efekt yeni üretim değildir, eldeki kayıtlardan kurgulanır.
