@@ -51,13 +51,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 #aim.holding::after{border-color:#ffce70;transform:scale(1.24)}
 body:has(#panel:not([hidden])) :is(#aim,#act,#hint,#logged,#notes,#call,#skip){display:none}
 p{font:13px Arial;letter-spacing:.02em;margin:16px auto 0;color:#eee}
-#call{position:absolute;left:50%;transform:translateX(-50%);bottom:16%;background:#0b110fea;color:#f2f0de;font:18px/1.48 Georgia;padding:.54em 1em;max-width:78%;text-align:center;pointer-events:none}
+/* Altyazı tek dildir. Üstte duyulan söz, konuşanın adıyla; altta oyuncunun düşüncesi, eğik ve adsız.
+   Düşüncenin satırı hep ayrılmıştır: gelip gitmesi sözü yerinden oynatmaz, ikisi üst üste binmez. */
+#soz{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:max-content;max-width:min(64%,56em);display:grid;justify-items:center;grid-template-rows:auto minmax(2.5em,auto);align-items:start;gap:.35em;pointer-events:none;z-index:1;font:clamp(15px,2.35vh,25px)/1.42 Georgia,serif;letter-spacing:.005em;text-align:center;text-wrap:balance}
+#call,#hint{padding:.36em .85em .4em;border-radius:2px;background:#080c0bc4;color:#f4f0e2;text-shadow:0 1px 2px #000,0 0 6px #000c}
+#call{grid-row:1}#hint{grid-row:2;font-style:italic;color:#dfdccb}
+#call b{font-weight:400;font-size:.86em;letter-spacing:.05em;color:#d9bf87}
+#hint:empty{display:none}
+/* Sandalyedeki istem (captive.js) altyazının üstünde kalır. */
+#tutsak{top:69%!important}
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .7s ease;pointer-events:none}
 body::before{top:0}body::after{bottom:0}.sinema::before,.sinema::after{height:8.5vh}
 #cut{position:fixed;inset:0;background:#030504;pointer-events:none;opacity:0}
-#hint{position:absolute;bottom:9%;width:100%;text-align:center;pointer-events:none;text-shadow:0 1px 4px black}
 #act{position:absolute;top:58%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000}
 #act:not(:empty){left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;padding:4px 9px;border-radius:3px;background:#070c0aa6}
+#act{transition:opacity .15s}#act.cekil{opacity:0;transition:opacity .6s}
 #act.held{top:auto;bottom:4%;opacity:.8}
 #act[data-text="Aşı kartını al"],#act[data-text="Al"],#act[data-text="Tabancayı al"]{top:70%}
 #act i{display:inline-block;width:84px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638}
@@ -87,7 +95,6 @@ body::before{top:0}body::after{bottom:0}.sinema::before,.sinema::after{height:8.
 #graft footer{position:absolute;bottom:3%;text-align:center;font:14px Arial;color:#eee4c9;line-height:1.6}
 #graft kbd{font-weight:bold;border:1px solid #b59865;padding:2px 5px;margin:0 5px 0 12px}
 #notes{max-height:74vh;overflow:auto;z-index:1}
-#hint{z-index:1}
 body:has(#graft:not([hidden])) #act,.gunluk #act{display:none}
 </style></head><body>
 <section id="graft" hidden aria-label="Teneke kutunun aşı kilidi">
@@ -142,5 +149,5 @@ body:has(#graft:not([hidden])) #act,.gunluk #act{display:none}
  </div>
  <footer><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="26" height="16" rx="2"/><circle cx="8" cy="8" r="2.5"/><circle cx="20" cy="8" r="2.5"/><path d="M8 5.5h12M8 10.5h12M5 17l2-3h14l2 3"/></svg><span>KASIM 94</span></footer>
 </div>
-<div id="cut"></div><div id="call" role="status" hidden></div><div id="hint"></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3></h3><div class="cards"></div><h3>DURMUŞ SAATLER</h3><div class="clocks"></div><ul></ul></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
+<div id="cut"></div><div id="soz"><div id="call" role="status" hidden></div><div id="hint"></div></div><div id="act"></div><div id="logged" hidden>Kamera günlüğüne eklendi · J</div><div id="notes" hidden><h3></h3><div class="cards"></div><h3>DURMUŞ SAATLER</h3><div class="clocks"></div><ul></ul></div><div id="fade"><div>KAYIT SONU</div><p></p></div>
 <script type="module" src="/main.js"></script></body></html>

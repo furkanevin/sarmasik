@@ -54,6 +54,10 @@ Alet kutusu ve üst kattaki anahtar dolabı aynı yakın planla açılır (`tamb
 
 `npm test` sabit kamera açılarından görüntü üretip `tests/antre` altındaki referanslarla karşılaştırır. Bilinçli bir görsel değişiklikten sonra `npm test -- --update` ile referanslar yenilenir.
 
+## Sözler ve altyazı
+
+Evde aynı anda tek kişi konuşur. Radyo, kaset, telefon, mektup, Bahçıvan ve ötekiler `soz.js` içindeki sıradan geçer: Bahçıvan’ın tehlike sözleri keser, radyo ve kaset duraklayıp cümle başından sürer, geç kalan söz söylenmez. Duyulan sözün yazısı konuşanın adıyla üstte (`#call`), oyuncunun düşüncesi eğik yazıyla altta (`#hint`) durur. `npm run test:konusma` çakışmaları arar; tek bölüm için: `node tests/konusma.mjs kaset`.
+
 ## Telefonlar
 
 Ahize her kaldırıldığında başka bir görüşme çıkar. İlk açılışta hikâyenin kendi konuşması gelir; sonra evin o anki hâline uyanlar (karanlık, yankıda yakalanmak, makas, bahçıvan, anahtar), sonra henüz duyulmamış olanlar. Duyulanlar tarayıcıda saklanır; oyun yeniden açılınca telefon başa dönmez. Metinler `conversations.js` içindedir.

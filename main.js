@@ -37,6 +37,7 @@ import {wounds} from './wound.js'
 import {captivity} from './captive.js'
 import {toyHorse} from './toy-horse.js'
 import {seventh} from './yedinci.js'
+import {soz} from './soz.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -207,9 +208,10 @@ function gameFrame(t,dt){
   for(const m of moving)if(m.tick(dt))shadowsDirty=true
  if(active){
   breakerBox.update(dt);power.update(dt,comfort)
-  events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||mesaj.active||extras.kaset.playing||upper.busy||!!hint.textContent||hide.active||bahce.busy})
+  events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||mesaj.active||extras.kaset.playing||upper.busy||!!hint.textContent||soz.active||hide.active||bahce.busy})
   if(!ended)captive.update(dt)
   mesaj.update(dt);if(ended)closing.update(dt,comfort)
+  soz.update(dt)
   bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
@@ -223,7 +225,7 @@ function gameFrame(t,dt){
  const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||notes.open||!!echo.cine
  act.update(echo.active||busy,dt,held.holding||hide.active)
  aim.hidden=busy||!menu.dot
- aim.classList.toggle('ready',!!act.current)
+ aim.classList.toggle('ready',!!act.current&&!act.faded)
  aim.classList.toggle('holding',act.holding)
  layout.salon.update(time,comfort)
  power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
@@ -369,7 +371,7 @@ let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: çerçevedeki seçime göre son (ending.js). Sahne bitince düğme oyunu baştan başlatır.
 let ended=false,dead=false
-function finish(open){ended=true;keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
+function finish(open){ended=true;extras.calls.stop();soz.hush();keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
@@ -411,7 +413,7 @@ const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,en
 const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
 // Yaralıyken yakalanmak: ekran kararmıştır, düğme oyunu baştan başlatır.
 function lost(){
- ended=dead=true;keys.clear()
+ ended=dead=true;keys.clear();extras.calls.stop();soz.hush()
  setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock();panel.hidden=false;btn.textContent='Baştan başla'},2600)
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
@@ -439,7 +441,7 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

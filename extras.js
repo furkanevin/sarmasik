@@ -3,6 +3,7 @@ import {telephone} from './calls.js'
 import {albumCover} from './album.js'
 import {ROOMS} from './layout.js'
 import {tape} from './tape.js'
+import {soz} from './soz.js'
 
 // game: bulmacaların, bahçıvanın ve oyuncunun o anki hâli; telefon konuşmayı buna göre seçer.
 export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,enter,wound,game}){
@@ -19,12 +20,12 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   }}),devices=layout.salon.devices
  let signal=false,tuned=false,ring=0,first=true,calling=0
  // Aynı on yıldaki odalar yerel hedefleri ve modeli birlikte döndürür.
- function register(id,u,y,v,w,h,d,label,use,hold,enabled){
+ function register(id,u,y,v,w,h,d,label,use,hold,enabled,shy){
   const r=ROOMS[id],a=r.rot||0,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a))
   const x=(r.x[0]+r.x[1])/2+u*c+v*s,z=(r.z[0]+r.z[1])/2+v*c-u*s
   const dx=(s?d:w)*.5,dz=(s?w:d)*.5
   const target=proxy(scene,[x-dx,x+dx,y-h/2,y+h/2,z-dz,z+dz])
-  act.add({targets:[target],label:typeof label==='string'?()=>label:label,use,hold,enabled})
+  act.add({targets:[target],label:typeof label==='string'?()=>label:label,use,hold,enabled,shy})
  }
  const tell=(text,name='page')=>{sfx(name);say(text,3900)}
  // Fişe bağlı alet, odada elektrik yoksa düğmesine boşuna basılır.
@@ -58,7 +59,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   else sfx('button')
  }))
  // Tek kaset iki ikiz odada da aynı görüntüyü verir; hangisinde durulduğunu konum söyler.
- const kaset=tape({scene,layout,sfx,calls}),glow=devices.B2.glow,base=glow.clone()
+ const kaset=tape({scene,layout,sfx}),glow=devices.B2.glow,base=glow.clone()
  const tvAt=[0,1.05,0]
  function watch(dt,x,z,comfort){
   let inside=false,u=0,v=0
@@ -69,11 +70,13 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   kaset.update(dt,inside,u,v,comfort,tvAt)
   glow.copy(base).multiplyScalar(kaset.glow)
  }
+ // Kaset oynarken tuşun yazısı ekrandaki hikâyeyi örtmesin.
+ const watching=()=>kaset.playing
  for(const id of ['B2','B6']){
   const {archive}=devices[id]
-  register(id,-2.945,.31,.24,.258,.207,.69,kaset.label,wired(id,kaset.toggle))
-  register(id,-2.92,1.067,.24,.269,.64,.93,kaset.label,wired(id,kaset.toggle))
-  register(id,-.437,.492,1.509,.193,.104,.305,kaset.remote,wired(id,kaset.skip))
+  register(id,-2.945,.31,.24,.258,.207,.69,kaset.label,wired(id,kaset.toggle),undefined,undefined,watching)
+  register(id,-2.92,1.067,.24,.269,.64,.93,kaset.label,wired(id,kaset.toggle),undefined,undefined,watching)
+  register(id,-.437,.492,1.509,.193,.104,.305,kaset.remote,wired(id,kaset.skip),undefined,undefined,watching)
   const r=ROOMS[id],pivot=new T.Group(),book=new T.Group()
   book.rotation.y=r.rot-.276
   const center=new T.Vector3(.473,.495,1.474).applyAxisAngle(new T.Vector3(0,1,0),r.rot)
@@ -110,7 +113,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   phone.color.setScalar(calls.active?.21:1)
   // Telefon hattı kendi akımını taşır: karanlıkta da çalar, evin öbür ucundan duyulur.
   const away=Math.hypot(x-2.888,z+11.472),bell=()=>{if(away<4.1)sfx('phone');else sound.at('phone',[2.888,.8,-11.472],{volume:1.4,near:2.2,roll:.8,muffle:away<9?1500:700})}
-  const talking=game.mesaj?.active,calm=power.on&&game.izler?.photo.owned&&!calls.active&&!talking&&!echo.active&&!kaset.playing&&!game.P.up&&!game.puzzle.state.key
+  const talking=game.mesaj?.active,calm=power.on&&game.izler?.photo.owned&&!calls.active&&!talking&&!echo.active&&!kaset.playing&&!soz.active&&!game.P.up&&!game.puzzle.state.key
   // Okunan kâğıdın sözünü bölmez.
   if(incoming==='bekliyor'&&dt&&calm&&!game.gardener?.home&&!document.querySelector('#hint').textContent&&(patience-=dt)<=0){incoming='caliyor';ring=rings=0;say('İçeride bir telefon çalıyor.',3000)}
   if(incoming==='caliyor'&&dt&&!calls.active&&(ring-=dt)<=0){

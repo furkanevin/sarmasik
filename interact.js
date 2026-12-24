@@ -6,6 +6,8 @@ import * as T from 'three'
 // low: geri planda kalır; aynı bakışta başka bir hedef varsa seçilmez.
 // hold() saniye döndürürse eylem E basılı tutulunca, çubuk dolunca olur (kesmek gibi).
 // Erken bırakılırsa ya da bakış kayarsa release(geçenSüre) çağrılır.
+// shy() doğruysa yazı kısa süre sonra çekilir; oyuncu yerinden oynayıp yeniden bakınca döner. Tuş hep çalışır.
+const SHY=1.5,STIR=.2,TURN=Math.cos(.09)
 export function interactions(cam,prompt,walls=[]){
  const items=[],ray=new T.Raycaster(),center=new T.Vector2()
  const blockedByWall=wallTest(walls),leaves=[]
@@ -18,7 +20,14 @@ export function interactions(cam,prompt,walls=[]){
   }
  }
  ray.layers.enable(1)
- let current=null,holding=null,progress=0,need=0
+ let current=null,holding=null,progress=0,need=0,shown=null,rest=0
+ const spot=new T.Vector3(),aim=new T.Vector3(),now=new T.Vector3()
+ // Bakılan nesne değişince ya da oyuncu kıpırdayınca süre baştan işler. Kameranın salınımı kıpırtı sayılmaz.
+ function settle(dt,text){
+  now.set(0,0,-1).applyQuaternion(cam.quaternion)
+  if(current!==shown||prompt.dataset.text!==text||now.dot(aim)<TURN||spot.distanceTo(cam.position)>STIR){shown=current;rest=0;aim.copy(now);spot.copy(cam.position)}
+  else rest+=dt
+ }
  function stop(){if(holding){const h=holding;holding=null;h.release?.(progress);progress=0}}
  return {
   add(spec){items.push(spec);return spec},
@@ -29,6 +38,8 @@ export function interactions(cam,prompt,walls=[]){
   progress:spec=>holding===spec?Math.min(1,progress/need):0,
   get holding(){return !!holding},
   get current(){return current},
+  // Yazı çekildi: nişan halkası da görünmez.
+  get faded(){return rest>SHY&&!holding&&!!current?.shy?.()},
   update(blocked,dt=0,inspecting=false){
    current=null
    if(!blocked){
@@ -54,6 +65,7 @@ export function interactions(cam,prompt,walls=[]){
    const timed=current?.hold?.()>0
    const text=current?current.label()+(timed?'|':''):''
    if(inspecting)return
+   settle(dt,text);prompt.classList.toggle('cekil',this.faded)
    if(prompt.dataset.text!==text){
     prompt.dataset.text=text
     prompt.innerHTML=text?`<b>E</b>${current.label()}${timed?'<i><s></s></i>':''}`:''

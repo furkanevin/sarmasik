@@ -29,12 +29,12 @@ const TALE=[
 const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
 
 export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
- const fade=document.querySelector('#fade'),[title,length]=[fade.querySelector('div'),fade.querySelector('p')],hint=document.querySelector('#hint'),pass=document.querySelector('#skip')
+ const fade=document.querySelector('#fade'),[title,length]=[fade.querySelector('div'),fade.querySelector('p')],pass=document.querySelector('#skip')
  const picture=document.createElement('canvas'),tape=document.createElement('canvas');picture.width=W;picture.height=H;tape.width=768;tape.height=480;tape.id='sar'
  const style=document.createElement('style');style.textContent=`#fade.film>div,#fade.film>p{position:absolute;opacity:0;transition:opacity 1.6s;top:46%}#fade.film>p{top:50%}#fade.film.bitti>div{opacity:1}#fade.film.bitti>p{opacity:.7}
 #fade.film canvas{margin:0 0 7vh;transition:none;width:auto;height:auto;max-width:76vw;max-height:74vh;transform:none}
 #fade.film #sar{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;opacity:0}#isik{position:fixed;inset:0;background:#fff8e6;opacity:0;pointer-events:none}
-.film #hint{bottom:7.5%;font:400 clamp(16px,2.7vh,27px)/1.45 Georgia;letter-spacing:.01em;color:#efe9d8;padding:0 14vw;text-wrap:balance}.film #skip{z-index:2;opacity:.6}`;document.head.append(style)
+.film #soz{bottom:7%;grid-template-rows:auto}.film #call{font-size:clamp(16px,2.7vh,27px);background:none;box-shadow:none;max-width:72vw}.film #call b{display:none}.film #skip{z-index:2;opacity:.6}`;document.head.append(style)
  const flash=document.createElement('i');flash.id='isik';fade.append(flash)
  const x=picture.getContext('2d');let pictures=[null,null];load('son-fotograf.jpg').then(i=>pictures[0]=i);load('ters-fotograf.jpg').then(i=>pictures[1]=i)
  let gen=null,need=null,left=0,dt=0,comfort=false,finished=false,scene='',lines=[],telling=false,jump=false,voice=null
@@ -68,9 +68,9 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
  const paper=(id,k=0)=>g.izler.items[id].paper.pages[k]??g.izler.items[id].paper.pages[0]
  const SHOW={at:()=>copy(toy()),mektup:()=>copy(paper('mektup')),doktor:()=>copy(paper('doktor')),foto:()=>copy(g.izler.photo.pages[0]),emir:()=>copy(paper('emir')),kesik:()=>copy(g.izler.photo.pages[0]),ip:()=>copy(paper('ip')),not94:()=>copy(paper('not94')),aile:whole,arka:()=>copy(g.izler.photo.pages[1])}
  const show=(v,len=0)=>{picture.style.transition=len?`opacity ${len}s`:'none';picture.style.opacity=v},black=(v,len=0)=>{fade.style.transition=len?`opacity ${len}s`:'none';fade.style.opacity=v}
- const say=(text,ms)=>{lines.push(text);g.say(text,ms)},hush=()=>{hint.textContent=''}
- // Kayıt varsa bitişi, yoksa altyazının süresi beklenir.
- const speak=(name,text,least,{plain=false,...o}={})=>{const v=voice=sound.voice(name,{volume:.95,...o});let t=0;say(plain?text:'“'+text+'”',least*1000+(v?9000:900));return ()=>{t+=dt;return jump||(v?v.done&&t>.4||t>least+9:t>=least)}}
+ const hush=()=>voice?.stop()
+ // Söz bitince döner; yazısı biraz daha kalır. Kayıt yoksa altyazının süresi beklenir.
+ const speak=(name,text,least,ad='Ses')=>{lines.push('“'+text+'”');const v=voice=sound.voice(name,{rol:'son',volume:.95,ad,satir:'“'+text+'”',sure:least+1.5});return ()=>jump||v.done}
  function*anim(len,f){let t=0;while(t<len){t+=dt;f(ease(t/len),Math.min(1,t/len));yield 0}}
  function*face(yaw,pitch,len){const a=g.P.yaw,b=g.P.pitch,d=wrap(yaw-a);yield* anim(len,e=>look(a+d*e,lerp(b,pitch,e)))}
 
@@ -97,7 +97,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
   sound.at('deklansor',null,{volume:1});flash.style.transition='none';flash.style.opacity=comfort?.35:.95;picture.style.transform='none';hush();yield .09
   scene='ters';reverse();show(1);flash.style.transition='opacity .7s';flash.style.opacity=0
   yield* anim(4.6,(e,t)=>{picture.style.transformOrigin='54% 42%';picture.style.transform=`scale(${1+.035*t})`})
-  yield speak('olay-sekiz','Sekiz.',1.15);show(0);picture.style.transform='none';scene='sekiz';hush();yield 1.6
+  yield speak('olay-sekiz','Sekiz.',1.15,'Kız');show(0);picture.style.transform='none';scene='sekiz';hush();yield 1.6
  }
  function*tale(){
   telling=true;pass.hidden=false;let last=''
@@ -121,7 +121,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
     if(!over){over=heard();if(over&&!jump&&i<TALE.length-1&&TALE[i+1][1]!==page)show(0,gap*.8)}else rest+=dt
     return jump&&telling||over&&rest>=gap&&(page!=='kesik'||cuts===6)
    }
-   if(jump){voice?.stop();hush();show(0,.3);last='';yield .35}
+   if(jump){hush();show(0,.3);last='';yield .35}
   }
   telling=false;pass.hidden=true
  }
