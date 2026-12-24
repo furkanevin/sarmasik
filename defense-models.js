@@ -1,8 +1,10 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
 import {material} from './held-torch.js'
+import {NEAR} from './hand-torch.js'
 import {revolver,gunHand,GRASP} from './revolver.js'
 import {bottleHand,GRASP as NECK} from './sise-el.js'
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Elle alınanlar: evde kalmış şişeler ve seranın bakım çekmecesindeki toplu tabanca (revolver.js).
 // Aynı örgü hem odada hem elde kullanılır. Eldekinin malzemesi fener eliyle aynı kurala uyar:
@@ -13,6 +15,61 @@ export const BOTTLES=[
  {room:'A',at:[2.86,.764,2.62],yaw:.4},{room:'D',at:[9.62,0,-4.62],yaw:2.1},{room:'C',at:[10.5,.9,-10.12],yaw:1.2},
  {room:'B4',at:[-9.18,.474,-23.2],yaw:-.5},{room:'F',at:[8.42,0,-12.98],yaw:.9},{room:'B6',at:[7.98,.452,-25.26],yaw:2.7}]
 export const DRAWER=[3.6,.76,-14.86]
+
+// ── Kırılan şişe ──
+// Parçalar şişenin kendi profilinden kesilir: boyunla omuz tek parça, taban halkası tek parça, gövde altı iri
+// eğri cam; kâğıt etiket yapıştığı camda kalır. Çatlak çizgileri komşu parçada aynıdır, ilk karede şişe bütündür.
+const THICK=.003,PAPER=[-.2058,-.1322]
+// Kesitler [yarıçap, z]: dıştan çıkar, içten döner. Boyun gövdenin üst çatlağında, taban alt çatlağında başlar.
+const NECK_CUT=[[.0352,-.098],[.028,-.078],[.0195,-.062],[.0162,-.048],[.0155,-.03],[.0155,.032],[.0185,.034],[.0188,.044],[.0172,.0465],[.0128,.0465],[.0124,.03],[.0124,-.03],[.0131,-.048],[.0164,-.063],[.0249,-.0795],[.0322,-.099]]
+const FOOT_CUT=[[0,-.231],[.026,-.232],[.0335,-.235],[.0362,-.231],[.0368,-.224]],FOOT_IN=[[.0338,-.222],[.028,-.2265],[0,-.2255]]
+const wide=z=>z<-.112?.0368:.0368-.0016*Math.min(1,(z+.112)/.014)
+export function broken(seed){
+ let q=seed*7919+17;const r=()=>(q=Math.imul(1664525,q)+1013904223>>>0)/4294967296,TAU=2*pi
+ // Çatlak: düz parçalı, birkaç köşeli çizgi. loop: şişenin çevresini dolanır.
+ const crack=(n,amp,loop)=>{const v=Array.from({length:n+1},()=>(r()*2-1)*amp);if(loop)v[n]=v[0];return t=>{const x=Math.min(.99999,Math.max(0,loop?t-Math.floor(t):t))*n,i=Math.floor(x);return v[i]+(v[i+1]-v[i])*(x-i)}}
+ const low=crack(9,.013,true),high=crack(8,.0095,true),floor=a=>-.199+low(a/TAU),roof=a=>-.1165+high(a/TAU)
+ const list=[],FACE=[.030,.0118,.0032,.46],EDGE=[.36,.155,.042,.94]
+ const at=(a,R,z)=>[R*Math.cos(a),R*Math.sin(a),z]
+ function piece(faces,paper){
+  const pos=[],col=[],lab=[],uv=[],area=(a,b,c)=>{const u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);return Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0])}
+  for(const [a,b,c,d,edge] of faces)for(const t of [[a,b,c],[a,c,d]])if(area(...t)>1e-9)for(const v of t){pos.push(...v);col.push(...(edge?EDGE:FACE))}
+  // Etiket: camın üstünde, kâğıdın boyunda kesilir. [açı, z] köşeleri.
+  for(const quad of paper){const c=quad.map(([a,z])=>[a,Math.min(PAPER[1],Math.max(PAPER[0],z))]),p=c.map(([a,z])=>at(a,.0374,z));for(const t of [[0,1,2],[0,2,3]])if(area(...t.map(i=>p[i]))>1e-9)for(const i of t){lab.push(...p[i]);uv.push(1-c[i][0]/TAU,(c[i][1]-PAPER[0])/.0736)}}
+  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g=toCreasedNormals(g,.75)
+  // Parça kendi ağırlık merkezinde durur.
+  const c=new T.Vector3(),v=new T.Vector3(),P=g.attributes.position;for(let i=0;i<P.count;i++)c.add(v.fromBufferAttribute(P,i));c.divideScalar(P.count);g.translate(-c.x,-c.y,-c.z)
+  // Yere değecek uçlar: birbirine en uzak köşeler. gyr: dönmeye direnci (m²).
+  const hull=[],far=new Float32Array(P.count).fill(9);let pick=0,gyr=0
+  for(let i=0;i<P.count;i++){const d=v.fromBufferAttribute(P,i).lengthSq();gyr+=d/P.count;if(d>v.fromBufferAttribute(P,pick).lengthSq())pick=i}
+  for(let k=0;k<16;k++){const h=new T.Vector3().fromBufferAttribute(P,pick);hull.push(h);let best=0;for(let i=0;i<P.count;i++){const d=far[i]=Math.min(far[i],v.fromBufferAttribute(P,i).distanceTo(h));if(d>best){best=d;pick=i}}if(best<.004)break}
+  let paperGeo=null;if(lab.length){paperGeo=new T.BufferGeometry();paperGeo.setAttribute('position',new T.Float32BufferAttribute(lab,3));paperGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));paperGeo.computeVertexNormals();paperGeo.translate(-c.x,-c.y,-c.z)}
+  list.push({cam:g,kagit:paperGeo,at:c,hull,gyr:gyr*.7,size:Math.sqrt(gyr)})
+ }
+ // Çevresi kapalı parça: satırlar a → [yarıçap, z], son satır ilkine kırık kenarla bağlanır.
+ const N=26,turn=(rows,edges,paper=[])=>{
+  const faces=[],n=rows.length
+  for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU;for(let j=0;j<n;j++){const k=(j+1)%n;faces.push([at(a,...rows[j](a)),at(b,...rows[j](b)),at(b,...rows[k](b)),at(a,...rows[k](a)),edges.includes(j)])}}
+  piece(faces,paper)
+ }
+ const fix=c=>()=>c
+ turn([a=>[wide(roof(a)),roof(a)],...NECK_CUT.map(fix),a=>[wide(roof(a))-THICK,roof(a)]],[NECK_CUT.length+1])
+ {const paper=[];for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU;paper.push([[a,PAPER[0]],[b,PAPER[0]],[b,floor(b)],[a,floor(a)]])}
+  turn([...FOOT_CUT.map(fix),a=>[.0368,floor(a)],a=>[.0338,floor(a)],...FOOT_IN.map(fix)],[FOOT_CUT.length],paper)}
+ // Gövde: dört dilim, ikisi ortadan da çatlamış.
+ const S=4,start=r()*TAU,cuts=Array.from({length:S},(_,k)=>{const c=crack(4,.24),a=start+(k+.32*(r()-.5))*TAU/S;return v=>a+c(v)}),split=new Set([Math.floor(r()*S)]);split.add(([...split][0]+2)%S)
+ for(let k=0;k<S;k++){
+  const L=cuts[k],R=k<S-1?cuts[k+1]:v=>cuts[0](v)+TAU,mid=crack(4,.11),m=.42+.2*r(),n=6
+  const P=(u,v)=>{const l=L(v),a=l+(R(v)-l)*u,f=floor(a);return [a,f+(roof(a)-f)*v]}
+  for(const [v0,v1] of split.has(k)?[[()=>0,u=>m+mid(u)],[u=>m+mid(u),()=>1]]:[[()=>0,()=>1]]){
+   const G=(i,j)=>{const u=i/n,a=v0(u);return P(u,a+(v1(u)-a)*j/n)},o=(i,j)=>{const [a,z]=G(i,j);return at(a,wide(z),z)},w=(i,j)=>{const [a,z]=G(i,j);return at(a,wide(z)-THICK,z)},faces=[],paper=[]
+   for(let i=0;i<n;i++)for(let j=0;j<n;j++){faces.push([o(i,j),o(i+1,j),o(i+1,j+1),o(i,j+1)],[w(i,j),w(i,j+1),w(i+1,j+1),w(i+1,j)]);paper.push([G(i,j),G(i+1,j),G(i+1,j+1),G(i,j+1)])}
+   for(let i=0;i<n;i++)faces.push([w(i,0),w(i+1,0),o(i+1,0),o(i,0),true],[o(i,n),o(i+1,n),w(i+1,n),w(i,n),true],[w(0,i),o(0,i),o(0,i+1),w(0,i+1),true],[o(n,i),w(n,i),w(n,i+1),o(n,i+1),true])
+   piece(faces,paper)
+  }
+ }
+ return list
+}
 
 export function arsenal(k,scene){
  const {start,flush,place,fit}=k,{S,turned,lathe,rod,screw,rivet,block,run,rosette,clamp}=fit,env=k.patina.envMap
@@ -34,8 +91,17 @@ export function arsenal(k,scene){
  const brown={color:0x2c1406,roughness:.13},shown={
   cam:new T.MeshStandardMaterial({...brown,transparent:true,opacity:.8,envMap:env,envMapIntensity:.95}),
   kagit:k.mat(0xb9ac90,.92,{map:label})}
- const inHand={cam:Object.assign(material('sise',{...brown,env}),{transparent:true,opacity:.84}),kagit:material('kagit',{color:0xb9ac90,roughness:.92})}
+ const inHand={cam:Object.assign(material('sise',{...brown,env}),{transparent:true,opacity:.42}),kagit:material('kagit',{color:0xb9ac90,roughness:.92})}
  inHand.kagit.map=label
+ // Camın ardı beyazlaşmaz, kehribara boyanır; ışığın içinden uzun geçtiği kenar koyulaşır.
+ // layer: tek yüzün kalınlık payı. gone: solan kırıkta süzgeç de kalkar.
+ const filter=(place,layer,o)=>{
+  const m=new T.ShaderMaterial({uniforms:{gone:{value:0}},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,...o,
+   vertexShader:'varying vec3 n,p;void main(){n=normalMatrix*normal;p=(modelViewMatrix*vec4(position,1.)).xyz;'+place+'}',
+   fragmentShader:`varying vec3 n,p;uniform float gone;void main(){float k=abs(dot(normalize(n),normalize(p)));gl_FragColor=vec4(pow(vec3(.60,.27,.075),vec3(${layer.toFixed(2)}*(.75+1.7*(1.-k)*(1.-k))*(1.-gone))),1.);}`})
+  m.userData.mains=false;return m
+ }
+ const tint=filter(NEAR,1)
  const build=(geo,mats,held)=>{
   const g=new T.Group();for(const [slot,q] of Object.entries(geo)){const o=new T.Mesh(q,mats[slot]);o.name=(held?'Elde / ':'')+slot;o.castShadow=!held&&slot!=='cam';o.receiveShadow=true;if(held)o.frustumCulled=false;g.add(o)}
   return g
@@ -74,7 +140,8 @@ export function arsenal(k,scene){
   const grip=new T.Group(),side=new T.Group();side.matrixAutoUpdate=false;side.matrix.copy(grasp);grip.scale.x=-1;grip.add(side);group.add(grip);hands.push({name,glove,side})
  }
  wear(drawn.group,'Kabzadaki el',gunHand(),GRASP)
- const inPalm=build(bottle,inHand,true),sise=new T.Group(),neck=bottleHand();sise.add(inPalm);wear(sise,'Şişedeki el',neck,NECK)
+ const inPalm=build(bottle,inHand,true);{const o=new T.Mesh(bottle.cam,tint);o.name='Elde / süzgeç';o.frustumCulled=false;o.renderOrder=1;inPalm.add(o);inPalm.children[0].renderOrder=2}
+ const sise=new T.Group(),neck=bottleHand();sise.add(inPalm);wear(sise,'Şişedeki el',neck,NECK)
  // Antrenin camgöbeği ışığı kahverengi deriyi mora çeviriyordu: soğuk ışıkta yüzey kendi rengini korur, parlaklığı değişmez.
  // Fener eli hüzmenin döndüğü yüze bakar; sol elin görünen sırtı bakmaz, ona dumandan küçük bir pay düşer.
  const HUE='vec3 nw=normalize(',keep=m=>{
@@ -128,13 +195,35 @@ export function arsenal(k,scene){
  const front=target(slide,W,H,.05,0);front.position.z=D
  const gunHit=target(slide,.31,.11,.22,.0);gunHit.position.set(-.095,.01,D/2)
 
- // Kırık cam: sekizer parçalık altı kırılmaya yeter.
- const chip=new T.BufferGeometry();chip.setAttribute('position',new T.Float32BufferAttribute([-.5,0,-.3,.55,.02,-.2,.05,.0,.6,.1,.16,.05],3));chip.setIndex([0,2,1,0,1,3,1,2,3,2,0,3])
- const g=chip.toNonIndexed();g.computeVertexNormals()
- const shards=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:0x5a3214,roughness:.2,envMap:env,envMapIntensity:.7}),60);shards.name='Cam kırıkları';shards.frustumCulled=false;shards.visible=false;shards.castShadow=false
- {const m=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<60;i++)shards.setMatrixAt(i,m)}
+ // Kırılan şişe: iki ayrı kesim, dört takım. Üçü yerde kalır, dördüncüsü eskisi solarken kullanılır.
+ const cuts=[broken(3),broken(8)]
+ const wrecks=Array.from({length:4},(_,i)=>{
+  const group=new T.Group();group.name='Kırık şişe '+(i+1);group.visible=false;scene.add(group)
+  const glass=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.12,envMap:env,envMapIntensity:.95,transparent:true})
+  const paper=new T.MeshStandardMaterial({color:0xa89b7e,map:label,roughness:.92,side:T.DoubleSide,transparent:true})
+  const amber=filter('gl_Position=projectionMatrix*vec4(p,1.);',.55,{side:T.DoubleSide})
+  const mesh=(geo,m,order)=>{const o=new T.Mesh(geo,m);o.name='Kırık şişe';o.renderOrder=order;o.castShadow=o.receiveShadow=m!==amber;return o}
+  const pieces=cuts[i%2].map(p=>{const node=new T.Group();node.add(mesh(p.cam,amber,1),mesh(p.cam,glass,2));if(p.kagit)node.add(mesh(p.kagit,paper,0));group.add(node);return {...p,node}})
+  // Durunca sekiz parça üç örgüde toplanır: yerde yatan şişe üç çizimdir.
+  let still=null
+  const thaw=()=>{if(!still)return;for(const o of still){group.remove(o);o.geometry.dispose()}still=null;for(const p of pieces)p.node.visible=true}
+  const freeze=()=>{
+   thaw();const all=slot=>mergeGeometries(pieces.filter(p=>p[slot]).map(p=>{p.node.updateMatrix();return p[slot].clone().applyMatrix4(p.node.matrix)})),cam=all('cam')
+   still=[mesh(cam,amber,1),mesh(cam,glass,2),mesh(all('kagit'),paper,0)];group.add(...still);for(const p of pieces)p.node.visible=false
+  }
+  const fade=k=>{glass.opacity=paper.opacity=k;amber.uniforms.gone.value=1-k;if(still)for(const o of still.slice(1))o.castShadow=k===1}
+  return {group,pieces,freeze,thaw,fade}
+ })
+ // Havadaki şişenin süzgeci: fırlatılınca şişeye takılır, parlak duvarın önünde cam beyazlaşmaz.
+ const veil=new T.Mesh(bottle.cam,filter('gl_Position=projectionMatrix*vec4(p,1.);',1));veil.name='Havadaki şişe / süzgeç';veil.renderOrder=1;veil.visible=false;scene.add(veil)
+ // Yanındaki küçük kırıklar: ince üçgen cam, takım başına on iki.
+ const chip=new T.BufferGeometry(),tri=[[-.5,-.3],[.55,-.22],[.05,.6]],face=(y,k)=>tri.map(([x,z])=>[x*k,y,z*k])
+ {const a=face(.09,.94),b=face(-.09,1),p=[a[0],a[2],a[1],b[0],b[1],b[2]];for(let i=0;i<3;i++){const k=(i+1)%3;p.push(b[i],a[i],a[k],b[i],a[k],b[k])}
+  chip.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));chip.setAttribute('color',new T.Float32BufferAttribute(p.flatMap((_,i)=>i<6?[.05,.02,.005]:[.36,.155,.042]),3));chip.computeVertexNormals()}
+ const shards=new T.InstancedMesh(chip,new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.15,envMap:env,envMapIntensity:.8}),48);shards.name='Cam kırıkları';shards.frustumCulled=false;shards.visible=false;shards.castShadow=false
+ {const m=new T.Matrix4().makeScale(0,0,0);for(let i=0;i<48;i++)shards.setMatrixAt(i,m)}
  scene.add(shards)
- return {bottles,shards,slide,front,gun:{model:gunModel,hit:gunHit,parts:gun},
+ return {bottles,shards,wrecks,veil,slide,front,gun:{model:gunModel,hit:gunHit,parts:gun},
   // Eldeki örnekler
   held:{sise,tabanca:drawn.group},drawn,dress,release}
 }
