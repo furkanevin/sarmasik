@@ -14,7 +14,7 @@ await js(()=>{G.start();G.events.enabled=false;window.B=oyun.bahce;window.C=oyun
 const PARTS={
  async klavye(){
   // Tarif ilk açılışta günlüğe düşer; kamera kilidin önüne gelir, fare bakışı oynatmaz, yürünmez.
-  await show();assert.match(await js(()=>G.hint),/dört kadran var: koyu bakalit, turuncu, gri ve beyaz/);assert.equal(await js(()=>document.querySelectorAll('#notes .clocks figure').length),4)
+  await show();assert.match(await js(()=>G.hint),/Dört kadran, her biri başka malzemeden/);assert.equal(await js(()=>document.querySelectorAll('#notes .clocks figure').length),4)
   await run(.6);const cam=()=>js(()=>[...G.cam.position.toArray(),G.cam.fov].map(v=>+v.toFixed(2))),a=await cam();assert.ok(a[0]>9.5&&a[3]<48,'Kamera yaklaşmadı '+a)
   await js(()=>{window.dispatchEvent(new MouseEvent('mousemove',{movementX:300,movementY:120}));onmousemove({movementX:300,movementY:120});G.keys.add('KeyW')});const p=await js(()=>G.pos);await run(.5);await js(()=>G.keys.clear());const q=await js(()=>G.pos);assert.deepEqual([q.x,q.z,q.yaw,q.pitch],[p.x,p.z,p.yaw,p.pitch],'Kilit açıkken oyuncu kımıldadı')
   assert.equal(await js(()=>G.act.current),null);assert.ok(await js(()=>document.querySelector('#tambur').classList.contains('on')))
