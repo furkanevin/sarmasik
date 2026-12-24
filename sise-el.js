@@ -25,7 +25,7 @@ const FINGERS=[
  [[-10,.0402,.0265],[-63,.0304,.0250],[-120,.0296,.0262],[-172,.0255,.0290],.0097]
 ].map(f=>[...f.slice(0,4).map(on),f[4]])
 const THUMB=[[.0285,.0720,.0170],[.0105,.0385,-.0050],[-.0132,.0276,-.0225],[-.0226,.0133,-.0325]]
-const WRIST=new T.Vector3(.0385,.0800,.0400),FOREARM=new T.Vector3(.26,.80,.54).normalize(),WIDE=new T.Vector3(0,.55,-.83).addScaledVector(FOREARM,-FOREARM.dot(new T.Vector3(0,.55,-.83))).normalize()
+const WRIST=new T.Vector3(.0385,.0800,.0400),FOREARM=new T.Vector3(.17,.62,.77).normalize(),WIDE=new T.Vector3(0,.55,-.83).addScaledVector(FOREARM,-FOREARM.dot(new T.Vector3(0,.55,-.83))).normalize()
 // Elin kendi ekseni fener elininkiyle aynıdır: kemer, manşet ve mont kolu olduğu gibi oturur.
 const F=new T.Vector3(...ARM.dir).normalize(),UP=new T.Vector3(0,1,0).addScaledVector(F,-F.y).normalize()
 const frame=(f,w)=>new T.Matrix4().makeBasis(f,w,f.clone().cross(w))
@@ -92,7 +92,7 @@ function seam(X,Y,Z){
 function open(g){
  const o=g.clone(),p=o.attributes.position,n=o.attributes.normal,v=new T.Vector3(),m=new T.Vector3(),inverse=GRASP.clone().invert(),rot=new T.Quaternion(),c=new T.Vector3()
  const chain=(J,axis,turns)=>({J:J.map(j=>new T.Vector3(...j)),axis,turns})
- const list=[...FINGERS.map((f,i)=>chain(f.slice(0,4),new T.Vector3(0,0,1),[.42+.05*i,.62,.5])),chain(THUMB,new T.Vector3(.35,.1,1).normalize(),[0,-.42,-.35])],bones=[...fingers,thumb],rest=[...palm,...web]
+ const list=[...FINGERS.map((f,i)=>chain(f.slice(0,4),new T.Vector3(0,0,1),[.30+.06*i,.88,.72])),chain(THUMB,new T.Vector3(.35,.1,1).normalize(),[0,-.42,-.35])],bones=[...fingers,thumb],rest=[...palm,...web]
  for(let i=0;i<p.count;i++){
   v.fromBufferAttribute(p,i).applyMatrix4(GRASP);m.fromBufferAttribute(n,i).transformDirection(GRASP)
   let best=9,which=-1;bones.forEach((q,k)=>q.forEach(b=>{const d=bone(v.x,v.y,v.z,b);if(d<best){best=d;which=k}}))

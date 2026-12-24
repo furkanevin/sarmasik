@@ -17,9 +17,11 @@ export const ARMS={speed:9.2,lift:1.5,stun:2.5,slow:6,noise:11,
 const {sin,cos,hypot,max,min,abs,PI}=Math,smooth=T.MathUtils.smoothstep,damp=T.MathUtils.damp
 // Şişe duruşu ve savurma. Kareler: [an (sn), sağa, yukarı, geriye (m), öne eğilme, yana, bilek (radyan)], duruşa eklenir.
 // Kol 0,1 sn geriye toplanır, öne savrulur; şişe elin en ileride olduğu anda (OFF) bırakılır, boş el iner.
-// Fener gibi öne uzanır, ön kol soldan girer. Tabanı gözden 60 cm'yi geçmez: mercek eldekini oradan tanır. roll: etiketin yazısı bakana döner.
-export const HOLD={at:[-.235,-.2,-.39],turn:[.67,-.077,1.273],roll:1.29}
-const OFF=.165,DONE=.3,THROW=[[0,0,0,0,0,0,0],[.095,-.018,.034,.075,.38,-.05,.10],[OFF,.055,.045,-.085,-.36,.10,-.10],[.205,.075,-.02,-.095,-.52,.16,-.16],[DONE,.06,-.34,-.01,-.30,.2,-.1]]
+// Ön kol gövdeden, alttan ve hafif soldan gelir: fener kolunun aynası. Tabanı gözden 60 cm'yi geçmez: mercek eldekini oradan tanır.
+// roll: etiketin yazısı bakana döner. low: çantadayken, near: duvar dibindeyken duruşa eklenen [sağa, yukarı, geriye, öne eğilme].
+// Savururken dirsek hep elin altında kalır; öne eğilme büyürse mont kolunun açık ucu kareye girer.
+export const HOLD={at:[-.18,-.2,-.415],turn:[1,-.186,-.397],roll:-.125,low:[-.02,-.34,.06,-.55],near:[0,-.03,.07,.2]}
+const OFF=.165,DONE=.36,THROW=[[0,0,0,0,0,0,0],[.095,-.015,.05,.07,.4,.05,0],[OFF,.07,.045,-.09,-.15,.06,.04],[.21,.09,0,-.105,-.24,.06,.06],[DONE,.02,-.36,.02,-.1,0,0]]
 const pose=new Float32Array(6)
 function toss(t){
  let i=1;while(i<THROW.length-1&&t>THROW[i][0])i++
@@ -107,7 +109,7 @@ export function armoury(g){
  function hurl(cam){
   dir.copy(line);from.copy(cam.position)
   const b=bag.b,o=b.group,glass=b.model.children[0];o.visible=true;b.state='havada';b.model.add(veil);veil.visible=glass.castShadow=true;glass.renderOrder=2
-  v.set(-.16,-.12,-.35).applyQuaternion(cam.quaternion);from.add(v)
+  v.set(-.1,-.07,-.35).applyQuaternion(cam.quaternion);from.add(v)
   // Atan el duvarın içindeyse şişe elin önünde kırılır.
   ray.origin.copy(cam.position);ray.direction.copy(v).normalize();if(act.blocked(ray,v.length()))from.copy(cam.position).addScaledVector(dir,.05)
   // Elden, bakışın ortasına doğru çıkar.
@@ -310,9 +312,9 @@ export function armoury(g){
     e.set(T.MathUtils.lerp(.045,.0045,aim)+.42*kk+k*bob*.0085*nod-.95*low,T.MathUtils.lerp(-.075,0,aim)+k*bob*.0098*step+.35*low,T.MathUtils.lerp(.10,0,aim)+k*bob*.014*step+.06*kk)
    }else{
     // Şişe boynundan tutulur, gövdesi yukarıda. Konfor kipinde savurma küçülür; boş elin inişi küçülmez.
-    const [px,py,pz]=HOLD.at,[rx,ry,rz]=HOLD.turn,s=swing<0?pose.fill(0):toss(swing),c=comfort?.35:1,sink=gone?T.MathUtils.lerp(c,1,min(1,(swing-OFF)/.08)):c
-    one.set(px+k*bob*.0058*step-.05*low+c*s[0],py+k*bob*.0052*nod+k*.0018*sin(clock*1.53+1)-.045*near-.30*low+sink*s[1],pz+.10*near+k*bob*.004*step+.1*low+c*s[2])
-    e.set(rx+k*bob*.0085*nod-.6*low+c*s[3],ry+k*bob*.0098*step+c*s[4],rz+k*bob*.014*step+c*s[5])
+    const [px,py,pz]=HOLD.at,[rx,ry,rz]=HOLD.turn,{low:l,near:n}=HOLD,s=swing<0?pose.fill(0):toss(swing),c=comfort?.35:1,sink=gone?T.MathUtils.lerp(c,1,min(1,(swing-OFF)/.08)):c
+    one.set(px+k*bob*.0058*step+low*l[0]+near*n[0]+c*s[0],py+k*bob*.0052*nod+k*.0018*sin(clock*1.53+1)+low*l[1]+near*n[1]+sink*s[1],pz+k*bob*.004*step+low*l[2]+near*n[2]+c*s[2])
+    e.set(rx+k*bob*.0085*nod+low*l[3]+near*n[3]+c*s[3],ry+k*bob*.0098*step+c*s[4],rz+k*bob*.014*step+c*s[5])
    }
    // Omuz gövdeyle, bilek nişanla döner: kol ikisinin ortasında durur.
    root.quaternion.copy(base)
