@@ -130,18 +130,32 @@ export function director(g){
   }},
   // B5: aynı cam. Bu kez duruyor, lamba her çöktüğünde daha yakın.
   'cam-yakin':{room:'B5',big:true,when:()=>P.time>3&&sees(0,-27.3,.72)&&P.z>-26.6,*run(){
-   const h=layout.halls.B5,her=ghost('anne'),u=T.MathUtils.clamp(P.x,-1.2,1.2)
-   const glassAt=[u,1.4,-27.3],look=()=>sees(u,-27.5,.68)
+   const h=layout.halls.B5,her=ghost('anne'),pane=-27.31,at=[0,0]
+   // Dikmeler 1,2 m aralıklı. Hep iki dikmenin ortasına düşer: yeri, gözden o açıklığın ortasına uzanan çizginin üstündedir.
+   let bay=null
+   // Açıklık bakışa en yakın olandır; ayaklı lamba ya da saksı örtüyorsa yanındaki. Uzaktayken kolonların arkasına düşmeyen ilk derinlikte durur.
+   const stand=(...deep)=>{
+    const D=P.z-pane,x=(c,d)=>P.x+(c-P.x)*(D+d)/D,open=(c,d)=>gorus.share(x(c,d),pane-d)
+    const aim=P.x-Math.tan(T.MathUtils.clamp(Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw)),-1,1))*D
+    if(bay===null||open(bay,.62)<.6)bay=best([-.6,.6,-1.8,1.8].sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),c=>open(c,.62),.8)
+    const d=best(deep,d=>open(bay,d),.8)
+    at[0]=x(bay,d);at[1]=pane-d;her.place(...at,Math.atan2(P.x-at[0],P.z-at[1]));her.look(eye())
+   }
+   const look=often(()=>spots(...at,.68),.1)
    try{
-    sound.duck(8);her.pose('dur');put(her,h.at(u+.35,7.4));her.show(1)
-    yield until(look,6);yield 1.5
-    for(const d of [4.4,.62]){
-     yield* anim(.5,e=>{h.dim=1-.97*e});put(her,h.at(u+(d<1?.12:.3),d));sound.at('role',glassAt,{volume:.3,muffle:1200})
-     yield .45;yield* anim(.55,e=>{h.dim=.03+.97*e});yield d<1?.35:1.3
+    sound.duck(8);her.pose('dur');stand(7.4,6.6,8.2,5.6,4.4,3.2,1.8);her.show(1)
+    yield until(look,9);if(!look()){missed('cam-yakin');return}
+    yield 1.5
+    for(const [d,...or] of [[4.4,3.8,5,3.2,2.2,1.4],[.62]]){
+     // Lambalar ancak ona bakarken çöker; yerini karanlıkta, oyuncunun o anki yerine göre seçer.
+     yield until(look,5);yield* anim(.5,e=>{h.dim=1-.97*e});if(d<1)her.pose('uzan',true);stand(d,...or);sound.at('role',[at[0],1.4,pane],{volume:.3,muffle:1200})
+     if(d<1){yield .1;const p=her.palm('R');at[1]+=pane-.035-p.z;her.place(...at,her.group.rotation.y)}
+     yield .45;yield* anim(.55,e=>{h.dim=.03+.97*e});yield d<1?.3:1.3
     }
-    const side=u+.34
-    props.palm(side,1.46,-27.285,0);sound.at('cam-el',[side,1.45,-27.2],{volume:.95});hit('vurus-1',.4);yield 1.25
-    yield* anim(.4,e=>{h.dim=1-.97*e});her.hide();sound.at('cam-kayma',[side,1.3,-27.2],{volume:.7});yield .6
+    // Avuç cama değer; iz onun tam önünde kalır.
+    const {x,y}=her.palm('R')
+    props.palm(x,y,pane+.025,0,{mirror:true,opacity:.36});sound.at('cam-el',[x,y,pane+.1],{volume:.95});hit('vurus-1',.4);yield 1.25
+    yield* anim(.4,e=>{h.dim=1-.97*e});her.hide();sound.at('cam-kayma',[x,y-.1,pane+.1],{volume:.7});yield .6
     yield* anim(1.2,e=>{h.dim=.03+.97*e})
    }finally{h.dim=1;her.hide()}
   }},
