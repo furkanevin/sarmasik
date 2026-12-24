@@ -221,7 +221,8 @@ export function felling({tree,stump,tin,bark,ivy,seed=1,cam,lights=()=>({}),comf
    phase='kopus';t=0;w=max(w,1);soft=comfort();dress(true)
    const at=[tree.x,1.2,tree.z];sound.at('tear',at,{volume:1,near:2});sound.at('kok-cigligi',at,{volume:.9,near:2.4})
    lights().power?.dip(['E'],soft?{low:.03,down:1,hold:.5,up:1.5,deep:true}:{low:.02,down:.6,hold:.4,up:1})
-   if(!soft)lights().power?.dip(['A','B1','B2','B3','B4','B5','B6','C','F'],{low:.3,down:.6,hold:.35,up:.9})
+   // Camların ardı da söner: konforda gövdenin gidişi aydınlık pencereye karşı görünmesin.
+   lights().power?.dip(['A','B1','B2','B3','B4','B5','B6','C','F'],soft?{low:.1,down:1,hold:.5,up:1.5,deep:true}:{low:.3,down:.6,hold:.35,up:.9})
   },
   // p: dolan pay (0 ile 1). cut: bulmacanın durumu; sahne oynamadan kesilmişse sonuç hemen kurulur.
   update(dt,time,p,cut){
