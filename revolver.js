@@ -138,7 +138,7 @@ export function revolverParts(){
    return [...q,...q.slice(0,-1).reverse().map(([x,v,w,k])=>[-x,v,w,k])]
   }
   // [u, uçta içe çekilme, kenar aşınması]
-  const rows=[[53.7,3.4],[53.7,1.1,.9],[53.3,.4,.9],[52.4,0],[46,0],[38,0],[30,0],[20,0],[8,0],[-5.2,0],[-6.1,.12,.8],[-6.4,.5,.7],[-6.4,3.2]],all=rows.map(r=>section(r[0]))
+  const rows=[[53.7,3.4],[53.7,1.1,.9],[53.3,.4,.9],[52.4,0],[46,0],[38,0],[30,0],[20,0],[8,0],[-5.2,0],[-6.1,.12,.8],[-6.4,.5,.7],[-6.4,3.4]],all=rows.map(r=>section(r[0]))
   g.grid(rows.length-1,all[0].length-1,(i,j)=>{const [u,e,t=0]=rows[i],[x,v,w=0,k=0]=all[i][j],f=1-e/3.4;return [x*mix(.45,1,f),9+(v-9)*f,-u,max(w,v>9?t:0),k]},{wrap:true,crease:.5})}
  // Siperin yuvarlağı: fişek diplerinin yarısı iki yanda açıkta kalır.
  g.turn([[0,-1.5],[9.3,-1.5],[10.3,-1.9],[10.7,-3],[10.6,-4.8],[9.8,-7],[8.4,-9.2],[6.6,-10.8]],{n:44,y:-12})
