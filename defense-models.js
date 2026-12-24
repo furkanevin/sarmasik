@@ -62,6 +62,12 @@ export function arsenal(k,scene){
   agac:k.mat(0xffffff,.6,{vertexColors:true,map:carved,bumpMap:carved,bumpScale:.5}),pirinc:old({rust:.05,under:0x4b3a1b,rough:.36,metal:.6,size:.12}),kara:k.mat(0xffffff,.9,{vertexColors:true})})
  const own=(kind,o)=>material(kind,white3({env,skin:leather.map,soil:ceil.map,...o}))
  const drawn=revolver({mavi:own('mavi',{roughness:.36,metalness:.7}),celik:own('celik',{roughness:.36,metalness:.72}),agac:own('agac',{roughness:.52,env:null}),pirinc:own('pirinc',{roughness:.34,metalness:.6}),kara:own('kara',{roughness:.95,env:null})},{held:true})
+ // Mavi çelik camgöbeği ışıkta boyanmış gibi parlıyordu: elde tutulan çelik rengini yitirir, parlaklığını korur.
+ for(const m of new Set(['mavi','celik'].flatMap(k=>{const l=[];drawn.group.traverse(o=>{if(o.isMesh&&o.name.endsWith(k))l.push(o.material)});return l}))){
+  const make=m.onBeforeCompile,key=m.customProgramCacheKey()
+  m.onBeforeCompile=sh=>{make(sh);sh.fragmentShader=sh.fragmentShader.replace('vec3 nw=normalize(','outgoingLight=mix(outgoingLight,vec3(.93,1.,1.07)*dot(outgoingLight,vec3(.2126,.7152,.0722)),.78);\n    vec3 nw=normalize(')}
+  m.customProgramCacheKey=()=>key+'-soluk'
+ }
  {const wood=drawn.group.children.find(o=>o.name.endsWith('agac')).material;wood.map=wood.bumpMap=carved;wood.bumpScale=.4}
  // Sol eller: aynı deri, aynı mont kolu; x'te aynalanır, kabzaya ve boyna kendi duruşlarıyla sarılır.
  const hands=[],wear=(group,name,glove,grasp)=>{
