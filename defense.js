@@ -2,7 +2,7 @@ import {trail} from './bodycam.js'
 import * as T from 'three'
 import {heightAt} from './gardener-nav.js'
 import {motion} from './interact.js'
-import {MUZZLE} from './revolver.js'
+import {MUZZLE,SIGHTS} from './revolver.js'
 import {inventory} from './envanter.js'
 import {blast} from './namlu.js'
 import * as sound from './sound.js'
@@ -47,8 +47,8 @@ export function armoury(g){
  let swing=-1,gone=false
  const still=()=>{if(swing<0)return;swing=-1;if(gone){gone=false;release(false)}}
  let cool=0,flying=null,told=false,aim=0
- // Geri tepme: elin yayı (açı, geri) ve kameranın yukarı sıçrayışı
- const kick={a:0,v:0},climb={a:0,v:0,was:0}
+ // Geri tepme: bilekten yukarı dönüş (radyan), kola binen itiş (m) ve kameranın yukarı sıçrayışı
+ const kick={a:0,v:0},shove={a:0,v:0},climb={a:0,v:0,was:0}
 
  // ── Yere bırakmak, almak ────────────────────────────────────────────────────────
  function lay(o,x,y,z,a,r){o.position.set(x-.22*sin(a),y+r,z-.22*cos(a));o.rotation.set(0,a,PI/2);o.visible=true}
@@ -88,6 +88,8 @@ export function armoury(g){
  gun.floor=new T.Mesh(new T.BoxGeometry(.34,.2,.34),new T.MeshBasicMaterial());gun.floor.visible=false;scene.add(gun.floor)
  act.add({targets:[gun.floor],range:2.3,enabled:()=>pistol.place==='yerde',label:()=>'Tabancayı al',use:pickGun})
 
+ // Nişan: gezin kertiği, arpacık ve bakış aynı çizgide; ikisi nokta görünsün diye ortanın kıl payı altında.
+ const EYE=.31,LOW=.0032,[gu,gv]=SIGHTS.gez,[au,av]=SIGHTS.arpacik,DIP=(-LOW*(au-gu)-(av-gv))/(au-gu),RISE=-LOW*(EYE+gu)-gv-gu*DIP
  const line=new T.Vector3(0,0,-1),base=new T.Quaternion(),mid=new T.Quaternion(),turn=trail(),tip=trail(),lag=trail(),dip=trail()
  // reach: duvara yaklaşınca geri çekilme. Kapı kenarında uzaklık atlar, kol atlamaz.
  let reach=0,spun=null,nodded=0,clock=0
@@ -119,9 +121,9 @@ export function armoury(g){
  // Horoz düştü. Boş yuvada yalnız tık; doluysa ilk engele ya da gövdeye kadar gider.
  function bang(cam,comfort){
   pistol.turn++;kit.show(4)
-  if(!pistol.rounds){sound.at('silah-bos',null,{volume:.8});if(!pistol.dry){pistol.dry=true;say('Boş.',1400)}return}
+  if(!pistol.rounds){sound.at('silah-bos',null,{volume:.8});kick.v-=comfort?.1:.28;if(!pistol.dry){pistol.dry=true;say('Boş.',1400)}return}
   pistol.rounds--;drawn.set(pistol.rounds,pistol.turn);dir.copy(line);from.copy(cam.position)
-  kick.v+=comfort?6:15;climb.v+=comfort?.18:.95
+  kick.v+=comfort?2.6:7.6;shove.v+=comfort?.5:1.7;climb.v+=comfort?.18:.95
   v.set(0,.002,-MUZZLE-.01).applyMatrix4(held.tabanca.matrixWorld);fire.start(v,dir,{comfort});sound.at('silah-ates',null,{volume:1});sound.duck(2.2,.25)
   let l=0;ray.origin.copy(from);ray.direction.copy(dir);while(l<ARMS.reach&&!act.blocked(ray,l+.25)&&open(from.x,from.z,from.x+dir.x*(l+.25),from.z+dir.z*(l+.25)))l+=.25
   const h=him(),flat=hypot(dir.x,dir.z)||1,ax=h.x-from.x,az=h.z-from.z,along=(ax*dir.x+az*dir.z)/flat,side=(ax*dir.z-az*dir.x)/flat,y=from.y+dir.y/flat*along-h.level
@@ -261,17 +263,18 @@ export function armoury(g){
  // Tepme yayı: çabuk kalkar, ağır iner.
  const spring=(s,dt,w,z)=>{const n=max(1,Math.ceil(dt*240)),h=dt/n;for(let i=0;i<n;i++){s.v+=(-s.a*w*w-2*z*w*s.v)*h;s.a+=s.v*h}}
  function recoil(dt){
-  if(!kick.a&&!kick.v&&!climb.a&&!climb.v)return
-  spring(kick,dt,15,.62);spring(climb,dt,11,.8);if(abs(kick.a)+abs(kick.v)<1e-3)kick.a=kick.v=0;if(abs(climb.a)+abs(climb.v)<1e-4)climb.a=climb.v=0
+  if(!kick.a&&!kick.v&&!shove.a&&!shove.v&&!climb.a&&!climb.v)return
+  spring(kick,dt,12.5,.60);spring(shove,dt,23,.72);spring(climb,dt,11,.8);for(const s of [kick,shove])if(abs(s.a)+abs(s.v)<1e-4)s.a=s.v=0
+  if(abs(climb.a)+abs(climb.v)<1e-4)climb.a=climb.v=0
   const d=climb.a-climb.was;climb.was=climb.a;if(d)g.look(P.yaw+d*.22,T.MathUtils.clamp(P.pitch+d,-1.42,1.41))
  }
- // Çift hareketli tetik: çekilirken horoz kalkar, top bir diş döner; sonunda horoz düşer.
- const PULL=.075
+ // Çift hareketli tetik: çekilirken horoz kalkar, top bir diş döner; top kilitlenince horoz düşer.
+ const PULL=.1
  function trigger(dt,cam,comfort){
   if(pistol.pull>0&&pistol.pull<1){pistol.pull=min(1,pistol.pull+dt/PULL);if(pistol.pull===1){pistol.back=1;bang(cam,comfort)}}
   if(pistol.pull===1&&(pistol.back-=dt*5)<=0)pistol.pull=0
   const p=pistol.pull,cocking=p>0&&p<1
-  drawn.set(pistol.rounds,pistol.turn+(cocking?smooth(p,.1,1):0),cocking?p:0,cocking?p:p===1?max(0,pistol.back):0)
+  drawn.set(pistol.rounds,pistol.turn+(cocking?smooth(p,.06,.86):0),cocking?p<.9?p/.9:(1-p)/.1:0,cocking?p:p===1?max(0,pistol.back):0)
  }
  return {use,drop,drawer,kit,pistol,
   key:code=>kit.press(code),
@@ -306,8 +309,8 @@ export function armoury(g){
    const h=raise*raise*(3-2*raise),low=1-h,k=(comfort?.15:1)*(1-.75*aim),step=sin(phase+.43),nod=cos(phase*2-.83),near=reach*(1-.6*aim),kk=kick.a
    if(pistolUp){
     // Kalçada kabza ve parmaklar karede kalır; duvara yaklaşınca aşağı değil, göğse çekilir.
-    one.set(T.MathUtils.lerp(-.152,0,aim)+k*bob*.0058*step-.06*low,T.MathUtils.lerp(-.084,-.0245,aim)+k*bob*.0052*nod+.012*near-.26*low+.018*kk,T.MathUtils.lerp(-.385,-.31,aim)+.08*near+.075*kk+.12*low)
-    e.set(T.MathUtils.lerp(.045,.0045,aim)+.42*kk+k*bob*.0085*nod-.95*low,T.MathUtils.lerp(-.075,0,aim)+k*bob*.0098*step+.35*low,T.MathUtils.lerp(.10,0,aim)+k*bob*.014*step+.06*kk)
+    one.set(T.MathUtils.lerp(-.152,0,aim)+k*bob*.0058*step-.06*low,T.MathUtils.lerp(-.084,RISE,aim)+k*bob*.0052*nod+.012*near-.26*low+.07*kk,T.MathUtils.lerp(-.385,-EYE,aim)+.08*near+.05*kk+shove.a+.12*low)
+    e.set(T.MathUtils.lerp(.045,DIP,aim)+kk+k*bob*.0085*nod-.95*low,T.MathUtils.lerp(-.075,0,aim)+k*bob*.0098*step+.35*low,T.MathUtils.lerp(.10,0,aim)+k*bob*.014*step+.16*kk)
    }else{
     // Şişe boynundan tutulur, gövdesi yukarıda. Konfor kipinde savurma küçülür; boş elin inişi küçülmez.
     const [px,py,pz]=HOLD.at,[rx,ry,rz]=HOLD.turn,s=swing<0?pose.fill(0):toss(swing),c=comfort?.35:1,sink=gone?T.MathUtils.lerp(c,1,min(1,(swing-OFF)/.08)):c

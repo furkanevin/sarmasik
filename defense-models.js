@@ -121,15 +121,15 @@ export function arsenal(k,scene){
  const walnut=relief=>k.texture(512,1024,(c,w,h)=>{
   const frame=(d,e=46)=>{c.beginPath();c.moveTo(w*.11+d,h*.27);c.bezierCurveTo(w*.13+d,h*.17+d,w*.87-d,h*.17+d,w*.89-d,h*.27);c.lineTo(w*.89-d,h*.93-d-e);c.quadraticCurveTo(w*.89-d,h*.93-d,w*.89-d-e,h*.93-d);c.lineTo(w*.11+d+e,h*.93-d);c.quadraticCurveTo(w*.11+d,h*.93-d,w*.11+d,h*.93-d-e);c.closePath()}
   const gem=d=>{c.beginPath();c.moveTo(w*.5,h*.52-h*.115+d);c.lineTo(w*.5+w*.21-d,h*.52);c.lineTo(w*.5,h*.52+h*.115-d);c.lineTo(w*.5-w*.21+d,h*.52);c.closePath()}
-  c.fillStyle=relief?'#b4b4b4':'#6d4123';c.fillRect(0,0,w,h)
+  c.fillStyle=relief?'#b4b4b4':'#4a2a16';c.fillRect(0,0,w,h)
   // Damar: boyuna, hafif dalgalı; koyu yağ lekesi avucun değdiği yerde
-  for(let i=0;i<230;i++){const x=i*97%w+6*Math.sin(i*3.1),d=i%4;c.strokeStyle=relief?(d?'#8c8c8c40':'#d0d0d030'):d===0?'#a86a3a48':d===1?'#24100670':'#3a1d0c58';c.lineWidth=.8+i*7%5*.55;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+30*Math.sin(i),h*.3,x-34*Math.cos(i*2),h*.62,x+20*Math.sin(i*3),h);c.stroke()}
+  for(let i=0;i<230;i++){const x=i*97%w+6*Math.sin(i*3.1),d=i%4;c.strokeStyle=relief?(d?'#8c8c8c40':'#d0d0d030'):d===0?'#7d4a2648':d===1?'#24100670':'#3a1d0c58';c.lineWidth=.8+i*7%5*.55;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+30*Math.sin(i),h*.3,x-34*Math.cos(i*2),h*.62,x+20*Math.sin(i*3),h);c.stroke()}
   c.save();frame(0);c.clip();if(!relief){c.fillStyle='#2b140880';c.fillRect(0,0,w,h)}
-  for(const s of [-1,1])for(let i=-30;i<62;i++){const x=i*17.5,y=s*h*.56;c.lineWidth=relief?7:5;c.strokeStyle=relief?'#50505090':'#160a04a8';c.beginPath();c.moveTo(x,0);c.lineTo(x+y,h);c.stroke();c.lineWidth=2;c.strokeStyle=relief?'#e8e8e870':'#a56b3f40';c.beginPath();c.moveTo(x+7.5,0);c.lineTo(x+7.5+y,h);c.stroke()}
-  gem(0);c.fillStyle=relief?'#b4b4b4':'#5f361b';c.fill();c.restore()
+  for(const s of [-1,1])for(let i=-30;i<62;i++){const x=i*17.5,y=s*h*.56;c.lineWidth=relief?7:5;c.strokeStyle=relief?'#50505090':'#160a04a8';c.beginPath();c.moveTo(x,0);c.lineTo(x+y,h);c.stroke();c.lineWidth=2;c.strokeStyle=relief?'#e8e8e870':'#7a4c2a40';c.beginPath();c.moveTo(x+7.5,0);c.lineTo(x+7.5+y,h);c.stroke()}
+  gem(0);c.fillStyle=relief?'#b4b4b4':'#442412';c.fill();c.restore()
   c.strokeStyle=relief?'#4a4a4a':'#1a0c05';c.lineWidth=5;frame(0);c.stroke();gem(0);c.stroke()
   // Sivrileri avuçta silinmiş yerler
-  if(!relief)for(const [x,y,r] of [[.3,.34,.24],[.74,.62,.3],[.42,.84,.26]]){const g=c.createRadialGradient(x*w,y*h,4,x*w,y*h,r*w);g.addColorStop(0,'#8a553066');g.addColorStop(1,'#8a553000');c.fillStyle=g;c.fillRect(0,0,w,h)}
+  if(!relief)for(const [x,y,r] of [[.3,.34,.24],[.74,.62,.3],[.42,.84,.26]]){const g=c.createRadialGradient(x*w,y*h,4,x*w,y*h,r*w);g.addColorStop(0,'#6b3f2260');g.addColorStop(1,'#6b3f2200');c.fillStyle=g;c.fillRect(0,0,w,h)}
  }),wood=walnut(false),carved=walnut(true)
  const gun=revolver({metal:steel(new T.MeshStandardMaterial({envMap:env,envMapIntensity:.9})),agac:k.mat(0xffffff,.46,{vertexColors:true,map:wood,bumpMap:carved,bumpScale:.9,envMap:env,envMapIntensity:.18})})
  const grain=material('agac',{color:0xffffff,roughness:.46,env,skin:leather.map,soil:ceil.map});grain.map=wood;grain.bumpMap=carved;grain.bumpScale=.9

@@ -39,17 +39,17 @@ const SURFACE=`
  #define KAT(k) (texture2D(grit,sP.zy*k).rgb*sw.x+texture2D(grit,sP.zx*k+.37).rgb*sw.y+texture2D(grit,sP.xy*k+.71).rgb*sw.z)
  vec3 wide=KAT(13.),near=KAT(41.);
  float kin=floor(vColor.b*5.+.5),crud=vColor.g,line=max(near.g,wide.g*.7);
- float bare=smoothstep(.44,.74,vColor.r*1.02+(wide.r-.5)*.62+(near.r-.5)*.34);
+ float bare=smoothstep(.50,.84,vColor.r+(wide.r-.5)*.85+(near.r-.5)*.45);
  bare=max(bare,line*.55*smoothstep(.25,.85,wide.r+vColor.r*.6));
  float pit=near.b*smoothstep(.42,.70,wide.r*.55+crud*.5+(1.-near.r)*.25),rust=clamp(pit*.8+smoothstep(.66,.95,crud*.55+(1.-wide.r)*.55)*smoothstep(.3,.62,near.r),0.,1.);
  // Mavi yer yer kahverengiye döner; açılan demir gridir.
- vec3 iron=vec3(.40,.385,.36)*(.72+.5*near.r),tint=mix(vec3(.044,.052,.072),vec3(.078,.064,.055),smoothstep(.40,.78,wide.r));
+ vec3 iron=vec3(.34,.325,.30)*(.6+.6*near.r),tint=mix(vec3(.060,.069,.090),vec3(.095,.080,.070),smoothstep(.40,.78,wide.r));
  float steelR=mix(.25,.40,smoothstep(.25,.8,wide.r)),steelM=1.;
  if(kin==1.){tint=mix(vec3(.20,.185,.17),vec3(.10,.095,.10),smoothstep(.35,.7,wide.r));steelR=mix(.34,.48,near.r);}
  else if(kin==2.){tint=mix(vec3(.46,.29,.095),vec3(.20,.115,.045),smoothstep(.35,.8,wide.r*.7+crud*.5));iron=vec3(.72,.50,.22);steelR=mix(.30,.5,near.r);rust*=.2;}
  else if(kin==3.){tint=mix(vec3(.42,.17,.085),vec3(.17,.075,.045),near.r);iron=vec3(.6,.3,.17);steelR=.38;rust=0.;}
  else if(kin==4.){tint=vec3(.115,.11,.105)*(.7+.6*near.r);iron=vec3(.22,.215,.21);steelR=.58;steelM=.7;rust=0.;}
- diffuseColor.rgb=mix(mix(tint,iron,bare),vec3(.115,.042,.016)*(.5+.9*near.r),rust)*mix(1.,.10,crud*crud);
+ diffuseColor.rgb=mix(mix(tint,iron,bare),vec3(.042,.018,.009)*(.5+.9*near.r),rust)*mix(1.,.10,crud*crud);
  steelR=mix(mix(steelR,.33+.16*near.r,bare),.94,rust)+.22*crud;steelM*=1.-.92*rust;`
 // Çizik ve pas oyuğu, bir de elle cilalanmış yüzün hafif dalgası
 const RELIEF=`{
@@ -75,8 +75,8 @@ export function steel(m,{held=false}={}){
    .replace('vec3 nw=normalize(','outgoingLight=mix(outgoingLight,vec3(.95,1.,1.05)*dot(outgoingLight,vec3(.2126,.7152,.0722)),.6);\n    vec3 nw=normalize(')
    .replace('#include <opaque_fragment>',`{
      vec3 toward=reflect(back,nw);float wall=dot(toward,ahead),side=1.-abs(dot(back,nw)),wide_=roughnessFactor*roughnessFactor;
-     vec3 f=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);f+=(1.-f)*pow(side,5.)*(1.-roughnessFactor)*(1.-.8*crud);
-     outgoingLight+=glow*f*(smoothstep(.62-wide_,.97,wall)*(1.35-roughnessFactor)*2.2+.20*(.6+.4*toward.y));
+     vec3 f=mix(vec3(.04),diffuseColor.rgb,metalnessFactor);f+=(1.-f)*pow(side,5.)*(1.-roughnessFactor)*.4*(1.-crud);
+     outgoingLight+=glow*f*(smoothstep(.80-wide_,.99,wall)*(1.2-roughnessFactor)*.75+.16*(.6+.4*toward.y));
     }
     #include <opaque_fragment>`)
  }

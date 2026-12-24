@@ -111,14 +111,14 @@ const CUT=SPINE.findIndex(p=>p[0]<-23.4)
 const BELLY=curve([[52.6,9.4,.6],[53.7,5,.55],[53.8,-3,.55],[53.3,-13,.7],[52.2,-20.6],[49.8,-27.2],[45.8,-32.4],[39.6,-35.8],[30,-37.3],[17,-38.4],[4,-39.9],[-3.4,-42.4],[-8.2,-46.8],[-11,-53],[-14.2,-61.6],[-18.9,-73],[-24.5,-86.2],[-29.8,-98.6],[-34.4,-109.6],[-36.4,-112.8],[-40,-113.9]])
 const HEEL=curve([[-40,-113.9],[-50,-113.3],[-59.4,-112.5],[-62.6,-111.7],[-63.6,-109.6]],1.6)
 const WINDOW=[[[43,7.4,.2],[43,-29.2,.22]],curve([[43,-29.2,.22],[42.5,-30.8,.22],[41,-31.4,.22]],.8),[[41,-31.4,.22],[.6,-31.4,.22]],curve([[.6,-31.4,.22],[-1,-30.9,.22],[-1.6,-29.4,.22]],.8),[[-1.6,-29.4,.22],[-1.6,7.4,.2],[43,7.4,.2]]]
-const GUARD=curve([[49.2,-28.4],[48.2,-37],[45.6,-46],[40.8,-54],[33.6,-59.8],[24,-62.7],[13,-62.9],[3,-60.9],[-4.6,-57],[-10.4,-52],[-14.6,-48]])
+const GUARD=curve([[41.6,-24],[44.6,-30.4],[45.7,-37.4],[44.4,-46],[40.2,-54],[33.6,-59.8],[24,-62.7],[13,-62.9],[3,-60.9],[-4.6,-57],[-10.4,-52],[-14.6,-48]])
 // Kabza yanağının ön ve arka çizgisi: iki yanda kabza demiri açıkta kalır.
 const FRONT=curve([[-5.4,-32],[-10.6,-43.6],[-14,-53.8],[-17.2,-62.4],[-21.8,-73.8],[-27.4,-87.2],[-32.6,-99.6],[-36.4,-109.4]],2)
 const BACK=curve([[-36.2,-19.6],[-39.6,-30],[-42.2,-41],[-45.2,-54],[-49.4,-70.4],[-55.2,-89.4],[-60.8,-106.8]],2)
 // Yanağın yüzeyi: k önden arkaya, t yukarıdan aşağıya. Üst ucu yarım dairedir, dibe doğru genişler.
 function cheek(k,t){
  const a=across(FRONT,t),b=across(BACK,t),c=.5+(k-.5)*sqrt(1-(1-min(1,t/.17))**2),e=abs(2*k-1)
- return [W-.2+(1.3+(4.7+1.3*sin(t*PI*.95)+1.6*t**3)*(1-e**2.7)**.55*min(1,sqrt(t/.09)))*min(1,sqrt(max(0,1-t)/.05)),mix(a[1],b[1],c),-mix(a[0],b[0],c)]
+ return [W-.2+(1.3+(4.7+1.3*sin(t*PI*.95)+1.6*t**3)*(1-e**2.7)**.55*min(1,sqrt(t/.09)))*min(1,sqrt(max(0,1-t)/.05)),mix(a[1],b[1],c),-mix(a[0],b[0],c),c]
 }
 
 let built
@@ -126,10 +126,10 @@ export function revolverParts(){
  if(built)return built
  const g=heap().of('mavi'),near=(u,v,a,b,r)=>max(0,1-hypot(u-a,v-b)/r)
  // ── Çerçeve ── Siper, ön parça ve kabza demiri tek döküm; topun penceresi iki yana açıktır, horozun oluğu sırttan girer.
- g.cast([[[-7.4,8.8,.1],[52.6,8.8,.1]],BELLY,HEEL,SPINE.slice(CUT).reverse(),[[SPINE[CUT][0],SPINE[CUT][1],.2],[-8.4,-12,.1],[-7.4,-11,.1],[-7.4,8.8,.1]]],
-  {a:-W,b:W,r:2.5,K:5,holes:[WINDOW],data:(u,v)=>[u>-2&&u<44&&v>-32?.6:u>48?1.3:1,.6*near(u,v,46,-33,6)+.5*near(u,v,-9,-50,8)]})
+ g.cast([[[-3.2,8.8,.1],[52.6,8.8,.1]],BELLY,HEEL,SPINE.slice(CUT).reverse(),[[SPINE[CUT][0],SPINE[CUT][1],.2],[-4.2,-12,.1],[-3.2,-11,.1],[-3.2,8.8,.1]]],
+  {a:-W,b:W,r:2.5,K:5,holes:[WINDOW],data:(u,v)=>[u>-2&&u<44&&v>-32?.6:u>48?1.3:1,.6*near(u,v,46,-33,6)+.5*near(u,v,-9,-50,8)+(u>-23&&u<-3&&v>-12.5?.8:0)]})
  // Horozun iki yanındaki yanaklar: aralarında karanlık bir oluk kalır.
- {const o=[SPINE.slice(0,CUT+4),[[SPINE[CUT+3][0],SPINE[CUT+3][1],.12],[-24,-22,.12],[-2.6,-22,.12],[-2.6,10.2,.12],[-5.2,10.2,.3]]]
+ {const o=[SPINE.slice(0,CUT+4),[[SPINE[CUT+3][0],SPINE[CUT+3][1],.12],[-24,-22,.12],[-1.8,-22,.12],[-1.8,10.2,.12],[-5.2,10.2,.12]]]
   for(const s of [-1,1])g.cast(o,{a:s<0?-W:3.7,b:s<0?-3.7:W,ra:s<0?2.5:.35,rb:s<0?.35:2.5,da:s<0?0:.75,db:s<0?.75:0,K:5,wear:.85})}
  // Üst köprü: kenarları yuvarlak, ortasında geze inen oluk.
  {const arc=Array.from({length:6},(_,i)=>{const a=PI/2*i/5;return [W-2.5*(1-cos(a)),-2.5*(1-sin(a)),.75*sin(2*a)]})
@@ -155,12 +155,13 @@ export function revolverParts(){
  // Milin ucunu tutan yatak
  g.cast([curve([[103.4,-5.6],[103.3,-10],[103.4,-14.4],[104.4,-15.7],[107.6,-15.9],[111.4,-14.4],[116.4,-10.6],[121.6,-7.8],[125,-5.6]],1.3),[[125,-5.6],[103.4,-5.6]]],{a:-3.7,b:3.7,r:1.5})
 
+ const on=([u,v])=>[u,v,W]
  // Yan kapağın ve top kolunun ek yeri: ince bir oluk, iki dudağı parlamış. Üçüncü sayı yüzeyin x'i.
  const seam=(s,pts)=>g.grid(pts.length-1,3,(i,j)=>{
-  const a=pts[max(0,i-1)],b=pts[min(pts.length-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1]),o=[-.36,-.15,.15,.36][j],[u,v,x=W]=pts[i];return [s*(x+.035),v+(b[0]-a[0])/l*o,-(u-(b[1]-a[1])/l*o),j%3?0:.5,j%3?1:.1]
+  const a=pts[max(0,i-1)],b=pts[min(pts.length-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1]),o=[-.36,-.15,.15,.36][j],[u,v,x]=pts[i];return [s*(x+.035),v+(b[0]-a[0])/l*o,-(u-(b[1]-a[1])/l*o),j%3?0:.5,j%3?1:.1]
  },{flip:s>0})
- seam(1,[[21.2,-38.2,W-2.4],[21.6,-37.4,W-.75],[21.9,-36.5,W-.2],...curve([[22.3,-35.4],[21.6,-31.6],[17.4,-28.6],[10,-27.2],[3.4,-25.4],[.2,-20.4],[-2.6,-14.4],[-9,-11.4],[-17,-12.2],[-25,-15.8],[-31,-21.4],[-34,-28]],1.4)])
- for(const s of [-1,1])seam(s,[...curve([[43.5,-6.4],[46.6,-6.9],[49.4,-9],[51,-12.4]],1),[51.9,-14.4,W-.05],[52.5,-15.8,W-.3],[53,-17,W-1.2]])
+ seam(1,[[21.2,-38.2,W-2.4],[21.6,-37.4,W-.75],[21.9,-36.5,W-.2],...curve([[22.3,-35.4],[21.6,-31.6],[17.4,-28.6],[10,-27.2],[3.4,-25.4],[.2,-20.4],[-2.6,-14.4],[-9,-11.4],[-17,-12.2],[-25,-15.8],[-31,-21.4],[-34,-28]],1.4).map(on)])
+ for(const s of [-1,1])seam(s,[...curve([[43.5,-6.4],[46.6,-6.9],[49.4,-9],[51,-12.4]],1).map(on),[51.9,-14.4,W-.05],[52.5,-15.8,W-.3],[53,-17,W-1.2]])
 
  // ── Çelik işler ── çıkarıcı mil, vidalar, pimler, mandal, dipteki halka
  g.of('celik').turn([[2.6,53.6],[4.4,53.6],[4.6,54.6],[4,55.4],[2.55,55.5],[2.55,93.6],[3,94.1],[3.15,95]],{n:22,y:-12,wear:.6})
@@ -169,20 +170,20 @@ export function revolverParts(){
  const slot=(s,u,v,x,r,a)=>g.grid(1,1,(i,j)=>{const p=(i?r:-r),q=j?.38:-.38;return [s*x,v+p*sin(a)+q*cos(a),-(u+p*cos(a)-q*sin(a)),0,1]},{flip:s>0})
  for(const [u,v,r,a] of [[-29.4,-19.8,2.7,.5],[17.4,-33.4,2.5,-.8],[-2.4,-37.6,2.5,1.2]]){stud(1,u,v,r,.8);slot(1,u,v,W+.84,r*.9,a)}
  for(const s of [-1,1])stud(s,49.4,8.5,.85,.2)
- stud(-1,-14,-15,1.9,.45);stud(-1,13.5,-36+1.4,1.7,.4);stud(-1,26,-34.2,1.4,.35)
+ g.of('mavi');stud(-1,-14,-15,1.9,.45);stud(-1,13.5,-34.6,1.7,.4);stud(-1,26,-34.2,1.4,.35);g.of('celik')
  g.cast([curve([[-3,-7],[-4.6,-5],[-8.6,-4.4],[-14,-5.4],[-19.4,-8],[-21.4,-10.4],[-20.2,-12.6],[-16,-13],[-9,-12.2],[-4,-10.4],[-3,-7]],1.2)],{a:-10.7,b:-7.2,ra:1.1,rb:.1,wear:.9})
- for(let i=0;i<6;i++)g.cast([[[-17.6+i*1.9,-11.4],[-17+i*1.9,-11.4],[-16.4+i*1.9,-6.6],[-17+i*1.9,-6.6],[-17.6+i*1.9,-11.4]]],{a:-11.05,b:-10.4,r:.2,K:1,wear:1})
+ for(let i=0;i<6;i++)g.cast([[[-18+i*1.9,-11.2],[-16.8+i*1.9,-11.2],[-16.2+i*1.9,-6.8],[-17.4+i*1.9,-6.8],[-18+i*1.9,-11.2]]],{a:-11.05,b:-10.4,r:.42,K:2,wear:.8})
  g.turn([[0,1],[3.6,1],[3.6,.4],[3.2,-1.6],[2.3,-2.4],[2.2,-4.4],[1.2,-5],[0,-5]],{n:20,to:(a,b,c)=>[a,-113.4+c,49.6+b],wear:.5})
  g.grid(28,9,(i,j)=>{const a=i/28*2*PI,b=j/9*2*PI,r=6.1+1.15*cos(b),x=r*sin(a),z=1.15*sin(b);return [x*.9+z*.44,-122.6+r*cos(a),49.6-x*.44+z*.9,.35+.5*max(0,cos(a))]},{wrap:true})
 
  // ── Kabza ── iki ceviz yanak, pirinç bilezikli vida ve göbek pulu
  const wood=heap(),down=[...Array.from({length:10},(_,i)=>.17*(1-cos(PI/2*i/10))),...Array.from({length:23},(_,i)=>.17+.78*i/22),.967,.98,.992,1]
  for(const s of [-1,1])wood.grid(down.length-1,26,(i,j)=>{
-  const t=down[i],rim=j===0||j===26,k=rim?j/26:.5-.5*cos(PI*(j-1)/24),[x,y,z]=cheek(k,t);return [s*(rim?W-.4:x),y,z,mix(.42,1,min(1,min(k,1-k)*9,t*16,(1-t)*22)),0,k,t]
+  const t=down[i],rim=j===0||j===26,k=rim?j/26:.5-.5*cos(PI*(j-1)/24),[x,y,z,c]=cheek(k,t);return [s*(rim?W-.4:x),y,z,mix(.42,1,min(1,min(k,1-k)*9,t*16,(1-t)*22)),0,c,t]
  },{flip:s<0,crease:.7})
  for(const s of [-1,1]){
   const badge=(t,r,sink=0)=>{
-   const o=cheek(.5,t),e=cheek(.56,t),f=cheek(.44,t),h=cheek(.5,t+.03),l=cheek(.5,t-.03),a=e.map((v,i)=>v-f[i]),b=h.map((v,i)=>v-l[i]),c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+   const o=cheek(.5,t),e=cheek(.56,t),f=cheek(.44,t),h=cheek(.5,t+.03),l=cheek(.5,t-.03),a=[0,1,2].map(i=>e[i]-f[i]),b=[0,1,2].map(i=>h[i]-l[i]),c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
    const unit=(v,w=1)=>{const l=hypot(...v)*w;return v.map(k=>k/l)},n=unit(c,sign(c[0])),p=unit(b),q=[n[1]*p[2]-n[2]*p[1],n[2]*p[0]-n[0]*p[2],n[0]*p[1]-n[1]*p[0]]
    return (x,y,z)=>[s*(o[0]+q[0]*x*r+p[0]*y*r+n[0]*(z+sink)),o[1]+q[1]*x*r+p[1]*y*r+n[1]*(z+sink),o[2]+q[2]*x*r+p[2]*y*r+n[2]*(z+sink)]
   }
@@ -195,11 +196,11 @@ export function revolverParts(){
  // ── Top ── Örgü oluğun kenarını izler: dilim başına on sekiz sütun, yuva ekseninden yuva eksenine.
  const d=heap().of('mavi'),R=18.4,L=40,half=PI/6*R,FL=[5.4,3.1,12.4,8.2],rows=[[L,R-1.1,1,.5],[L-.9,R,1,.85],[L-1.5,R,1,.3]]
  for(const e of [1,.8,.61,.44,.29,.16,.07,.02,0])rows.push([FL[2]+FL[3]*e,R,sqrt(1-(1-e)**2),.06])
- rows.push([10.4,R,0,0],[9.2,R,0,.35],[9.05,R,0,.2,1],[7.6,R,0,.1,1],[7.3,R,0,.78,1],[6,R,0,.78,1],[5.7,R,0,.1,1],[4.55,R,0,.2,1],[4.4,R,0,.35],[1.4,R,0,.1],[.5,R-.12,0,.7],[0,R-.75,0,.6])
+ rows.push([10.4,R,0,0],[9.2,R,0,.35],[9.05,R,0,.2,1],[7.6,R,0,.1,1],[7.2,R,0,.6,1],[6.3,R,0,.6,1],[6,R,0,.1,1],[4.55,R,0,.2,1],[4.4,R,0,.35],[1.4,R,0,.1],[.5,R-.12,0,.7],[0,R-.75,0,.6])
  d.grid(rows.length-1,108,(i,j)=>{
   const [u,r,open,t,lock]=rows[i],c=j%18,k=c<9?c:18-c,w=FL[0]*open,rim=half-w,deep=FL[1]*open**1.2,q=k>5?[.82,.55,.28,0][k-6]:0
   const o=k<3?[0,1.45,1.72][k]:k===3?mix(1.72,rim,.5):k===4?rim-min(.5,.2*w):half-w*(k===5?1:q),a=(PI/2+floor(j/18)*PI/3)+(c<9?o:2*half-o)/R,inside=lock&&k<2
-  const e=k<5?(inside?R-1.3:r):min(r,R-deep*(1-(k===5?1:q)**2));return [e*cos(a),e*sin(a),-u,inside?.1:lock&&k===2?.85:open&&k===5?max(t,.8):k>5?t*.4:t,inside?.6:k>5?.12+.35*(1-open):0]
+  const e=k<5?(inside?R-1.3:r):min(r,R-deep*(1-(k===5?1:q)**2));return [e*cos(a),e*sin(a),-u,inside?.1:lock&&k===2?.55:open&&k===5?max(t,.7):k>5?t*.4:t,inside?.6:k>5?.12+.35*(1-open):0]
  },{wrap:true,crease:.45})
  const hole=k=>{const a=PI/2+k*PI/3;return [12*cos(a),12*sin(a)]},ring=(x,y,r,z,n=24)=>Array.from({length:n},(_,i)=>{const a=i/n*2*PI;return [x+r*cos(a),y+r*sin(a),z]})
  for(const [z,s,r] of [[-L,-1,R-1.1],[0,1,R-.75]]){
@@ -245,7 +246,7 @@ export function revolver(mats,{held=false}={}){
 
 // ── Kabzadaki el ────────────────────────────────────────────────────────────────
 // Sağ el olarak örülür, takan yer x'te aynalar. Boğumlar kabzanın çevresinde açı ve uzaklıkla durur.
-const DOWN=[0,-.949,.316],FORE=[0,-.316,-.949],GRIP=[0,-.055,.0305],HX=.0142,HW=.0182
+const DOWN=[0,-.949,.316],FORE=[0,-.316,-.949],GRIP=[0,-.055,.0305],HX=.0150,HW=.0180
 const on=(deg,off,s)=>{const a=deg*PI/180,x=(HX+off)*cos(a),f=(HW+off)*sin(a);return [x,GRIP[1]+DOWN[1]*s+FORE[1]*f,GRIP[2]+DOWN[2]*s+FORE[2]*f]}
 const FINGERS=[
  [[.0355,-.0335,.0300],[.0285,-.0425,-.0135],[.0125,-.0495,-.0300],[-.0085,-.0500,-.0290],.0106],
@@ -291,9 +292,9 @@ const wrist=[-1,1].map(k=>[...out(-.012,k*.0098),...out(.062,k*.0075),.0208,.026
 // Tabancanın elin değdiği kabası: kabza, çerçeve, korkuluk
 const boxy=(x,y,z,[a,b,c],[u,v,w],r)=>{const p=abs(x-a)-u+r,q=abs(y-b)-v+r,s=abs(z-c)-w+r;const i=max(p,0),j=max(q,0),k=max(s,0);return sqrt(i*i+j*j+k*k)+min(max(p,q,s),0)-r}
 function solid(x,y,z){
- const v=y-GRIP[1],w=z-GRIP[2],s=v*DOWN[1]+w*DOWN[2],f=v*FORE[1]+w*FORE[2],k=sqrt(x*x/(HX*HX)+f*f/(HW*HW))
+ const v=y-GRIP[1],w=z-GRIP[2],s=v*DOWN[1]+w*DOWN[2],f=v*FORE[1]+w*FORE[2],e=sqrt(x*x/(HX*HX)+f*f/(HW*HW)),k=e>1.4||e<.6?e:((abs(x)/HX)**2.6+(abs(f)/HW)**2.6)**(1/2.6) // yanağın dolgun köşesi
  const grip=max((k-1)*min(HX,HW),-s-.034,s-.062)
- return min(grip,boxy(x,y,z,[0,-.018,.002],[.0083,.021,.034],.002),abs(x)<.0045?boxy(x,y,z,[0,-.066,-.018],[.0039,.0018,.02],.001):9)
+ return min(grip,boxy(x,y,z,[0,-.018,-.008],[.0078,.021,.044],.002),abs(x)<.0052?boxy(x,y,z,[0,-.0628,-.018],[.0042,.0014,.02],.001):9)
 }
 const L={fingers:fingers.map(f=>f.map(lean)),palm:palm.map(lean),thumb:thumb.map(lean),web:web.map(lean),wrist:wrist.map(lean)}
 function hand(X,Y,Z){
@@ -340,7 +341,7 @@ function seam(X,Y,Z){
 let glove
 export function gunHand(){
  if(glove)return glove
- const deri=polygonise(hand,[-.052,-.062,-.078],[.098,.066,.152],.0018,seam,(X,Y,Z)=>solid(M[0]*X+M[4]*Y+M[8]*Z+M[12],M[1]*X+M[5]*Y+M[9]*Z+M[13],M[2]*X+M[6]*Y+M[10]*Z+M[14]))
+ const deri=polygonise(hand,[-.026,-.073,-.085],[.084,.044,.151],.0018,seam,(X,Y,Z)=>solid(M[0]*X+M[4]*Y+M[8]*Z+M[12],M[1]*X+M[5]*Y+M[9]*Z+M[13],M[2]*X+M[6]*Y+M[10]*Z+M[14]))
  const ao=deri.attributes.ao,c=new Float32Array(ao.count*3);for(let i=0;i<ao.count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=ao.getX(i)
  deri.setAttribute('color',new T.BufferAttribute(c,3))
  return glove={deri,kumas:handTorch().kumas}
