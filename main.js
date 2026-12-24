@@ -37,6 +37,7 @@ import {wounds} from './wound.js'
 import {captivity} from './captive.js'
 import {toyHorse} from './toy-horse.js'
 import {seventh} from './yedinci.js'
+import {ambience} from './ortam.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -211,6 +212,7 @@ function gameFrame(t,dt){
   if(!ended)captive.update(dt)
   mesaj.update(dt);if(ended)closing.update(dt,comfort)
   bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
+  ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
  torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work});sound.listen(cam)
