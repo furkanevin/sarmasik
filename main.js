@@ -384,7 +384,7 @@ function finish(open){ended=true;extras.calls.stop();soz.hush();keys.clear();not
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
-const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled(),hunted:()=>bahce.inHall,
+const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,cam,comfort:()=>comfort,lights:()=>({power,torch}),guest:()=>stage.guest,settled:()=>secim.settled(),hunted:()=>bahce.inHall,
  // İpucu bekler: oyuncunun gözü ya da kulağı başka yerde.
  taken:()=>extras.kaset.playing||soz.active||!!events.active||mesaj.active||extras.calls.active||['kovalama','vurus','arama','suphe'].includes(bahce.state)})
 const echo=echoHall(parts.surfaces,{say,sfx,move:pose=>{

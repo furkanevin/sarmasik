@@ -68,7 +68,7 @@ Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yaln
 
 # Sera ve oda turu
 
-`greenhouse.js` seranın yerleşimini, fideleri, gövdeleri, dikenleri ve su keselerini kurar. `greenhouse-models.js` demir çatı makaslarını, camın ardındaki gökyüzünü, ekim tezgâhını, aletleri ve gövdelere gömülen ipuçlarını içerir. Giriş ve camların yerleri korunur. Üç gövde aynı söğüt kabuğu malzemesini kullanır. Kökler ve ipuçları kendi gövdesine bağlıdır. Kesilen gövdenin yerine kütük ve etkileşimli kutu gelir.
+`greenhouse.js` seranın yerleşimini, fideleri, gövdeleri, dikenleri ve su keselerini kurar. `greenhouse-models.js` demir çatı makaslarını, camın ardındaki gökyüzünü, ekim tezgâhını, aletleri ve gövdelere gömülen ipuçlarını içerir. Giriş ve camların yerleri korunur. Üç gövde aynı söğüt kabuğu malzemesini kullanır. Kökler ve ipuçları kendi gövdesine bağlıdır. Kesilen gövdenin yerine kütük ve etkileşimli kutu gelir. Kesiliş sahnesi `kok.js` içindedir: yarık ve reçine gövdenin gölgelendiricisinde çizilir, kopan gövde karanlıkta yukarı çekilir.
 
 `output/hazir/Odalar.html` içinde üst sıradaki 1–6 salonları, 7 atölyeyi, 8 reviri, 9 pompa odasını ve 0 serayı açar. L ile oda adları gösterilir. Oyun normal başladığında doğrudan geçiş kısayolları kapalıdır.
 

@@ -137,8 +137,8 @@ export function mains(scene,{night,keep=[],beam=[],screens=[],skip=()=>false}={}
   fade,
   // order: [oda, saniye]; done her oda yanınca çağrılır.
   restore(order,done){on=true;for(const [zone,at] of order)queue.push({zone,at:clock+at,done})},
-  // Işığın çekilip geri gelmesi. Saniyede üçten sık olmaz, konforda sığ kalır.
-  dip(zones,{low=.06,down=.35,hold=.4,up=.7}={}){dips.push({zones:new Set(zones),low,down,hold,up,t:0});return down},
+  // Işığın çekilip geri gelmesi. Saniyede üçten sık olmaz, konforda sığ kalır. deep: konforda da tam kararır, yalnız ağır tek geçişler için.
+  dip(zones,{low=.06,down=.35,hold=.4,up=.7,deep=false}={}){dips.push({zones:new Set(zones),low,down,hold,up,deep,t:0});return down},
   get busy(){return !!dips.length},
   update(dt,comfort){
    clock+=dt;calm=comfort
@@ -148,7 +148,7 @@ export function mains(scene,{night,keep=[],beam=[],screens=[],skip=()=>false}={}
     if(s.t<1){s.t=Math.min(1,s.t+dt/s.len);s.level=s.start?kick(s.t):s.from+(s.to-s.from)*ease(s.t)}
     let k=s.level
     for(const d of dips)if(d.zones.has(z)){
-     const low=comfort?Math.max(d.low,.45):d.low
+     const low=comfort&&!d.deep?Math.max(d.low,.45):d.low
      k*=d.t<d.down?1-(1-low)*ease(d.t/d.down):d.t<d.down+d.hold?low:low+(1-low)*ease((d.t-d.down-d.hold)/d.up)
     }
     watt.value[index[z]]=k
