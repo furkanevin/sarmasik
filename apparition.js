@@ -183,6 +183,11 @@ export function apparitions(scene){
    look(p){aim=p?(aim??new T.Vector3()).copy(p):null;return api},
    show(v=1){if(!group.visible||warm)snap=true;api.opacity=v;return api},
    hide(){api.opacity=0;return api},
+   // Avucun dünyadaki yeri: bilekten parmaklara doğru yedi santim. side: L ya da R.
+   palm(side,out=new T.Vector3()){
+    const j=BONES.indexOf('hand'+side),a=joints[j],b=joints[PARENT[j]];group.updateMatrixWorld(true)
+    return out.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]).setLength(.07).applyMatrix4(bones[j].matrixWorld)
+   },
    // Hız m/sn. Çağrılmayan karede yavaşlayıp durur.
    update(dt,v=0){speed=v;return api},
    // Baskının silinmiş yarısı: 1 olağan, 0 yüz tümüyle belli.

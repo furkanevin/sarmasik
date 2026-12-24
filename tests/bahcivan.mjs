@@ -550,7 +550,7 @@ const PARTS={
   try{
    // Camın ardındaki budama: bir kez, B3'te sera camına bakınca. Yaklaşınca döner, gider.
    await js(()=>{G.events.enabled=true;G.torch.toggle(true);G.at(-6.6,-16.4,-1.57)});await g.wait(()=>G.events.active==='bahce-cam',40,.25);assert.equal(await js(()=>G.events.active),'bahce-cam','Budama olayı başlamadı')
-   await run(2);assert.ok(await js(()=>B.durum.visible&&B.me.prune===1&&!B.home));await js(()=>G.at(-5.1,-16.4,-1.57));let look=0;for(let i=0;i<14;i++){await run(.25);look=Math.max(look,Math.abs((await S()).look))}
+   await run(2);assert.ok(await js(()=>B.durum.visible&&B.me.prune===1&&!B.home));assert.ok(await js(()=>G.events.gorus.share(B.me.x,B.me.z,{h:1.78})>.8),'İlk görülüşte önü kapalı');await js(()=>G.at(-5.1,-16.4,-1.57));let look=0;for(let i=0;i<14;i++){await run(.25);look=Math.max(look,Math.abs((await S()).look))}
    assert.ok(look>1,'Başını çevirmedi');await g.wait(()=>!G.events.active,20);assert.ok(await js(()=>!B.durum.visible&&B.met&&!B.home&&G.events.done.has('bahce-cam')));assert.equal(await js(()=>G.torch.light.intensity>50),true)
    // Sahne yarıda kesilirse de toplanır.
    await js(()=>{G.at(-6.6,-16.4,-1.57);G.events.fire('bahce-cam')});await run(1);await js(()=>G.echo.enter({x:-7,z:-16,yaw:0,pitch:0}));await run(.3);assert.deepEqual(await js(()=>[G.events.active,B.durum.visible]),[null,false]);

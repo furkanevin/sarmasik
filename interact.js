@@ -19,7 +19,7 @@ export function interactions(cam,prompt,walls=[]){
    if(hit&&hit.distance<distance-.03)return true
   }
  }
- ray.layers.enable(1)
+ const line=new T.Raycaster();ray.layers.enable(1);line.layers.enable(1)
  let current=null,holding=null,progress=0,need=0,shown=null,rest=0
  const spot=new T.Vector3(),aim=new T.Vector3(),now=new T.Vector3()
  // Bakılan nesne değişince ya da oyuncu kıpırdayınca süre baştan işler. Kameranın salınımı kıpırtı sayılmaz.
@@ -34,6 +34,11 @@ export function interactions(cam,prompt,walls=[]){
   occlude(leaf){leaves.push(leaf)},
   // Işın bu uzaklığa varmadan sabit bir yüzeye çarpıyor mu (fırlatılan eşya)
   blocked:blockedByWall,
+  // İki nokta arasında opak bir yüzey var mı: cam örtmez, kanatlar o anki yerinde örter (gorus.js).
+  hides(from,to){
+   const far=from.distanceTo(to)-.04;line.ray.origin.copy(from);line.ray.direction.copy(to).sub(from).normalize();line.far=far
+   return blockedByWall(line.ray,far,true)||leaves.some(leaf=>leaf.visible&&line.intersectObject(leaf,true).some(h=>!h.object.material.transparent))
+  },
   // Basılı tutulan eylem ve dolan pay: kol, çarkla birlikte hareket edebilsin.
   progress:spec=>holding===spec?Math.min(1,progress/need):0,
   get holding(){return !!holding},
@@ -158,7 +163,8 @@ export function inspector(cam){
 function wallTest(walls){
  const a=new T.Vector3(),b=a.clone(),c=a.clone(),hit=a.clone(),local=new T.Ray()
  const cache=new Map()
- const blocks=walls.map(({geometry:g,matrixWorld})=>{
+ const blocks=walls.map(o=>{
+  const {geometry:g,matrixWorld}=o
   const pos=g.attributes.position,ix=g.index?.array
   if(!cache.has(g)){
    const groups=[],n=ix?.length??pos.count
@@ -170,12 +176,14 @@ function wallTest(walls){
    }
    cache.set(g,groups)
   }
-  return {pos,ix,groups:cache.get(g),box:g.boundingBox,inv:matrixWorld.clone().invert()}
+  return {pos,ix,groups:cache.get(g),box:g.boundingBox,inv:matrixWorld.clone().invert(),clear:[o.material].flat().every(m=>m.transparent)}
  })
  const segment=new T.Box3(),end=a.clone()
- return (ray,far)=>{
+ // through: saydam yüzeyler sayılmaz.
+ return (ray,far,through=false)=>{
   if(far<0)return false
-  for(const {inv,box,groups,pos,ix} of blocks){
+  for(const {inv,box,groups,pos,ix,clear} of blocks){
+   if(through&&clear)continue
    local.copy(ray).applyMatrix4(inv)
    ray.at(far,end).applyMatrix4(inv)
    segment.makeEmpty().expandByPoint(local.origin).expandByPoint(end)

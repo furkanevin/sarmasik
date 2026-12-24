@@ -364,11 +364,11 @@ const PARTS={
 const SCENE={
  'ust-adim':{at:[-1.05,-2.9,1.57]},mirilti:{at:[0,1,0]},siluet:{at:[0,-2,0],check:()=>G.glass.fig[0].w>.5},
  monitor:{at:[1.95,-10.75],look:[3.1,1.16,-10.85],check:()=>G.cctv.live&&G.cctv.them.mesh.visible},
- 'cam-kosu':{at:[-8.2,-16.4,1.57],see:'abla'},'cam-yakin':{at:[.3,-24.6,0],see:'anne',after:()=>G.props.palms.some(p=>p.visible)},
+ 'cam-kosu':{at:[-8.2,-16.4,1.57],see:'abla'},'cam-yakin':{at:[.3,-24.6,0],see:'anne',check:()=>{const p=G.layout.apparitions.get('anne').group.position,x=G.pos.x+(p.x-G.pos.x)*(G.pos.z+27.31)/(G.pos.z-p.z);return p.z>-28.2&&Math.abs((x+3.6)%1.2-.6)<.12},after:()=>G.props.palms.some(p=>p.visible)},
  'kaset-son':{at:[-8.85,-8.66,1.57],turn:[2.2,-1.45],see:'kız'},radyo:{at:[-9,-22.4,2]},
  'cam-tik':{at:[-8.4,-23.2],look:[-10.9,1.6,-23.5],check:()=>G.props.shade.mesh.visible},saatler:{at:[-7.4,-20.9,0]},
  'kapi-carpma':{at:[7.4,-8.6,0],before:()=>G.doors['F-C'].set(true),turnTo:0,after:()=>!G.doors['F-C'].open},borular:{at:[7.4,-8.8,0]},
- karyola:{at:[8.2,-.5,-1.57],turn:[3,2.62],see:'abla'},dolap:{at:[6.6,-.6,1.57],before:()=>{if(!G.cabinet.open)G.cabinet.toggle()},after:()=>G.cabinet.open},
+ karyola:{at:[8.2,-.5,-1.57],turn:[3,2.62],before:()=>{if(!G.cabinet.open)G.cabinet.toggle()},see:'abla',check:()=>G.layout.cabinet.rotation.y>1.8&&G.events.gorus.share(6.78,2.18,{h:1.22})>.6,after:()=>G.cabinet.open&&Math.abs(G.layout.cabinet.rotation.y-1.66)<.01},dolap:{at:[6.6,-.6,1.57],before:()=>{if(!G.cabinet.open)G.cabinet.toggle()},after:()=>G.cabinet.open},
  kol:{at:[2,1.5,-1.57]},saklambac:{at:[2.4,-14.6,1.57],see:'kız'},agaclar:{at:[1,-17.2,-2],face:'dede',see:'dede'},
  'su-adim':{at:[7.4,-15.4,0],after:()=>G.props.feet.filter(f=>f.visible).length>=4},
  servis:{at:[8.6,-17,-1.57]},cekmece:{at:[0,1,1.57],after:()=>G.parts.drawer.every(d=>d.userData.motion.open)},

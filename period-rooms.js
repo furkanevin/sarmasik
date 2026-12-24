@@ -261,7 +261,7 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
   salon.devices??={}
   const batch=k.finish(),blocks=obstacles.splice(start),books=k.shelves.splice(bookStart)
   keys.forEach((id,i)=>{
-   const devices=salon.devices[id]={archive,night:k.night,phone:k.phone,screen:k.screen,overlay:k.overlay,glow:k.glow}
+   const devices=salon.devices[id]={archive,night:k.night,phone:k.phone,screen:k.screen,overlay:k.overlay,glow:k.glow,acrylic:k.acrylic}
    const r=rooms[id],L=local(r),[ox,oz]=L.at(0,0)
    const pose=new T.Matrix4().makeRotationY(r.rot).setPosition(ox,0,oz)
    for(const [x0,x1,z0,z1] of blocks){

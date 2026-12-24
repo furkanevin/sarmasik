@@ -4,6 +4,7 @@ import {navigation,roomAt,carpet,heightAt} from './gardener-nav.js'
 import {soz} from './soz.js'
 import {gardenerBody,distanceToStrike,knocked,REACH} from './gardener-body.js'
 import * as sound from './sound.js'
+import {best} from './gorus.js'
 
 // Evin sahibi. Elektrik gelince saat işler; dolunca servis kapısından ya da merdivenden girer.
 // Oyuncunun yerini bilmez: yalnız gördüğünü, duyduğunu ve hatırladığını kullanır.
@@ -827,21 +828,55 @@ export function gardener(g){
  }
 
  // ── Camın ardındaki budama (events.js: bahce-cam) ───────────────────────────────
- function*pruning({until,far:away,sees}){
-  state='sahne';me.x=-1.12;me.z=-16.22;me.yaw=me.turn=PI/2;me.v=0;me.prune=1;me.look=me.bend=0;stop();body.reset();me.stage=true
-  let cut=.8
-  const work=until(()=>{if((cut-=dt)<0){cut=any(1.4,2.3);sound.at('snip',[me.x,1.7,me.z-.4],{volume:.9,near:1.8,muffle:1500})}return away(-3.7,-16.3)<1.7&&sees(me.x,me.z,.6)||P.room!=='B3'},26)
+ // Yeri oyuncunun gözünden seçilir: iki cam dikmesinin tam ortasına düşen, önünü kolon, hoparlör ya da kök kapatmayan nokta.
+ const STAND={h:1.78,wide:.32},shown=s=>g.gorus.share(...s,STAND)
+ // any: yeterince açık yer yoksa en açığı da olur.
+ function perch(need,any=false){
+  const spots=[]
+  for(const bay of [-18.06,-16.86,-15.66,-14.46])for(const x of [-1.05,-1.35,-.75]){
+   const z=P.z+(bay-P.z)*(x-P.x)/(-3.7-P.x);if(z>-17.8&&z<-14.9&&nav.fits(x,z))spots.push([x,z])
+  }
+  const aim=([x,z])=>((x-P.x)*-sin(P.yaw)+(z-P.z)*-cos(P.yaw))/hypot(x-P.x,z-P.z)
+  const s=best(spots.sort((a,b)=>aim(b)-aim(a)),shown,need);return s&&(any||shown(s)>=need)?s:null
+ }
+ // Oyuncu onu gördüyse true döner; görmeden bittiyse olay sonra yeniden denenir.
+ function*pruning({until,far:away,sees,soft}){
+  const {props:{lamp},face}=g,cold=face.color.getHex()
+  // Fenerin parladığı iki yüzey: sera camı ve önündeki pikabın akrilik kapağı. Cam ayrıca aralanır: üstündeki kir arkasını ağartmasın.
+  const shiny=[layout.pane,layout.salon.devices.B3.acrylic].map(m=>({m,rough:m.roughness,clear:m.opacity})),dull=k=>{for(const {m,rough,clear} of shiny){m.roughness=lerp(rough,.95,k);m.opacity=lerp(clear,clear*.45,k)}}
+  let cut=.8,lit=0,view=false,check=0,seen=0,lost=0
+  const stand=([x,z])=>{
+   me.x=x;me.z=z;const away=atan2(x-P.x,z-P.z);me.yaw=me.turn=away-.75 // sırtı dönük, ama sağ kolu ve makası görünür
+   const a=away-1.85,q=[x+sin(a)*.56,2.08,z+cos(a)*.56];lamp.at(...q);face.position.set(q[0],q[1]-.05,q[2])
+  }
+  const glow=v=>{lit=v;lamp.on(v);face.intensity=20*v}
+  const watch=()=>{if((check-=dt)<=0){check=.1;view=sees(me.x,me.z,.7)&&shown([me.x,me.z])>.55}if(view){seen+=dt;lost=0}else lost+=dt}
+  state='sahne';me.v=me.look=me.bend=0;stop()
   try{
-   // Fener camda parlıyor; pil çekilince arkasındaki seçilir.
-   torch.sag(.86);yield work;if(P.room!=='B3')return
+   // Seranın lambaları düşer; yerlerine tek bir iş lambası yanar, altında biri dal buduyor. Fener çekilir, camdaki parlaması dağılır.
+   torch.sag(.86);sound.at('role',[0,2.4,-16.3],{volume:.45,muffle:1400});power.fade('E',soft?.2:0,soft?.9:.45)
+   let k=0;yield until(()=>{dull(k=min(1,k+dt/(soft?1:.55)));return k===1})
+   stand(perch(.85,true)??[-1.05,-16.86]);body.reset();me.prune=1;face.color.setHex(0xffb878);me.stage=true;yield .1
+   power.fade('E',.25,1.1);yield until(()=>{glow(min(1,lit+dt*2.4));return lit===1})
+   yield until(()=>{
+    watch();if((cut-=dt)<0){cut=any(1.4,2.3);sound.at('snip',[me.x,1.7,me.z],{volume:.9,near:1.8,muffle:1500})}
+    // Oyuncu yürüyüp sırtını döndüyse, görmediği sırada yeni açıklığa geçer.
+    if(lost>1.2&&!sees(me.x,me.z,.2)){lost=0;const s=shown([me.x,me.z])<.6&&perch(.85);if(s)stand(s)}
+    return view&&(seen>1&&away(-3.7,-16.3)<1.7||seen>9)||P.room!=='B3'
+   },26)
+   met||=seen>.6;if(P.room!=='B3'||seen<.6)return seen>=.6
    // Durur. Omzunun üstünden bakar.
    yield until(()=>{me.prune=max(0,me.prune-dt*1.6);return !me.prune});sound.duck(5);yield .9
    const to=T.MathUtils.clamp(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw),-1.45,1.45)
-   yield until(()=>{me.look=T.MathUtils.damp(me.look,to,2.6,dt);return abs(me.look-to)<.05},3);met=true;yield 1.7
+   yield until(()=>{me.look=T.MathUtils.damp(me.look,to,2.6,dt);return abs(me.look-to)<.05},3);yield 1.7
    yield until(()=>{me.look=T.MathUtils.damp(me.look,0,4,dt);return abs(me.look)<.08},2)
    go(-.96,-19.38,1.05);yield until(arrived,6);stop()
-   yield power.dip(['E'],{low:.05,down:.5,hold:.5,up:1.1})
-  }finally{torch.sag(0);if(!home){state='yok';me.stage=false;me.prune=me.look=0;stop();body.group.visible=false}}
+   power.dip(['E'],{low:.05,down:.5,hold:.5,up:1.1});yield until(()=>{glow(max(0,lit-dt*2));return !lit})
+   return true
+  }finally{
+   torch.sag(0);glow(0);lamp.on(-1);face.color.setHex(cold);dull(0);power.fade('E',1,1.2)
+   if(!home){state='yok';me.stage=false;me.prune=me.look=0;stop();body.group.visible=false}
+  }
  }
 
  // ── Görünüş ─────────────────────────────────────────────────────────────────────
@@ -909,7 +944,7 @@ export function gardener(g){
   get home(){return home},get busy(){return home||state==='uyari'&&left<=R.key+.5},get absent(){return !home&&state==='yok'&&!me.stage},
   // Savunma ve saklanma için: yeri, sersemletme, ses ve iki nokta arası açık mı (1 açık, .5 camdan).
   get x(){return me.x},get z(){return me.z},get level(){return level()},get kneeling(){return !!me.hurt&&me.hurt.kneel>.5},stun,shot,summon,noise:listen,line:nav.sight,clearTo:(x,z)=>nav.sight(x,z,me.x,me.z)===1,
-  get inHall(){return !puppet&&inside()},get sealed(){return sealed},pruning,custody,free,
+  get inHall(){return !puppet&&inside()},get sealed(){return sealed},pruning,perch,custody,free,
   // over: oyun bitti; olduğu yerde durur, açılan kapıdan bakar.
   update(d,{quiet=false,over=false,reading=false}={}){
    if(!d||!body)return
