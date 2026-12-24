@@ -201,6 +201,8 @@ const PARTS={
   try{
    await g.js(()=>{G.start();oyun.bahce.enabled=false;G.events.enabled=false});assert.equal(await g.aim(...FRAME),'İncele');await g.key('KeyE');await g.run(.1);assert.match(await g.hint(),/Boş bir çerçeve/);await g.js(()=>{G.events.enabled=true})
    await finale(g,{photo:false});await g.use(DOOR,'Aç');assert.equal(await g.js(()=>G.pos.ended),false,'Kapı seçimsiz açıldı');await deal(g);await g.run(.1,{draw:true});await g.shot('resimler')
+   // Çerçevenin lambası yanar; ilk hatırlatma on dördüncü saniyede gelir, duraklatınca saymaz.
+   await g.run(1.6);assert.ok(await g.js(()=>oyun.izler.stage.face.intensity>.3&&oyun.izler.stage.face.position.distanceTo(oyun.secim.box.position)<.3),'Çerçeve karanlıkta');await g.run(8);assert.equal(await g.hint(),'');await g.js(()=>G.pause());await g.run(6);assert.equal(await g.hint(),'','Duraklatınca hatırlatma ilerledi');await g.js(()=>G.start());await g.run(4);assert.match(await g.hint(),/Yerdeki resimlere/);await g.run(4)
    // Fotoğraf çekmecede kaldı: çerçeve tek cümleyle söyler.
    await g.use(FRAME,'İncele');assert.match(await g.hint(),/Konsolun sağ çekmecesindeki fotoğraf/);await g.run(4);await take(g,'amca');await g.use(FRAME,'İncele');assert.equal(await g.js(()=>oyun.secim.chosen),null)
    await g.use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await g.use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1.3);await g.key('KeyE');await g.run(1)

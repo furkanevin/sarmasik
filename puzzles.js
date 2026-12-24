@@ -96,12 +96,12 @@ export function puzzles(g){
  let known=false
  const lookAt={frame:box,eye:[-.905,.128,0],look:[-.31,.098,0],lamp:[-1.35,.80,-.62],fov:47,power:235,axis:2,drums:ERAS.map((_,i)=>({at:[-.327,.1,-.18+i*.12],rise:.066}))}
  act.add({targets:[lid,proxy(scene,[10.12,10.71,.9,1.14,-9.21,-8.59])],enabled:()=>!state.pins,label:()=>'Kilidi incele',use(){
-  if(!known){known=true;say('Kilitli bir alet kutusu. Önünde dört kadran var: koyu bakalit, turuncu, gri ve beyaz.',4600);notes.box()}
+  if(!known){known=true;say('Kilitli bir alet kutusu. Dört kadran, her biri başka malzemeden.',3800);notes.box()}
   g.lock.open({...lookAt,spin(i,d){drums[i].spin(d);state.code[i]=drums[i].value},solved:()=>state.code.join()===CODE.join(),
    done(){progress();sfx('open');openLid.toggle();raisePin();say('Kadranlar yerine oturdu. Kapak açıldı.')}})}})
  act.add({targets:[shears],enabled:()=>openLid.t>.9&&!state.shears,label:()=>'Al',use(){
   state.shears=true;shears.visible=false;sfx('pick');progress()
-  say('Budama makası. Ağzı, fotoğraflardaki kesik izlerine tıpatıp uyuyor. Altından bir kâğıt çıktı.',4800)}})
+  say('Budama makası. Altından bir kâğıt çıktı.',3000)}})
 
  // ── Pim 2 · Su ─────────────────────────────────────────────────────────────────
  // C: besleme çarkı ve onu tutan ince bağ
@@ -260,7 +260,7 @@ export function puzzles(g){
      // Yanlış kök: inler, reçine taşar, kabuk yeniden kapanır. Ses bütün evde duyulur.
      state.wrong++;sfx('tear');sfx('fall');sfx('hiss')
      R.sacs.forEach(o=>o.userData.pulse=1.2)
-     say('Kök inledi. Kesikten koyu bir reçine taştı ve kabuk yeniden kapandı. Ses bütün evde yankılandı.',4600);return
+     say('Kabuk geri kapandı. Bunu bütün ev duydu.',3200);return
     }
     state.root=true;sfx('wire');sfx('fall')
     sound.at('kok-cigligi',[R.x,1.2,R.z],{volume:.9,near:2.4})
@@ -268,7 +268,7 @@ export function puzzles(g){
     vines.goal=.38
     R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
     stump.visible=tin.visible=true;dirty()
-    say('Kütüğün içinde bir kutu var. Taze kesitte dört halkanın yanına yıllar yazılmış; en eskisi özde.',5200);notes.know('kural')
+    say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',4000);notes.know('kural')
     setTimeout(()=>say('Antre tarafından kopan dalların sesi geldi.',3200),5600)
    }})
  }

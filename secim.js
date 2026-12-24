@@ -91,11 +91,12 @@ export function card(c,w,h,who){
 
 // ── Çerçeve ───────────────────────────────────────────────────────────────────────
 // Yerel eksen: arkası duvarda, yüzü +z. Solda fotoğraf, sağda bir resimlik göz.
+const LAMP=[.0025,.188,.108]
 const GAP={photo:[-.0835,0,.172,.0765],card:[.1135,0,.124,.1636]}
 export function frame(k,surfaces){
- const g=new T.Group(),{plank}=k.fit;g.name='Boş çerçeve'
+ const g=new T.Group(),{S,plank,lathe}=k.fit;g.name='Boş çerçeve'
  const own=(m,c,size)=>{const n=m.clone();n.color.set(c);k.tiles.set(n,size);return n}
- const wood=own(surfaces.oak,0x5f3d26,.6),gilt=k.mat(0x9a7a3c,.5,{metalness:.45,roughnessMap:surfaces.leather.roughnessMap}),back=k.mat(0x2a2119,.95,{map:surfaces.wall.map}),matte=k.mat(0x4b4a3a,.96,{map:surfaces.wall.map})
+ const wood=own(surfaces.oak,0x5f3d26,.6),gilt=k.mat(0x9a7a3c,.5,{metalness:.45,roughnessMap:surfaces.leather.roughnessMap}),back=k.mat(0x2a2119,.95,{map:surfaces.wall.map}),hood=k.mat(0x8a6a34,.42,{metalness:.7,side:T.DoubleSide,roughnessMap:surfaces.leather.roughnessMap}),matte=k.mat(0x4b4a3a,.96,{map:surfaces.wall.map})
  const w=.43,h=.242,b=.034
  k.start(()=>{
   k.box(back,.0025,0,.003,w,h,.004)
@@ -103,9 +104,16 @@ export function frame(k,surfaces){
   const s=new T.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.closePath()
   for(const [x,y,a,d] of Object.values(GAP)){const o=new T.Path();x_(o,x-.0025,y,a/2,d/2);s.holes.push(o)}
   const m=new T.ExtrudeGeometry(s,{depth:.0022,bevelThickness:.0008,bevelSize:.0008,bevelSegments:1});k.add(m,matte,.0025,0,.0092)
+  // Resim lambası: üst çıtadan öne kıvrılan kol, altı açık pirinç siperlik
+  k.tube(S.brass,[[.0025,h/2+.012,.02],[.0025,h/2+.05,.028],[.0025,h/2+.077,.062],[.0025,h/2+.07,.1]],.0034,18)
+  for(const q of [-1,1])lathe(S.brass,[.0025+q*.088,LAMP[1]+.004,LAMP[2]],[q,0,0],[[.0165,0],[.0165,.002],[0,.004]],20)
+  k.add(new T.CylinderGeometry(.0165,.0165,.176,20,1,true,-.35,PI+.7).rotateZ(PI/2),hood,.0025,LAMP[1]+.004,LAMP[2])
  })
  function x_(o,x,y,a,b){o.moveTo(x-a,y-b);o.lineTo(x-a,y+b);o.lineTo(x+a,y+b);o.lineTo(x+a,y-b);o.closePath()}
- k.flush('Boş çerçeve',g);return g
+ k.flush('Boş çerçeve',g)
+ // Ampul evin gücünden ayrıdır: yalnız son soruda yanar.
+ const bulb=new T.MeshBasicMaterial({color:0x17130d});bulb.userData.mains=false
+ const tube=new T.Mesh(new T.CapsuleGeometry(.0062,.13,4,10).rotateZ(PI/2),bulb);tube.name='Resim lambası';tube.position.set(...LAMP);g.add(tube);g.userData.bulb=bulb;return g
 }
 
 export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surfaces}){
@@ -116,7 +124,7 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
  // Çerçeveye giren fotoğraf, çekmecedekinin aynısı
  const print=new T.Mesh(new T.PlaneGeometry(.178,.0815),new T.MeshStandardMaterial({color:0xcfc6b2,roughness:.8}));print.visible=false;print.castShadow=false
  {const t=new T.CanvasTexture(izler.photo.pages[0]);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;print.material.map=t;const p=inFrame(GAP.photo,.0078);print.position.copy(p.pos);print.quaternion.copy(p.quat);scene.add(print)}
- const glow={value:.88};let open=false,dealt=0,carried=null,shown=null,idle=0,told=false
+ const glow={value:.88};let open=false,dealt=0,carried=null,shown=null,idle=0,wait=14,was=0,lamp=0
  const FLOOR=[[-.52,-3.72,.3],[-.08,-3.3,-.22],[.36,-3.66,.16],[.8,-3.26,-.34]]
  const offset=new T.Vector3(),turn=new T.Quaternion(),tilt=new T.Quaternion().setFromEuler(new T.Euler(-.42,.3,.1))
  const cards=WHO.map((who,i)=>{
@@ -145,14 +153,24 @@ export function choice({scene,act,held,moving,say,cam,layout,izler,dirty,surface
   if(print.visible&&carried){mount();return}
   say(print.visible?'Fotoğrafın yanında bir resimlik yer var.':open?'Geniş göz boş. Konsolun sağ çekmecesindeki fotoğraf buraya aitti.':'Boş bir çerçeve. Bir geniş, bir küçük gözü var.',3800)
  }})
+ // Resim lambası dört resim de içeri girince yanar; ışığı, yüzlere vuran ortak ışıktır (main.js, face).
+ const at=new T.Vector3(...LAMP).applyMatrix4(box.matrixWorld),bulb=box.userData.bulb,cold=bulb.color.clone(),hot=new T.Color(2.1,1.45,.74)
+ function shine(dt){
+  const {face,power}=izler.stage
+  if(!lamp){sound.at('button',at.toArray(),{volume:.45});face.color.setHex(0xffc07c);face.distance=2.4;face.position.copy(at)}
+  lamp=Math.min(1,lamp+dt/1.6);const k=lamp*lamp*(3-2*lamp)*Math.min(1,power.at('A')/.3);face.intensity=.34*k;bulb.color.lerpColors(cold,hot,k)
+ }
  // Bu dört resim de evin gücüne bağlandıktan sonra ışığını kameraya göre ayarlar.
  moving.push({tick(dt){
+  // Hatırlatma ve lamba oyunun saatini izler: duraklayınca onlar da durur.
+  const now=izler.stage?.clock?.()??0,step=Math.max(0,now-was);was=now
+  if(dealt===4&&step)shine(step)
   for(const o of cards){
    const to=o.state==='elde'?1:o.state==='tasinan'?.8:o.state==='cercevede'?.88:.5;if(o.group.visible)o.sheet.near.value=T.MathUtils.damp(o.sheet.near.value,to,8,dt)
    if(o.state==='geliyor'){o.t=Math.min(1,o.t+dt/.95);const e=1-(1-o.t)**3;o.group.position.lerpVectors(o.start,o.floor.pos,e);o.group.quaternion.setFromEuler(new T.Euler(-PI/2,PI+FLOOR[cards.indexOf(o)][2]+o.spin*(1-e),0,'YXZ'));if(o.t===1){o.state='yerde';dirty()}}
    if(o.state==='tasinan'){const h=hold();o.group.position.copy(h.pos);o.group.quaternion.copy(h.quat)}
   }
-  if(open&&dealt===4&&!shown&&(idle+=dt)>32&&!held.holding){idle=0;say(carried?'Kapının yanındaki çerçevede bir resimlik yer var.':'Yerdeki resimlere bakmalıyım.',3600)}
+  if(open&&dealt===4&&!shown&&(idle+=step)>wait&&!held.holding){idle=0;wait=32;say(carried?'Kapının yanındaki çerçevede bir resimlik yer var.':'Yerdeki resimlere bakmalıyım.',3600)}
   return false
  }})
  return {box,cards,

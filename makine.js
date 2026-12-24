@@ -44,9 +44,10 @@ export function bellowsCamera(k,surfaces,{at,yaw}){
   lathe(S.brass,[0,y,.184],Z,[[.038,0],[.038,.004],[.03,.006],[.03,.03],[.0335,.032],[.0335,.036],[.03,.038],[.03,.052],[.036,.056],[.036,.07],[.033,.071],[.031,.058]],34)
   lathe(glass,[0,y,.236],Z,[[.031,0],[.022,.006],[.011,.009],[0,.01]],30)
   for(let i=0;i<3;i++)screw([.034*Math.cos(i*2.1),y+.034*Math.sin(i*2.1),.187],Z,.003)
-  // Ucunda pirinç düğmesiyle deklanşör teli
-  k.tube(rubber,[[.03,y-.008,.2],[.07,y-.03,.205],[.105,y-.13,.18],[.1,y-.3,.15],[.115,y-.42,.14]],.0035,30)
-  lathe(S.brass,[.115,y-.418,.14],[.05,-1,0],[[.0045,0],[.006,.004],[.006,.03],[.0135,.032],[.0135,.036],[.0032,.038],[.0032,.052],[.0095,.054],[.0095,.058],[0,.06]],20)
+  // Magnezyum tepsisi: arka gövdeye mengeneyle tutturulmuş çubuğun ucunda, içi yanıktan kararmış
+  block(S.brass,-.122,y-.035,-.1,.03,.034,.03,.002);rod(S.steel,[-.142,y-.085,-.1],[-.142,y+.285,-.1],.0048,12);screw([-.139,y-.035,-.084],Z,.006)
+  block(S.tool,-.142,y+.29,-.1,.19,.004,.058,.001);block(S.dark,-.142,y+.2935,-.1,.18,.004,.048,.001)
+  for(const q of [-1,1]){block(S.tool,-.142,y+.299,-.1+q*.029,.19,.022,.003,.001);block(S.tool,-.142+q*.0945,y+.299,-.1,.003,.022,.058,.001)}
   // Kara örtü bir yana kaymış: üstünden tutunur, solundan sarkar.
   {const U=34,W=16,pos=[],ix=[],half=.116
    for(let j=0;j<=W;j++)for(let i=0;i<=U;i++){
@@ -68,5 +69,12 @@ export function bellowsCamera(k,surfaces,{at,yaw}){
   for(const [dx,dz] of [[.42,.1],[-.34,.25],[.2,-.3]])k.vine(dx*.55,.012,dz*.55,dx,.004,dz,.006,0,true)
  })
  k.flush('Körüklü makine',group)
+ // Ucunda pirinç düğmesiyle deklanşör teli. Ayrı parça: olayda bağlandığı yerden sallanır (makine-olay.js).
+ const tel=new T.Group();tel.name='Deklanşör teli';tel.position.set(.03,y-.008,.2)
+ k.start(()=>{
+  k.tube(rubber,[[0,0,0],[.04,-.022,.005],[.075,-.122,-.02],[.07,-.292,-.05],[.085,-.412,-.06]],.0035,30)
+  lathe(S.brass,[.085,-.41,-.06],[.05,-1,0],[[.0045,0],[.006,.004],[.006,.03],[.0135,.032],[.0135,.036],[.0032,.038],[.0032,.052],[.0095,.054],[.0095,.058],[0,.06]],20)
+ })
+ k.flush('Deklanşör teli',tel);group.add(tel);Object.assign(group.userData,{tel,tepsi:new T.Vector3(-.142,y+.3,-.1)})
  return group
 }

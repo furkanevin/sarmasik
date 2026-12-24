@@ -1,5 +1,5 @@
 // Gerilim sürümünün sınaması: node tests/gerilim.mjs [bölüm süzgeci]
-// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, haber, yedinci, olaylar-1, olaylar-2, yonetmen
+// Bölümler: karanlik, oyun, tempo, su, kapilar, gunluk, haber, yedinci, olaylar-1, olaylar-2, makine, yonetmen
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
 let tempoLog=null
@@ -235,7 +235,33 @@ const PARTS={
   }finally{await g.close()}
  },
  'olaylar-1':()=>events(['ust-adim','mirilti','siluet','monitor','cam-kosu','cam-yakin','kaset-son','radyo','cam-tik','saatler','kapi-carpma','borular','karyola']),
- 'olaylar-2':()=>events(['dolap','kol','saklambac','agaclar','su-adim','servis','cekmece','top','ust-kapi','misafir','nefes','karartma']),
+ 'olaylar-2':()=>events(['dolap','kol','saklambac','makine','agaclar','su-adim','servis','cekmece','top','ust-kapi','misafir','nefes','karartma']),
+ // Körüklü makine: kendiliğinden, yalnız makineyi görmüş ve sırtını dönmüş oyuncuya, bir kez.
+ async makine(){
+  const g=await open({hash:'#isikli'}),M=[.12,-15.4],look=async(x,z,a,b)=>{for(let i=0;i<2;i++){await g.js(([x,z,a,b])=>{G.at(x,z);G.look(a,1.4,b)},[x,z,a,b]);await g.run(.1)}}
+  const now=()=>g.js(()=>{const s=G.scene.getObjectByName('Makinenin başındaki gölge');return {active:G.events.active,done:G.events.done.has('makine'),gölge:s.visible,koyu:+s.material.opacity.toFixed(2),yer:s.position.toArray().map(v=>+v.toFixed(2)),ışık:+oyun.izler.stage.face.intensity.toFixed(1),hint:G.hint}})
+  try{
+   await g.js(()=>{G.start();oyun.bahce.enabled=false;for(const n of G.events.names)if(n!=='makine')G.events.done.add(n)})
+   // Görmeden sırtı dönük durana bir şey olmaz; bakarken de olmaz.
+   await look(-.1,-14,-1.85,-12.66);await g.run(14);assert.equal((await now()).done,false,'Makineyi görmeden başladı')
+   await look(-.1,-14,...M);await g.run(3);assert.equal((await now()).done,false,'Makineye bakarken başladı')
+   await g.js(()=>{G.sound.heard.length=0});await look(-.1,-14,-1.85,-12.66);let t=0;for(;t<3&&!(await now()).active;t+=1/30)await g.run(1/30);assert.equal((await now()).active,'makine','Sırtını dönünce başlamadı')
+   let top={koyu:0,ışık:0};for(let i=0;i<8;i++){await g.run(1/30);const s=await now();if(s.koyu>top.koyu)top=s}
+   assert.ok(top.gölge&&top.koyu>.8&&top.ışık>100,'Parlama yok '+JSON.stringify(top));assert.deepEqual(top.yer,[-1.85,0,-12.66],'Gölge baktığı duvarda değil');assert.equal(top.hint,'')
+   // Duraklayınca ışık olduğu yerde kalır.
+   await g.js(()=>G.pause());const a=await now();await g.run(2);assert.deepEqual(await now(),a,'Duraklatınca ilerledi');await g.js(()=>G.start())
+   await g.run(1.6);const b=await now();assert.deepEqual([b.gölge,b.ışık],[false,0],'İkinci bakışta gölge duruyor');await g.run(6.5);assert.equal((await now()).active,null)
+   const heard=await g.js(()=>G.sound.heard);assert.ok(heard.includes('deklansor')&&!heard.some(n=>/^vurus|^muzik|^sessizlik/.test(n)),'Ses '+heard)
+   assert.deepEqual(await g.js(()=>{const f=oyun.izler.stage.face;return [f.color.getHex(),f.distance]}),[0xa9c8e6,4.2],'Ortak ışık eski hâline dönmedi')
+   await look(-.1,-14,...M);await g.run(2);await look(-.1,-14,-1.85,-12.66);await g.run(20);assert.equal(await g.js(()=>G.events.log.length),1,'İkinci kez oldu')
+   // Konfor kipinde ışık sönük, doğuşu ağır.
+   await g.js(()=>{G.comfort(true);G.events.fire('makine')});let peak=0,first=0;for(let i=0;i<40;i++){await g.run(1/30);const v=(await now()).ışık;if(i===3)first=v;peak=Math.max(peak,v)}
+   assert.ok(peak<top.ışık*.45&&first<peak*.35,`Konforda parlama sert ${first} ${peak} ${top.ışık}`)
+   // Olay ortasında yankıya geçilirse ardında ışık kalmaz.
+   await g.js(()=>G.events.fire('makine'));await g.run(.2);await g.js(()=>G.echo.enter({x:0,z:-14,yaw:0,pitch:0}));await g.run(.2);const c=await now();assert.deepEqual([c.active,c.gölge,c.ışık],[null,false,0])
+   assert.deepEqual(g.errors,[]);console.log('makine tamam, en parlak',top.ışık,'konforda',peak)
+  }finally{await g.close()}
+ },
  // Makul bir oyuncunun baştan sona turu: yürür, odalara bakınır, bulmacaları sırayla çözer.
  // Hangi olayın ne zaman geldiği yazılır; ölü ara ve üst üste binme burada yakalanır.
  async tempo(){
@@ -346,6 +372,7 @@ const SCENE={
  top:{at:[.9,3.2,.9],after:()=>G.props.ball.visible&&Math.abs(G.props.ball.position.y-.105)<.01},
  'ust-kapi':{at:[-1.2,3.2,0],turn:[2,0],move:[2,-2.8,-1.7],check:()=>G.upper.ajar,after:()=>!G.upper.ajar&&G.parts.upper.door.rotation.y===0},
  misafir:{at:[-7.4,-9,3.1],before:()=>{G.parts.portrait.jump(3);G.parts.portrait.now.gone=1},guest:true,check:()=>G.props.guests.some(q=>q.mesh.visible),after:()=>!G.parts.portrait.gone&&G.props.feet.some(f=>f.visible)},
+ makine:{at:[-.1,-14,2.5],check:()=>G.scene.getObjectByName('Makinenin başındaki gölge').visible,after:()=>!G.scene.getObjectByName('Makinenin başındaki gölge').visible&&!G.scene.getObjectByName('Magnezyum dumanı').visible&&G.sound.heard.includes('deklansor')},
  nefes:{at:[0,1,0]},karartma:{at:[7,-23.6,1.57],see:'amca'}
 }
 async function events(names){

@@ -2,8 +2,9 @@ import * as T from 'three'
 import * as sound from './sound.js'
 
 // Oyuncunun sağlığı: sağlam → yaralı → son. İlk yakalanışta kolu sarılı uyanır ve sağlam sayılır;
-// sonrakinde yaralı uyanır, yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kısa, kırık bir halka ve ağır
-// nefesle okunur. Revirdeki iğne bir kez iyileştirir.
+// sonrakinde yaralı uyanır, yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kırık bir halkadan okunur, ilk
+// yarım dakikada ağır nefes de duyulur. Revirdeki iğne bir kez iyileştirir.
+const BREATH=30
 export function wounds({torch,say=()=>{}}){
  const root=document.createElement('div');root.id='yara'
  root.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1'
@@ -15,7 +16,7 @@ export function wounds({torch,say=()=>{}}){
  document.body.append(root)
  const [red,ring,dark]=root.children
  const kick=new T.Vector3(),speed=new T.Vector3()
- let hurt=0,healed=false,shown=0,breath=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null,last=false
+ let hurt=0,healed=false,shown=0,breath=0,ache=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null,last=false
  const put=new Map(),set=(el,v)=>{v=+v.toFixed(3);if(put.get(el)!==v){put.set(el,v);el.style.opacity=v}}
  return {
   get hurt(){return hurt},get healed(){return healed},get down(){return down>0},
@@ -24,7 +25,7 @@ export function wounds({torch,say=()=>{}}){
   hit(yaw,ends={}){
    if(down)return
    speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1;pulls=.34;torch.sag(1)
-   last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;if(after){down=1e-6;moved=false}
+   last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;ache=0;if(after){down=1e-6;moved=false}
   },
   heal(){if(!hurt||healed)return;hurt=0;healed=true;shown=0;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
   // İlk yakalanışta yarası sarılmış uyanır (captive.js): yaralı sayılmaz, iğne de harcanmaz.
@@ -37,9 +38,9 @@ export function wounds({torch,say=()=>{}}){
    if(flash>0)flash=Math.max(0,flash-dt*1.1)
    if(pulls>0&&(pulls-=dt)<=0&&!down)torch.sag(0)
    if(shown>0)shown-=dt
-   set(red,comfort?flash*.45:flash*.85);const r=hurt&&shown>0?'0.9':'0';if(ring.style.opacity!==r)ring.style.opacity=r
-   // Ağır nefes: önce sık, sonra seyrek; sağlamken susar.
-   if(hurt&&!down&&(breath-=dt)<=0){sound.at('yara-nefes-'+(1+puffs++%3),null,{volume:.9*Math.max(.34,shown/6),rate:.97+.06*Math.random()});breath=shown>0?2.1:7.5}
+   set(red,comfort?flash*.45:flash*.85);const r=hurt?shown>0?'0.9':'0.38':'0';if(ring.style.opacity!==r)ring.style.opacity=r
+   // Ağır nefes: önce sık, sonra seyrek; yarım dakika sonra susar, sönük halka kalır.
+   if(hurt&&!down&&(ache+=dt)<BREATH&&(breath-=dt)<=0){sound.at('yara-nefes-'+(1+puffs++%3),null,{volume:.9*Math.max(.34,shown/6),rate:.97+.06*Math.random()});breath=shown>0?2.1:7.5}
    for(let i=0;i<4;i++){const h=dt/4;speed.addScaledVector(kick,-190*h).multiplyScalar(Math.exp(-13*h));kick.addScaledVector(speed,h)}
    const k=comfort?.35:1
    if(kick.lengthSq()>1e-7){cam.rotation.x+=kick.x*k;cam.rotation.y+=kick.y*k*.5;cam.rotation.z+=kick.z*k*.6;cam.updateMatrixWorld()}
