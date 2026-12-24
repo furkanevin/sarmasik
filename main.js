@@ -403,7 +403,7 @@ const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassD
 const wound=wounds({torch,say})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const mesaj=stage.mesaj=greeting({sound,calls:extras.calls})
-const events=director(Object.assign(stage,{extras}))
+const events=director(Object.assign(stage,{extras,echo,scene,act,moving,clock:()=>time,readingLetter:()=>yedinci.reading}))
 // Haberdeki çocuğun oyuncağı, B4'teki bavulların üstünde.
 const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,env:layout.salon.kit.patina.envMap,yaw:1.02,
  at:[(ROOMS.B4.x[0]+ROOMS.B4.x[1])/2+2.05,.676,(ROOMS.B4.z[0]+ROOMS.B4.z[1])/2+3.1]})

@@ -133,6 +133,48 @@ function mine(c,w,h){
  mistakes().forEach((m,i)=>{write(c,'biz',m.text,110,y+92+i*76,44,{ink:['#1c3f3a','#4a2020','#2b2b2b'][i%3],wide:500});write(c,'biz',m.day,640,y+92+i*76,30,{ink:['#1c3f3a','#4a2020','#2b2b2b'][i%3],wide:180})})
 }
 
+// Fişlerin yeri, bağlandıkları kulpun boynu. Aynı karton yıllar geçtikçe koyulaşmış.
+const BAKIM=[
+ ['B4',1957,-.164,.53,-2.945,0,['Ağustos 57.','Sofraya dokunmadım.','Saati durdurdum.','Biri eksik. Bekliyorum.']],
+ ['B3',1974,2.89,.431,-.76,-PI/2,['Kış 74.','Eşyayı yeniledim.','Küçük büyümüştür,','eski odayı tanımaz.']],
+ ['B2',1994,2.865,.572,1.303,-PI/2,['Kasım 94.','Geldi. Yedi gece kaldı.','Tanımadı.','Kaseti bende.']],
+ ['B1',2013,-2.835,1.092,-1.186,PI/2,['Mart 13.','Bir oda daha kurdum.','Budanan yaşlanmıyor.','Ne ben, ne küçük,','ne de dalı alan.']]
+]
+function tag(scene,at,yaw,year,words,tone){
+ const w=.172,h=.134,eye=h/2-.014,group=new T.Group(),title='Bakım fişi · '+year
+ const map=texture(800,Math.round(800*h/w),(c,W,H)=>{
+  aged(c,W,H,{tone,seed:year,stains:9})
+  c.save();c.scale(W/w,H/h)
+  c.fillStyle='#87582b88';c.beginPath();c.arc(w/2,.014,.009,0,2*PI);c.fill()
+  c.globalCompositeOperation='destination-out';c.beginPath();c.arc(w/2,.014,.003,0,2*PI);c.fill()
+  for(const x of [0,w]){c.beginPath();c.moveTo(x,0);c.lineTo(x,.016);c.lineTo(x?x-.016:.016,0);c.fill()}
+  c.restore()
+  c.fillStyle='#79532d77';c.fillRect(48,204,W-96,3)
+  write(c,'bahce',words[0],51,176,67)
+  lines(c,'bahce',words.slice(1),51,292,61,words.length===5?90:126,{wide:W-108})
+ })
+ // Kartonun kesik köşeleri, kalın kenarı ve sicim deliği yakından da görünür.
+ const shape=new T.Shape(),a=w/2,b=h/2,hole=new T.Path()
+ shape.moveTo(-a,-b);shape.lineTo(-a,b-.016);shape.lineTo(-a+.016,b);shape.lineTo(a-.016,b);shape.lineTo(a,b-.016);shape.lineTo(a,-b);shape.closePath()
+ hole.absarc(0,eye,.003,0,2*PI);shape.holes.push(hole)
+ const geo=new T.ExtrudeGeometry(shape,{depth:.0016,bevelEnabled:false}),{uv,position:p}=geo.attributes
+ for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/w+.5,p.getY(i)/h+.5)
+ const face=new T.MeshStandardMaterial({map,roughness:.97}),edge=new T.MeshStandardMaterial({color:0x96754a,roughness:1})
+ const n=geo.groups[0].count/2
+ geo.clearGroups();geo.addGroup(0,n,1);geo.addGroup(n,n,0);geo.addGroup(2*n,p.count-2*n,1)
+ const card=new T.Mesh(geo,[face,edge]);card.castShadow=card.receiveShadow=true;group.add(card);group.name=title
+ // İp kulpta kalır. Ön kol delikten geçip arka kolla birlikte kulpu sarar.
+ const path=[[0,.013,0],[.012,0,0],[.007,-.028,.012],[.001,-.059,.023],[0,-.062,.017],[-.002,-.058,.012],[-.008,-.027,.006],[-.012,0,0]]
+ const cord=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(q=>new T.Vector3(...q)),true),48,.00125,6,true),new T.MeshStandardMaterial({color:0x947245,roughness:1}))
+ cord.name=title+' · sicim';cord.position.set(...at);cord.rotation.y=yaw;cord.castShadow=true;scene.add(cord)
+ const pos=new T.Vector3(0,-.062-eye,.017).applyQuaternion(cord.quaternion).add(cord.position)
+ return {paper:{group,w,h,near:{value:0},pages:[map.image],materials:[face,edge]},title,pos}
+}
+function lullaby(c,w,h){
+ aged(c,w,h,{tone:'#e1d5b7',seed:52,fold:[[],[.5]],torn:'a'})
+ lines(c,'abla',['Kardeşim korkunca bunu çalın.','Beş nota sürer,','sonra uyur.'],w*.065,h*.28,w*.073,h*.27,{wide:w*.86})
+}
+
 export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,cabinet,dirty}){
  const items={},kit=layout.service,adopt=[]
  // Kovalanırken eline kâğıt almaz: E, yakındaki saklanma yerine kalsın.
@@ -140,18 +182,23 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
  // Elde ne kadar uzakta durur: kâğıt karenin yarısından biraz fazlasını doldurur.
  const reach=(w,h)=>1.27*Math.max(h/(1.65*.68),w/(2.64*.62))
  // spec: {id,title,at,quat,parent?,label,text,ready?,box?,hidden?,onTake?,pages?}
- function place(paper,{id,title,at,quat,parent=null,label='Kâğıdı oku',text,ms=3400,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,far=1,thick=.03,rest:calm=0}){
+ function place(paper,{id,entry=id,title,at,quat,parent=null,label='Kâğıdı oku',text,ms=3400,ready=()=>true,box=[1.25,1.25],hidden,onTake,range=2.1,pages=paper.pages,far=1,thick=.03,rest:calm=0}){
   const g=paper.group,home={pos:new T.Vector3(...at),quat:quat.clone()},item={id,paper,calm,taken:false,held:false,seen:false,home:parent?()=>{parent.updateWorldMatrix(true,false);return {pos:rest.copy(home.pos).applyMatrix4(parent.matrixWorld),quat:turn.setFromRotationMatrix(parent.matrixWorld).multiply(home.quat)}}:()=>home}
   const rest=new T.Vector3(),turn=new T.Quaternion(),h=item.home();g.position.copy(h.pos);g.quaternion.copy(h.quat);scene.add(g)
   const hit=new T.Mesh(new T.BoxGeometry(paper.w*box[0],paper.h*box[1],thick),new T.MeshBasicMaterial());hit.visible=false;hit.position.z=thick/2-.007;g.add(hit)
   const cast=v=>{g.traverse(o=>{if(o.isMesh)o.castShadow=v&&o!==hit});dirty()}
   // Günlüğe düşmesi için okunması gerekir; bazıları gözün önündeyken de kaydedilir.
-  item.log=()=>{if(item.seen)return;item.seen=true;notes.paper({id,title,pages})}
+  item.log=()=>{if(item.seen)return;item.seen=true;notes.paper({id:entry,title,pages})}
   item.take=()=>held.pick(g,{base:new T.Quaternion(),distance:reach(paper.w,paper.h)*far,rise:.05*reach(paper.w,paper.h),home:item.home,back:paper.back,
    onStart(){sfx('page');item.held=item.taken=true;cast(false);if(text)say(text,ms);item.log();onTake?.()},onEnd(){item.held=false;cast(true);sfx('page')}})
   act.add({targets:[hit],range,enabled:()=>!held.holding&&g.visible&&ready()&&!hunted(),label:typeof label==='string'?()=>label:label,use:item.take})
-  item.sync=()=>{if(item.held)return;if(hidden)g.visible=!hidden();if(parent){const h=item.home();if(g.position.distanceToSquared(h.pos)>1e-10||Math.abs(g.quaternion.dot(h.quat))<.9999999){g.position.copy(h.pos);g.quaternion.copy(h.quat)}}}
-  adopt.push(paper);items[id]=item;return item
+  item.sync=()=>{
+   if(item.held)return
+   if(hidden){const show=!hidden();if(g.visible!==show){g.visible=show;dirty()}}
+   if(parent){const h=item.home();if(g.position.distanceToSquared(h.pos)>1e-10||Math.abs(g.quaternion.dot(h.quat))<.9999999){g.position.copy(h.pos);g.quaternion.copy(h.quat)}}
+  }
+  if(hidden)g.visible=!hidden()
+  item.hit=hit;adopt.push(paper);items[id]=item;return item
  }
 
  // ── Antre ─────────────────────────────────────────────────────────────────────────
@@ -168,6 +215,27 @@ export function clues({scene,act,held,moving,say,sfx,notes,layout,parts,puzzle,c
   onEnd(){picture.held=false;picture.owned=true;photo.visible=false;sfx('page');dirty()}})}})
 
  // ── Dönem salonları ───────────────────────────────────────────────────────────────
+ for(const [i,[room,year,x,y,z,yaw,words]] of BAKIM.entries()){
+  const {paper,title,pos}=tag(scene,world(room,x,y,z),yaw,year,words,TONES[i])
+  place(paper,{id:'bakim'+year,title,at:pos.toArray(),quat:wall(yaw),label:'Bakım fişini oku',text:'Eşyaya bağlanmış bir etiket.',rest:.32})
+ }
+ // İkiz salonlarda aynı kapağın arasından çıkar. Günlükte de tek kâğıt.
+ for(const room of ['B3','B5']){
+  const id=room==='B3'?'ninni':'ninni5',title='Plak kabındaki not'
+  const paper=sheet({name:title,w:.196,h:.142,px:840,front:lullaby,tone:'#e1d5b7',seed:52,curl:.003,folds:[.5],torn:'a'})
+  const {hit}=place(paper,{id,entry:'ninni',title,at:world(room,1.154,.425,-.796),quat:wall(ROOMS[room].rot+.29,-.09),label:'Plaktaki notu oku',text:'Kapağın arasına bir not sıkıştırılmış.',hidden:()=>!stage?.echo.escaped,rest:.4})
+  // Sandığın geniş hedefi kapakların üzerinde biter (extras.js). Yalnız notu gerçekten
+  // kesen ışını, o hedefin üst sınırında karşıla. Kalan plaklar karıştırılabilir.
+  hit.raycast=function(ray,hits){
+   const from=hits.length
+   T.Mesh.prototype.raycast.call(this,ray,hits)
+   const {origin,direction}=ray.ray
+   if(origin.y>.623&&direction.y<0)for(let i=from;i<hits.length;i++){
+    const h=hits[i]
+    if(h.distance<2.1)h.distance=Math.min(h.distance,(.623-origin.y)/direction.y)
+   }
+  }
+ }
  // B2: albümün sayfasına sıkıştırılmış baskı. Yalnız kapak açıkken görünür.
  let album=null
  const print=sheet({name:'İskele fotoğrafı',w:.125,h:.112,px:960,front:albumPrint,tone:'#d9cdae',seed:8,curl:.0025})
