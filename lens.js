@@ -123,9 +123,9 @@ void main(){
   color*=1.-.62*back-.30*focus.x*smoothstep(.22,.95,r2);
  }
  if(dream.x>.002){
-  float spread=.042*dream.x,level=log2(1.+spread*.3*float(textureSize(frame,0).y));vec3 soft=vec3(0.);
-  for(int i=0;i<20;i++){float a=float(i)*2.4+n*6.283,q=sqrt((float(i)+.5)/20.);soft+=min(vec3(5.),textureLod(frame,p+vec2(cos(a)/aspect,sin(a))*q*spread+vec2(i%2==0?dream.y:-dream.y,0.),level).rgb);}
-  color=mix(color,soft*.05,smoothstep(.002,.05,dream.x));
+  float spread=.042*dream.x,level=log2(1.+spread*.42*float(textureSize(frame,0).y));vec3 soft=vec3(0.);
+  for(int i=0;i<24;i++){float a=float(i)*2.4+n*.9,q=sqrt((float(i)+.5)/24.);soft+=min(vec3(5.),textureLod(frame,p+vec2(cos(a)/aspect,sin(a))*q*spread+vec2(i%2==0?dream.y:-dream.y,0.),level).rgb);}
+  color=mix(color,soft/24.,smoothstep(.002,.05,dream.x));
  }
 #endif
  if(fogOn>0.){vec4 h=haze(p,z);color=color*h.a+h.rgb;}

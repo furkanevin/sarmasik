@@ -12,26 +12,26 @@ import * as sound from './sound.js'
 // hızlanır. Uyandığını hızlanan kalp söyler; ölümde aynı yavaşlama sürer ve kesilir.
 export const AT=2
 const {min,max,abs,exp,log,sin,random}=Math
-const FALL={lids:[[0,1.3],[.14,1.05],[.4,.3],[.62,.5],[1,0]],blur:[[0,0],[.1,.45],[.9,1]],split:[[0,0],[.12,1],[1,1]],hz:[[0,9000],[.22,420],[1.7,420],[2.5,1500]],beats:[.4,.76,1.18,1.7]}
+const FALL={lids:[[0,1.3],[.14,1.05],[.4,.3],[.62,.5],[1,0]],blur:[[0,0],[.1,.45],[.9,1]],split:[[0,0],[.12,1],[1,1]],hz:[[0,9000],[.22,420],[1.7,420],[2.45,2200]],beats:[.4,.76,1.18,1.7]}
 const after=(a,b)=>a.concat(b)
 const SCRIPTS={
  ilk:{
-  lids:after(FALL.lids,[[3.92,0],[4.3,.17],[4.62,.13],[4.8,0],[5.3,0],[5.95,.5],[6.2,.42],[6.42,.5],[6.62,0],[7.02,0],[7.75,.74],[8.05,.8],[8.35,.68],[9.3,1.3]]),
+  lids:after(FALL.lids,[[3.92,0],[4.28,.21],[4.6,.16],[4.8,0],[5.3,0],[5.95,.5],[6.2,.42],[6.42,.5],[6.62,0],[7.02,0],[7.75,.74],[8.05,.8],[8.35,.68],[9.3,1.3]]),
   calm:after(FALL.lids,[[3.92,0],[5.1,.42],[5.7,.42],[6.5,0],[7,0],[8.8,1.3]]),
   blur:after(FALL.blur,[[4,1],[6.6,.8],[7.4,.72],[8.6,.34],[10.4,0]]),
   split:after(FALL.split,[[5.3,1],[7,.8],[9.4,0]]),
-  hz:after(FALL.hz,[[3.9,2400],[6.6,3600],[7.8,8000],[9.4,18000]]),
+  hz:after(FALL.hz,[[3.9,2800],[6.6,4000],[7.8,8000],[9.4,18000]]),
   roll:[[AT,.34],[5.2,.3],[6.6,.22],[8.8,0]],
-  beats:after(FALL.beats,[2.34,3.12,3.98,4.74,5.4,6.02,6.6,7.12,7.6,8.08,8.56,9.06,9.6,10.2,10.9,11.7]),loud:[[0,.55],[1.2,1],[7.2,1],[9,.5],[11.9,.1]],
-  glare:[[3.9,5],[5.3,7],[7.02,5.5]],light:[[AT,0],[3.4,1]],awake:8,end:12,head:[3,3.9]},
+  beats:after(FALL.beats,[2.34,3.12,3.98,4.74,5.4,6.02,6.6,7.12,7.6,8.08,8.56,9.06,9.6,10.2,10.9,11.7]),loud:[[0,.6],[1.2,1],[7.2,1],[8.2,.42],[11.9,.08]],
+  glare:[[3.98,9],[5.5,8],[7.1,6]],light:[[AT,0],[3.4,1]],awake:8,end:12,head:[3,3.9]},
  sonra:{
   lids:after(FALL.lids,[[2.95,0],[3.4,.4],[3.62,.34],[3.82,0],[4.2,0],[4.9,.78],[5.6,1.3]]),
   calm:after(FALL.lids,[[2.95,0],[4.8,1.3]]),
   blur:after(FALL.blur,[[3,1],[4.2,.7],[5.2,.34],[6.6,0]]),
   split:after(FALL.split,[[3,1],[5.4,0]]),
-  hz:after(FALL.hz,[[3,2800],[4.6,8000],[6,18000]]),
+  hz:after(FALL.hz,[[3,3200],[4.6,8000],[6,18000]]),
   roll:[[AT,.26],[3.4,.2],[5.4,0]],
-  beats:after(FALL.beats,[2.3,3,3.62,4.2,4.72,5.24,5.8,6.42,7.1]),loud:[[0,.55],[1.2,1],[4.4,1],[7.2,.12]],
+  beats:after(FALL.beats,[2.3,3,3.62,4.2,4.72,5.24,5.8,6.42,7.1]),loud:[[0,.6],[1.2,1],[4.4,1],[5.6,.42],[7.2,.1]],
   glare:[[2.95,5.5],[4.2,5]],light:[[AT,0],[2.8,1]],awake:5,end:7.2,head:[.6,3.2]},
  bag:{
   lids:[[0,1.3],[.34,0],[2.1,0],[2.5,.5],[2.66,.46],[2.82,0],[3.02,0],[3.75,1.3]],
@@ -55,16 +55,17 @@ const octave=(a,b,e)=>a*(b/a)**e,step=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));retu
 const WIDE=384,SOFT=.15
 function lids(){
  const el=document.createElement('canvas'),x=el.getContext('2d');el.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:auto;display:none'
- // Kirpikler: köke göre yoğunluk ve boy. Öbek öbek dururlar, uçları seyrelir.
- const N=1024,row=(n,wide,deep)=>{
+ // Kirpik sırası: köke göre koyuluk ve boy. Her kapakta iki sıra vardır, ayrı yönlere kıvrılıp birbirini keserler.
+ const N=1024,row=(n,wide,deep,fan,bend)=>{
   const d=new Float32Array(N),l=new Float32Array(N).fill(.5)
   for(let i=0;i<n;i++){
-   const at=(i+.5+.9*(random()-.5))/n,clump=.55+.45*sin(i*2.1+sin(i*.7)*2),w=wide*(.6+.8*random()),h=deep*(.45+.55*clump),len=.45+.55*clump*(.7+.3*random())
-   for(let k=max(0,Math.floor((at-w*3)*N));k<min(N,(at+w*3)*N);k++){const g=h*exp(-(((k/N-at)/w)**2));if(g>d[k])l[k]=len;d[k]=1-(1-d[k])*(1-g)}
+   const at=(i+.5+1.5*(random()-.5))/n,w=wide*(.55+.9*random()),h=deep*(.4+.6*random()),len=.35+.65*random()**.7
+   for(let k=max(0,Math.floor((at-w*3)*N));k<min(N,(at+w*3)*N);k++){const g=h*exp(-(((k/N-at)/w)**2));if(g>d[k])l[k]=len;d[k]=max(d[k],g)}
   }
-  return [d,l]
+  // s: kökten uca. Uca doğru dışa açılır, incelir ve seyrelir.
+  return (u,s)=>{const k=((u*(1-fan*s)+bend*s*s)*.5+.5)*N|0,q=max(0,s)/l[k];return k<0||k>=N||q>=1.3?0:d[k]**(1+1.6*q)*(1-step(.35,1.3,q))}
  }
- const [upD,upL]=row(58,.0042,.8),[loD,loL]=row(44,.0036,.5),noise=Float32Array.from({length:4096},()=>random()-.5)
+ const up=[row(34,.0072,.85,.075,.022),row(27,.006,.7,.035,-.03)],down=[row(26,.0058,.55,.03,-.012),row(19,.005,.45,.012,.016)],noise=Float32Array.from({length:4096},()=>random()-.5)
  let img=null,H=0,last='',on=false
  const top=new Float32Array(WIDE),low=new Float32Array(WIDE)
  return {el,
@@ -74,7 +75,7 @@ function lids(){
    if(!on){on=true;el.style.display='block'}
    const h=max(8,Math.round(WIDE*innerHeight/max(1,innerWidth)));if(h!==H){H=el.height=h;el.width=WIDE;img=x.createImageData(WIDE,H);last=''}
    const key=[open,lamp.x,lamp.y,glow].map(v=>v.toFixed(3)).join();if(key===last)return;last=key
-   const d=img.data,w=1.16+1.15*open,lash=.2+.09*min(1,open),lashLow=.1+.04*min(1,open)
+   const d=img.data,w=1+1.45*open,lash=.25+.1*min(1,open),lashLow=.12+.05*min(1,open)
    for(let i=0;i<WIDE;i++){
     const u=(i+.5)/WIDE*2-1,f=1-min(1,abs((u+.05)/w))**2.3,g=1-min(1,abs((u-.03)/w))**2,mid=-.13-.15*(1-u*u)
     top[i]=mid+open*1.66*f-SOFT;low[i]=mid-open*1.04*g+SOFT*.92
@@ -85,13 +86,13 @@ function lids(){
      const u=(i+.5)/WIDE*2-1,a=top[i]-y,b=y-low[i],r=noise[(i*7+j*131)&4095]
      let t=a<=-SOFT||b<=-SOFT?0:step(-SOFT,SOFT,a)*step(-SOFT,SOFT,b)
      if(t>0){
-      // Kirpik kökünden dışa yelpazelenir; ucuna doğru açılır.
-      const s=(a+SOFT*.7)/lash;if(s<1.4){const k=(u*(1-.3*max(0,s)*lash)*.5+.5)*N|0,q=s/upL[k];if(q<1.25)t*=1-upD[k]*(1-step(.25,1.25,q))}
-      const z=(b+SOFT*.7)/lashLow;if(z<1.4){const k=(u*(1-.24*max(0,z)*lashLow)*.5+.5)*N|0,q=z/loL[k];if(q<1.25)t*=1-loD[k]*(1-step(.2,1.25,q))}
+      const s=(a+SOFT*.7)/lash,z=(b+SOFT*.7)/lashLow
+      if(s<1.3)t*=(1-up[0](u,s))*(1-up[1](u,s))
+      if(z<1.3)t*=(1-down[0](u,z))*(1-down[1](u,z))
      }
      // Işık ince kenardan ve kapalı kapaktan koyu kızıl geçer.
-     const lx=u-lamp.x,ly=(y-lamp.y)*.62,near=exp(-(lx*lx+ly*ly)*1.5),rim=exp(-max(0,max(-a,-b)-SOFT*.4)*9),c=glow*near*(.42+.58*rim*min(1,open*3))
-     d[o]=5+46*c+r*1.6;d[o+1]=2.4+11*c+r*1.2;d[o+2]=2.2+5.5*c+r;d[o+3]=255*(1-t)+r*(t>0&&t<1?1.5:0)
+     const lx=u-lamp.x,ly=(y-lamp.y)*.62,near=exp(-(lx*lx+ly*ly)*1.5),rim=exp(-max(0,max(-a,-b)-SOFT*.4)*9),c=glow*near*(.6+.6*rim*min(1,open*3))
+     d[o]=4+56*c+r*1.6;d[o+1]=2.2+13*c+r*1.2;d[o+2]=2.2+7*c+r;d[o+3]=255*(1-t)+r*(t>0&&t<1?1.5:0)
     }
    }
    x.putImageData(img,0,0)
@@ -108,9 +109,9 @@ function thud(delay,volume,rate){
  const io=sound.inner(),clip=sound.clip('kalp');if(!io||!clip)return
  const {ctx,out}=io
  if(!chest){
-  chest=ctx.createGain();const drive=ctx.createWaveShaper(),hi=ctx.createBiquadFilter(),lo=ctx.createBiquadFilter(),body=ctx.createGain()
-  drive.curve=Float32Array.from({length:1025},(_,i)=>{const v=i/512-1;return Math.tanh(6*v+.5)-Math.tanh(.5)});drive.oversample='2x'
-  hi.type='highpass';hi.frequency.value=90;lo.type='lowpass';lo.frequency.value=420;body.gain.value=.42
+  chest=ctx.createGain();chest.gain.value=.62;const drive=ctx.createWaveShaper(),hi=ctx.createBiquadFilter(),lo=ctx.createBiquadFilter(),body=ctx.createGain()
+  drive.curve=Float32Array.from({length:1025},(_,i)=>{const v=i/512-1;return Math.tanh(9*v+.5)-Math.tanh(.5)});drive.oversample='2x'
+  hi.type='highpass';hi.frequency.value=90;lo.type='lowpass';lo.frequency.value=420;body.gain.value=.27
   chest.connect(out);chest.connect(drive).connect(hi).connect(lo).connect(body).connect(out)
  }
  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=clip;s.playbackRate.value=rate;g.gain.value=volume;s.connect(g).connect(chest);s.start(ctx.currentTime+max(0,delay),ONSET-.03)

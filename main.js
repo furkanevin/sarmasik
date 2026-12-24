@@ -230,7 +230,7 @@ function gameFrame(t,dt){
  held.update(dt)
  // Nişan ışını bu karedeki bakıştan çıkmalı, bir önceki çizimden değil.
  cam.updateMatrixWorld()
- const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||notes.open||!!echo.cine
+ const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||wound.asleep||notes.open||!!echo.cine
  act.update(echo.active||busy,dt,held.holding||hide.active)
  aim.hidden=busy||!menu.dot
  aim.classList.toggle('ready',!!act.current&&!act.faded)
