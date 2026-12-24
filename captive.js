@@ -78,7 +78,7 @@ export function captivity(g){
   }return true}
  }
  // Kapaklar kapalıyken makas uzaktan, boğuk ve odanın yankısıyla gelir; kısılan tizinin yerini gürlük tutar.
- const at=(y=1)=>[body.x,FLOOR+y,body.z],click=()=>{const p=[body.x-.4,FLOOR+1.1,body.z],far=g.wound.asleep,rate=.93+.14*Math.random();sound.at('snip',p,{volume:far?5.6:.85,muffle:far?2600:0,near:1.6,rate});if(far)sound.at('snip',p,{volume:2.4,muffle:1300,near:1.6,rate:rate*.96,delay:.12})}
+ const at=(y=1)=>[body.x,FLOOR+y,body.z],click=()=>{const p=[body.x-.4,FLOOR+1.1,body.z],far=g.wound.asleep,rate=.93+.14*Math.random();sound.at('snip',p,{volume:far?4.8:.85,muffle:far?2600:0,near:1.6,rate});if(far)sound.at('snip',p,{volume:2.4,muffle:1300,near:1.6,rate:rate*.96,delay:.12})}
  const hush=()=>{hum?.stop();hum=null},toMe=()=>atan2(P.x-body.x,P.z-body.z)
  function*walk(points,speed,limit=9){body.walk(points,speed);yield until(()=>body.arrived,limit)}
  function swing(to,rate=1.1){if(leaf.to===to)return;leaf.to=to;leaf.rate=rate;if(to)sound.at('kapi-ahsap',[DOOR,FLOOR+1,-5],{volume:.75,near:2})}
