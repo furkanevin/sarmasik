@@ -271,7 +271,7 @@ export function puzzles(g){
     sound.at('sarmasik-cekil',[0,1.6,4.8],{volume:.8,muffle:700,delay:2.2,roll:.35})
     vines.goal=.38
     // Söz ve not, ışık dönüp kütük görününce gelir (kok.js).
-    after(2.5,()=>{say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',3100);notes.know('kural')})
+    after(2.1,()=>{notes.know('kural');if(kok.near)say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',3400)})
     after(5.6,()=>say('Antre tarafından kopan dalların sesi geldi.',3200))
    }})
   if(R===tree)sawing=spec

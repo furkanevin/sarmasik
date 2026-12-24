@@ -25,7 +25,7 @@ void kokOku(bool oz){
  kokD=1.;kokR=0.;kokH=0.;
  if(yara.w>.5){
   // Kabuk kısa, özü uzun kıymıklarla kopar.
-  float e=oz?-.02-.34*tri(f*37.)*tri(f*11.+.2)-.1*tri(f*97.):.13*tri(f*13.)*tri(f*31.+.3)+.05*tri(f*83.)-.05+.7*max(0.,1.-abs(s)/.06);
+  float e=oz?-.02-.36*pow(tri(f*61.+.5*tri(f*7.)),1.6)*tri(f*11.+.2)*tri(f*5.+.1)-.13*tri(f*149.)*tri(f*17.):.13*tri(f*13.)*tri(f*31.+.3)+.05*tri(f*83.)-.05+.7*max(0.,1.-abs(s)/.06);
   if(v<e)discard;
   kokD=v-e;
  }
@@ -61,22 +61,22 @@ function wound(source,oz){
   sh.vertexShader=swap('uniform mat4 kokInv;varying vec3 kokP;\n'+sh.vertexShader,'#include <project_vertex>','#include <project_vertex>\nkokP=(kokInv*modelMatrix*vec4(transformed,1.)).xyz;')
   let f=swap(PARS+sh.fragmentShader,'void main() {',`void main() {\nkokOku(${!!oz});`)
   f=swap(f,'#include <map_fragment>',oz?`#include <map_fragment>
-   float lif=.5+.5*sin(atan(kokP.z,kokP.x)*61.+3.*sin(kokP.y*7.)+4.*diffuseColor.r);
-   diffuseColor.rgb=mix(vec3(.13,.022,.011),vec3(.40,.135,.055),lif*lif)*(.4+.8*diffuseColor.g);
+   float lif=.5+.5*sin(atan(kokP.z,kokP.x)*97.+3.*sin(kokP.y*7.)+4.*diffuseColor.r);
+   diffuseColor.rgb=mix(vec3(.085,.022,.012),vec3(.27,.125,.062),lif*lif)*(.4+.8*diffuseColor.g);
    // Yarığın içi dibe doğru ve üst dudağın altında kararır.
    if(yara.w<.5)diffuseColor.rgb*=.10+.75*smoothstep(-.004,-.045,kokD)*smoothstep(.05,-.05,kokP.y-yara.y);`:`#include <map_fragment>
    // Yaş odun dudakta açık, çevresinde kabuk ıslanıp kararır.
    float yas=smoothstep(.075,.01,kokD),lifi=tri(kokP.y*31.+kokP.x*57.)*tri(kokP.z*41.+.3),dudak=smoothstep(.002+.013*lifi,.0,kokD)*(.35+.65*lifi);
    diffuseColor.rgb*=1.-.62*yas;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.095,.04),dudak);
-   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.055,.011,.004),vec3(.020,.004,.002),kokH),kokR*.96);`)
+   diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.034,.009,.004),vec3(.011,.003,.002),kokH),kokR*.96);`)
   if(!oz){
-   f=swap(f,'#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.42,yas),.13,kokR);')
+   f=swap(f,'#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.6,yas),.13,kokR);')
    f=swap(f,'#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(kokD<.09||kokR>0.){
-    float yb=.013*exp(-pow(kokD/.026,2.))+.0045*sqrt(kokH);
+    float yb=.010*exp(-pow(kokD/.030,2.))+.0045*sqrt(kokH);
     vec3 yx=dFdx(-vViewPosition),yy=dFdy(-vViewPosition),r1=cross(yy,normal),r2=cross(normal,yx);float yd=dot(yx,r1)*faceDirection;
-    normal=normalize(abs(yd)*mix(normal,normalize(vNormal)*faceDirection,kokR*.8)-sign(yd)*clamp(vec2(dFdx(yb),dFdy(yb)),-.01,.01).x*r1-sign(yd)*clamp(dFdy(yb),-.01,.01)*r2);
+    normal=normalize(abs(yd)*mix(normal,normalize(vNormal)*faceDirection,kokR*.8)-sign(yd)*clamp(vec2(dFdx(yb),dFdy(yb)),-.004,.004).x*r1-sign(yd)*clamp(dFdy(yb),-.004,.004)*r2);
    }`)
   }
   sh.fragmentShader=f
@@ -117,9 +117,9 @@ export function felling({tree,stump,tin,bark,ivy,seed=1,cam,lights=()=>({}),comf
  leaves.frustumCulled=false;leaves.receiveShadow=true;leaves.visible=false
  for(let i=0;i<N;i++)leaves.setColorAt(i,tone.setHex(tones[i%6]).multiplyScalar(.75+.4*((i*.618)%1)))
  const fall=Array.from({length:N},()=>({on:false,p:new T.Vector3()})),dot=document.createElement('canvas');dot.width=dot.height=32
- {const x=dot.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.4,'#ffffff66');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,32,32)}
+ {const x=dot.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#ffffffb0');g.addColorStop(.35,'#ffffff58');g.addColorStop(.7,'#ffffff16');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,32,32)}
  const motes=new T.BufferGeometry(),mp=new Float32Array(M*3),mv=new Float32Array(M);motes.setAttribute('position',new T.BufferAttribute(mp,3))
- const dust=new T.Points(motes,new T.PointsMaterial({map:new T.CanvasTexture(dot),color:0x8d8068,size:.13,transparent:true,opacity:0,depthWrite:false}))
+ const dust=new T.Points(motes,new T.PointsMaterial({map:new T.CanvasTexture(dot),color:0x8d8068,size:.27,transparent:true,opacity:0,depthWrite:false}))
  dust.frustumCulled=false;dust.visible=false;dust.material.userData.mains=false
  tree.g.add(leaves,dust)
  const mat=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),one=new T.Vector3()
@@ -155,7 +155,7 @@ export function felling({tree,stump,tin,bark,ivy,seed=1,cam,lights=()=>({}),comf
    motes.attributes.position.needsUpdate=true
    // Toz kendi ışımaz: lamba ve fener ne kadarsa o kadar görünür.
    const {power,torch}=lights(),lit=clamp(.06+.5*(power?.at('E')??1)+.6*(torch?.level??0)*(1-sag))
-   dust.material.opacity=.13*lit*min(1,puff*4)*(1-ease((puff-1.6)/3.2))
+   dust.material.opacity=.075*lit*min(1,puff*4)*(1-ease((puff-1.6)/3.2))
    if(puff>5){puff=-1;dust.visible=false}
   }
  }
@@ -202,6 +202,8 @@ export function felling({tree,stump,tin,bark,ivy,seed=1,cam,lights=()=>({}),comf
  return {
   get open(){return phase==='kutuk'||swapped&&t>1.7},
   get phase(){return phase},
+  // Sahne sürerken yakalanıp götürülen oyuncu kütüğü görmez.
+  get near(){return !cam||hypot(cam.position.x-tree.x,cam.position.z-tree.z)<6&&cam.position.y<2.6},
   // Makas gövdeye değdi: yarık bakılan yerde başlar. Yarım kalan kesik yerinde sürer.
   grip(){
    if(phase!=='saglam')return
