@@ -29,16 +29,15 @@ export function captivity(g){
  // phase: yok, bagli, oda, cikis. pose: bagli, ayak, otur (bağlıymış gibi), yatak.
  let phase='yok',pose='ayak',up=false,bound=false,low=0,clock=0,dt=0,script=null,body=null
  let rope=0,need=TIMES.rope,rub=0,watched=false,tight=false,gone=false,coming=false,inside=false,visited=false,warned=false
- let key=false,moved=false,opening=0,shutting=false,idle=0,hinted=0,noticed=false,lit=false,wake=0,glow=1,hum=null,pressed=false,times=0
+ let key=false,moved=false,opening=0,shutting=false,idle=0,hinted=0,noticed=false,lit=false,tug=0,glow=1,hum=null,pressed=false,times=0
  let code=[],seen=new Set(),tw=null
  const leaf={t:0,to:0,rate:1.1}
 
  // ── Ekran ───────────────────────────────────────────────────────────────────────
  const ui=document.createElement('div');ui.id='tutsak'
  ui.style.cssText='position:absolute;top:80%;width:100%;text-align:center;pointer-events:none;font:600 14px Arial;letter-spacing:.05em;color:#f2f0e6;text-shadow:0 1px 4px #000;z-index:1'
- const dark=document.createElement('div');dark.style.cssText='position:fixed;inset:0;background:#030202;opacity:0;pointer-events:none;z-index:0';document.body.append(dark,ui)
- const view=document.querySelector('body>canvas')
- let shade=0,shadeTo=0,shown=null
+ document.body.append(ui)
+ let shown=null
  const KEY='<b style="display:inline-block;min-width:20px;padding:1px 5px;margin:0 7px 0 14px;border:1px solid #f2f0e6a0;border-radius:3px">E</b>'
  function prompt(text,bar){
   const k=text+(bar===undefined?'':'|');if(k!==shown){shown=k;ui.innerHTML=text?KEY+text+(bar===undefined?'':'<i style="display:inline-block;width:120px;height:4px;margin-left:12px;vertical-align:middle;background:#f2f0e638"><s style="display:block;height:100%;width:0;background:#f2f0e6"></s></i>'):''}
@@ -78,19 +77,21 @@ export function captivity(g){
    if(typeof value==='function')wait=value;else{left=value;if(value<=0)return true}
   }return true}
  }
- const at=(y=1)=>[body.x,FLOOR+y,body.z],click=()=>{sound.at('snip',[body.x-.4,FLOOR+1.1,body.z],{volume:.85,near:1.6,rate:.93+.14*Math.random()})}
+ // Kapaklar kapalıyken makas uzaktan ve boğuk gelir; kısılan tizinin yerini gürlük tutar.
+ const at=(y=1)=>[body.x,FLOOR+y,body.z],click=()=>{const far=g.wound.asleep;sound.at('snip',[body.x-.4,FLOOR+1.1,body.z],{volume:far?3.4:.85,muffle:far?1500:0,near:1.6,rate:(far?.86:.93)+.14*Math.random()})}
  const hush=()=>{hum?.stop();hum=null},toMe=()=>atan2(P.x-body.x,P.z-body.z)
  function*walk(points,speed,limit=9){body.walk(points,speed);yield until(()=>body.arrived,limit)}
  function swing(to,rate=1.1){if(leaf.to===to)return;leaf.to=to;leaf.rate=rate;if(to)sound.at('kapi-ahsap',[DOOR,FLOOR+1,-5],{volume:.75,near:2})}
  function*kept(short){
   body.place(...WORK,-PI/2,FLOOR);body.visible=true;body.lamp=.3;body.pose({prune:1,look:0,bend:0})
-  const start=clock;let cut=1,n=0
+  const start=clock;let cut=short?1:.45,n=0
   const busy=()=>{if((cut-=dt)<0){cut=any([.9,1.7]);click()}}
-  yield until(()=>{busy();return clock-start>(short?2.6:3.6)})
+  // Gözleri kapalı olana konuşmaz.
+  yield until(()=>{busy();return !g.wound.asleep&&clock-start>(short?2.6:3.6)})
   if(short)body.speak('bahce-ara-4')
   else{
    // İlk uyanış sarılı kolla; uyarı ancak yaralı uyandığı seferde, bir kez.
-   const hurt=g.wound.hurt>0;body.speak(hurt?'bahce-vurdu-1':'bahce-sardim-1');yield until(()=>{busy();return clock-start>7.2})
+   const hurt=g.wound.hurt>0,told=clock;body.speak(hurt?'bahce-vurdu-1':'bahce-sardim-1');yield until(()=>{busy();return clock-told>3.6})
    if(hurt&&!warned){warned=true;say('Bir daha yakalanırsam bağlamaz.',3400)}
   }
   while(rope<1&&clock-start<TIMES.limit){
@@ -150,8 +151,8 @@ export function captivity(g){
   // Ayakta yakalandı: öldürmez, yeniden bağlar. Dolap ve levhalar olduğu gibi kalır.
   if(held.holding)held.drop();g.lock?.close();body.stop();body.pose({look:0});body.turn(toMe());bound=true;torch.toggle(false);body.speak('bahce-gordu-1');yield .55
   let t=0;yield until(()=>{const d=hypot(P.x-body.x,P.z-body.z),a=toMe();if(d>1)body.walk([[P.x-sin(a)*.95,P.z-cos(a)*.95]],2.7);else body.stop();t+=dt;return d<1.05||t>2.6})
-  body.turn(toMe());sound.at('bahce-kanca',at(1.2),{volume:.8});shadeTo=1;yield .75
-  swing(0,9);leaf.t=0;tie(TIMES.again);yield .7;sound.at('sarmasik-kipir',[P.x,FLOOR+.7,P.z],{volume:.9});body.place(...WORK,-PI/2,FLOOR);yield .7;shadeTo=0;coming=false;inside=true
+  body.turn(toMe());sound.at('bahce-kanca',at(1.2),{volume:.8});g.wound.wake('bag');yield .75
+  swing(0,9);leaf.t=0;tie(TIMES.again);yield .7;sound.at('sarmasik-kipir',[P.x,FLOOR+.7,P.z],{volume:.9});body.place(...WORK,-PI/2,FLOOR);yield .7;coming=false;inside=true
   yield* kept(true)
  }
  function*story(){
@@ -170,12 +171,13 @@ export function captivity(g){
  function ropes(e,edge){
   const arm=loft.arms[0];rub=max(0,rub-dt)
   if(pose!=='bagli')return
-  if(rope<1&&e&&!tight&&!shadeTo&&!tw){
+  if(rope<1&&e&&!tight&&!g.wound.asleep&&!tw){
    if(rub<=0||(ropes.t=(ropes.t??0)-dt)<=0){ropes.t=.42;sound.at('rustle',[P.x-.3,FLOOR+.75,P.z-.2],{volume:.5,rate:.72+.1*Math.random(),near:.8})}
    rub=.12;rope=min(1,rope+dt/need);if(rope===1){sound.at('tear',[P.x-.3,FLOOR+.75,P.z-.2],{volume:.9,near:1});sound.at('rustle',[P.x-.3,FLOOR+.3,P.z-.2],{volume:.8,rate:.62,delay:.22,near:1})}
   }
   arm.wraps.forEach((w,i)=>{w.visible=rope<(i+1)/5-.001})
-  if(rope<1)prompt('İpi kırık kolçağa sürt',rope)
+  if(g.wound.asleep||tw)prompt('')
+  else if(rope<1)prompt('İpi kırık kolçağa sürt',rope)
   else if(gone){prompt('Kalk');if(edge){phase='oda';sound.at('sarmasik-cekil',[P.x,FLOOR+.7,P.z],{volume:.35});prompt('');stand();idle=0}}
   else prompt('')
  }
@@ -239,7 +241,7 @@ export function captivity(g){
  function show(on){loft.root.visible=loft.door.visible=on;parts.upper.back.visible=!on;upper.held=on;dirty()}
  function finish(){
   g.lock?.close();phase='yok';script=null;body=null;up=bound=shutting=false;tw=null;low=0;leaf.t=leaf.to=0;parts.upper.door.rotation.y=0;parts.upper.handle.rotation.z=0;loft.spill=0
-  show(false);hands(false);prompt('');wake=shade=shadeTo=0;dark.style.opacity=0;view.style.filter='';parts.upper.glow.lit.value=glow;face.intensity=0;face.color.setHex(0xa9c8e6);hush()
+  show(false);hands(false);prompt('');tug=0;g.wound.rise();parts.upper.glow.lit.value=glow;face.intensity=0;face.color.setHex(0xa9c8e6);hush()
  }
  function hinge(){
   if(leaf.t!==leaf.to){leaf.t=leaf.to>leaf.t?min(leaf.to,leaf.t+dt*leaf.rate):max(leaf.to,leaf.t-dt*leaf.rate);dirty();if(!leaf.t)sound.at('kapi-ahsap-kapan',[DOOR,FLOOR+1,-5],{volume:.9,near:2.2})}
@@ -275,8 +277,10 @@ export function captivity(g){
    do code=MARKS.map(()=>1+Math.floor(Math.random()*9));while(new Set(code).size<3)
    loft.sheets.forEach((s,i)=>loft.draw(i,code[i],times*4+i));cab.set([0,0,0,0]);loft.cover.position.copy(rest.pos);loft.cover.quaternion.copy(rest.quat)
    loft.sargi=times===1
-   lit=torch.on;up=true;show(true);tie(TIMES.rope);wake=4.6
-   move({x:SEAT_X,z:CHAIR.z,yaw:CHAIR.yaw,pitch:-.18,low:SEAT},3.6);tw.from.pitch=-.72;tw.from.low=SEAT;tw.from.x=SEAT_X;tw.from.z=CHAIR.z;tw.from.yaw=CHAIR.yaw
+   lit=torch.on;up=true;show(true);tie(TIMES.rope)
+   // Baş kucağına düşmüştür; kapaklarla birlikte ağır ağır kalkar (uyanis.js, head).
+   const [wait,len]=g.wound.wake(times===1?'ilk':'sonra');tug=times===1?5.7:0
+   move({x:SEAT_X,z:CHAIR.z,yaw:CHAIR.yaw,pitch:-.18,low:SEAT},len);tw.t=-wait/len;tw.from.pitch=-.72;tw.from.low=SEAT;tw.from.x=SEAT_X;tw.from.z=CHAIR.z;tw.from.yaw=CHAIR.yaw
    script=run(story)
   },
   update(d){
@@ -285,8 +289,8 @@ export function captivity(g){
    // Geliştirme komutu (oyun.bahce.git/koy) Bahçıvan'ı sahneden aldıysa oda da toplanır.
    if(phase!=='cikis'&&g.gardener.state!=='tutsak'){finish();return}
    const e=keys.has('KeyE'),edge=e&&!pressed&&!tw;pressed=e
-   if(wake>0){wake=max(0,wake-dt);view.style.filter=wake>0?`blur(${(7*(wake/4.6)**1.5).toFixed(2)}px)`:''}
-   if(shade!==shadeTo){shade=shadeTo>shade?min(shadeTo,shade+dt*2.4):max(shadeTo,shade-dt*1.3);dark.style.opacity=shade.toFixed(3)}
+   // Gözünü ilk açtığında ellerini çeker, ip bırakmaz.
+   if(tug>0&&(tug-=dt)<=0){rub=.55;sound.at('sarmasik-kipir',[P.x-.3,FLOOR+.75,P.z],{volume:.8})}
    if(pose!=='ayak')torch.toggle(false)
    if(phase==='cikis'){
     // Basamağa inince evin kuralları geri gelir; sahanlıkta bekleyeni kimse görmez.

@@ -413,7 +413,7 @@ const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,note
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
 const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
-const wound=wounds({torch,say})
+const wound=wounds({torch,say,fx})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const mesaj=stage.mesaj=greeting({sound,calls:extras.calls})
 const events=director(Object.assign(stage,{extras,echo,scene,act,moving,clock:()=>time,readingLetter:()=>yedinci.reading}))
