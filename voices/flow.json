@@ -828,8 +828,9 @@
       "takes": [
         0
       ],
-      "review": "dinlendi",
-      "seconds": 3.2
+      "review": "ham kayıt dinlendi, onarımı ölçüldü",
+      "seconds": 3.2,
+      "source": "voices/bahce.py"
     },
     "adim-su": {
       "prompt": "One barefoot step splashing in shallow water. Realistic isolated field recording, no score.",
@@ -1084,8 +1085,9 @@
       "takes": [
         0
       ],
-      "review": "dinlendi",
-      "seconds": 1.3
+      "review": "ham kayıt dinlendi, onarımı ölçüldü",
+      "seconds": 1.3,
+      "source": "voices/bahce.py"
     },
     "su-sizinti": {
       "prompt": "Continuous thin trickle of water leaking from cracked pipe onto concrete, steady seamless. Realistic isolated field recording, no score.",
@@ -5874,6 +5876,138 @@
       "review": "dinlendi",
       "heard": "Açık bırakma demiştim.",
       "source": "elle"
+    },
+    "bahce-tahta-1": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "ruh-tahta-2",
+        "bahce-adim-4"
+      ],
+      "sessions": [
+        "4f6dfk2pKkuwEga4ZT7V",
+        "UPvxc8N3ql9XniHtFzj8",
+        "abBN0heV3kH2HNIJFstg"
+      ],
+      "seconds": 0.68,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-tahta-2": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "ruh-tahta-3",
+        "bahce-adim-1"
+      ],
+      "sessions": [
+        "SlemkYqsQexXGAXACAY9",
+        "abBN0heV3kH2HNIJFstg",
+        "gXZEdQv09wpqHnZmPL9q"
+      ],
+      "seconds": 0.68,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-tahta-3": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "ruh-tahta-1",
+        "bahce-adim-3"
+      ],
+      "sessions": [
+        "abBN0heV3kH2HNIJFstg",
+        "d5OTBfqSpSWzexyvTYgb",
+        "fSsB476Biu6nNOVuTsTz"
+      ],
+      "seconds": 0.68,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-tahta-4": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "ruh-tahta-2",
+        "bahce-adim-2"
+      ],
+      "sessions": [
+        "GionXfdlTRx2OlO43zlH",
+        "Xr9J7A268bawxJYTk4OI",
+        "abBN0heV3kH2HNIJFstg"
+      ],
+      "seconds": 0.68,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-tahta-5": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "tablo-gerilme",
+        "bahce-adim-4"
+      ],
+      "sessions": [
+        "4f6dfk2pKkuwEga4ZT7V",
+        "H7dTslP8EAvAB0w9hNcm",
+        "UPvxc8N3ql9XniHtFzj8"
+      ],
+      "seconds": 0.68,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-makas-1": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "drawer",
+        "snip",
+        "tik-ahsap"
+      ],
+      "sessions": [
+        "6g9WrBagHWShejq0OyGf",
+        "G4ppPiMLsQctC48ERlxH",
+        "RvZP20t3jllKP8xMXJQZ",
+        "chatgpt-2026-12-24",
+        "lD9n71brj2CsdqveGEMz",
+        "nEhS4EoKqzGfvKdKucjX",
+        "q0Ob5ZdAGFhSWAJKFhlr",
+        "qCMkGX96lXunyPacCbYF",
+        "riB3RwOQocLZ0q3UQRLJ"
+      ],
+      "seconds": 0.3,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-makas-2": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "kol",
+        "snip",
+        "tik-ahsap"
+      ],
+      "sessions": [
+        "chatgpt-2026-12-24",
+        "lD9n71brj2CsdqveGEMz",
+        "nEhS4EoKqzGfvKdKucjX",
+        "qCMkGX96lXunyPacCbYF",
+        "riB3RwOQocLZ0q3UQRLJ"
+      ],
+      "seconds": 0.3,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-makas-3": {
+      "source": "voices/bahce.py",
+      "layers": [
+        "tik-ahsap",
+        "snip"
+      ],
+      "sessions": [
+        "chatgpt-2026-12-24",
+        "lD9n71brj2CsdqveGEMz",
+        "nEhS4EoKqzGfvKdKucjX",
+        "qCMkGX96lXunyPacCbYF",
+        "riB3RwOQocLZ0q3UQRLJ"
+      ],
+      "seconds": 0.3,
+      "loop": false,
+      "review": "ölçüldü, dinlenmedi"
     }
   },
   "theme": {

@@ -23,6 +23,8 @@ Oyun yerel MP3 kayıtlarını kullanır. Vite konuşmaları, efektleri ve menü 
 
 Tek bir dosyayı mevcut ham kayıtlardan hazırlamak için örneğin `python voices/master.py kaset-9` çalıştırın. Birden çok ad boşlukla ayrılabilir. Adsız çalıştırma kurgu.py ile hazırlanan iki efekt dışındaki kayıtları yeniden yazar. Süreli kayıtlarda `seconds` hedef süreyi, kasetlerde süre üst sınırını belirtir. `review` alanı dinleme durumunu gösterir. `source: voices/kurgu.py` yazan iki efekt yeni üretim değildir, eldeki kayıtlardan kurgulanır.
 
+`source: voices/bahce.py` yazanlar Bahçıvan'ın uyarısı (`bahce-tahta-*`, `bahce-makas-*`) ile tepeleri onarılan iki kayıttır; `python voices/bahce.py` ile eldeki kayıtlardan yeniden kurulur. Uyarının ölçüleri: bütün enerjisi 0,75 saniyenin içinde kalır, oturan oyuncuda çatı yatağının 18-20 dB üstündedir ve 2-6 kHz payı %3'ü geçmez.
+
 `source: elle` yazan kayıtlar (telefon görüşmeleri, bahçıvan, ruhlar, fener ve kovalama müziği) master.py ile yeniden yazılmaz: ham kayıtları dinlenerek tek tek kesilip katmanlandı. Yalnız sabit kazanç ve kısa geçiş kullanıldı, çünkü sert sıkıştırma eski fener sesini yapay yapıyordu. Yenilemek için `flow.json` içindeki oturumlardan ham kaydı indirin.
 
 Kaset 9 için `kaset-9-0.mp3` yanında `layers` dizisindeki üç adın da `-0.mp3` ham kaydı gerekir. Olay radyosunda parazit kaynağı `fx/radyo-ara.mp3` dosyasıdır; `lead` haberden önceki parazit süresidir. Haber yenilenirse `events.js` içindeki `NEWS`, mektup yenilenirse `yedinci.js` içindeki `LETTER` saniyeleri de yeni kayda göre yazılır. Kesim aralıkları ve perde ayarları seçili kayıtlara özeldir.

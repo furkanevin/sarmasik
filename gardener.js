@@ -482,6 +482,8 @@ export function gardener(g){
    if(nav.narrow(me.x,me.z)||nav.leaves.some(f=>far(f.x?f.at:f.d.c,f.x?f.d.c:f.at)<1.2)){mind.back=.5;return false}
    mind.tell=true;mind.side=Math.random()<.5?-1:1;mind.base=me.want;hum=max(hum,4)
    if(voice?.name==='bahce-mirilti'){voice.stop();voice=null}
+   // Ağırlaşan basış kısılmaz, döşeme esner: üst kattakiyle aynı uyarı. Halının altında boğuk kalır.
+   const soft=carpet(me.x,me.z);sound.creak([me.x,.05+level(),me.z],{volume:soft?.45:.6,near:1.9,roll:1.05,muffle:muffled()||(soft?1100:0)})
   }
   me.want=mind.base*(mind.back>0?.45:.3);const u=-mind.back
   if(u<0){me.look=T.MathUtils.damp(me.look,0,5,dt);return true}

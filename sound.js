@@ -8,20 +8,20 @@ const levels={
  whisper:.16,
  valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
  // Darbeler ve gerilim efektleri
- carpma:.68,'servis-vurus':.65,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
+ carpma:.68,'servis-vurus':1.14,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya
  'dolap-ac':0.623,'dolap-kapat':.38,'dolap-sac-ac':.48,'dolap-sac-kapat':.36,
  'silah-ates':1.12,'silah-bos':.57,'silah-cek':.65,'silah-koy':.49,
  'tambur-tik':.32,'tambur-ac':.68,deklansor:.84,'kart-itis':.66,
- 'kapi-ahsap':1.483,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':.5,'adim-su':.62,'adim-su2':.7,
+ 'kapi-ahsap':1.483,'kapi-ahsap-kapan':.6,'kapi-metal':.75,'kapi-metal-kapan':.52,top:.48,'kosu-bos':.85,'adim-ust':1.41,'adim-su':.62,'adim-su2':.7,
  karyola:.52,'sarmasik-cekil':.68,'servis-kol':.85,otomat:.58,role:.55,cokus:.93,'cocuk-gulus':.5,'dolap-kapi':.65,'cekmece-kendi':.45,'tablo-gerilme':.5,
  'boru-inleme':.75,boyun:.6,'cam-tik':.65,'cam-kayma':.4,monitor:.7,'radyo-ara':.56,'pano-kapak':.45,'saat-tik':.4,'sarmasik-kipir':.9,kalp:.4,'fener-ac':.8,'fener-kapa':.75,
  // Ruhlar, açılış sahnesi ve kaçış müziği
  'ruh-surunme':1.512,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
- 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.5,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
- 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
+ 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':.64,'bahce-tahta-4':.62,'bahce-tahta-5':.39,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
@@ -168,6 +168,13 @@ export function at(name,pos,{rate=1,delay=0,...o}={}){
  if(bank.has(name))go();else pending.get(name)?.then(go,()=>{})
  // Kaynak yürüyorsa ses de onunla yürür.
  return {move:to=>out.move?.(to),stop(){dead=true;out.gain.setTargetAtTime(0,ctx.currentTime,.06);s?.stop(ctx.currentTime+.4)}}
+}
+// Bahçıvan'ın ağırlığıyla esneyen döşeme: arkasına bakmadan önceki tek uyarı ve merdiveni (captive.js, gardener.js).
+// Beş kaydı var, aynısı üst üste çalmaz.
+let plank=0
+export function creak(pos,{rate=1,...o}={}){
+ plank=(plank+Math.floor(4*Math.random()))%5+1
+ return at('bahce-tahta-'+plank,pos,{...o,rate:rate*(.95+.1*Math.random())})
 }
 // Sürekli ses. volume(0) sesi susturur ama döngüyü kaybetmez.
 export function loop(name,pos,o={}){
