@@ -54,7 +54,7 @@ export function sozler(){
  function sil(){if(!yazan)return;yazan=null;const c=caption();c.hidden=true;c.textContent=''}
  function yaz(z){
   const p=z.parca[z.i],yazi=p.satir[z.no][1],ad=p.ad??z.ad,c=caption();yazan=z;oku=z.sure??okuma(yazi)
-  c.textContent='';if(ad){const b=document.createElement('b');b.textContent=ad;c.append(b,'  ·  ')}
+  c.textContent='';if(ad){const b=document.createElement('b'),ayrac=document.createElement('span');b.textContent=ad;ayrac.textContent='  ·  ';c.append(b,ayrac)}
   c.append(yazi);c.hidden=false
  }
  const kis=(v,birak)=>{if(v){v.fade();sonen.push({v,birak,t:SONME})}}
