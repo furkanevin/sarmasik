@@ -121,7 +121,7 @@ export function director(g){
   }},
 
   // B3: camın ardındaki kolonların arasından biri koşup geçer.
-  'cam-kosu':{room:'B3',big:true,when:()=>P.time>1.6&&sees(-11,-16.26,.62),*run(){
+  'cam-kosu':{room:'B3',big:true,when:often(()=>P.time>1.6&&sees(-11,-16.26,.62)&&(P.time>40||[-3,-1.5,0,1.5,3].filter(u=>{const [x,,z]=layout.halls.B3.at(u,3.9);return gorus.open(x,1.2,z)}).length>2)),*run(){
    yield* sprint('B3','abla',-4.6,4.6,3.9,5.1)
   }},
   // B3'ün öbür camı, sera: sırtı dönük biri dal buduyor. Evin sahibi ilk kez görülür (gardener.js).
@@ -227,11 +227,12 @@ export function director(g){
   }},
   // B4: pencereye üç tık. Bakınca camda bir baş, ağır ağır çöker.
   'cam-tik':{room:'B4',big:true,when:()=>P.time>10&&far(-10.9,-23.66)>1.4&&facing(-10.9,-23.66)<.5,*run(){
-   const s=props.shade,m=s.mesh,u=s.uniforms,at=[-10.8,1.6,-23.4]
+   const s=props.shade,m=s.mesh,u=s.uniforms,at=[-10.8,1.6,-23.4],look=often(()=>sees(-10.9,-23.5,.76)&&gorus.open(-10.85,1.55,-23.42),.1)
    try{
     m.position.set(-10.896,.29,-23.42);m.rotation.y=Math.PI/2;u.who.value=3;u.back.value=0;u.tone.value=.035;u.alpha.value=.97;u.from.value=.375;m.visible=true
-    for(let i=0;i<3&&!sees(-10.9,-23.5,.74);i++){sound.at('cam-tik',at,{volume:.75+.1*i});yield until(()=>sees(-10.9,-23.5,.74),3.2)}
-    yield until(()=>sees(-10.9,-23.5,.8),4);sound.duck(3);yield 1.15
+    for(let i=0;i<3&&!look();i++){sound.at('cam-tik',at,{volume:.75+.1*i});yield until(look,3.2)}
+    yield until(look,4);if(!look()){missed('cam-tik');return}
+    sound.duck(3);yield 1.15
     sound.at('cam-kayma',at,{volume:.6})
     yield* anim(2.1,e=>{m.position.y=.29-1.15*e;u.from.value=.375+.67*e;u.alpha.value=.97*(1-ease((e-.6)/.4))})
    }finally{m.visible=false}
@@ -332,13 +333,13 @@ export function director(g){
   'makine':makineOlay(g,{far,facing,anim,soft:()=>comfort}),
   // E: kök kesilince ağaçların arasında biri başını yana eğmiş bakıyor.
   'agaclar':{room:'E',big:true,when:()=>state.root&&P.time>1&&!puzzle.lock.active&&state.unlocked,*run(){
-   const him=ghost('dede'),spot=[[-3,-16.9],[2.9,-15],[-1.2,-13.3],[.6,-19.3],[2.9,-17.2],[-.8,-17.6]].filter(s=>free(...s)&&far(...s)>2.6).sort((a,b)=>facing(...a)-facing(...b))[0]
+   const him=ghost('dede'),spot=[[-3,-16.9],[2.9,-15],[-1.2,-13.3],[.6,-19.3],[2.9,-17.2],[-.8,-17.6]].filter(s=>free(...s)&&far(...s)>2.6).sort((a,b)=>(gorus.share(...b)>.6)-(gorus.share(...a)>.6)||facing(...a)-facing(...b))[0]
    if(!spot)return
    try{
     him.pose('egik');him.place(...spot,Math.atan2(P.x-spot[0],P.z-spot[1]));him.look(eye())
     yield until(()=>facing(...spot)<.35,8);if(facing(...spot)>.5)return
     him.show(1);sound.duck(7);sound.at('sarmasik-kipir',[spot[0],1,spot[1]],{volume:.9})
-    yield until(()=>sees(...spot,.84)||P.room!=='E',18);if(P.room!=='E')return
+    const look=often(()=>spots(...spot,.84),.1);yield until(()=>look()||P.room!=='E',18);if(!look()){missed('agaclar');return}
     hit('vurus-2',.55);let t=0;yield ()=>{t+=dt;him.look(eye());return t>1.5||far(...spot)<1.7}
     yield* vanish(['E'],['dede'],.5)
    }finally{him.hide();torch.sag(0)}
@@ -436,14 +437,14 @@ export function director(g){
    sound.duck(3);yield .9;sound.at('nefes-ense',ear(-1),{volume:.9});torch.sag(.5);yield .4;torch.sag(0)
   }},
   // B6: iki oda ötede başlayıp size doğru sönen ışıklar. Eşikte biri duruyor.
-  'karartma':{room:'B6',big:true,when:()=>P.time>3.5&&sees(3.7,-23.66,.7)&&far(3.7,-23.66)>1.7,*run(){
-   const him=ghost('amca')
+  'karartma':{room:'B6',big:true,when:often(()=>P.time>3.5&&sees(3.7,-23.66,.7)&&far(3.7,-23.66)>1.7&&(P.time>45||gorus.share(3.2,-23.66)>.6)),*run(){
+   const him=ghost('amca'),look=often(()=>spots(3.2,-23.66,.78),.1)
    try{
     sound.duck(8);sound.at('role',[-7,2.4,-23.6],{volume:.6,muffle:800});power.fade('B4',.0,.5);yield .85
     sound.at('role',[0,2.4,-23.6],{volume:.8});power.fade('B5',0,.5);yield .95
     him.pose('dur');him.place(3.2,-23.66,Math.PI/2);him.look(eye());him.show(1)
-    sound.at('role',[7.4,2.4,-23.6],{volume:.9});power.fade('B6',.16,.6);yield until(()=>sees(3.3,-23.66,.78)||P.room!=='B6',7)
-    if(P.room==='B6'&&sees(3.3,-23.66,.78)){hit('vurus-2',.55);yield 1.4;sound.at('cokus',[7.4,2.5,-23.6],{volume:.5});power.fade('B6',0,.3);torch.sag(1);yield .55}
+    sound.at('role',[7.4,2.4,-23.6],{volume:.9});power.fade('B6',.16,.6);yield until(()=>look()||P.room!=='B6',7)
+    if(P.room==='B6'&&look()){hit('vurus-2',.55);yield 1.4;sound.at('cokus',[7.4,2.5,-23.6],{volume:.5});power.fade('B6',0,.3);torch.sag(1);yield .55}
     him.hide();torch.sag(0);yield .4
    }finally{him.hide();torch.sag(0);power.fade('B6',1,.9);power.fade('B5',1,1.1);power.fade('B4',1,1.3)}
   }}
