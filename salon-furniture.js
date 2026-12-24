@@ -102,6 +102,7 @@ export function furnishSalon(k){
  const {place,add,ball,box,tube,torus,round,lathe,block,contact,texture,mat,rnd,vine,
   oak,trim,cloth,velvet,china,blue,brass,aged,ebony,iron,rug,accessories}=k
  const {cup,pot,dish}=porcelain(k)
+ k.cup=cup
  const cotton=mat(0xc7bca1,.96,{map:k.laceMap,bumpMap:k.laceMap,bumpScale:.0015,alphaTest:.32,side:T.DoubleSide})
  const pages=mat(0xc9b78e)
  const books=k.books

@@ -1,5 +1,5 @@
 // Hikâyenin sınaması: node tests/hikaye.mjs [bölüm süzgeci]
-// Bölümler: kagitlar, mesaj, gunluk, ustkat, secim, hala, atla, teyze, amca, bahcivan, unutma, kenar
+// Bölümler: kagitlar, fincan, mesaj, gunluk, ustkat, secim, hala, atla, teyze, amca, bahcivan, unutma, kenar
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
 import {open} from './ortak.mjs'
@@ -12,9 +12,10 @@ const start=async(o={})=>{
  return {...g,aim,use,hint:()=>g.js(()=>G.hint),papers:()=>g.js(()=>G.notes.papers),heard:n=>g.js(n=>G.sound.heard.includes(n),n)}
 }
 const calm=g=>g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false})
+const YEARS=[1957,1974,1994,2013]
 // Eşyanın yanındaki yürünebilir yerlerden, bakışla alınabildiği ilk nokta. Hiçbir ışınlanma ya da kestirme yok.
 const reach=(g,id,label)=>g.js(([id,label])=>{
- const p=oyun.izler.items[id].paper.group.getWorldPosition(new G.T.Vector3()),y=p.y+.004;window.__dt=0
+ const p=oyun.izler.items[id].paper.group.getWorldPosition(new G.T.Vector3()),y=p.y+.004;window.__dt=0;window.__draw=false
  for(const r of [.75,.95,1.15,1.35,1.55])for(let i=0;i<32;i++){
   const x=p.x+r*Math.cos(i*Math.PI/16),z=p.z+r*Math.sin(i*Math.PI/16);if(!G.clear(x,z))continue
   G.at(x,z);for(let k=0;k<2;k++){G.look(p.x,y,p.z);__loop()}
@@ -22,9 +23,9 @@ const reach=(g,id,label)=>g.js(([id,label])=>{
  }return null
 },[id,label])
 // Kâğıdı alır, elde okur, bırakır; günlüğe düştüğünü ve yerine döndüğünü doğrular.
-async function read(g,id,label,{shot=true}={}){
+async function read(g,id,label,{shot=true,entry=id}={}){
  await g.run(.2);const pose=await reach(g,id,label);assert.ok(pose,id+': yürünen hiçbir yerden alınamıyor');await g.use(pose,label);await g.run(1.6)
- assert.ok(await g.js(()=>G.held.settled),id+' ele gelmedi');assert.ok((await g.papers()).includes(id),id+' günlüğe düşmedi')
+ assert.ok(await g.js(id=>G.held.settled&&G.held.object===oyun.izler.items[id].paper.group,id),id+' ele gelmedi');assert.ok((await g.papers()).includes(entry),id+' günlüğe düşmedi')
  // Kâğıt bütünüyle karenin içinde: köşeleri ekranın dışına taşmaz.
  const box=await g.js(id=>{const o=oyun.izler.items[id].paper,b=[];o.group.updateWorldMatrix(true,true);G.cam.updateMatrixWorld();for(const s of [-1,1])for(const t of [-1,1]){const v=new G.T.Vector3(s*o.w/2,t*o.h/2,0).applyMatrix4(o.group.matrixWorld).project(G.cam);b.push(Math.abs(v.x),Math.abs(v.y))}return Math.max(...b)},id)
  assert.ok(box<.99,id+' kareden taşıyor '+box.toFixed(2));if(shot){await g.run(.1,{draw:true});await g.shot(id)}
@@ -92,6 +93,22 @@ const PARTS={
    // B2: baskı yalnız albüm açıkken görünür.
    assert.equal(await g.js(()=>oyun.izler.items.iskele.paper.group.visible),false);await g.use([-6.93,-8.35,-6.927,.5,-7.386],'Albümü aç');await g.run(1.4);await read(g,'iskele','Fotoğrafı al')
    await read(g,'amca','Mektubu oku');assert.equal(await g.aim(-7.84,-16.25,-8.69,.58,-16.17),'Ahizeyi kaldır','Mektup telefonun önünü kesiyor')
+   for(const year of YEARS)await read(g,'bakim'+year,'Bakım fişini oku')
+   assert.equal(await g.aim(-7.01,-25.67,-7.068,1.12,-26.77),'Frekansı ayarla')
+   assert.equal(await g.aim(-8.85,-26.33,-8.85,2,-27.16),'İncele','Saatin önü kapalı')
+   assert.equal(await g.aim(-8.85,-8.66,-10.32,1,-8.62),'Kaseti oynat')
+   assert.equal(await g.aim(-1.91,-10.69,-2.85,1.38,-10.7),'Sera fişini oku')
+   assert.equal(await g.aim(-5.49,-16.36,-4.22,.924,-16.36),'Plağın B yüzünü çal')
+   // İğne takılıp başa sararsa not çıkmaz. Camlı kapıdan kurtulunca iki kutuda da görünür.
+   const slips=()=>g.js(()=>['ninni','ninni5'].map(id=>oyun.izler.items[id].paper.group.visible))
+   assert.deepEqual(await slips(),[false,false])
+   await g.js(()=>{G.echo.enter(G.pos);for(let i=0;i<760&&G.echo.active;i++)G.echo.update(.02,0,-48,0,true)})
+   await g.run(.2);assert.deepEqual(await g.js(()=>[G.echo.active,G.echo.escaped]),[false,false]);assert.deepEqual(await slips(),[false,false])
+   assert.equal(await g.aim(-7.23,-17.24,-6.292,.421,-17.21),'Plakları karıştır')
+   await g.js(()=>{G.echo.enter(G.pos);G.echo.update(.02,-3.6,-84.85,0,true)});await g.run(.3)
+   assert.ok(await g.js(()=>G.echo.escaped));assert.deepEqual(await slips(),[true,true])
+   await read(g,'ninni','Plaktaki notu oku');await read(g,'ninni5','Plaktaki notu oku',{entry:'ninni'})
+   assert.equal(await g.aim(-7.23,-17.24,-6.292,.421,-17.21),'Plakları karıştır','Not kutunun önünü kapatıyor')
    await read(g,'zarf7','Zarfa bak');await read(g,'mektup','Mektubu oku');await g.js(()=>G.at(0,-23.7));await g.run(.4);await read(g,'not94','Notu oku')
    // C: iş emri makasın altındadır; makas durdukça okunmaz.
    assert.equal(await reach(g,'emir','Kâğıdı oku'),null,'Makas dururken kâğıt alınıyor');await solve(g);await g.use([9.58,-8.9,10.45,.97,-8.9],'Al');await g.run(.2);assert.ok((await g.papers()).includes('emir'),'Makası alan kâğıdı görmüş olmalı');await read(g,'emir','Kâğıdı oku')
@@ -103,7 +120,33 @@ const PARTS={
    const [far,direct]=await g.js(()=>[oyun.bahce.nav.reach(-1.35,-14,1.1,-17.3,40),Math.hypot(2.45,3.3)]);assert.ok(far<direct*2.2,'Bahçıvan serada dolanıyor '+far)
    assert.equal(await reach(g,'fisek','Notu oku'),null,'Kapalı çekmeceden kâğıt alınıyor')
    await g.js(()=>{Object.assign(G.puzzle.state,{pressure:.001,feed:false,drain:true})});await g.run(2);const front=await g.aim(2.6,-14.86,3.3,.76,-14.86);if(front){await g.key('KeyE');await g.run(1)}await read(g,'fisek','Notu oku')
-   assert.equal(new Set(await g.papers()).size,11,'Günlükte eksik kâğıt: '+await g.papers());assert.deepEqual(g.errors,[]);console.log('kâğıtlar tamam:',(await g.papers()).join(', '))
+   const papers=await g.papers();assert.equal(papers.length,16,papers.join(', '));assert.equal(new Set(papers).size,16,'Günlükte yinelenen kâğıt');assert.deepEqual(g.errors,[]);console.log('kâğıtlar tamam:',papers.join(', '))
+  }finally{await g.close()}
+ },
+ async fincan(){
+  const g=await start(),spot=[-8.1,-23.66],away=()=>g.aim(...spot,-7,1.4,-23.66)
+  const visible=()=>g.js(()=>G.scene.getObjectByName('Yedinci fincan').visible)
+  const age=()=>g.js(()=>G.scene.getObjectByName('Çay buharı').material.uniforms.age.value)
+  try{
+   await g.js(()=>{G.start();oyun.bahce.enabled=false;for(const n of G.events.names)if(n!=='fincan')G.events.done.add(n)})
+   assert.ok(await g.js(([x,z])=>G.clear(x,z),spot))
+   const cup=[...spot,-9.104,.52,-23.722],letter=[...spot,...await g.js(()=>oyun.izler.table)]
+   await away();await g.run(1);assert.equal(await visible(),false)
+   await g.use(letter,'Mektubu oku');await away();await g.run(23);assert.equal(await visible(),false,'Kâğıt hâlâ elde')
+   await g.aim(...letter);await g.key('KeyE');await g.run(1)
+   assert.notEqual(await g.aim(...cup),'Fincana bak');assert.equal(await visible(),false,'Sehpaya bakarken belirdi')
+   const shot=async name=>{await g.js(()=>G.zoom(true));await g.aim(...cup);await g.run(.7);await g.shot(name);await g.js(()=>G.zoom(false))}
+   await shot('fincan-once')
+   await g.key('KeyJ');await away();assert.equal(await visible(),false,'Günlük açıkken belirdi')
+   await g.js(()=>G.extras.calls.answer('salon'));await g.key('KeyJ');await g.run(.5);assert.equal(await visible(),false,'Görüşme sırasında belirdi')
+   await g.js(()=>G.extras.calls.stop());await g.run(1);assert.ok(await visible());assert.ok(await g.heard('cam-tik'))
+   await shot('fincan-sonra');await g.use(cup,'Fincana bak');assert.equal(await g.hint(),'Hâlâ sıcak.')
+   const t=await age();assert.ok(t>0&&t<10);await g.js(()=>G.pause());await g.run(5);assert.equal(await age(),t,'Duraklatınca çay soğudu')
+   await g.js(()=>G.start());await away();await g.run(38)
+   assert.ok(await visible());assert.equal(await g.js(()=>G.scene.getObjectByName('Çay buharı').visible),false)
+   assert.equal(await g.aim(...cup),'Fincana bak');assert.equal(await g.aim(...letter),'Mektubu oku')
+   assert.deepEqual(await g.js(()=>[G.events.log.map(e=>e[0]),G.sound.heard.filter(n=>n==='cam-tik').length]),[['fincan'],1])
+   assert.deepEqual(g.errors,[]);console.log('yedinci fincan tamam')
   }finally{await g.close()}
  },
  // Açılıştaki sesli mesaj ve sonradan bir kez kendiliğinden çalan telefon
@@ -128,12 +171,14 @@ const PARTS={
   const g=await start(),now=()=>g.js(()=>G.notes.reading),big=()=>g.js(()=>[...document.querySelectorAll('#oku main canvas')].map(c=>{const r=c.getBoundingClientRect(),q=document.querySelector('#oku').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),r.left>=q.left&&r.right<=q.right+1&&r.top>=q.top&&r.bottom<=q.bottom]}))
   try{
    await calm(g);await g.run(.3);await g.key('KeyJ');await g.key('ArrowRight');assert.equal(await now(),null,'Kâğıt yokken okuma açıldı');assert.ok(await g.js(()=>document.querySelector('.kagitlar').hidden));await g.key('KeyJ')
-   await g.js(()=>{for(const id of ['zarflar','emir','mektup','ip'])oyun.izler.items[id].log();G.notes.paper({id:'foto',title:'Fotoğraf',pages:oyun.izler.photo.pages})});await g.key('KeyJ');assert.equal(await g.js(()=>document.querySelectorAll('.kagitlar canvas').length),5);await g.p.waitForTimeout(150);await g.shot('gunluk')
+   await g.js(years=>{for(const id of ['zarflar','emir','mektup','ip',...years.map(y=>'bakim'+y),'ninni','ninni5'])oyun.izler.items[id].log();G.notes.paper({id:'foto',title:'Fotoğraf',pages:oyun.izler.photo.pages})},YEARS);await g.key('KeyJ');assert.equal(await g.js(()=>document.querySelectorAll('.kagitlar canvas').length),10);await g.p.waitForTimeout(150);await g.shot('gunluk')
    // En son bulunan kâğıttan başlar; fotoğrafın iki yüzü yan yana durur.
    await g.key('ArrowRight');assert.deepEqual(await now(),{at:'Fotoğraf',pin:null});await g.key('ArrowRight');assert.equal((await now()).at,'Fotoğraf · arkası');await g.key('ArrowDown');for(let i=0;i<9&&(await now()).at!=='Alet kutusundaki kâğıt';i++)await g.key('ArrowRight')
    assert.deepEqual(await now(),{at:'Alet kutusundaki kâğıt',pin:'Fotoğraf · arkası'});await g.p.waitForTimeout(200);const b=await big();assert.equal(b.length,2);assert.ok(b.every(([w,h,inside])=>w>380&&h>170&&inside),'Yan yana kâğıtlar küçük ya da taşıyor '+JSON.stringify(b));await g.shot('gunluk-yan-yana')
    // Sabitlenen ikinci kez karşısına gelmez; bırakılınca tek kâğıt kalır.
-   for(let i=0;i<8;i++){await g.key('ArrowLeft');assert.notEqual((await now()).at,(await now()).pin)}
+   const titles=[]
+   for(let i=0;i<11;i++){await g.key('ArrowLeft');const {at,pin}=await now();assert.notEqual(at,pin);titles.push(at)}
+   for(const title of [...YEARS.map(y=>'Bakım fişi · '+y),'Plak kabındaki not'])assert.ok(titles.includes(title),title)
    await g.key('ArrowUp');assert.equal(await now(),null);assert.equal(await g.js(()=>G.notes.open),true);await g.key('ArrowLeft');assert.ok(await now());await g.key('KeyJ');assert.deepEqual([await now(),await g.js(()=>G.notes.open)],[null,false]);await g.key('ArrowLeft');assert.equal(await now(),null,'Kapalı günlük yön tuşuna cevap verdi')
    // Kilit ekranının yanında yalnız kartlar durur, yön tuşları kilidindir.
    await g.js(()=>{G.puzzle.state.root=true;G.puzzle.lock.show();G.notes.toggle(true)});await g.run(.1);await g.key('ArrowRight');assert.equal(await now(),null);assert.equal(await g.js(()=>getComputedStyle(document.querySelector('.kagitlar')).display),'none')

@@ -68,12 +68,16 @@ Oyuncu iki ayrı soruyu çözer: bizi kim gönderdi ve Bahçıvan'a işi kim ver
 
 - **Kanıt el yazısıdır.** Herkes aynı fontla ama kendi eliyle yazar (`el-yazisi.js`). Halanın yazısı mor kopya kalemi, sola yatık, i noktaları halka, yedinin beli çizgilidir; bu renk evde başka hiçbir yazıda yoktur.
 - **Kâğıtlar** `izler.js` içindedir, ortak gövdeleri `kagit.js`'te. Zorunlu yolda dördü görülür: sesli mesajdaki “filizim”, “Halamın evi” zarfları, fotoğraf ve arkası, makasın altındaki kâğıt. Bu dördü cevaba yeter; ötekiler doğrular ya da yanlış ize götürür.
+- **Bakım fişleri.** Bahçıvan 1957’de sofrayı olduğu gibi bırakır. Çocuk büyüyünce eski odayı tanımaz diye salonu yeniden döşer. B4’ten B1’e uzanan dört fiş, 1994’teki yedi gecenin ve kasetin de izini sürer.
+- **Yaş.** 2013 fişinde Bahçıvan, küçüğün, kendisinin ve dalı alanın neden yaşlanmadığını yazar.
+- **Beş nota.** Makaradaki, radyodaki ve Bahçıvan’ın mırıldandığı ezgi, mektuptaki “bizim şarkımız”dır. Yankıdan kurtulunca B3 ya da B5’te plak kabından ablanın ninni notu çıkar.
+- **Yedinci fincan.** B4’te mektubu okuduktan sonra sehpaya sırtını dönünce bir tabak tıkırtısı duyulur. Çayın buharı dağılır, fincan kalır (`fincan.js`).
 - **Fotoğraf.** Ön planda makineyi kullananın gölgesi vardır: etek, kenarlı şapka, üç ayak.
 - **Günlük.** `J` açıkken `←` `→` kâğıtları büyütür, `↓` birini sabitler ve öteki yanına gelir, `↑` bulmacalara döner. Elde tutulan kâğıdın arkası `Boşluk` ile çevrilir.
 - **Seçim** (`secim.js`). Dış kapının kilidi dönünce kız sorar: “Bizi ona kim verdi?” Cam kapının altından dört resim itilir. Fotoğraf ve seçilen resim kapının yanındaki çerçeveye konur; dış kapıyı açmak seçimi kesinleştirir.
 - **Sonlar** (`ending.js`). Halam: hikâyeyi hala kendi ağzından anlatır (`E` atlar), kız sekizinciyi sayar. Teyzem, amcam, Bahçıvan: kayıt başa sarar. Yanlış seçim tarayıcıda saklanır (`sarmasik-yanlis`) ve sonraki oyunda B6'daki 1994 notunun altına eklenir.
 
-`npm run test:hikaye` her kâğıdın yerinden alınabildiğini, günlüğü, seçimi ve dört sonu sınar. Tek bölüm için: `node tests/hikaye.mjs hala`. Geliştirme sürümünde `oyun.secim.sec('amca')` fotoğrafı ve o resmi çerçeveye doğrudan koyar.
+`npm run test:hikaye` her kâğıdın yerinden alınabildiğini, günlüğü, yedinci fincanı, seçimi ve dört sonu sınar. Tek bölüm için `node tests/hikaye.mjs fincan` çalıştırılabilir. Geliştirme sürümünde `oyun.secim.sec('amca')` fotoğrafı ve o resmi çerçeveye doğrudan koyar.
 
 ## Oyun sınaması
 

@@ -4,6 +4,7 @@ import {PORTRAIT} from './portrait.js'
 import {lineup} from './lineup.js'
 import * as sound from './sound.js'
 import {beats} from './sound.js'
+import {fincan} from './fincan.js'
 
 // Korku yönetmeni. Her olay bir kez olur; aynı anda tek olay yürür. İki olay arasında
 // sessizlik payı vardır: küçükler kısa, büyükler uzun bekletir. Okurken, elde bir şey
@@ -164,6 +165,7 @@ export function director(g){
    }finally{for(const w of who)ghost(w).hide();face.intensity=0;torch.sag(0);power.fade(id,1,1.6)}
   }},
 
+  'fincan':fincan(g,facing,anim),
   // B4: eski radyo kendi kendine istasyon arar, 1957'nin haberine takılır. Yan odalara geçene
   // arkadan seslenmeyi sürdürür; uzaklaşınca ya da düğmesine dokununca kesilir. Çocuk, bavulların üstündeki atın sahibidir (toy-horse.js).
   'radyo':{room:'B4',big:false,when:()=>P.time>6&&far(-7.07,-26.77)>2&&!extras.tuned,*run(){
