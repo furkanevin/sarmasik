@@ -1,6 +1,6 @@
-// Televizyonun sesi: motor, bandın yırtılması ve alçak ton; uzaklıkla azalır. Soluk sesi yoktur,
-// gerilim sessizlikten gelir. Alçak ton dokuz saniyede bir kabarıp iniyordu ve döngüde nefes gibi
-// duyuluyordu: çalmadan önce gürlüğü kayıt boyunca eşitlenir, yükselişini yalnız kaset belirler.
+// Televizyonun sesi: motor, bandın yırtılması ve tüpün şebeke uğultusu; uzaklıkla azalır. Soluk sesi
+// yoktur, gerilim sessizlikten gelir. Alçak ton eskiden kayıttı: yakın tonları üç saniyede bir kabarıp
+// nefes gibi duyuluyordu. Şimdi 50 Hz ve katları; aralarında vuru olmaz, floresanla da aynı frekanstadır.
 const even=new WeakSet()
 export function steady(buffer){
  if(even.has(buffer))return
@@ -30,7 +30,6 @@ export function reel(ctx,master,pending){
   const gain=channel(tv,volume)
   pending.get(name).then(buffer=>{
    if(stopped)return
-   if(name==='kaset-derin')steady(buffer)
    const src=ctx.createBufferSource()
    src.buffer=buffer;src.loop=loop;src.playbackRate.value=rate
    src.connect(gain)
@@ -42,13 +41,18 @@ export function reel(ctx,master,pending){
  }
  sample('kaset-motor',.085,true)
  const tear=sample('kaset-parazit',0,true)
- const deep=sample('kaset-derin',0,true)
+ // Gerilim yükseldikçe uğultu kabarmaz, süzgeç açılır ve ton sertleşir.
+ const hum=ctx.createOscillator(),lid=ctx.createBiquadFilter(),deep=channel(tv)
+ hum.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(9),new Float32Array([0,.5,1,.34,.3,.12,.16,.05,.07])))
+ hum.frequency.value=50;lid.type='lowpass';lid.frequency.value=110;lid.Q.value=.3
+ hum.connect(lid).connect(deep);hum.start();live.add(hum)
  return {
   level(v){glide(tv,v)},
   // rip: görüntü yırtılınca kısa parazit; arada hiç yok. dread: 0'dan 1'e, kaset boyunca yalnız yükselir.
   mood(rip,dread,held){
    glide(tear,held||rip<.45?0:Math.min(.24,rip*.2),.04)
-   glide(deep,held?0:dread*.38,held?.3:2.5)
+   glide(deep,held?0:.012+.03*dread,held?.3:2.5)
+   lid.frequency.setTargetAtTime(110+330*dread*dread,ctx.currentTime,2.5)
   },
   step(close){sample('kaset-adim',close?.27:.19,false,.96+Math.random()*.08)},
   click(){sample('kaset-gecis',.22)},
