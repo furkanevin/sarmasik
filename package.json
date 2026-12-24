@@ -11,11 +11,8 @@
     "test:ana-menu": "node tests/ana-menu.mjs",
     "test:ust-kat": "node tests/ust-kat.mjs",
     "test:kamera": "node tests/kamera.mjs",
-<<<<<<< HEAD
     "test:dizilis": "node tests/dizilis.mjs",
-=======
     "test:ekran": "node tests/ekran.mjs",
->>>>>>> usta/mercek
     "test:geri": "node tests/geri.mjs",
     "test:kilit": "node tests/kilit.mjs",
     "test:yanki": "node tests/yanki.mjs",
