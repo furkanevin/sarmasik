@@ -786,7 +786,7 @@ export function gardener(g){
   const before=left;left-=dt
   if(left>R.warn&&state==='uyari'){state='yok';entry=null;if(lampAt){lampAt=0;power.fade('F',1,1)}}
   if(left<R.warn&&stage!==3&&left>0){
-   if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;g.notes?.hides(hide.notes);say('Biri geliyor. Saklanacak bir yer bulmalıyım. J · Günlük',5200)}}
+   if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;say('Biri geliyor. Saklanacak bir yer bulmalıyım.',4600)}}
    // Uzak zil ve pompa odasının ağır ağır kısılan lambası
    if((bell-=dt)<=0&&left>R.key){bell=10;sound.at('bahce-zil',[10.4,2.2,-17.1],{volume:.9,near:3.4,roll:.75,muffle:P.room==='F'?0:900})}
    const down=(R.warn-left)%4.6<2.2&&left>R.key?1:0;if(down!==lampAt){lampAt=down;power.fade('F',down?.24:1,1.9)}
@@ -798,7 +798,7 @@ export function gardener(g){
    const e=door();left=R.key;state='uyari'
    if(!e){entry=null;return}
    entry=e;const p=e===SERVICE?[10.9,1.1,-17.1]:[-2.8,3.8,-4.9]
-   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+(warned?'.':'. Saklanmalıyım. J · Günlük'),warned?3600:5200);if(!warned){warned=true;g.notes?.hides(hide.notes)}return
+   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+(warned?'.':'. Saklanmalıyım.'),warned?3600:4600);warned=true;return
   }
   if(left<=0){if(lampAt){lampAt=0;power.fade('F',1,1)}arrive(entry)}
  }

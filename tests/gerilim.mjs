@@ -169,7 +169,9 @@ const PARTS={
    await g.js(()=>{G.start();G.events.enabled=false});await g.run(.3)
    const read=()=>g.js(()=>({cards:document.querySelectorAll('#notes .cards canvas').length,empty:document.querySelectorAll('#notes .cards .bos').length,
     clocks:document.querySelector('#notes .clocks').hidden?0:document.querySelectorAll('#notes .clocks figure').length,lines:[...document.querySelectorAll('#notes li')].map(l=>l.dataset.id),open:G.notes.open}))
-   await g.key('KeyJ');assert.deepEqual(await read(),{cards:0,empty:4,clocks:0,lines:[],open:true});await g.key('KeyJ')
+   await g.key('KeyJ');assert.deepEqual(await read(),{cards:0,empty:4,clocks:0,lines:[],open:true});const text=()=>g.js(()=>document.querySelector('#notes').innerText.trim()),toast=()=>g.js(()=>!document.querySelector('#logged').hidden);assert.equal(await text(),'Henüz kayıt yok.','Boş günlük')
+   // Gözle görülen engeller günlüğe düşmez, haberi de verilmez.
+   await g.js(()=>{for(const id of ['pano','bag','cekmece'])G.notes.know(id)});assert.deepEqual([await text(),await toast()],['Henüz kayıt yok.',false]);await g.key('KeyJ')
    await use([2.57,-1.49,3.02,.74,-1.49],'Aç');await g.run(.8);await use([2.57,-1.49,2.912,.702,-1.49],'Aşı kartını al')
    const c=await g.js(()=>G.layout.clocks[0]);await use([...c.stand,c.at[0],2,c.at[1]],'İncele')
    const q=await g.js(()=>G.layout.paintings[1]);await use([...q.stand,q.at[0],1.45,q.at[1]],'İncele')

@@ -188,14 +188,18 @@ const PARTS={
    assert.deepEqual(g.errors,[]);console.log('günlük kâğıtları tamam')
   }finally{await g.close()}
  },
- // Üst kattaki notlar yalnız ayaktayken, tezgâhın yanından okunur.
+ // Üst kattaki notlar ele alınmaz: yalnız ayaktayken, yakından bir an bakınca günlüğe sessizce geçer.
  async ustkat(){
   const g=await start()
   try{
-   await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false;oyun.bahce.koy(7.4,-8.2,0);oyun.captive.begin()});await g.run(4.5);assert.equal(await reach(g,'ip','Notlara bak'),null)
+   await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false;oyun.bahce.koy(7.4,-8.2,0);oyun.captive.begin()});await g.run(4.5);await g.js(()=>G.look(-3.786,4.302,-6.03));await g.run(1.6);assert.ok(!(await g.papers()).includes('ip'),'Bağlıyken günlüğe geçti')
    for(let t=0;t<95;t+=.1){const d=await g.js(()=>{const d=oyun.captive.durum;d.pose==='bagli'&&d.rope<1&&!d.watched&&!d.tight?G.keys.add('KeyE'):G.keys.delete('KeyE');return d});await g.run(.1,{dt:1/20});if(d.rope>=1)break}
    await g.js(()=>G.keys.delete('KeyE'));for(let i=0;i<400&&!await g.js(()=>oyun.captive.durum.gone);i++)await g.run(.1);await g.key('KeyE',.1);await g.run(1.6)
-   const pose=await read(g,'ip','Notlara bak');console.log('üst kat tamam, okunan yer',pose.slice(0,2).map(v=>v.toFixed(2)).join(', '));assert.deepEqual(g.errors,[])
+   const at=[-3.786,4.302,-6.03],home=await g.js(()=>oyun.izler.items.ip.paper.group.position.toArray()),look=async(x,z,sec,to=at)=>{await g.js(([x,z,to])=>{G.at(x,z);G.look(...to)},[x,z,to]);await g.run(.6);await g.js(to=>G.look(...to),to);await g.run(sec);return (await g.papers()).includes('ip')}
+   await g.js(()=>{document.querySelector('#logged').hidden=true});assert.equal(await look(-.4,-6.2,2),false,'Odanın öbür ucundan okundu');assert.equal(await look(-2.75,-6.05,2,[-2.84,3.9,-5.1]),false,'Bakmadan okundu')
+   assert.equal(await look(-2.75,-6.05,.2),false,'Göz ucuyla okundu');assert.equal(await g.aim(-2.75,-6.05,...at),null,'Notlar hâlâ ele alınıyor');await g.key('KeyE');assert.equal(await g.js(()=>G.held.holding),false)
+   assert.equal(await look(-2.75,-6.05,1.4),true,'Bakınca günlüğe geçmedi');assert.deepEqual([await g.hint(),await g.js(()=>document.querySelector('#logged').hidden),await g.js(()=>oyun.izler.items.ip.paper.group.position.toArray())],['',true,home],'Yazı çıktı ya da notlar yerinden oynadı')
+   await g.run(.3,{draw:true});await g.shot('ip');console.log('üst kat tamam');assert.deepEqual(g.errors,[])
   }finally{await g.close()}
  },
  // Çerçeve, fotoğrafı unutmuş oyuncu, resim değiştirme

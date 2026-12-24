@@ -3,18 +3,16 @@ import {card,samples} from './graft.js'
 
 // Kamera günlüğü (J). Yalnız bulmacaya gereken şeyler: toplanan kartların kendisi yıl
 // sırasında yan yana, görülen saatler küçük kadranlarla, çözülmemiş işler tek satırla.
-// Çözülen bulmacanın bilgisi kendiliğinden kalkar. Altında, bulunan her kâğıdın kendi görüntüsü:
+// Odada bakınca görülen, bir daha gerekmeyecek hiçbir şey yazılmaz. Çözülen bulmacanın bilgisi
+// kendiliğinden kalkar. Altında, bulunan her kâğıdın kendi görüntüsü:
 // ← → büyük gösterir, ↓ birini sabitler ki öteki yanına gelsin. Yorum yoktur; bağı oyuncu kurar.
 const ERAS=[1950,1970,1990,2010]
 const LINES=[
- ['pano','Elektrik kesik. Duvardaki kablo borusu merdivenin altına iniyor.',s=>s.power],
  ['su','Servis defteri: “Önce beslemeyi kes.”',s=>s.pressure===0],
  ['hat','Besleme çarkı atölyede. Tahliye vanası ve gösterge pompa odasında.',s=>s.pressure===0],
- ['bag','Besleme çarkını ince bir dal tutuyor. Elle kopmuyor.',s=>s.vine],
  ['fidan','1957’nin fidanı: pirinç halkalı saksı, yanında demir kollu bank.',s=>s.root],
  ['kural','İlk yıl özde. Her yeni yıl bir dış halkada.',s=>s.unlocked],
- ['cekmece','Seradaki bakım çekmecesi su basıncıyla kilitli.',s=>s.dart||s.pressure===0&&s.root],
- ['kapi','Dış kapı: iki pim, bir anahtar. Kanadı sarmaşık sarmış.',s=>s.turned]
+ ['kapi','Dış kapı: iki pim, bir anahtar.',s=>s.turned]
 ]
 function face(c,era){
  const {hour,rim}=CLOCKS[era],w=c.canvas.width,r=w/2
@@ -29,11 +27,10 @@ function face(c,era){
 export function notebook(root,{stationery,state,toast}){
  const cards=new Set(),clocks=new Set(),known=new Set(),row=root.querySelector('.cards'),faces=root.querySelector('.clocks'),list=root.querySelector('ul')
  let stock=null,box=false
- // İlk uyarıdan sonra açılan bölüm: oda oda saklanacak yerler. Kilit açıkken yer kaplamaz.
- const refuge=document.createElement('section');refuge.hidden=true;root.append(refuge)
- const style=document.createElement('style');style.textContent=`#notes section{margin-top:16px}#notes section div{columns:2;column-gap:28px}
-#notes section p{margin:0;padding:5px 0;font:15px/1.45 Georgia;letter-spacing:0;color:#e9e4d2;break-inside:avoid}#notes section b{font-weight:400;color:#b9b195}
-#notes .kagitlar div{columns:auto;display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end}
+ const blank=document.createElement('p');blank.textContent='Henüz kayıt yok.';blank.className='yok';root.append(blank)
+ const style=document.createElement('style');style.textContent=`#notes section{margin-top:16px}
+#notes section p{margin:0}#notes .yok{margin:0;color:#b9b195}#notes .yok[hidden],.cards[hidden]{display:none}
+#notes .kagitlar div{display:flex;flex-wrap:wrap;gap:9px;align-items:flex-end}
 #notes .kagitlar figure{height:74px;border:1px solid #f2f0e626;background:#0006}#notes .kagitlar canvas{height:100%;width:auto}
 #notes .kagitlar .yeni{border-color:#dfc68ecc}
 #notes .kagitlar p,#oku footer{padding-top:8px;font:13px Arial;color:#b9b195}#notes kbd,#oku kbd{font:700 12px Arial;border:1px solid #b9b19580;border-radius:3px;padding:1px 6px;margin:0 6px 0 12px;color:#e9e4d2}#notes kbd:first-child,#oku kbd:first-child{margin-left:0}
@@ -51,7 +48,7 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
  let at=-1,from=-1,pin=-1,unread=new Set()
  const sides=()=>papers.flatMap((p,i)=>p.pages.map((c,k)=>({c,i,k,title:p.title+(k?' · arkası':'')})))
  function shelve(){
-  shelf.hidden=!papers.length;if(shelf.hidden)return
+  shelf.hidden=!papers.length;bare();if(shelf.hidden)return
   const h=document.createElement('h3'),d=document.createElement('div'),p=document.createElement('p');h.textContent='KÂĞITLAR  '+papers.length
   d.append(...papers.map(q=>{const f=document.createElement('figure');if(unread.has(q.id))f.className='yeni';f.append(copy(thumb(q.pages[0])));return f}));p.innerHTML='<kbd>←</kbd><kbd>→</kbd>Kâğıtları büyüt';shelf.replaceChildren(h,d,p)
  }
@@ -65,6 +62,7 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
   foot.innerHTML=`<kbd>←</kbd><kbd>→</kbd>Gez <kbd>↓</kbd>${pin===at?'Bırak':'Sabitle, yanına başkasını getir'} <kbd>↑</kbd>Bulmacalar <kbd>J</kbd>Kapat`
   page.replaceChildren(main,strip,foot)
  }
+ const bare=()=>{blank.hidden=!row.hidden||!faces.hidden||!!list.children.length||!!papers.length}
  const pictures=new Map(samples.map(s=>{const c=document.createElement('canvas');c.width=512;c.height=320;return [s.year,c]}))
  const paint=year=>{if(stock)card(pictures.get(year).getContext('2d'),samples.find(s=>s.year===year),stock)}
  stationery.then(image=>{stock=image;for(const year of cards)paint(year);render()})
@@ -75,6 +73,8 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
    if(cards.has(year))slot.append(pictures.get(year));else slot.className='bos'
    return slot
   }))
+  // Kartlar ilki bulununca görünür, aşı kilidi açılınca işleri biter.
+  row.hidden=row.previousElementSibling.hidden=!cards.size||s.unlocked
   row.previousElementSibling.textContent=`AŞI KARTLARI  ${cards.size}/${samples.length}`
   const show=!s.pins&&(clocks.size||box)
   faces.hidden=faces.previousElementSibling.hidden=!show
@@ -90,13 +90,16 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
    if(id==='kapi')li.textContent+=`  Pim ${s.pins}/2`
    return li
   }))
+  bare()
  }
- const fresh=(set,v)=>{if(set.has(v))return;set.add(v);render();toast()}
+ // Haber yalnız günlükte gerçekten yeni bir satır belirdiyse verilir.
+ const fresh=(set,v,shown)=>{if(set.has(v))return;set.add(v);render();if(shown)toast()}
  return {
   get open(){return !root.hidden},
   toggle(v=root.hidden){root.hidden=!v;page.hidden=true;document.body.classList.toggle('gunluk',v);if(v){render();shelve()}else{if(at>=0)from=at;at=-1}},
   // pages: kâğıdın yüzleri (tuval). Aynı kâğıt ikinci kez eklenmez.
-  paper({id,title,pages}){if(papers.some(p=>p.id===id))return;papers.push({id,title,pages});unread.add(id);if(!root.hidden)shelve();toast()},
+  // quiet: ekrana “günlüğe eklendi” yazılmaz, yalnız günlükte yeni diye durur.
+  paper({id,title,pages,quiet}){if(papers.some(p=>p.id===id))return;papers.push({id,title,pages});unread.add(id);if(!root.hidden)shelve();if(!quiet)toast()},
   // Yön tuşları yalnız günlük açıkken kâğıtlarda gezer. Tuş kullanıldıysa true.
   input(code){
    const n=sides().length;if(root.hidden||!n||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code))return false
@@ -110,16 +113,9 @@ body:has(#panel:not([hidden])) #oku,.gunluk:has(#graft:not([hidden])) :is(#notes
    show();if(at<0)shelve();return true
   },
   get papers(){return papers.map(p=>p.id)},get reading(){return page.hidden?null:{at:sides()[at]?.title??null,pin:sides()[pin]?.title??null}},
-  know:id=>fresh(known,id),clock:era=>fresh(clocks,era),
+  know:id=>fresh(known,id,LINES.some(([n,,solved])=>n===id&&!solved(state()))),clock:era=>fresh(clocks,era,!state().pins),
   box(){if(!box){box=true;render();toast()}},
   card(year){if(cards.has(year))return;cards.add(year);paint(year);render();toast()},
-  // list: [oda, yer] çiftleri
-  hides(list){
-   if(!refuge.hidden)return;refuge.hidden=false
-   const h=document.createElement('h3'),d=document.createElement('div');h.textContent='SAKLANACAK YERLER'
-   d.append(...list.map(([room,place])=>{const p=document.createElement('p'),b=document.createElement('b');b.textContent=room+' · ';p.append(b,place);return p}))
-   refuge.replaceChildren(h,d);toast()
-  },
   refresh(){if(!root.hidden)render()},
   has:id=>known.has(id)||cards.has(id)||clocks.has(id)}
 }

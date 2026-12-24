@@ -26,9 +26,6 @@ export const HIDES=[
  // Atölyedeki beş dolap. door: kapağın sırası.
  ...LOCKERS.map(({x,z},i)=>({id:'C'+(i+1),room:'C',door:i,label:'Dolaba saklan',box:[x-.02,x+.06,.3,1.86,z-.19,z+.19],at:[x-.225,1.425,z],yaw:-Math.PI/2,wide:.34,pitch:[-.2,.16],out:[x+.62,z],stand:[x+.74,z]}))
 ]
-// Günlükteki liste (notebook.js): oda oda, ikiz salonlar tek satırda.
-export const HIDE_NOTES=[['Antre','konsolun altı'],['Atölye','beş soyunma dolabı'],['Revir','yatağın altı'],['Pompa odası','su deposunun arkası'],['Sera','pencere yanındaki kökün arkası'],
- ['2010’lar salonu','bilgisayar masasının altı'],['1990’lar salonları','kanepenin arkası'],['1970’ler salonları','köşedeki büyük saksının arkası'],['1950’ler salonu','kadife perdenin arkası']]
 export function hiding({scene,act,torch,lockers,moving}){
  const prompt=document.querySelector('#act'),doors=lockers.doors
  let spot=null,back=null,t=0,lit=false,dir=0,sway=0,clack=0,late=null,sealed=false
@@ -53,7 +50,7 @@ export function hiding({scene,act,torch,lockers,moving}){
  }
  function clear(){prompt.style.top='';delete prompt.dataset.text;prompt.innerHTML='';if(lit)torch.toggle(true)}
  const soft=v=>{v=T.MathUtils.clamp(v,0,1);return v*v*(3-2*v)}
- return {spots:HIDES,notes:HIDE_NOTES,enter,leave,door,
+ return {spots:HIDES,enter,leave,door,
   // Oyuncunun çıkardığı kapak sesi sayısı: Bahçıvan buradan duyar.
   get clack(){return clack},
   get active(){return !!spot},get spot(){return spot},get settled(){return !!spot&&dir>0&&t>=1},
