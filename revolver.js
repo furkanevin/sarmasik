@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from './batches.js'
 import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js'
-import {ARM,bone,smin,crease,wave,polygonise,JOINT,handTorch} from './hand-torch.js'
+import {ARM,bone,smin,wave,polygonise,JOINT,handTorch} from './hand-torch.js'
 
 // Amcanın toplu tabancası: altı yuvalı, 1930'lardan kalma, mavisi yer yer solmuş. Aynı örgü hem
 // çekmecede hem elde. Yerel eksen: namlu -z'ye bakar, namlunun ortası y=0, topun arkası z=0.
@@ -170,42 +170,64 @@ const palm=[...FINGERS.map(([a],i)=>[...a,...CARPAL[i],.0134-.0006*i,.0148]),
 const thumb=[[...THUMB[0],...THUMB[1],.0180,.0150],[...THUMB[1],...THUMB[2],.0139,.0122],[...THUMB[2],...THUMB[3],.0122,.0094]]
 // Başparmakla işaret parmağı arası: kabzanın sırtına dayanır.
 const web=[[-.0130,-.0370,.0680,.0100,-.0290,.0640,.0118,.0100],[.0100,-.0290,.0640,.0330,-.0320,.0350,.0100,.0112],[-.0060,-.0460,.0740,.0220,-.0420,.0620,.0125,.0120]]
+// Kırışığın eklemden çıkan değişmezleri bir kez hesaplanır; örgü yüz binlerce kez sorar (crease'in hızlısı).
+export const fold=(a,j,b)=>{
+ const l=(p,q)=>{const d=q.map((v,i)=>v-p[i]),n=hypot(...d);return d.map(v=>v/n)},u=l(a,j),v=l(j,b),t=l([0,0,0],u.map((c,i)=>c+v[i])),n=l([0,0,0],v.map((c,i)=>c-u[i]));return [...j,...t,...n]
+}
+export function creased(q,x,y,z){
+ x-=q[0];y-=q[1];z-=q[2];const s=x*q[3]+y*q[4]+z*q[5];if(s<-.013||s>.015)return 0
+ const k=step(-.0065,.006,x*q[6]+y*q[7]+z*q[8]);if(!k)return 0
+ let d=0;for(const [at,w,h] of JOINT){const e=(s-at-.0012*sin(z*600+at*900))/w;d+=h*Math.exp(-e*e)}
+ return d*k
+}
+// Kemiğin hesabı hazır hâli: başı, yönü, 1/boy², yarıçapı ve farkı. bone ile aynı sonucu bölmesiz verir.
+export const lean=b=>{const x=b[3]-b[0],y=b[4]-b[1],z=b[5]-b[2];return new Float64Array([b[0],b[1],b[2],x,y,z,1/(x*x+y*y+z*z),b[6],b[7]-b[6]])}
+export function limb(x,y,z,q){
+ x-=q[0];y-=q[1];z-=q[2];let t=(x*q[3]+y*q[4]+z*q[5])*q[6];t=t<0?0:t>1?1:t
+ x-=q[3]*t;y-=q[4]*t;z-=q[5]*t;return sqrt(x*x+y*y+z*z)-q[7]-q[8]*t
+}
+// Kemik öbeğini saran küre: [x,y,z,yarıçap]. Uzaktaki parmak hiç hesaplanmaz.
+export const kure=list=>{const c=[0,1,2].map(i=>list.reduce((s,b)=>s+b[i]+b[i+3],0)/list.length/2);return [...c,max(...list.flatMap(b=>[hypot(b[0]-c[0],b[1]-c[1],b[2]-c[2])+b[6],hypot(b[3]-c[0],b[4]-c[1],b[5]-c[2])+b[7]]))]}
+export const beyond=(q,x,y,z,d)=>{x-=q[0];y-=q[1];z-=q[2];d+=q[3];return d>0&&x*x+y*y+z*z>d*d}
+const folds=[...FINGERS,THUMB].map(J=>[fold(J[0],J[1],J[2]),fold(J[1],J[2],J[3])]),balls=fingers.map(kure)
 const out=(s,y)=>[ARM.at[0]+ARM.dir[0]*s,ARM.at[1]+ARM.dir[1]*s+y,ARM.at[2]+ARM.dir[2]*s]
 const wrist=[-1,1].map(k=>[...out(-.012,k*.0098),...out(.062,k*.0075),.0208,.0262])
 // Tabancanın elin değdiği kabası: kabza, çerçeve, korkuluk
-const boxy=(x,y,z,[a,b,c],[u,v,w],r)=>{const p=abs(x-a)-u+r,q=abs(y-b)-v+r,s=abs(z-c)-w+r;return hypot(max(p,0),max(q,0),max(s,0))+min(max(p,q,s),0)-r}
+const boxy=(x,y,z,[a,b,c],[u,v,w],r)=>{const p=abs(x-a)-u+r,q=abs(y-b)-v+r,s=abs(z-c)-w+r;const i=max(p,0),j=max(q,0),k=max(s,0);return sqrt(i*i+j*j+k*k)+min(max(p,q,s),0)-r}
 function solid(x,y,z){
- const v=y-GRIP[1],w=z-GRIP[2],s=v*DOWN[1]+w*DOWN[2],f=v*FORE[1]+w*FORE[2],k=hypot(x/HX,f/HW)
+ const v=y-GRIP[1],w=z-GRIP[2],s=v*DOWN[1]+w*DOWN[2],f=v*FORE[1]+w*FORE[2],k=sqrt(x*x/(HX*HX)+f*f/(HW*HW))
  const grip=max((k-1)*min(HX,HW),-s-.034,s-.062)
  return min(grip,boxy(x,y,z,[0,-.018,.002],[.0083,.021,.034],.002),abs(x)<.0045?boxy(x,y,z,[0,-.066,-.018],[.0039,.0018,.02],.001):9)
 }
+const L={fingers:fingers.map(f=>f.map(lean)),palm:palm.map(lean),thumb:thumb.map(lean),web:web.map(lean),wrist:wrist.map(lean)}
 function hand(X,Y,Z){
- const x=M[0]*X+M[4]*Y+M[8]*Z+M[12],y=M[1]*X+M[5]*Y+M[9]*Z+M[13],z=M[2]*X+M[6]*Y+M[10]*Z+M[14],P=[x,y,z]
+ const x=M[0]*X+M[4]*Y+M[8]*Z+M[12],y=M[1]*X+M[5]*Y+M[9]*Z+M[13],z=M[2]*X+M[6]*Y+M[10]*Z+M[14]
  let f=9
  for(let i=0;i<4;i++){
-  const q=fingers[i];let d=smin(smin(bone(x,y,z,q[0]),bone(x,y,z,q[1]),.006),bone(x,y,z,q[2]),.005)
+  if(beyond(balls[i],x,y,z,f+.004))continue
+  const q=L.fingers[i];let d=smin(smin(limb(x,y,z,q[0]),limb(x,y,z,q[1]),.006),limb(x,y,z,q[2]),.005)
   if(d<.005){
-   const J=FINGERS[i];d+=crease(P,J[0],J[1],J[2],JOINT)+.8*crease(P,J[1],J[2],J[3],JOINT)
-   const t=J[3],u=J[2],l=hypot(t[0]-u[0],t[1]-u[1],t[2]-u[2]),s=((x-u[0])*(t[0]-u[0])+(y-u[1])*(t[1]-u[1])+(z-u[2])*(t[2]-u[2]))/l
+   const J=FINGERS[i];d+=creased(folds[i][0],x,y,z)+.8*creased(folds[i][1],x,y,z)
+   const t=J[3],u=J[2],l=sqrt((t[0]-u[0])**2+(t[1]-u[1])**2+(t[2]-u[2])**2),s=((x-u[0])*(t[0]-u[0])+(y-u[1])*(t[1]-u[1])+(z-u[2])*(t[2]-u[2]))/l
    d+=.0007*Math.exp(-(((s-.011)/.0008)**2))-.0004*step(.0105,.0125,s)
   }
   f=smin(f,d,i===1?.0018:.0032)
  }
- let p=9;for(const b of palm)p=smin(p,bone(x,y,z,b),.013)
- let t=smin(smin(bone(x,y,z,thumb[0]),bone(x,y,z,thumb[1]),.010),bone(x,y,z,thumb[2]),.006)
- if(t<.006){t+=.75*crease(P,THUMB[0],THUMB[1],THUMB[2],JOINT)+.5*crease(P,THUMB[1],THUMB[2],THUMB[3],JOINT)+.0007*Math.exp(-(((z-.0125)/.0008)**2))}
- for(const b of web)p=smin(p,bone(x,y,z,b),.016)
+ let p=9;for(const b of L.palm)p=smin(p,limb(x,y,z,b),.013)
+ let t=smin(smin(limb(x,y,z,L.thumb[0]),limb(x,y,z,L.thumb[1]),.010),limb(x,y,z,L.thumb[2]),.006)
+ if(t<.006){t+=.75*creased(folds[4][0],x,y,z)+.5*creased(folds[4][1],x,y,z)+.0007*Math.exp(-(((z-.0125)/.0008)**2))}
+ for(const b of L.web)p=smin(p,limb(x,y,z,b),.016)
  let d=smin(smin(f,p,.010),t,.011)
  const s=(X-ARM.at[0])*ARM.dir[0]+(Y-ARM.at[1])*ARM.dir[1]+(Z-ARM.at[2])*ARM.dir[2]
- d=smin(d,smin(bone(X,Y,Z,wrist[0]),bone(X,Y,Z,wrist[1]),.03),.018)
+ d=smin(d,smin(limb(X,Y,Z,L.wrist[0]),limb(X,Y,Z,L.wrist[1]),.03),.018)
  if(d<.006){
-  d+=.00020*wave(x,y,z)*step(-.035,.01,z)*(1-step(.004,.012,s))
-  const n=.0022*sin(Y*190+X*90)
-  d+=.0015*Math.exp(-(((s+.0115+n)/.0016)**2))+.0017*Math.exp(-(((s+.0045-n*.7)/.0014)**2))+.0010*Math.exp(-(((s+.0190-n*1.4)/.0018)**2))
+  if(s<.012&&z>-.035)d+=.00020*wave(x,y,z)*step(-.035,.01,z)*(1-step(.004,.012,s))
+  if(s>-.036&&s<.012){const n=.0022*sin(Y*190+X*90)
+  d+=.0015*Math.exp(-(((s+.0115+n)/.0016)**2))+.0017*Math.exp(-(((s+.0045-n*.7)/.0014)**2))+.0010*Math.exp(-(((s+.0190-n*1.4)/.0018)**2))}
   d-=.0021*step(.0005,.0018,s)*(1-step(.0205,.0218,s))
   if(s>.0218)d+=.0009*sin((s-.0218)*980)*step(.0218,.025,s)
  }
- return max(d,.0003-solid(x,y,z),s-.056)
+ return max(d,.0003-solid(x,y,z),s-.046) // gerisi manşetin içinde
 }
 // Dikiş: parmakların sırtla iç yüzü ayıran iki yanında
 function seam(X,Y,Z){
@@ -222,7 +244,7 @@ function seam(X,Y,Z){
 let glove
 export function gunHand(){
  if(glove)return glove
- const deri=polygonise(hand,[-.052,-.062,-.078],[.098,.066,.152],.0017,seam,(X,Y,Z)=>solid(M[0]*X+M[4]*Y+M[8]*Z+M[12],M[1]*X+M[5]*Y+M[9]*Z+M[13],M[2]*X+M[6]*Y+M[10]*Z+M[14]))
+ const deri=polygonise(hand,[-.052,-.062,-.078],[.098,.066,.152],.0018,seam,(X,Y,Z)=>solid(M[0]*X+M[4]*Y+M[8]*Z+M[12],M[1]*X+M[5]*Y+M[9]*Z+M[13],M[2]*X+M[6]*Y+M[10]*Z+M[14]))
  const ao=deri.attributes.ao,c=new Float32Array(ao.count*3);for(let i=0;i<ao.count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=ao.getX(i)
  deri.setAttribute('color',new T.BufferAttribute(c,3))
  return glove={deri,kumas:handTorch().kumas}

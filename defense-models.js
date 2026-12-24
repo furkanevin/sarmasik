@@ -2,6 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from './batches.js'
 import {material} from './held-torch.js'
 import {revolver,gunHand,GRASP} from './revolver.js'
+import {bottleHand,GRASP as NECK} from './sise-el.js'
 
 // Elle alınanlar: evde kalmış şişeler ve seranın bakım çekmecesindeki toplu tabanca (revolver.js).
 // Aynı örgü hem odada hem elde kullanılır. Eldekinin malzemesi fener eliyle aynı kurala uyar:
@@ -62,11 +63,25 @@ export function arsenal(k,scene){
  const own=(kind,o)=>material(kind,white3({env,skin:leather.map,soil:ceil.map,...o}))
  const drawn=revolver({mavi:own('mavi',{roughness:.36,metalness:.7}),celik:own('celik',{roughness:.36,metalness:.72}),agac:own('agac',{roughness:.52,env:null}),pirinc:own('pirinc',{roughness:.34,metalness:.6}),kara:own('kara',{roughness:.95,env:null})},{held:true})
  {const wood=drawn.group.children.find(o=>o.name.endsWith('agac')).material;wood.map=wood.bumpMap=carved;wood.bumpScale=.4}
- // Sol el: aynı deri, aynı mont kolu; x'te aynalanır, kabzaya kendi duruşuyla sarılır.
- const grip=new T.Group(),side=new T.Group(),glove=gunHand();side.matrixAutoUpdate=false;side.matrix.copy(GRASP);grip.scale.x=-1;grip.add(side)
- drawn.group.add(grip)
- // Fener elinin derisi hazır olunca (main.js) bu ele de o giydirilir.
- const dress=find=>{for(const slot of ['deri','kumas']){const m=find(slot);if(!m)continue;const o=new T.Mesh(glove[slot],m);o.name='Kabzadaki el / '+slot;o.frustumCulled=false;o.receiveShadow=true;side.add(o)}}
+ // Sol eller: aynı deri, aynı mont kolu; x'te aynalanır, kabzaya ve boyna kendi duruşlarıyla sarılır.
+ const hands=[],wear=(group,name,glove,grasp)=>{
+  const grip=new T.Group(),side=new T.Group();side.matrixAutoUpdate=false;side.matrix.copy(grasp);grip.scale.x=-1;grip.add(side);group.add(grip);hands.push({name,glove,side})
+ }
+ wear(drawn.group,'Kabzadaki el',gunHand(),GRASP)
+ const inPalm=build(bottle,inHand,true),sise=new T.Group(),neck=bottleHand();sise.add(inPalm);wear(sise,'Şişedeki el',neck,NECK)
+ // Antrenin camgöbeği ışığı kahverengi deriyi mora çeviriyordu: soğuk ışıkta yüzey kendi rengini korur, parlaklığı değişmez.
+ // Fener eli hüzmenin döndüğü yüze bakar; sol elin görünen sırtı bakmaz, ona dumandan küçük bir pay düşer.
+ const HUE='vec3 nw=normalize(',keep=m=>{
+  const c=m.clone(),slot=m.customProgramCacheKey();c.defines={...m.defines} // clone standart tanımlara döner
+  c.onBeforeCompile=sh=>{m.onBeforeCompile(sh);sh.fragmentShader=sh.fragmentShader.replace(HUE,`vec3 tone=mix(diffuseColor.rgb/max(1e-4,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),vec3(1.1,1.,.8),.22);tone.b=min(tone.b,tone.g*.76);float cold=clamp((outgoingLight.b-outgoingLight.r*.6)/max(1e-5,max(outgoingLight.b,outgoingLight.g)),0.,1.);
+    outgoingLight=mix(outgoingLight,tone*dot(outgoingLight,vec3(.2126,.7152,.0722)),.85*smoothstep(0.,.35,cold))*mix(1.,.62,smoothstep(0.,.35,cold))+glow*diffuseColor.rgb*.45;
+    `+HUE)}
+  c.customProgramCacheKey=()=>slot+'-sol';return c
+ }
+ // Fener elinin derisi hazır olunca (main.js) bu ellere de o giydirilir.
+ const dress=find=>{for(const slot of ['deri','kumas']){let m=find(slot);if(!m)continue;m=keep(m);for(const h of hands){const o=new T.Mesh(h.glove[slot],m);o.name=h.name+' / '+slot;o.frustumCulled=false;o.receiveShadow=true;h.side.add(o);h[slot]=o}}}
+ // Şişe elden çıkınca parmaklar açılır.
+ const release=out=>{inPalm.visible=!out;const o=hands[1].deri;if(o)o.geometry=out?neck.acik:neck.deri}
 
  // Bakım çekmecesi: seranın doğu duvarında, sulama hattına bakır boruyla bağlı sac kutu.
  const [dx,dy,dz]=DRAWER,sheet=fit.skin(0x55695c,{rust:.5,rough:.5,metal:.26,env:.32,size:.7,photo:.25}),dark=fit.skin(0x2a2f2b,{rust:.3,rough:.8,metal:.1,env:.1})
@@ -115,6 +130,6 @@ export function arsenal(k,scene){
  scene.add(shards)
  return {bottles,shards,slide,front,gun:{model:gunModel,hit:gunHit,parts:gun},
   // Eldeki örnekler
-  held:{sise:build(bottle,inHand,true),tabanca:drawn.group},drawn,dress}
+  held:{sise,tabanca:drawn.group},drawn,dress,release}
 }
 const neg=a=>a.map(v=>-v)

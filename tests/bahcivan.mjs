@@ -632,8 +632,8 @@ async function hunts(kind,n){
     if(B.me.nose>nose)res.sniffs++;nose=B.me.nose;const h=oyun.hide.active;if(h&&!hid)res.hides++
     if(oyun.wound.down){res.caught=true;res.pulled=hid&&!h||h;res.where=d.room??'';break}hid=h
     if(kind!=='acele'&&came!==null&&res.time-came>300)break
-    // Görüş açıkken döner, nişan alır, basar. Fişek bitince şişeyi çıkarır.
-    const arms=oyun.arms;if(kind==='silahli'&&!h&&d.state==='kovalama'&&d.near<4.5&&d.sees&&(arms.rounds>0||arms.kit.want==='sise')){const s0=B.state;for(let j=0;j<8&&B.state==='kovalama';j++){G.keys.clear();G.look(d.x,1.2,d.z);__loop();res.time+=t;if(j===3)window.dispatchEvent(new MouseEvent('mousedown',{button:0}))}for(let j=0;j<8&&B.state==='kovalama';j++){__loop();res.time+=t}if(B.state==='sersem')res.shots++;if(!arms.rounds&&arms.kit.want!=='sise')arms.key('Digit2');continue}
+    // Görüş açıkken döner, nişan alır, basar. Fişek bitince şişeyi çıkarır; savurma payı olduğundan şişeyi biraz daha bekler.
+    const arms=oyun.arms;if(kind==='silahli'&&!h&&d.state==='kovalama'&&d.near<4.5&&d.sees&&(arms.rounds>0||arms.kit.want==='sise')){const s0=B.state,gun=arms.kit.want!=='sise';for(let j=0;j<8&&B.state==='kovalama';j++){G.keys.clear();G.look(d.x,1.2,d.z);__loop();res.time+=t;if(j===3)window.dispatchEvent(new MouseEvent('mousedown',{button:0}))}for(let j=0,n=gun?8:14;j<n&&B.state==='kovalama';j++){__loop();res.time+=t}if(B.state==='sersem')res.shots++;if(!arms.rounds&&arms.kit.want!=='sise')arms.key('Digit2');continue}
     const at=[job[0],job[1]],there=bot.step(at)
     if(there){wait+=t;if(wait>job[2]){wait=0;if(kind==='acele'){if(k===3)S.root=true;if(++k>=quick.length){res.where='çıkış';break}job=quick[k]}else job=wander()}}
     if(f%300===0)await new Promise(r=>setTimeout(r))
