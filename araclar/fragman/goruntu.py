@@ -54,6 +54,9 @@ def parca(a,b):
                 for _ in range(9):
                     y=int(rg.integers(0,H-60));h=int(rg.integers(8,60));k[y:y+h]=np.roll(k[y:y+h],int(rg.integers(-150,150)),1)
                 k[...,0]=np.roll(k[...,0],9,1);k[...,2]=np.roll(k[...,2],-9,1)
+            if 'bulan' in o and t-t0<o['bulan']:
+                # Uyanış: göz ağır ağır netleşir.
+                k=np.asarray(Image.fromarray(k).filter(ImageFilter.GaussianBlur(26*(1-smooth((t-t0)/o['bulan']))+.01)))
             m=1.
             if 'ac' in o:m*=smooth((t-t0)/o['ac'])
             if 'kap' in o:m*=smooth((t1-t)/o['kap'])

@@ -10,7 +10,7 @@ import {spawn} from 'node:child_process'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
-const OUT='tmp/fragman/kare';mkdirSync(OUT,{recursive:true})
+const OUT='tmp/fragman/kare2';mkdirSync(OUT,{recursive:true})
 export const W=1920,H=1080,FPS=30
 let sink=null
 const plugin={name:'kare',configureServer(s){s.middlewares.use('/__kare',(q,r)=>{const b=[];q.on('data',d=>b.push(d));q.on('end',async()=>{await sink?.(Buffer.concat(b));r.end('ok')})})}}
@@ -27,7 +27,7 @@ async function game(hash=''){
   c=swap(c,'const t=performance.now()/1000,dt=Math.min(.05,t-elapsed);elapsed=t','const t=(window.__t=(window.__t??0)+(window.__dt??0)),dt=window.__dt??0;elapsed=t')
   c=swap(c,'requestAnimationFrame(loop)','window.__loop=loop')
   c=swap(c,'if(echo.cine){vx=-s*echo.cine.walk;vz=-c*echo.cine.walk}','if(echo.cine){vx=-s*echo.cine.walk;vz=-c*echo.cine.walk}\n if(window.__git&&!echo.cine){vx=window.__git[0];vz=window.__git[1]}')
-  c=swap(c,'const targetFov=inspecting?44:79','const targetFov=window.__fov??(inspecting?44:79)')
+  c=swap(c,'const targetFov=dials.fov??(inspecting?44:79)','const targetFov=window.__fov??dials.fov??(inspecting?44:79)')
   c=swap(c,'fx.render(scene,t,comfort,exposure,shutter)}',`if(window.__draw!==false)fx.render(scene,t,comfort,window.__poz??exposure,shutter)}
    window.G??={T,scene,cam,fx,layout,parts,puzzle,echo,extras,walk,glassDoor,cabinet,moving,renderer,act,power,torch,events,doors,notes,keys,clear,upper,held,P,cctv,glass,props,sound,breakerBox,blockers,intro,
     at(a,b,c=yaw,d=0){x=a;z=b;yaw=c;pitch=d;vx=vz=0;phase=0},view(a,b){yaw=a;pitch=b},
@@ -42,7 +42,7 @@ async function game(hash=''){
   const f=await r.fetch();let c=await f.text()
   const put=s=>`window.__ses?.push({t:window.__t,m:Array.from(window.G.cam.matrixWorld.elements),...${s}});`
   c=swap(c,'export function sfx(name){','export function sfx(name){'+put(`{tur:'sfx',ad:name,v:levels[name]??.42}`))
-  c=swap(c,'export function foot(speed,stairs,side,soft){','export function foot(speed,stairs,side,soft){'+put(`{tur:'adim',ad:soft?'adim-hali-'+(side>0?2:1):(stairs?'stairs':'foot')+(side>0?'2':''),v:soft?.1+Math.min(speed,4)*.022:(stairs?.2:.165)+Math.min(speed,4)*.024,pan:side*.15}`))
+  c=swap(c,"const name='adim-'+kind+'-'+(trod=i);","const name='adim-'+kind+'-'+(trod=i);"+put(`{tur:'adim',ad:name,v:(levels[name]??.3)*(.55+.17*Math.min(speed,4)),pan:side*.13}`))
   c=swap(c,'if(!has(name))return false',put(`{tur:'yer',ad:name,pos,v:(o.volume??.8)*(levels[name]??.42),rate,delay,near:o.near??1.4,roll:o.roll??1.15,muffle:o.muffle??0}`)+'if(!has(name))return false')
   c=swap(c,"const url=speech['./voices/'+name+'.mp3']","const url=speech['./voices/'+name+'.mp3'];"+put(`{tur:'soz',ad:name,pos,v:volume*(speechLevels[name]??1),near:o.near??1.4,roll:o.roll??1.15,muffle:o.muffle??0}`))
   await r.fulfill({response:f,body:c})
