@@ -103,10 +103,9 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
   telling=true;pass.hidden=false;let last=''
   for(let i=0;i<TALE.length;i++){
    if(jump&&i<TALE.length-1){last='';continue}
-   const [text,page,at,gap]=TALE[i],short=jump;if(i===TALE.length-1){telling=jump=false;pass.hidden=true}
+   const [text,page,at,gap]=TALE[i];if(i===TALE.length-1){telling=jump=false;pass.hidden=true}
    scene='anlatı '+(i+1);let clock=0,cuts=0
    if(page!==last){
-    if(last&&!short){show(0,.75);yield ()=>jump||(clock+=dt)>.85;clock=0;if(jump)continue}
     SHOW[page]();picture.style.transformOrigin=at.map(v=>v+'%').join(' ')
     // İlk söz karanlıkta başlar.
     if(i)show(1,comfort?1.6:1.15)
@@ -118,7 +117,8 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
     // Kâğıt belli belirsiz yaklaşır.
     picture.style.transform=`scale(${(1+(comfort?.015:.05)*Math.min(1,clock/14)).toFixed(4)})`
     if(page==='kesik'&&cuts<6&&clock>.95+cuts*1.12){snip(x,cuts++);sound.at('snip',null,{volume:.34,rate:.82+.05*cuts})}
-    if(!over)over=heard();else rest+=dt
+    // Kâğıt iki sözün arasında, aranın içinde kararır: söylenen aralar uzamaz.
+    if(!over){over=heard();if(over&&!jump&&i<TALE.length-1&&TALE[i+1][1]!==page)show(0,gap*.8)}else rest+=dt
     return jump&&telling||over&&rest>=gap&&(page!=='kesik'||cuts===6)
    }
    if(jump){voice?.stop();hush();show(0,.3);yield .35}

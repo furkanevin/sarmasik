@@ -405,6 +405,7 @@ const PARTS={
    await js(()=>{G.puzzle.state.turned=true;G.at(.2,-1.4,0)});await run(9);assert.ok(await js(()=>G.glass.fig.every(f=>f.w>.8)),'Altı silüet ve o '+await js(()=>G.glass.fig.map(f=>+f.w.toFixed(2)).join()))
    await run(4);assert.ok(await g.heard('bahce-cam-1'));await run(.1,{draw:true});await g.shot('final-cam')
    for(let i=0;i<20;i++){await run(1);assert.ok(await js(()=>!B.inHall),'Antreye girdi')}
+   await js(()=>oyun.secim.sec('hala')) // dış kapı seçimsiz açılmaz
    await js(()=>{G.at(.35,3.5);G.look(.35,1.45,4.95)});await run(.1);await js(()=>G.look(.35,1.45,4.95));await run(.1);assert.equal(await js(()=>G.act.current?.label()),'Aç');await key('KeyE');await run(3);assert.ok(await js(()=>G.pos.ended),'Çıkış')
    assert.deepEqual(g.errors,[]);console.log('final tamam')
   }finally{await g.close()}
@@ -558,6 +559,7 @@ async function journey(){
     if(d.hurt>hurt)res.hits++;hurt=d.hurt;if(oyun.wound.down&&!down){if(res.downs++)res.dead=true;mark(res.dead?'ÖLDÜ':'DARBE')}
     if(down&&!oyun.wound.down)bot.reset(null);down=oyun.wound.down
     if(f%240===0)await new Promise(r=>setTimeout(r))
+    if(S.turned&&!oyun.secim.chosen)oyun.secim.sec('hala')
     if(down){__loop();continue}
     if(G.puzzle.lock.active){if(f%45===0)press(codes[code++%codes.length]);__loop();continue}
     if(!bot.step(j.at)){if(hold){lift('KeyE');hold=0}continue}

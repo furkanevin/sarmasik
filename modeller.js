@@ -61,7 +61,7 @@ async function build(){
  const tin=root.children.find(o=>o.isGroup&&Math.abs(o.position.y-.504)<.001)
  const torch=handModel(parts.surfaces,layout.salon.kit.patina.envMap);torch.light({on:.6,room:1,bounce:.12,aim:new V(0,0,-1)})
  return {loft,keyCabinet:cabinet3,scene,parts,layout,puzzle,echo,actor,torch:torch.group,near,ball,named:n=>scene.getObjectByName(n),
-  vines:[layout.exitVines.group],shears:near(0,.02,0,box),
+  vines:[layout.exitVines.group],shears:near(0,.102,0,box),
   stump:[root.children.find(o=>Array.isArray(o.material)),tin],key:tin.children.find(o=>o.isGroup&&Math.abs(o.position.y-.12)<.001)}
 }
 

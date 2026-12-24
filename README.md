@@ -66,7 +66,7 @@ Oyuncu iki ayrı soruyu çözer: bizi kim gönderdi ve Bahçıvan'a işi kim ver
 - **Seçim** (`secim.js`). Dış kapının kilidi dönünce kız sorar: “Bizi ona kim verdi?” Cam kapının altından dört resim itilir. Fotoğraf ve seçilen resim kapının yanındaki çerçeveye konur; dış kapıyı açmak seçimi kesinleştirir.
 - **Sonlar** (`ending.js`). Halam: hikâyeyi hala kendi ağzından anlatır (`E` atlar), kız sekizinciyi sayar. Teyzem, amcam, Bahçıvan: kayıt başa sarar. Yanlış seçim tarayıcıda saklanır (`sarmasik-yanlis`) ve sonraki oyunda B6'daki 1994 notunun altına eklenir.
 
-`npm run test:hikaye` her kâğıdın yerinden alınabildiğini, günlüğü, seçimi ve dört sonu sınar. Tek bölüm için: `node tests/hikaye.mjs hala`.
+`npm run test:hikaye` her kâğıdın yerinden alınabildiğini, günlüğü, seçimi ve dört sonu sınar. Tek bölüm için: `node tests/hikaye.mjs hala`. Geliştirme sürümünde `oyun.secim.sec('amca')` fotoğrafı ve o resmi çerçeveye doğrudan koyar.
 
 ## Oyun sınaması
 
