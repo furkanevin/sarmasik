@@ -861,6 +861,8 @@ export function gardener(g){
   get durum(){return {fierce,trail:mind.trail?mind.trail.den?'in':'iz':null,state,home,left:+left.toFixed(1),stage,visits,visit:+visit.toFixed(1),x:me.x,z:me.z,yaw:me.yaw,v:me.v,near,meter:+mind.meter.toFixed(2),sees:mind.sees,kind:mind.kind,room:roomAt(me.x,me.z),entry:entry?.id??null,hit:me.hit,look:me.look,sealed,met,hurt:wound.hurt,door:me.door?.f.id??null,t,dwell:mind.dwell,check:mind.check?.id??null,visible:!!body?.group.visible}},
   cagir(){if(home)return false;if(!stage)stage=1;enabled=true;held=99;left=min(left,R.key);entry=null;return true},
   git(){if(home||me.stage)gone(any(...R.again));return true},
+  // Geri sarılan kayıtta soluk payı: ev kök kesildikten sonra daha az bekler.
+  rest(){gone(stage===3?16:75)},
   set enabled(v){enabled=v},get enabled(){return enabled},set left(v){left=v},set visits(v){visits=v},
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},

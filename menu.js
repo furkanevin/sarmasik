@@ -1,12 +1,14 @@
 import {pauseTheme,themeVolume} from './pause-theme.js'
 import {volumeLevel} from './sound.js'
+import {label} from './izler.js'
 
 export function mainMenu(panel,{preview,camera}){
  const find=selector=>panel.querySelector(selector)
  const home=find('#home'),back=find('.back'),primary=find('button'),exit=find('[data-page=exit]')
- const options=[...panel.querySelectorAll('nav>*')]
+ const options=[...panel.querySelectorAll('nav>*')],fresh=find('#bastan')
  const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),dot=find('#dot'),volume=find('#volume')
  const storageKey='sarmasik.ayarlar'
+ find('footer span').textContent=label()
  // Dosyadan açılan sürümde tarayıcı yerel depolamayı engelleyebilir.
  comfort.checked=matchMedia('(prefers-reduced-motion: reduce)').matches
  try{
@@ -42,7 +44,7 @@ export function mainMenu(panel,{preview,camera}){
  }
  for(const item of options){
   item.onpointerenter=item.onfocus=()=>select(item)
-  if(item!==primary)item.onclick=()=>page(item.dataset.page)
+  if(item!==primary)item.onclick=item===fresh?()=>location.reload():()=>page(item.dataset.page)
  }
  back.onclick=()=>page()
  find('#restart').onclick=()=>location.reload()
@@ -52,7 +54,7 @@ export function mainMenu(panel,{preview,camera}){
   const dir=({ArrowDown:1,ArrowUp:-1,KeyW:1,KeyS:-1})[e.code]
   if(dir){
    e.preventDefault()
-   const items=options.filter(o=>!o.disabled)
+   const items=options.filter(o=>!o.disabled&&!o.hidden)
    items[(items.indexOf(selected)+dir+items.length)%items.length].focus()
   }else if(['Enter','Space'].includes(e.code)&&!e.repeat){
    e.preventDefault();selected.click()
@@ -65,7 +67,9 @@ export function mainMenu(panel,{preview,camera}){
   toggleStamp(){stamp.checked=!stamp.checked;save()},
   show(ended,dead){
    panel.hidden=false;panel.classList.add('paused')
-   primary.textContent=dead?'Baştan başla':ended?'Yeniden oyna':'Devam Et'
+   primary.textContent=dead?'Kaydı geri sar':ended?'Yeniden oyna':'Devam Et'
+   // Ölünce iki yol: bandı son dönüm noktasına sarmak ya da oyuna baştan başlamak.
+   fresh.hidden=!dead
    exit.value='Ana Menü';exit.dataset.page='reset'
    select(primary);primary.focus()
   },

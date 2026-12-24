@@ -43,13 +43,15 @@ export function puzzles(g){
   const span=(v,n)=>n?[Math.min(v,v+n*.1),Math.max(v,v+n*.1)]:[v-w,v+w];return proxy(scene,[...span(x,nx),y0,y1,...span(z,nz)])}
  state.idle=0
  const progress=()=>{state.idle=0;notes.refresh()}
+ // Oyunun saatiyle bekleyen sözler: duraklatınca onlar da durur.
+ const later=[],after=(sec,run)=>later.push({sec,run})
 
  // Kilitteki pimler. Her bulmaca birini kaldırır; ses evin her yerinden duyulur.
  const pins=[]
  function raisePin(){
   pins[state.pins].position.y=PIN.high;state.pins++;progress()
   sfx('pin');setTimeout(()=>sfx('latch'),260)
-  setTimeout(()=>say(state.pins<2?'Antre tarafından metalik bir tık sesi geldi.':'Antreden ikinci tık sesi geldi.',3000),3300)
+  after(3.3,()=>say(state.pins<2?'Antre tarafından metalik bir tık sesi geldi.':'Antreden ikinci tık sesi geldi.',3000))
  }
 
  // ── Pim 1 · Durmuş saatler ──────────────────────────────────────────────────────
@@ -269,7 +271,7 @@ export function puzzles(g){
     R.trunk.visible=false;R.thorns.forEach(t=>t.visible=false);R.sacs.forEach(o=>o.visible=false);R.embed.forEach(o=>o.visible=false)
     stump.visible=tin.visible=true;dirty()
     say('Kütüğün içinde bir kutu var. Halkaların yanına yıllar yazılmış.',4000);notes.know('kural')
-    setTimeout(()=>say('Antre tarafından kopan dalların sesi geldi.',3200),5600)
+    after(5.6,()=>say('Antre tarafından kopan dalların sesi geldi.',3200))
    }})
  }
  // Kökün gövdesi oyuncuyu geride tutar; 2 m sınırında istem nefesle yanıp sönüyordu.
@@ -335,17 +337,26 @@ export function puzzles(g){
   state.exit=true;g.finish(()=>exit.toggle())
  }})
 
- // ── İpucu: 100 sn ilerleme yoksa günlük yön gösterir, talimat vermez ─────────────
- function hint(){
-  if(!state.power)return 'Kablo borusu tavandan merdivenin altına iniyor.'
-  if(!state.pins)return 'Bütün saatler aynı gece durmuş olamaz.'
-  if(!state.vine)return 'Çarkı tutan şey de bir bitki.'
-  if(state.pressure>0)return state.sprayed?'Defterin ilk sayfasında yazıyordu: önce besleme.':'Su bir yerden geliyor, bir yere gidiyor.'
-  if(!state.root)return state.wrong?'Ağaçlar yer değiştirmez, yalnızca büyür.':'Fotoğraftaki fidan hâlâ bu evde olmalı.'
-  if(!state.unlocked)return graft.hint()
-  if(!state.key)return 'Anahtar hâlâ açık kutunun içinde.'
-  return 'Kapı.'
+ // ── İpucu: 100 sn ilerleme yoksa oyuncu bir şey fark eder, talimat vermez ────────
+ // Her aşamanın sözleri sırayla gelir: genelden özele. Aynı söz ancak hepsi bitince, uzun aradan sonra döner.
+ function thoughts(){
+  if(!state.power)return ['Kablo borusu tavandan merdivenin altına iniyor.','Merdivenin altında bir pano var. Şalteri ağır olmalı.']
+  if(!state.pins)return ['Bütün saatler aynı gece durmuş olamaz.',known?'Kutunun dört kadranı da başka bir yılın malzemesinden.':'Atölyedeki tezgâhta kilitli bir kutu vardı.','Saatlerin çerçeveleri de her odada başka.']
+  if(!state.vine)return ['Çarkı tutan şey de bir bitki.','Makas bu evde yalnız fotoğraf kesmemiş.']
+  if(state.pressure>0)return state.sprayed?['Defterin ilk sayfasında yazıyordu: önce besleme.','Besleme çarkı atölyede.']:['Su bir yerden geliyor, bir yere gidiyor.',state.feed?'Atölyedeki çark hâlâ açık.':'Pompa odasında bir vana daha var.']
+  if(!state.root)return [state.wrong?'Ağaçlar yer değiştirmez, yalnızca büyür.':'Fotoğraftaki fidan hâlâ bu evde olmalı.','Fidanın yanında demir kollu bir bank vardı.']
+  if(!state.unlocked)return [graft.hint()]
+  if(!state.key)return ['Anahtar hâlâ açık kutunun içinde.']
+  return ['Kapı.']
  }
+ let stage='',told=0
+ function hint(){
+  const l=thoughts(),id=[state.power,state.pins,state.vine,state.pressure>0,state.root,state.unlocked,state.key].join()
+  if(id!==stage){stage=id;told=0}
+  return l[told++%l.length]
+ }
+ // Sözlerin hepsi söylendiyse uzun süre susar. Kaset, telefon, olay ya da kovalama sürerken de bekler.
+ const patience=()=>!state.power?38:told>=thoughts().length&&told?260:100
 
  // İki kilit, tek yüz: aşı kilidi ile tamburların yakın planı aynı anda açılmaz. Eller, saat, olaylar ve
  // tuşlar yalnız buraya bakar.
@@ -385,6 +396,7 @@ export function puzzles(g){
     dirty();if(cut.t===1)delete layout.curtain.userData.stage
    }
    state.idle+=dt
-   if(!state.turned&&state.idle>(state.power?100:38)){progress();say(hint(),5200);if(!state.power)notes.know('pano')}
+   for(let i=later.length-1;i>=0;i--)if((later[i].sec-=dt)<=0)later.splice(i,1)[0].run()
+   if(!state.turned&&state.idle>patience()&&!g.taken?.()){progress();say(hint(),5200);if(!state.power)notes.know('pano')}
   }}
 }

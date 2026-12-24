@@ -20,7 +20,7 @@ if(!T.ShaderChunk[pars].includes('fener'))T.ShaderChunk[pars]=T.ShaderChunk[pars
    beam*=smoothstep(${(ANGLE-.015).toFixed(3)},${(ANGLE-.13).toFixed(3)},off);
    light.color=spotLight.color*beam*(1.-smoothstep(13.,17.,far))/(16.+far*far);
 #ifdef TUP
-   // Televizyonun camı: fosfor koyu gri, cam pürüzsüz. Hüzmeden yalnız küçük bir yansıma kalır (tape.js).
+   // Cam: hüzmeden bu kadarı geri döner. Televizyonda küçük bir yansıma (tape.js), sera camında üçte biri (layout.js).
    light.color*=TUP;
 #endif
    light.visible=spotLight.color.r*beam>.0004&&far<17.;

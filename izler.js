@@ -24,6 +24,10 @@ const image=name=>new Promise(done=>new T.ImageLoader().load(window.embedded?.[n
 // Bir oyunda yanlış birini seçen, sonraki oyunda B6'daki notun altında kendi satırını bulur.
 const KEY='sarmasik-yanlis',AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']
 export const today=(d=new Date())=>`${d.getDate()} ${AY[d.getMonth()]} ${String(d.getFullYear()%100).padStart(2,'0')}`
+// Gerçek sonu gören, menüdeki kasetin üstünde artık o ayı bulur (menu-tape.js). Oyun bunu söylemez.
+const TAPE='sarmasik-son'
+export const label=()=>{try{const t=localStorage.getItem(TAPE);return /^\p{Lu}+ \d\d$/u.test(t??'')?t:'KASIM 94'}catch{return 'KASIM 94'}}
+export function relabel(d=new Date()){try{localStorage.setItem(TAPE,AY[d.getMonth()].toLocaleUpperCase('tr')+' '+String(d.getFullYear()%100).padStart(2,'0'))}catch{}}
 export function mistakes(){
  try{const l=JSON.parse(localStorage.getItem(KEY)??'[]');return Array.isArray(l)?l.filter(m=>typeof m?.text==='string'&&typeof m?.day==='string'):[]}catch{return []}
 }

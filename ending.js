@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {scrawl} from './toy-horse.js'
 import {write} from './el-yazisi.js'
-import {today} from './izler.js'
+import {relabel,today} from './izler.js'
 import {dice} from './kagit.js'
 import {shadow,snip} from './photo.js'
 
@@ -138,7 +138,7 @@ export function endings({stage:g,renderer,kayit,sound,pose,look,done,again}){
  }
  function*run(who,open,time){
   fade.classList.add('film');fade.prepend(tape,picture);show(0);black(0)
-  if(who==='hala')yield* home(open);else{again(who);yield* rewind(who,open,time)}
+  if(who==='hala'){relabel();yield* home(open)}else{again(who);yield* rewind(who,open,time)}
   length.textContent=`Kayıt süresi ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}`;black(1);scene+=' · son';fade.classList.add('bitti');yield 3.2
  }
  return {picture,tape,title,get done(){return finished},get scene(){return scene},get lines(){return lines},get ready(){return pictures.map(p=>!!p)},

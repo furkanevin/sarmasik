@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {at} from './sound.js'
+import {label} from './izler.js'
 
 // Antrede defterle vazo arasındaki kasetçalar. Üst yazılar tek baskı,
 // makaralar, tuş ve gövde birbirinden bağımsız hareket eder.
@@ -38,7 +39,7 @@ function recorder(scene){
   c.fillStyle='#22221e';c.fillRect(126,489,516,148)
   c.fillStyle='#292b28';c.font='bold 58px Georgia';c.fillText('A',115,414)
   c.save();c.translate(225,427);c.rotate(-.039);c.fillStyle='#192438'
-  c.font='bold 70px "Segoe Print",Georgia';c.fillText('KASIM 94',0,0);c.restore()
+  c.font='bold 70px "Segoe Print",Georgia';c.fillText(label(),0,0,440);c.restore()
   c.fillStyle='#9c8b68';c.fillRect(316,534,136,58)
   c.fillStyle='#422919';c.fillRect(324,541,120,44)
   c.fillStyle='#dad3b8';c.font='26px Consolas';c.fillText('NORMAL BIAS              60',182,720)

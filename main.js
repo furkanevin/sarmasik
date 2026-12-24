@@ -28,6 +28,7 @@ import {choice} from './secim.js'
 import {clues} from './izler.js'
 import {greeting} from './mesaj.js'
 import {rewindable} from './kayit.js'
+import {rewinder} from './geri-sar.js'
 import {gardener} from './gardener.js'
 import {carpet} from './gardener-nav.js'
 import {hiding} from './hiding.js'
@@ -76,7 +77,8 @@ document.onpointerlockchange=()=>{
   started=true
   if(intro&&!comfort)intro.start()
   else if(intro)intro.stop()
- }else if(!active){
+ }else if(active&&dead)geri.start(revive)
+ else if(!active){
   if(puzzle.lock.active)puzzle.lock.close()
   menu.show(ended&&(dead||closing.done),dead)
  }
@@ -105,7 +107,8 @@ onkeydown=e=>{
   if(['KeyE','Space','Enter'].includes(e.code))intro.stop()
   return
  }
- if(ended&&!dead){if(['KeyE','Space'].includes(e.code))closing.skip();return}
+ if(dead)return
+ if(ended){if(['KeyE','Space'].includes(e.code))closing.skip();return}
  if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
  // Açık günlük E'yi ve Boşluk'u yutar: saklanandan çıkarmaz, eldekini bırakmaz.
@@ -242,7 +245,8 @@ function gameFrame(t,dt){
  fx.stamp(time,(active||lit)&&!osd.hidden&&!echo.cine)
  if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
  else {fx.render(scene,t,comfort,exposure,shutter)}
- if(active&&!ended&&!echo.active)kayit.keep(dt)
+ if(active&&!ended&&!echo.active){kayit.keep(dt);geri.mark(puzzle.state,{x,z,yaw},!captive.up&&!wound.down)}
+ if(active)geri.update(dt,comfort)
  torch.release()
 }
 const loaded=new Promise(resolve=>{T.DefaultLoadingManager.onLoad=resolve})
@@ -377,7 +381,9 @@ function finish(open){ended=true;extras.calls.stop();soz.hush();keys.clear();not
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
-const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled(),hunted:()=>bahce.inHall})
+const puzzle=puzzles({scene,lock:dials,act,held,moving,motion,proxy,say,sfx,notes,walk,layout,parts,cabinet,finish,dirty,guest:()=>stage.guest,settled:()=>secim.settled(),hunted:()=>bahce.inHall,
+ // İpucu bekler: oyuncunun gözü ya da kulağı başka yerde.
+ taken:()=>extras.kaset.playing||soz.active||!!events.active||mesaj.active||extras.calls.active||['kovalama','vurus','arama','suphe'].includes(bahce.state)})
 const echo=echoHall(parts.surfaces,{say,sfx,move:pose=>{
  x=pose.x;z=pose.z;yaw=pose.yaw;pitch=pose.pitch;vx=vz=bob=0
  keys.clear();notes.toggle(false);inspecting=false
@@ -413,10 +419,15 @@ const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,en
  at:[(ROOMS.B4.x[0]+ROOMS.B4.x[1])/2+2.05,.676,(ROOMS.B4.z[0]+ROOMS.B4.z[1])/2+3.1]})
 // Evin sahibi ve ondan kaçmanın yolları.
 const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
-// Yaralıyken yakalanmak: ekran kararmıştır, düğme oyunu baştan başlatır.
+// Yaralıyken yakalanmak: ekran kararmıştır. Menüden bant geri sarılır (geri-sar.js) ya da oyun baştan başlar.
 function lost(){
  ended=dead=true;keys.clear();extras.calls.stop();soz.hush()
- setTimeout(()=>{btn.onclick=()=>location.reload();document.exitPointerLock();panel.hidden=false;btn.textContent='Baştan başla'},2600)
+ setTimeout(()=>{document.exitPointerLock();panel.hidden=false;menu.show(true,true)},2600)
+}
+function revive(spot){
+ ended=dead=false;wound.rewind();bahce.rest();if(!torch.on)torch.toggle(true)
+ x=spot.x;z=spot.z;yaw=spot.yaw;pitch=-.035;vx=vz=bob=0;energy=7;keys.clear();inspecting=false;fx.adapt(1.6)
+ say('Buraya kadar olan kayıtta duruyor. Kolum hâlâ kanıyor.',4200)
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
 const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,look:(a,b)=>{yaw=a;pitch=b},
@@ -435,7 +446,7 @@ bahce.enabled=!lit||location.hash==='#isikli'
 const yedinci=seventh({held,moving,say,hint,P,toy,gardener:bahce,izler})
 izler.join({stage,fx,captive,extras});secim.bind()
 // Kayıt başa sarılabilsin diye arada küçük kareler saklanır; sonlar bunları ve evi kullanır.
-const kayit=rewindable(renderer.domElement),closing=endings({stage,renderer,kayit,sound,pose:stage.pose,look:stage.look,done:curtain,again:secim.wrong})
+const kayit=rewindable(renderer.domElement),closing=endings({stage,renderer,kayit,sound,pose:stage.pose,look:stage.look,done:curtain,again:secim.wrong}),geri=rewinder({kayit,sound})
 let welcomed=lit
 function welcome(){
  welcomed=true
@@ -443,7 +454,7 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,revive}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

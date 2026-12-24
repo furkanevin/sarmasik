@@ -3,7 +3,9 @@
 const W=320,MOST=72
 export function rewindable(source){
  const frames=[];let wait=1.2,step=2.5,clock=0
- return {frames,
+ return {frames,get now(){return clock},
+  // Kaydın o saniyesine en yakın karenin banttaki yeri: 0 son kare, 1 ilk kare.
+  where(sec){let k=0;for(let i=1;i<frames.length;i++)if(Math.abs(frames[i].at-sec)<Math.abs(frames[k].at-sec))k=i;return frames.length>1?1-k/(frames.length-1):1},
   // Ancak çizimden hemen sonra çağrılır: tuvalin içi o an doludur.
   keep(dt){
    if(!dt)return

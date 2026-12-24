@@ -117,6 +117,8 @@ export function house(scene,surfaces){
    g.addColorStop(0,'rgba(190,190,170,.22)');g.addColorStop(1,'rgba(190,190,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
   for(let i=0;i<26;i++){c.fillStyle='rgba(170,165,140,.16)';c.fillRect(rnd()*w,h*.55+rnd()*h*.2,1+rnd()*2,h)}
  }),roughness:.3,metalness:0,transparent:true,depthWrite:false,side:T.DoubleSide})
+ // Kir feneri geri çevirip arkadaki odayı bembeyaz örtüyordu: camda hüzmenin üçte biri kalır (torch.js, TUP).
+ glass.defines={...glass.defines,TUP:'.3'}
 
  // Salonlara bakan camlar daha saydam: arkada karanlık var, oda ışığı kiri ağartıp onu örtmesin.
  const clear=glass.clone();clear.color.setHex(0x6d6a58);clear.opacity=.5

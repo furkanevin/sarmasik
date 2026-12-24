@@ -201,6 +201,13 @@ const speechLevels={
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
 }
+// 1994'ün el kamerası: küçük mikrofon tizi ve bası keser, bant biraz sertleştirir. Kayıtlar temizdir.
+function camcorder(to){
+ const low=ctx.createBiquadFilter(),mid=ctx.createBiquadFilter(),top=ctx.createBiquadFilter(),tape=ctx.createWaveShaper()
+ low.type='highpass';low.frequency.value=210;mid.type='peaking';mid.frequency.value=1500;mid.Q.value=.8;mid.gain.value=4;top.type='lowpass';top.frequency.value=3700
+ tape.curve=Float32Array.from({length:257},(_,i)=>{const v=i/128-1;return Math.tanh(1.9*v)/Math.tanh(1.9)})
+ low.connect(mid).connect(tape).connect(top).connect(to);return low
+}
 // line: ahize. Ev seslerinin sıkıştırıcısından geçmez.
 export function take(name,{pos,volume=.8,line=false,...o}={}){
  if(import.meta.env.DEV)heard.push(name)
@@ -208,7 +215,7 @@ export function take(name,{pos,volume=.8,line=false,...o}={}){
  if(!url||!ctx)return null
  const el=new Audio(url),level=speechLevels[name]??1,gain=route(pos,{...o,volume:0,out:line?output:lane(name)});let want=volume
  const set=(v,time)=>gain.gain.setTargetAtTime(v*level,ctx.currentTime,time)
- ctx.createMediaElementSource(el).connect(gain)
+ const src=ctx.createMediaElementSource(el);name.startsWith('kaset-')?src.connect(camcorder(gain)):src.connect(gain)
  el.onended=el.onerror=()=>live.delete(el)
  return {el,name,move:to=>gain.move?.(to),
   volume(v){want=v;set(v,.06)},
