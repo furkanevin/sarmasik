@@ -58,7 +58,7 @@ const PARTS={
   // Bakarken sürten yakalanır: ip sıkılır, ilerlemenin bir kısmı gider.
   await js(()=>{B.git();C.birak();tutsak()});await until(()=>{surt(true);return C.durum.watched},25);const b=(await D()).rope;await js(()=>G.keys.add('KeyE'));await until(()=>C.durum.tight,2);await js(()=>G.keys.delete('KeyE'));assert.match(await js(()=>document.querySelector('#call').textContent),/Kıpırdama/);await until(()=>!C.durum.tight,8);const c=(await D()).rope;assert.ok(c<b-.15&&c>=0,`İp sıkılmadı ${b} → ${c}`)
   // Baştan, dikkatli oyuncu
-  await js(()=>{B.git();C.birak();tutsak();G.sound.heard.length=0;window.yazilar=new Set();new MutationObserver(()=>yazilar.add(G.hint)).observe(document.querySelector('#hint'),{childList:true,characterData:true,subtree:true})});const [t,u]=await g.free();assert.deepEqual(await js(()=>[...yazilar].filter(Boolean)),[],'Bağlıyken altta yazı çıktı');assert.ok(await js(()=>['creak','tear'].every(n=>G.sound.heard.includes(n))),'Makasın susması ve ipin kopması duyulmuyor');console.log('  ip çözülene kadar',t.toFixed(1),'sn, ayağa kalkana kadar',u.toFixed(1),'sn');assert.ok(t>13&&t<36,'İp süresi '+t)
+  await js(()=>{B.git();C.birak();tutsak();G.sound.heard.length=0;window.yazilar=new Set();new MutationObserver(()=>yazilar.add(G.hint)).observe(document.querySelector('#hint'),{childList:true,characterData:true,subtree:true})});const [t,u]=await g.free();assert.deepEqual(await js(()=>[...yazilar].filter(Boolean)),[],'Bağlıyken altta yazı çıktı');assert.ok(await js(()=>['bahce-makas-','bahce-tahta-','tear'].every(n=>G.sound.heard.some(h=>h.startsWith(n)))),'Makasın susması ve ipin kopması duyulmuyor');console.log('  ip çözülene kadar',t.toFixed(1),'sn, ayağa kalkana kadar',u.toFixed(1),'sn');assert.ok(t>13&&t<36,'İp süresi '+t)
   assert.deepEqual([(await D()).phase,await js(()=>B.durum.visible)],['oda',false])
  },
  async sifre(g){
@@ -94,7 +94,7 @@ const PARTS={
  },
  async kontrol(g){
   const {js,run,D,until,use,key}=g
-  const come=async()=>{await js(()=>{B.git();C.birak();tutsak()});await g.free();const t=await until(()=>C.durum.coming,100,.25);assert.ok(t>=76,'Denetleme erken geldi '+t);assert.ok((await D()).hinted>=1,'Uzun beklemede ipucu yok');await js(()=>{G.sound.heard.length=0});await run(1.5);assert.ok(await js(()=>G.sound.heard.includes('creak')),'Merdiven gıcırdamadı');return t}
+  const come=async()=>{await js(()=>{B.git();C.birak();tutsak()});await g.free();const t=await until(()=>C.durum.coming,100,.25);assert.ok(t>=76,'Denetleme erken geldi '+t);assert.ok((await D()).hinted>=1,'Uzun beklemede ipucu yok');await js(()=>{G.sound.heard.length=0});await run(1.5);assert.ok(await js(()=>G.sound.heard.some(n=>n.startsWith('bahce-tahta-'))),'Merdiven gıcırdamadı');return t}
   // Oturan oyuncu: bakar, gider.
   let t=await come();console.log('  denetleme',t.toFixed(0),'sn sonra');await use(-1.6,-6.9,[-.85,3.5,-7],'Bağlıymış gibi otur');let u=await until(()=>C.durum.door>.3,12);assert.ok(u>4,'Ses kapıdan önce duyulmalı '+u);await run(3.2);await run(.4,{draw:true});await g.shot('kontrol-otur');await until(()=>!C.durum.coming,30)
   let d=await D();assert.deepEqual([d.pose,d.phase,d.visited,d.door],['otur','oda',true,0]);await key('KeyE',.1);await run(1.2);assert.equal((await D()).pose,'ayak')

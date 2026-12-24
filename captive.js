@@ -99,8 +99,8 @@ export function captivity(g){
    yield* anim(.4,e=>body.pose({prune:e}))
    yield until(()=>{busy();return (w-=dt)<=0||rope>=1})
    if(rope>=1)break
-   // Önce ses kesilir, ağırlığını değiştirince döşeme gıcırdar, sonra döner. Haberi yalnız kulak verir.
-   hush();n++;sound.at('creak',at(.05),{volume:1,near:2.4,rate:.84})
+   // Önce ses kesilir, makası tezgâha bırakır, ağırlığını değiştirince döşeme esner, sonra döner. Haberi yalnız kulak verir.
+   hush();n++;sound.at('bahce-makas-'+(1+Math.floor(3*Math.random())),[-3.27,FLOOR+.88,-7.12],{volume:1,near:2.4,rate:.95+.1*Math.random()});sound.creak(at(.05),{volume:1,near:2.4,delay:.14})
    yield* anim(TIMES.warn,e=>body.pose({prune:1-e}))
    let hold=any(TIMES.watch),k=0,caught=0;body.turn(-PI/2+.95)
    yield until(()=>{k=min(1,k+dt*3.1);body.pose({look:1.25*ease(k)});watched=k>.62;if(watched&&rub>0)caught+=dt;hold-=dt;return caught>.22||hold<=0&&k===1})
@@ -132,7 +132,7 @@ export function captivity(g){
  function*visit(){
   g.lock?.close();visited=coming=true;body.visible=false;body.place(-2.7,1.6,PI,0);body.walk([[-2.7,-3.2],[-2.6,-3.9]],.98);let stair=0
   // Basamaklar onu ele verir: adımlarının arasında üç gıcırtı, her biri daha yakından.
-  yield until(()=>{const y=body.y=heightAt(body.x,body.z);if(stair<3&&body.z<1.3-1.7*stair)sound.at('creak',[body.x,y,body.z],{volume:1,near:4+stair++,rate:.8+.1*stair,muffle:1500});return body.arrived},9)
+  yield until(()=>{const y=body.y=heightAt(body.x,body.z);if(stair<3&&body.z<1.3-1.7*stair)sound.creak([body.x,y,body.z],{volume:.75,near:4+stair++,rate:.86+.05*stair,muffle:1500});return body.arrived},9)
   sound.at('bahce-anahtar-2',[DOOR,FLOOR+1,-4.6],{volume:.8,muffle:900});yield .8;sound.at('bahce-kilit',[DOOR+.3,FLOOR+1,-5],{volume:.9,muffle:700});yield 1.2
   body.place(-2.42,-3.75,PI,FLOOR);body.visible=true;body.pose({look:0,prune:0,bend:0});g.lock?.close();swing(1,1.5);yield until(()=>leaf.t>.85,3);inside=true
   const out=()=>pose==='ayak'
