@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {soften} from './held-torch.js'
 
 // Merdiven altındaki sigorta panosu: sac kutu, menteşeli kapak, mermer üstünde bıçaklı ana
 // şalter, altı porselen buşon. Yerel eksen: x pano boyunca (dünyada −z), y yukarı, z odaya.
@@ -9,7 +10,8 @@ export function breaker(scene,k,surfaces){
  const {fit,start,place,flush,texture,mat}=k,{S,lathe,rod,bolt,screw,rivet,block,put,turned,plate,run,ring,stain}=fit
  const root=new T.Group();root.name='Sigorta panosu';root.position.set(WALL,AT.y,AT.z);root.rotation.y=pi/2;scene.add(root)
  const make=(name,parent,fn)=>{const g=new T.Group();g.name=name;parent.add(g);start(fn);flush(name,g);return g}
- const paint=fit.skin(0x6f7a68,{rust:.4,rough:.5,metal:.3,env:.35,size:.62}),inner=fit.skin(0x4d5449,{rust:.32,rough:.7,metal:.2,env:.15,size:.5})
+ // Açık kapağın yüzü cam kapıya döner; bir metreden vuran yeşil lamba onu ışık kutusuna çeviriyordu.
+ const cap=new T.Vector3(.4,.3,.75),paint=soften(fit.skin(0x6f7a68,{rust:.4,rough:.5,metal:.3,env:.35,size:.62}),cap),inner=fit.skin(0x4d5449,{rust:.32,rough:.7,metal:.2,env:.15,size:.5})
  const china=mat(0xd9d2bd,.24,{envMap:k.patina.envMap,envMapIntensity:.7}),bakelite=mat(0x1a100c,.3,{envMap:k.patina.envMap,envMapIntensity:.6})
  const marble=mat(0xffffff,.42,{envMap:k.patina.envMap,envMapIntensity:.25,map:texture(512,640,(c,w,h)=>{
   c.fillStyle='#8e8b80';c.fillRect(0,0,w,h);let n=77;const r=()=>(n=Math.imul(n,48271)>>>0)/4294967296
@@ -93,7 +95,7 @@ export function breaker(scene,k,surfaces){
    c.fillStyle='#b8a679';c.fillRect(0,0,w,h);c.fillStyle='#2c2620';c.font='italic 25px Georgia'
    ;['1  antre','2  sarı odalar','3  servis','4  —','5  sera','6  üst kat','','Atarsa bekle.','Kendi gelir.'].forEach((s,i)=>c.fillText(s,24,48+i*39))
    for(let i=0;i<500;i++){c.fillStyle=i%2?'#6b4d2220':'#ecdcb020';c.beginPath();c.arc(i*137%w,i*61%h,1+i%11,0,7);c.fill()}},.95)
-  k.add(q,n,0,.03,-.0008,0,pi)
+  soften(n,cap);k.add(q,n,0,.03,-.0008,0,pi)
  }))
  lid.position.set(-W/2-.004,.002,D+.002)
  // Ana şalter: üç bakır bıçak, bakalit köprü ve kol. İnikken aşağı sarkar.
