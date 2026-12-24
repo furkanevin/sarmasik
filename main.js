@@ -443,7 +443,7 @@ const power=mains(scene,{night:layout.salon.kit.night,
  screens:[layout.salon.devices.B1.screen,layout.salon.devices.B2.tv,layout.salon.devices.B6.tv],
  beam:scene.children.filter(o=>o.isRectAreaLight||o.isSpotLight&&o.color.getHex()===0xa6ffdf||o.isPointLight&&o.color.getHex()===0x90ffde),
  skip:o=>!!o.material.uniforms?.feet})
-const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Elektrik geldi. Cam kapının otomatı vızıldıyor.',3600)}})
+const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Cam kapının otomatı vızıldıyor.',3000)}})
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
 const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}

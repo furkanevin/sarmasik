@@ -8,9 +8,9 @@ const aim=()=>js(()=>{
  const dot=document.querySelector('#aim')
  return [!dot.hidden,dot.classList.contains('ready'),G.act.current?.label()??null]
 })
+// Aşağı bakan öne eğilir: göz yerine oturana dek bakış yeniden hedefe çevrilir.
 const look=async(...xyz)=>{
- await js(args=>G.look(...args),xyz)
- await run(.16)
+ for(let i=0;i<4;i++){await js(args=>G.look(...args),xyz);await run(.16)}
 }
 try{
  // Ortak sınama düzeneği paneli saklıyor. Gerçek fareyi oyun penceresine kilitleme.

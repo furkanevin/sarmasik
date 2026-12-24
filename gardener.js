@@ -243,7 +243,7 @@ export function gardener(g){
  }
  // ── İz ──────────────────────────────────────────────────────────────────────────
  // Oyuncunun gerçekten yürüdüğü noktalar. Yalnız ilk avda ve yalnız koklayınca okunur.
- const crumbs=[];let tracked=false,dens=0
+ const crumbs=[];let dens=0
  function shed(){
   if(P.up||hide.active)return
   const l=crumbs.at(-1);if(l&&hypot(l.x-P.x,l.z-P.z)<.4){l.t=clock;return}
@@ -262,8 +262,7 @@ export function gardener(g){
  }
  function snuffle(){
   me.nose=1;noise('nefes-ense',{y:1.6,volume:1.25,rate:1.22})
-  if(!tracked&&near<12){tracked=true;say('Durdu. Havayı kokluyor.',3000)}
-  else if(Math.random()<.4)speak(words('iz'),14)
+  if(Math.random()<.4)speak(words('iz'),14)
  }
  function track(){
   const q=mind.trail,s=hide.active?hide.spot:null
@@ -683,7 +682,7 @@ export function gardener(g){
   if(!stun(max(sec,still),{slow:limp,kneel:true}))return false
   me.hurt={part:still>0?me.hurt.part:high?'omuz':'diz',kneel:still>0?me.hurt.kneel:0,hold:me.hurt?.hold??0,limp:0,jolt:1};me.daze.line=first
   body.blend();body.stain(me.hurt.part,.3);noise('bahce-vurus',{y:1.2,volume:.55,rate:1.25});voice=sound.voice('bahce-vuruldu-2',{pos:[me.x,1.4+level(),me.z],volume:1,near:2.6,muffle:muffled()});spoke=clock
-  say('Diz çöktü. Uzun sürmez.',2600);return true
+  return true
  }
  // Duyduğu patlamaya dışarıdan gelir.
  const summon=sec=>{if(!home&&stage&&!sealed&&enabled)left=min(left,sec)}
@@ -788,7 +787,7 @@ export function gardener(g){
   const before=left;left-=dt
   if(left>R.warn&&state==='uyari'){state='yok';entry=null;if(lampAt){lampAt=0;power.fade('F',1,1)}}
   if(left<R.warn&&stage!==3&&left>0){
-   if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;say('Biri geliyor. Saklanacak bir yer bulmalıyım.',4600)}}
+   if(state==='yok'){state='uyari';bell=0;if(!warned){warned=true;say('Biri geliyor.',2600)}}
    // Uzak zil ve pompa odasının ağır ağır kısılan lambası
    if((bell-=dt)<=0&&left>R.key){bell=10;sound.at('bahce-zil',[10.4,2.2,-17.1],{volume:.9,near:3.4,roll:.75,muffle:P.room==='F'?0:900})}
    const down=(R.warn-left)%4.6<2.2&&left>R.key?1:0;if(down!==lampAt){lampAt=down;power.fade('F',down?.24:1,1.9)}
@@ -800,7 +799,7 @@ export function gardener(g){
    const e=door();left=R.key;state='uyari'
    if(!e){entry=null;return}
    entry=e;const p=e===SERVICE?[10.9,1.1,-17.1]:[-2.8,3.8,-4.9]
-   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+(warned?'.':'. Saklanmalıyım.'),warned?3600:4600);warned=true;return
+   sound.at('bahce-kilit',p,{volume:1,near:3,roll:.7,muffle:P.room===e.id?0:850});say(e.say+'.',3600);warned=true;return
   }
   if(left<=0){if(lampAt){lampAt=0;power.fade('F',1,1)}arrive(entry)}
  }
@@ -918,7 +917,7 @@ export function gardener(g){
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},
   // Sınama: izi ve ilk avın belleğini siler.
-  unut(){crumbs.length=0;tracked=false;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
+  unut(){crumbs.length=0;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
   go,stop,nav,me,mind,crumbs,body:()=>body,rules:RULES,get now(){return R},strike:()=>strike(near)
  }
  function shut(){

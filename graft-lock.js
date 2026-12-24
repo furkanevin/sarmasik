@@ -185,7 +185,7 @@ export function graftLock({sfx,say,onOpen}){
   get active(){return !panel.hidden},
   show(){
    panel.hidden=false;sfx('latch');redraw=true
-   say(pins.size===samples.length?'Dört halka, dört yıl. J ile kartları yan yana aç.':'Köşe yuvalarındaki pimler  ·  '+pins.size+' / '+samples.length,4000)
+   say(pins.size===samples.length?'Dört halka, dört yıl.':'Köşe yuvalarındaki pimler  ·  '+pins.size+' / '+samples.length,4000)
   },
   update(dt){
    if(panel.hidden)return

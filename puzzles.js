@@ -100,10 +100,10 @@ export function puzzles(g){
  act.add({targets:[lid,proxy(scene,[10.12,10.71,.9,1.14,-9.21,-8.59])],enabled:()=>!state.pins,label:()=>'Kilidi incele',use(){
   if(!known){known=true;say('Kilitli bir alet kutusu. Dört kadran, her biri başka malzemeden.',3800);notes.box()}
   g.lock.open({...lookAt,spin(i,d){drums[i].spin(d);state.code[i]=drums[i].value},solved:()=>state.code.join()===CODE.join(),
-   done(){progress();sfx('open');openLid.toggle();raisePin();say('Kadranlar yerine oturdu. Kapak açıldı.')}})}})
+   done(){progress();sfx('open');openLid.toggle();raisePin()}})}})
  act.add({targets:[shears],enabled:()=>openLid.t>.9&&!state.shears,label:()=>'Al',use(){
   state.shears=true;shears.visible=false;sfx('pick');progress()
-  say('Budama makası. Altından bir kâğıt çıktı.',3000)}})
+  say('Budama makası.',2200)}})
 
  // ── Pim 2 · Su ─────────────────────────────────────────────────────────────────
  // C: besleme çarkı ve onu tutan ince bağ
@@ -141,11 +141,10 @@ export function puzzles(g){
  act.add({targets:[wheel,tie,disc(.24,wheel,Math.PI/2)],range:2.2,label:()=>!state.vine?'Kes':feed.open?'Beslemeyi aç':'Beslemeyi kapat',
   hold:()=>!state.vine&&state.shears?.8:0,
   start(){sfx('rustle')},
-  release(){say('Elini çekince dal kolu yeniden sardı.',1800)},
   use(){
    if(!state.vine){
     if(!state.shears){sfx('locked');say('İnce bir sarmaşık çarkın kolunu sarmış. Elle kopmuyor.');notes.know('bag');return}
-    state.vine=true;tie.visible=false;sfx('snip');progress();dirty();say('Dal koptu. Çark serbest.');return
+    state.vine=true;tie.visible=false;sfx('snip');progress();dirty();return
    }
    sfx('valve');feed.toggle();state.feed=!feed.open;progress()
    if(!state.feed&&state.drain&&state.pressure>0)sound.at('boru-inleme',[8.8,2.2,-13],{volume:.6,muffle:900})
@@ -188,7 +187,7 @@ export function puzzles(g){
  const water=leak(scene,kit,sfx)
  // Boşalma: basınç düştükçe zayıflar, ama ibre sıfırlanana dek su hiç kesilmez.
  const EMPTY=13.5,gush=sound.loop('su-bosalma',water.mouth,{near:1.6}),seep=sound.loop('su-sizinti',water.seep,{near:1.1,roll:1.5})
- function emptying(){sfx('drain');sound.at('boru-inleme',[8.8,2.2,-16.5],{volume:.5});say('Su boşalıyor. İbre ağır ağır iniyor.',3200)}
+ function emptying(){sfx('drain');sound.at('boru-inleme',[8.8,2.2,-16.5],{volume:.5})}
  const drain=motion({speed:1.1,move:e=>{drainWheel.rotation.z=e*Math.PI*2}})
  moving.push(drain)
  act.add({targets:[plate],label:()=>'İncele',use(){say('Sulama hattı şeması: besleme, sera ve tahliye.',3000);notes.know('hat')}})
@@ -294,13 +293,12 @@ export function puzzles(g){
   keyIn.visible=true
   if(state.pins<2){sfx('locked');say('Anahtar girdi ama dönmüyor. Pimler hâlâ boş.',2600);return}
   state.turned=true;keyIn.rotation.z=0;sfx('latch');progress()
-  say('Anahtar zorlanarak döndü. Kilit boşaldı.',3000)
  }})
  // Dış kapıyı saran dallar 1957 fidanının uzantısı. Kök kesilince önce gevşerler; kapıyı
  // tümüyle bırakmaları oyuncu antreye dönüp onlara baktığında olur.
  const vines={at:0,goal:0,shake:0}
  function moveVines(dt,seen){
-  if(state.root&&vines.goal<1&&seen){vines.goal=1;sound.at('sarmasik-cekil',[0,1.5,4.7],{volume:.85});say('Dallar kapıyı bırakıyor.',3000)}
+  if(state.root&&vines.goal<1&&seen){vines.goal=1;sound.at('sarmasik-cekil',[0,1.5,4.7],{volume:.85})}
   if(vines.at<vines.goal){vines.at=Math.min(vines.goal,vines.at+dt*(vines.goal<1?.2:.125));layout.exitVines.release(vines.at);dirty()}
   if(vines.shake>0){vines.shake=Math.max(0,vines.shake-dt*.8);layout.exitVines.tremble(vines.shake)}
  }
@@ -314,9 +312,9 @@ export function puzzles(g){
    if(!state.shears){say('Çapraz lifli, iki boğumlu bir örgü. Elle kopmuyor.');return}
    state.curtain++;sfx('snip');progress()
    layout.curtain.userData.stage={n:state.curtain,t:0}
-   if(state.curtain<2){say('Birinci boğum koptu. Örgü gevşedi.',1800);return}
+   if(state.curtain<2)return
    sfx('tear');walk.open.add('curtain')
-   say('Örgü çözüldü. Ses iki oda öteye kadar gitti.',3200)
+   say('Ses iki oda öteye kadar gitti.',2800)
   }})
 
  // ── Dış kapı (seçim secim.js'te, sonlar ending.js'te) ───────────────────────────────────────────────────────────────────

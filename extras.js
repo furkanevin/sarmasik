@@ -115,7 +115,7 @@ export function houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cc
   const away=Math.hypot(x-2.888,z+11.472),bell=()=>{if(away<4.1)sfx('phone');else sound.at('phone',[2.888,.8,-11.472],{volume:1.4,near:2.2,roll:.8,muffle:away<9?1500:700})}
   const talking=game.mesaj?.active,calm=power.on&&game.izler?.photo.owned&&!calls.active&&!talking&&!echo.active&&!kaset.playing&&!soz.active&&!game.P.up&&!game.puzzle.state.key
   // Okunan kâğıdın sözünü bölmez.
-  if(incoming==='bekliyor'&&dt&&calm&&!game.gardener?.home&&!document.querySelector('#hint').textContent&&(patience-=dt)<=0){incoming='caliyor';ring=rings=0;say('İçeride bir telefon çalıyor.',3000)}
+  if(incoming==='bekliyor'&&dt&&calm&&!game.gardener?.home&&!document.querySelector('#hint').textContent&&(patience-=dt)<=0){incoming='caliyor';ring=rings=0}
   if(incoming==='caliyor'&&dt&&!calls.active&&(ring-=dt)<=0){
    if(rings++>=9||game.gardener?.home)incoming='cevapsiz';else{bell();ring=5}
   }

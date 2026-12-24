@@ -218,7 +218,7 @@ export function director(g){
   'saatler':{big:false,when:()=>Object.keys(visits).filter(k=>k[0]==='B').length>=3&&P.time>4&&'B3B4B5B6'.includes(P.room),*run(){
    sound.duck(3.2,.02);yield 1.2
    for(const c of layout.clocks)sound.at('saat-tik',[c.at[0],2,c.at[1]],{volume:c.key===P.room?.9:.6,near:2.2,muffle:c.key===P.room?0:900})
-   power.dip(Object.keys(ROOMS),{low:.35,down:.12,hold:.1,up:.6});yield 1.4;say('Bütün saatler bir kez tıkladı. Sonra yine durdu.',3000)
+   power.dip(Object.keys(ROOMS),{low:.35,down:.12,hold:.1,up:.6});yield 1.4
   }},
 
   // C: arkanızdaki kapı çarpar, kolu bir süre içeriden tutulur.
@@ -424,7 +424,7 @@ export function director(g){
   yield ()=>{
    if(P.room!==last){
     if(last!=='A'&&last!=='U'&&!off.has(last)){off.add(last);power.fade(last,0,.8);const [x,z]=mid(last);sound.at('role',[x,2.4,z],{volume:.9,near:2.6})
-     if(!torch.on&&off.size===1)say('Arkandaki ışıklar sönüyor. F · Fener',3200)}
+     if(!torch.on&&off.size===1)say('F · Fener',2600)}
     last=P.room
    }
    return P.room==='A'

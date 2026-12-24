@@ -263,7 +263,7 @@ const PARTS={
   assert.ok(bend>.8,'Eğilmedi');assert.ok(await g.heard('bahce-sakli-1'));await run(.6);assert.ok(await js(()=>!oyun.hide.active&&G.clear(G.pos.x,G.pos.z)));assert.equal((await S()).state,'toparlanma');console.log('görerek yakaladı',t.toFixed(1),'sn')
   await js(()=>{oyun.wound.reset();B.git()})
   // İlk uyarı bir kez söylenir; saklanacak yerler günlüğe yazılmaz.
-  await js(()=>{G.at(0,2,0);B.enabled=true;B.left=31});await run(2);assert.match(await js(()=>G.hint),/Saklanacak bir yer/);assert.doesNotMatch(await js(()=>G.hint),/Günlük/);await js(()=>{B.enabled=false;G.notes.toggle(true)});await run(.1)
+  await js(()=>{G.at(0,2,0);B.enabled=true;B.left=31});await run(2);assert.match(await js(()=>G.hint),/Biri geliyor/);assert.doesNotMatch(await js(()=>G.hint),/Günlük/);await js(()=>{B.enabled=false;G.notes.toggle(true)});await run(.1)
   assert.doesNotMatch(await js(()=>document.querySelector('#notes').textContent),/saklan/i);await js(()=>G.notes.toggle(false))
   assert.deepEqual(g.errors,[]);console.log('saklanma tamam')
  },
@@ -368,7 +368,7 @@ const PARTS={
    // İz: gözden kaybedince durur, koklar (ses ve yazı), sonra oyuncunun bastığı yerden yürür. Işınlanmaz.
    const lay=(pts)=>js(async pts=>{window.__draw=false;window.__dt=1/30;G.at(...pts[0]);for(const [a,b] of pts.slice(1))for(let i=0;i<400&&Math.hypot(a-G.pos.x,b-G.pos.z)>.2;i++){G.look(a,1.4,b);G.keys.add('KeyW');__loop()}G.keys.clear();window.__dt=0},pts)
    await js(()=>{oyun.wound.reset();B.git();B.unut();G.torch.toggle(false)});await lay([[-5,-9],[-7.4,-9.6],[-7.4,-14.6],[-5.2,-15.6]]);await js(()=>{G.sound.heard.length=0;B.koy(-4.6,-9,-Math.PI/2,'kovalama');B.mind.last=[-5.2,-9];B.mind.lost=1.2;B.mind.guess=true;B.mind.sees=false})
-   const s=await wait(()=>B.mind.trail,6,.05);assert.ok(s!==null,'İzi almadı');await run(.3);assert.ok(await js(()=>B.me.nose===1&&B.me.v<.4&&G.sound.heard.includes('nefes-ense')),'Koklamadan iz sürdü');assert.match(await js(()=>G.hint),/Havayı kokluyor/);await run(.2,{draw:true})
+   const s=await wait(()=>B.mind.trail,6,.05);assert.ok(s!==null,'İzi almadı');await run(.3);assert.ok(await js(()=>B.me.nose===1&&B.me.v<.4&&G.sound.heard.includes('nefes-ense')),'Koklamadan iz sürdü');await run(.2,{draw:true})
    const r=await js(()=>{window.__draw=false;window.__dt=1/30;let far=0,jump=0,near=99,top=0;for(let i=0;i<30*9&&B.state==='arama'&&B.mind.trail;i++){const x=B.me.x,z=B.me.z;__loop();const v=Math.hypot(B.me.x-x,B.me.z-z);jump=Math.max(jump,v);top=Math.max(top,v*30);far=Math.max(far,Math.min(...B.crumbs.map(c=>Math.hypot(c.x-B.me.x,c.z-B.me.z))));near=Math.min(near,B.durum.near)}window.__dt=0;return {far,jump,near,top,state:B.state}});console.log('iz sürme',r);assert.ok(r.far<1.3,'İzin dışında yürüdü '+r.far);assert.ok(r.jump<.13,'Sıçradı');assert.ok(r.near<4&&r.state!=='devriye','İz oyuncuya götürmedi')
    // İzi olmayan oyuncuyu bilmez: soğumuş izin sonunda devriyeye döner.
    await js(()=>{B.git();B.unut()});await js(()=>{G.at(-9.6,-22,0);B.koy(-5,-8.8,-1.57,'kovalama');B.mind.last=[-5.2,-8.8];B.mind.lost=2;B.mind.guess=true});const blind=await js(()=>{window.__draw=false;window.__dt=1/30;let n=0;for(let i=0;i<30*14;i++){__loop();if(B.mind.trail)n++}window.__dt=0;return n});assert.equal(blind,0,'İzsiz iz sürdü')

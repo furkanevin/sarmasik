@@ -72,7 +72,7 @@ export function armoury(g){
  for(const b of bottles){
   b.state='yerde'
   act.add({targets:[b.hit],range:2.3,enabled:()=>b.state==='yerde',label:()=>'Şişeyi al',use(){
-   grab(b);if(!told){told=true;say('Boş bir şişe. İsabet ederse sendeler, ıskalarsam sese gider.',4200)}
+   grab(b);if(!told){told=true;say('Boş bir şişe.',2200)}
   }})
  }
  // Bakım çekmecesi: hat doluyken su sürgüyü tutar, basınç sıfırlanınca yayı iter.
@@ -244,7 +244,7 @@ export function armoury(g){
   const b=flying.b
   sound.at('sise-kir',at.toArray(),{near:2.6,roll:.8,volume:1,rate:.96+.08*Math.random()})
   burst(at,flying.v,hit&&him());b.state='kirik';b.group.visible=false;flying=null
-  if(hit)say('Sendeledi.',1400);else him().noise(at.x,at.z,ARMS.noise,'cam')
+  if(!hit)him().noise(at.x,at.z,ARMS.noise,'cam')
  }
  function fly(dt){
   const f=flying,n=4,h=dt/n;f.t+=dt
