@@ -17,7 +17,7 @@ try{
   const r=await route.fetch()
   await route.fulfill({response:r,body:(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    let now=0
-   window.captions=new Set();window.game={act,extras,layout,scene,T,ROOMS,walk,
+   window.captions??=new Set();window.game={act,extras,layout,scene,T,ROOMS,walk,
     // Bir oyun karesi: hikâye ilerler, kamera (u,w) yerel konumundan ekrana bakar.
     step(id,u,w,dt=1/30,fov=44,look=[-3.2,1.04,.24],comfort=false,draw=true){
      const r=ROOMS[id],c=Math.cos(r.rot),cx=(r.x[0]+r.x[1])/2,cz=(r.z[0]+r.z[1])/2

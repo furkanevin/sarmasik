@@ -77,8 +77,8 @@ const PARTS={
    assert.deepEqual(await reach([[7.4,-8],[5.6,-2],[-7.4,-9.5],[-8,-16.4],[-7.4,-20.8],[1.5,-23.6],[7,-23],[8.4,-18],[2.9,-15],[2.57,-1.49]]),Array(10).fill(true),'Ev yürünemiyor')
    // Kartlar
    await use([2.57,-1.49,3.02,.74,-1.49],'Aç');await g.run(.8);await use([2.57,-1.49,2.912,.702,-1.49],'Aşı kartını al')
-   // Aile fotoğrafı: alınır, incelenir, cepte kalır; finaldeki çerçeve onu ister.
-   await use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.izler.photo.owned))
+   // Aile fotoğrafı: alınır, ilk E arkasını çevirir, ikincisi cebe koyar; finaldeki çerçeve onu ister.
+   await use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1.3);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.izler.photo.owned))
    await use([8.23,-.46,9.93,1.32,-.46],'Aç');await g.run(1.2);await use([8.23,-.46,9.93,1.32,-.46],'Aşı kartını al')
    await use([-8.28,-25.48,-8.28,1.67,-26.75],'Aşı kartını al');await use([9.49,-9.67,10.32,.908,-9.67],'Aşı kartını al')
    assert.equal(await g.js(()=>G.puzzle.lock.count),4)

@@ -158,7 +158,7 @@ const PARTS={
    await finale(g,{photo:false});await g.use(DOOR,'Aç');assert.equal(await g.js(()=>G.pos.ended),false,'Kapı seçimsiz açıldı');await deal(g);await g.run(.1,{draw:true});await g.shot('resimler')
    // Fotoğraf çekmecede kaldı: çerçeve tek cümleyle söyler.
    await g.use(FRAME,'İncele');assert.match(await g.hint(),/Konsolun sağ çekmecesindeki fotoğraf/);await g.run(4);await take(g,'amca');await g.use(FRAME,'İncele');assert.equal(await g.js(()=>oyun.secim.chosen),null)
-   await g.use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await g.use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1)
+   await g.use([2.57,-.51,3.02,.74,-.51],'Aç');await g.run(.9);await g.use([2.57,-.51,2.9,.65,-.51],'Fotoğrafı al');await g.run(1.2);await g.key('KeyE');await g.run(1.3);await g.key('KeyE');await g.run(1)
    await g.use(FRAME,'Fotoğrafı yerleştir');await g.run(.1);await g.use(DOOR,'Aç');assert.match(await g.hint(),/bir resimlik yer/);assert.equal(await g.js(()=>G.pos.ended),false);await place(g,'amca');await g.run(.4,{draw:true});await g.shot('cerceve')
    // Fikrini değiştirir: öbürü yerine geçer, ilki yere döner ve yeniden alınabilir.
    await take(g,'bahçıvan');await place(g,'bahçıvan');assert.equal(await g.js(()=>oyun.secim.cards.find(c=>c.who==='amca').state),'yerde');await take(g,'amca');await take(g,'hala');assert.equal(await g.js(()=>oyun.secim.cards.find(c=>c.who==='amca').state),'yerde','Elindeki resim kayboldu');await place(g,'hala')

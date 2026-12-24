@@ -72,7 +72,7 @@ try{
  await shot('makas-yakin')
  await key('KeyE');await run(.15)
  assert.ok(await js(()=>G.puzzle.state.shears))
- assert.deepEqual(await aim(),[true,false,null])
+ assert.deepEqual(await aim(),[true,true,'Kâğıdı oku']) // makasın altından çıkan kâğıt
  await js(()=>document.exitPointerLock())
  await button('Ayarlar').click()
  await p.getByLabel('Nişan noktası').uncheck()
