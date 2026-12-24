@@ -43,6 +43,8 @@ export function director(g){
  function*anim(len,f){let t=0;while(t<len){t+=dt;f(ease(t/len),t);yield 0}}
  const ghost=who=>layout.apparitions.get(who)
  const eye=()=>new T.Vector3(P.x,1.46+P.h,P.z)
+ // Kasetin canlı son sahnesindeki saniye; o sahne oynamıyorsa null.
+ const screened=()=>{const k=extras.kaset;return k.playing&&k.state.scene==='bu gece'?k.state.s:null}
  const ear=side=>[P.x+Math.cos(P.yaw)*.16*side+Math.sin(P.yaw)*.12,1.5+P.h,P.z-Math.sin(P.yaw)*.16*side+Math.cos(P.yaw)*.12]
  const hit=(name='vurus-1',volume=.55)=>sound.at(name,null,{volume})
  // Görülünce bir süre durur, ışık çekilince gider. Işık yoksa fener çeker.
@@ -136,21 +138,37 @@ export function director(g){
   }},
 
   // Kaset bitti. Ekranda arkasında duranlar, dönünce gerçekten oradadır.
-  'kaset-son':{big:true,must:true,when:()=>extras.kaset.finished>0&&(P.room==='B2'||P.room==='B6'),*run(){
-   const id=P.room,who=['dede','abla','amca','anne','oğlan','kız'];let center=null
+  // Son sahne canlıdır: ışık her çekildiğinde ekranda arkasında biri daha belirir. Odadaki lamba da aynı anda çekilir ve
+  // ekranda kaç kişi varsa arkasında da o kadar kişi durur (saniyeler ve sıra tape-scenes.js, 'bu gece' ile aynıdır).
+  // Dizi tamamlanmadan dönerse gelenler çekilir, sonraki kararmada yine arkasındadırlar. Kaset bitince de başlayabilir.
+  'kaset-son':{big:true,must:true,when:()=>(P.room==='B2'||P.room==='B6')&&(extras.kaset.finished>0||screened()!==null&&screened()>3.4),*run(){
+   const id=P.room,who=['dede','abla','amca','anne','oğlan','kız'],live=screened()!==null;let center=null
+   // Ekrana ya da başka yana bakarken, görmediği yanda belirirler.
+   const place=()=>{
+    const best=lineup({x:P.x,z:P.z,yaw:P.yaw,area:[...ROOMS[id].x,...ROOMS[id].z],obstacles:layout.obstacles,pillars:layout.pillars})
+    if(best.spots.length<6)return false
+    best.spots.forEach((s,i)=>{const a=ghost(who[i]);a.pose('dur');a.place(s.x,s.z,Math.atan2(P.x-s.x,P.z-s.z)+.12*Math.sin(i*2.7));a.look(eye())})
+    center=[P.x-Math.sin(best.base)*1.5,P.z-Math.cos(best.base)*1.5];return true
+   }
+   const left=()=>P.room!==id,look=()=>!!center&&facing(...center)>.62
    try{
-    sound.duck(12,.03);yield .5
-    // Ekrana ya da başka yana bakarken, görmediği yanda belirirler.
-    let look=0
-    yield until(()=>{
-     if(P.room!==id)return true
-     if((look-=dt)>0)return false
-     look=.25
-     const best=lineup({x:P.x,z:P.z,yaw:P.yaw,area:[...ROOMS[id].x,...ROOMS[id].z],obstacles:layout.obstacles,pillars:layout.pillars})
-     if(best.spots.length<6)return false
-     best.spots.forEach((s,i)=>{const a=ghost(who[i]);a.pose('dur');a.place(s.x,s.z,Math.atan2(P.x-s.x,P.z-s.z)+.12*Math.sin(i*2.7));a.look(eye())})
-     center=[P.x-Math.sin(best.base)*1.5,P.z-Math.cos(best.base)*1.5];return true
-    },90)
+    sound.duck(12,.03)
+    if(live)for(const [at,n] of [[4.6,[2]],[7.1,[2,5]],[9.5,[0,2,3,5]],[11.9,[0,1,2,3,4,5]]]){
+     // Kaset durduysa ya da oyuncu çıktıysa gelen gider.
+     const off=()=>left()||screened()===null&&!extras.kaset.finished,s=()=>screened()??99
+     let here=!!center,glance=0
+     yield until(()=>{
+      // Çeyrek saniye görünürler, sonra ışık çekilir ve yerleri boştur.
+      if(here&&(glance||look())&&(glance+=dt)>.26){here=false;torch.sag(1);power.dip([id],{low:.03,down:.12,hold:.16,up:.6});for(const w of who)ghost(w).hide()}
+      return off()||s()>=at-.92
+     });torch.sag(0)
+     // Yarıda bırakılan sahne sonraki izleyişte yeniden kurulur.
+     if(off()){done.delete('kaset-son');return}
+     if(s()<at)power.dip([id],{low:.05,down:.8,hold:.24,up:.83})
+     yield until(()=>off()||s()>=at-.06);if(off()){done.delete('kaset-son');return}
+     if(place())for(const i of n)ghost(who[i]).show(1)
+    }
+    else{yield .5;let wait=0;yield until(()=>left()||(wait-=dt)<=0&&(wait=.25,place()),90)}
     if(!center||P.room!==id)return
     // Oda kısılır. Yandan gelen soluk ekran ışığı yüzlerin yarısını karanlıkta bırakır.
     // Pil de çekilir: düz fener ışığı onları mankene çeviriyordu.
@@ -158,12 +176,13 @@ export function director(g){
     const out=[(center[0]-P.x)/1.5,(center[1]-P.z)/1.5];face.position.set(P.x+out[0]*.95-out[1]*1.75,1.25,P.z+out[1]*.95+out[0]*1.75);face.intensity=4.6
     // Çıt yok. Yalnız arkadaki tahta, bir kez, ağırlık değiştirir.
     const turned=()=>facing(...center)>.62||P.room!==id
-    yield until(turned,1.4);if(!turned())sound.at('ruh-tahta-1',[center[0],.05,center[1]],{volume:1,near:1.8})
+    // Ekrandaki son söz ('Hepimiz buradayız.') bitmeden tahta gıcırdamaz.
+    yield until(turned,live?5:1.4);if(!turned())sound.at('ruh-tahta-1',[center[0],.05,center[1]],{volume:1,near:1.8})
     yield until(turned,30)
     if(P.room!==id)return
     hit('vurus-2',.75);sound.at('kalp',null,{volume:.5});let t=0
     yield ()=>{t+=dt;for(const w of who)ghost(w).look(eye());return t>(comfort?1.6:1.25)}
-    yield* vanish([id],who,.55);sound.voice('olay-yedi',{pos:ear(1),volume:.85,ad:'Fısıltı',satir:'Yedi.'})
+    yield* vanish([id],who,.55);yield until(()=>!extras.kaset.speech,4);sound.voice('olay-yedi',{pos:ear(1),volume:.85,ad:'Fısıltı',satir:'Yedi.'})
     yield 1.6;say('Altı kişiydiler. Aralarında bir kişilik yer vardı.',3600)
    }finally{for(const w of who)ghost(w).hide();face.intensity=0;torch.sag(0);power.fade(id,1,1.6)}
   }},
@@ -483,6 +502,8 @@ export function director(g){
    if(now){if(!now.step())end();return}
    if(!enabled)return
    wait-=dt
+   // Kaset oynarken başka olay başlamaz; kendi son sahnesininki başlar.
+   if(!parallel&&power.on&&!done.has('kaset-son')&&screened()!==null&&EVENTS['kaset-son'].when()){begin('kaset-son');return}
    if(busy||parallel)return
    for(const [name,e] of Object.entries(EVENTS)){
     if(e.manual||done.has(name)||!!e.dark===power.on||e.room&&e.room!==P.room)continue

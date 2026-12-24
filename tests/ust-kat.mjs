@@ -133,7 +133,8 @@ const PARTS={
  },
  async gorunmez(g){
   const {js,run}=g
-  await js(()=>{B.git();C.birak();G.torch.toggle(false)})
+  // Soluk ve gövde payı kareyi oynatır: sayım konforlu kamerayla yapılır.
+  await js(()=>{B.git();C.birak();G.torch.toggle(false);G.comfort(true)})
   // Kapalıyken: aynı kare, oda sahnedeyken ve sahneden çıkarılmışken aynı çizim sayısı. Oda hiçbir hücreden görünmez.
   const views=[[0,-7,0,.9],[-2.8,-4,0,0],[-2.7,.5,0,.8],[1.5,2,1,.6],[-3,-8,.4,1.2]]
   const cost=await js(async views=>{const r=G.renderer,out=[];r.info.autoReset=false
@@ -141,6 +142,7 @@ const PARTS={
    for(const v of views){const a=await frame(v),root=C.loft.root,p=root.parent;p.remove(root);const b=await frame(v);p.add(root);out.push([a[0],b[0]])}
    r.info.autoReset=true;return out},views)
   console.log('  çizim çağrısı (odayla / odasız)',cost.map(c=>c.join('/')).join('  '));for(const [a,b] of cost)assert.ok(a<=b+1,'Kapalı oda çiziliyor '+a+' '+b)
+  await js(()=>G.comfort(false))
   // Tutsakken kapı kapalı (kanadın iç yüzü sayılmaz): alttan bakan kamera odayı çizmez, odadaki kamera da evi çizmez.
   await js(()=>tutsak());await run(1)
   const drawn=await js(()=>{const out={}

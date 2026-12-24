@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {ROOMS} from './layout.js'
 import {navigation,roomAt,carpet,heightAt} from './gardener-nav.js'
+import {soz} from './soz.js'
 import {gardenerBody,distanceToStrike,REACH} from './gardener-body.js'
 import * as sound from './sound.js'
 
@@ -698,7 +699,8 @@ export function gardener(g){
   if(best)go(...best,1.25,.5)
  }
  // Yakalanınca: sağlam oyuncu bayılır, üst katta uyanır (captive.js). Yaralı oyuncu için oyun biter (main.js).
- const ends={taken(){hide.leave({silent:true});close();captive.begin()},dead(){hide.leave({silent:true});close();g.lost()}}
+ // Karanlıkta herkes susar, televizyon kapanır: uyanınca yarım kalmış bir söz geri dönmez.
+ const ends={taken(){hide.leave({silent:true});close();soz.hush();if(extras.kaset.playing)extras.kaset.toggle();captive.begin()},dead(){hide.leave({silent:true});close();g.lost()}}
  // Gövdeyi sahneye verir. Dönen kukla: place, walk, turn ve pose alanları; karar, göz ve kulak durur.
  function custody(){
   home=true;stop();enter('tutsak');mind.meter=0;mind.sees=false;mind.last=mind.spot=mind.check=null;mind.queue=null;mind.dwell=0;mind.heard.length=0;mind.said=false

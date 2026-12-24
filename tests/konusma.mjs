@@ -24,7 +24,8 @@ await js(names=>{
  Object.defineProperty(P,'paused',{get(){return v(this)?!this.v.on||this.ended:own.paused.get.call(this)}})
  // Sözsüz mırıltı sayılmaz.
  const SOZSUZ=['bahce-mirilti']
- window.calan=()=>sesler.filter(e=>!e.paused).map(e=>e.v.n)
+ // Arkaya geçen yayın çalmayı sürdürür ama duyulmaz (muted).
+ window.calan=()=>sesler.filter(e=>!e.paused&&!e.muted).map(e=>e.v.n)
  const KIMIN=[[/^olay-radyo/,'Radyo'],[/^olay-mektup/,'Mektup'],[/^kaset-/,'Kaset'],[/^olay-mesaj$/,'Sesli mesaj'],[/^olay-(say|kim)/,'Kız'],[/^olay-(yedi|arkani)/,'Fısıltı'],[/^bahce-/,'(Bahçıvan|Ses)']]
  window.kayitlar=[];window.ihlal=new Set();window.gecmis=[]
  // Her adımın denetimi
@@ -50,10 +51,10 @@ const bahce=(...a)=>js(([x,z])=>{window.adam=oyun.bahce.custody();adam.place(x,z
 const desin=n=>js(n=>adam.speak(n),n)
 const temiz=async(soz=true)=>{await js(()=>{if(G.held.holding)G.held.drop();G.extras.calls.stop();if(G.extras.kaset.playing)G.extras.kaset.toggle();oyun.captive.birak();oyun.bahce.git();oyun.soz.hush();if(G.events.active)G.events.fire('nefes')});await step(7);await js(()=>{gecmis.length=0;agiz=0});if(soz)assert.deepEqual(await now(),[],'Susmadı')}
 const haber=[.9,7.2,12.7,19.4,26.1,29.6,34.9]
-// Radyo sustu, sırası gelince bölündüğü cümlenin başından sürdü.
+// Radyo başkası konuşurken duyulmaz oldu, yayın yürüdü; ortalık boşalınca SIRADAKİ cümlesinin başında döndü (ya da haber bitti).
 async function donus(was,label){
- const t=await step(60,()=>calan()[0]==='olay-radyo'),at=await yer('olay-radyo'),bas=haber.findLast(s=>s<=was)??0
- assert.ok(t<60,label+': radyo dönmedi');assert.ok(at>=bas-.1&&at<bas+.2,`${label}: ${was.toFixed(1)}. saniyede bölündü, ${at.toFixed(1)}. saniyeden sürdü`)
+ const t=await step(60,()=>calan()[0]==='olay-radyo'||G.events.active!=='radyo'),at=await yer('olay-radyo');if(!(await now()).includes('olay-radyo')){assert.ok(was>14,label+': radyo dönmedi');return}
+ assert.ok(t<60,label+': radyo dönmedi');assert.ok(at>was&&haber.some(s=>at>=s-.1&&at<s+.25),`${label}: ${was.toFixed(1)}. saniyede bölündü, ${at.toFixed(1)}. saniyeden sürdü`)
 }
 const PARTS={
  // B4: 38 saniyelik haber sürerken ablanın mektubu
@@ -72,11 +73,12 @@ const PARTS={
   assert.match((await now())[0],/^tel-dede/);assert.match(await call(),/^Dede  ·  /)
   await step(40,()=>!G.extras.calls.active);assert.deepEqual((await past()).filter(n=>/^tel/.test(n)),['tel-dede-1','tel-dede-2','tel-dede-3']);await donus(was,'telefon')
  },
- // Kaset anlatırken Bahçıvan konuşur: bant durur, cümlenin başına sarar.
+ // Kaset anlatırken Bahçıvan konuşur: anlatıcı duyulmaz olur, bant yürür, yarım cümle geri dönmez; sonraki cümle duyulur.
  async kaset(){
   await js(()=>{G.at(-8.9,-8.62,Math.PI/2);G.extras.kaset.seek(1,0)});await bahce(-6,-8.9);await step(3);assert.deepEqual(await now(),['kaset-1'])
-  await desin('bahce-ara-1');await step(1);assert.deepEqual(await now(),['bahce-ara-1']);const s=await js(()=>[G.extras.kaset.frozen,G.extras.kaset.state.s]);assert.equal(s[0],true,'Bant durmadı');await step(.5);assert.equal(await js(()=>G.extras.kaset.state.s),s[1])
-  assert.ok(await step(9,()=>calan()[0]==='kaset-1')<9,'Anlatıcı dönmedi');await step(.1);const [at,k]=[await yer('kaset-1'),await js(()=>G.extras.kaset.state)];assert.ok(at<.25,'Cümle ortasından '+at);assert.ok(k.s<1.6&&k.index===1,'Görüntü cümleyle sarmadı '+k.s)
+  await desin('bahce-ara-1');await step(1);assert.deepEqual(await now(),['bahce-ara-1']);const s=await js(()=>G.extras.kaset.state.s);await step(.5);assert.ok(await js(()=>G.extras.kaset.state.s)>s+.4,'Bant durdu')
+  await past();await step(14,()=>calan()[0]==='kaset-2');const p=await past();assert.ok(!p.includes('kaset-1'),'Yarım cümle geri döndü');assert.ok((await now())[0]==='kaset-2'||p.includes('kaset-2'),'Sonraki cümle duyulmadı '+p)
+  await js(()=>G.extras.kaset.seek(1,0));await step(1.4)
   // Odadan çıkınca susar, dönünce yine baştan.
   await step(1);await js(()=>G.at(-7.4,-16));await step(1);assert.deepEqual(await now(),[]);await js(()=>G.at(-8.9,-8.62,Math.PI/2));await step(1.5);assert.deepEqual(await now(),['kaset-1'])
  },
@@ -98,11 +100,25 @@ const PARTS={
   await js(()=>{G.sound.voice('bahce-yedi-1',{ad:'Bahçıvan',satir:'Altısını buldum. Biri evde yoktu.'})});await step(.3);await desin('bahce-gordu-1');await step(.3);assert.deepEqual(await now(),['bahce-gordu-1']);assert.match(await call(),/Oradasın/)
   await step(6);assert.ok(!(await past()).includes('bahce-yedi-1'),'Geç kalmış söz söylendi')
  },
- // Telefon sürerken gündelik söz sırasını bekler, gelmeyince düşer. Tehlike sözü keser, görüşme cümle başından sürer.
+ // Telefon sürerken gündelik söz sırasını bekler, gelmeyince düşer. Tehlike sözü görüşmeyi bitirir: hat kapanır, geri gelmez.
  async gec(){
   await js(()=>{G.at(0,-9);G.extras.calls.play('santral')});await bahce(1.5,-9);await step(1);await desin('bahce-ara-1');await step(8);assert.ok(!(await past()).includes('bahce-ara-1'));const n=(await now())[0]??'tel-santral'
-  assert.match(n,/^tel-santral/);await step(20,()=>/^tel/.test(calan()[0]??''));await step(.8);const kesilen=(await now())[0];await desin('bahce-gordu-1');await step(.5);assert.deepEqual(await now(),['bahce-gordu-1']);assert.ok(await js(()=>G.extras.calls.active),'Hat koptu')
-  await step(8,()=>/^tel/.test(calan()[0]??''));assert.deepEqual(await now(),[kesilen]);assert.ok(await yer(kesilen)<.2,'Cümle ortasından sürdü')
+  assert.match(n,/^tel-santral/);await step(20,()=>/^tel/.test(calan()[0]??''));await step(.8);await past();await desin('bahce-gordu-1');await step(.5);assert.deepEqual(await now(),['bahce-gordu-1']);await past();assert.ok(!await js(()=>G.extras.calls.active),'Hat açık kaldı')
+  await step(8);assert.ok(!(await past()).some(n=>/^tel/.test(n)),'Kesilen görüşme geri geldi')
+ },
+ // Yakalanınca: o an kim konuşuyorsa susar ve bir daha kaldığı yerden sürmez. Bahçıvan gerçekten kovalar ve vurur.
+ async yakala(){
+  const kur={yalin:()=>{},radyo:()=>G.events.fire('radyo'),kaset:()=>G.extras.kaset.seek(1,0),telefon:()=>G.extras.calls.play('dede')},yer={yalin:[0,-7.5],radyo:[-7.4,-22.4],kaset:[-8.9,-8.62],telefon:[1.95,-11.2]},don=[]
+  for(const [ad,f] of Object.entries(kur)){
+   await temiz();await js(([x,z])=>{oyun.captive.count=1;oyun.wound.reset();G.at(x,z,0);window.iz=[];window.eski={}},yer[ad]);await js(f);await step(ad==='radyo'?6:2.4)
+   await js(([x,z])=>{oyun.bahce.enabled=true;const p=oyun.bahce.nav.near(x+2.6,z-1.2,2.5)??[x+2,z];oyun.bahce.koy(...p,0,'kovalama');oyun.bahce.mind.last=[x,z];oyun.bahce.mind.lost=0},yer[ad])
+   // Her adımda: hangi söz hangi saniyede başladı ya da yeniden başladı
+   const olan=await js(async()=>{window.__dt=1/30;window.__draw=false;let t=0,tutuldu=null;for(let i=0;i<30*42;i++){__loop();bak();t+=1/30;const c=calan().filter(n=>n!=='bahce-mirilti')[0]??null;if(c!==eski.c){if(c)iz.push([+t.toFixed(1),c,+ses(c).currentTime.toFixed(1)]);eski.c=c}if(tutuldu===null&&oyun.captive.up)tutuldu=+t.toFixed(1);if(i%90===0)await new Promise(r=>setTimeout(r))}window.__dt=0;return {tutuldu,iz}})
+   const ilk=new Set();for(const [t,n,at] of olan.iz){if(ilk.has(n)&&!/^bahce/.test(n))don.push(ad+': '+n+' '+t+'. sn yeniden');ilk.add(n);if(at>.4&&t>.2)don.push(ad+': '+n+' '+at+'. saniyesinden')}
+   console.log(' ',ad,'| yakalandı',olan.tutuldu,'|',olan.iz.map(a=>a.join(' ')).join(' → '));assert.ok(olan.tutuldu!==null,ad+': yakalanmadı')
+   await js(()=>{oyun.captive.birak?.();oyun.captive.count=0;oyun.wound.reset();oyun.bahce.git();oyun.bahce.enabled=false})
+  }
+  assert.deepEqual(don,[],'Kesilen söz geri döndü');assert.equal(await js(()=>G.extras.kaset.playing),false)
  },
  // Üst katta uyanış: açık telefon susar, tezgâhtaki söz ve mırıltı birbirine karışmaz.
  async ustkat(){

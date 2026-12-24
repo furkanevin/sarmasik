@@ -66,7 +66,9 @@ Alet kutusu ve üst kattaki anahtar dolabı aynı yakın planla açılır (`tamb
 
 ## Sözler ve altyazı
 
-Evde aynı anda tek kişi konuşur. Radyo, kaset, telefon, mektup, Bahçıvan ve ötekiler `soz.js` içindeki sıradan geçer: Bahçıvan’ın tehlike sözleri keser, radyo ve kaset duraklayıp cümle başından sürer, geç kalan söz söylenmez. Duyulan sözün yazısı konuşanın adıyla üstte (`#call`), oyuncunun düşüncesi eğik yazıyla altta (`#hint`) durur. `npm run test:konusma` çakışmaları arar; tek bölüm için: `node tests/konusma.mjs kaset`.
+**Kasetin son sahnesi canlıdır.** Işık her çekildiğinde ekranda oyuncunun arkasında biri daha belirir; odadaki lamba da aynı anda çekilir ve ekranda kaç kişi varsa arkasında gerçekten o kadar kişi durur (`events.js`, `kaset-son`; saniyeler `tape-scenes.js`, `bu gece` ile aynıdır). Erken dönen onları bir an görür, sonraki kararmada yine arkasındadırlar. `npm run test:dizilis`.
+
+Evde aynı anda tek kişi konuşur. Radyo, kaset, telefon, mektup, Bahçıvan ve ötekiler `soz.js` içindeki sıradan geçer: Bahçıvan’ın tehlike sözleri keser, geç kalan söz söylenmez, kesilen cümle bir daha dönmez. Radyo ve kaset başkası konuşurken duyulmaz olur ama yayın yürür; ortalık boşalınca sıradaki cümlesinin başında yeniden duyulur. Tehlike sözü telefon görüşmesini bitirir. Yakalanınca herkes susar, televizyon kapanır. Duyulan sözün yazısı konuşanın adıyla üstte (`#call`), oyuncunun düşüncesi eğik yazıyla altta (`#hint`) durur. `npm run test:konusma` çakışmaları arar; tek bölüm için: `node tests/konusma.mjs kaset`.
 
 ## Telefonlar
 

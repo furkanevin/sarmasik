@@ -5,31 +5,33 @@ import {take,recede} from './sound.js'
 //
 //  rol       kimin sözü                      kimi keser                        kesilirse         sırası gelmezse
 //  son       son sahnenin anlatısı           herkesi                           düşer             8 sn sonra düşer
-//  soru      kızın son sorusu                tehlike dışında herkesi           cümle başından    8 sn
+//  soru      kızın son sorusu                tehlike dışında herkesi           düşer             8 sn
 //  tehlike   Bahçıvan gördü, vuruldu, bağlı  son ve soru dışında herkesi       düşer             yarım sn
-//  telefon   ahizedeki görüşme               mektup, mesaj, radyo, kaset       cümle başından    6 sn
+//  telefon   ahizedeki görüşme               mektup, mesaj, radyo, kaset       hat kapanır       6 sn
 //  mektup    elde okunan mektup              mesaj, radyo, kaset               düşer             5 sn
 //  mesaj     açılıştaki sesli mesaj          radyo, kaset                      düşer             4 sn
 //  ani       oyuncunun ağzından çıkan        radyo, kaset                      düşer             2,5 sn
 //  olay      kulaktaki fısıltı, sayan kız    radyo, kaset                      düşer             1,5 sn
 //  bahce     Bahçıvan'ın gündelik sözleri    radyo, kaset                      düşer             1,5 sn
-//  radyo     1957 haberi                     kimseyi                           cümle başından    bekler
-//  kaset     televizyondaki anlatıcı         kimseyi                           cümle başından    bekler (bant durur)
+//  radyo     1957 haberi                     kimseyi                           arkada sürer      bekler
+//  kaset     televizyondaki anlatıcı         kimseyi                           arkada sürer      bekler (bant durur)
 //
+// Kesilen cümle bir daha söylenmez, kaldığı yerden de sürmez. Radyo ve kaset başkası konuşurken susmaz, duyulmaz olur:
+// yayın kendi saatinde yürür, ortalık boşalınca SIRADAKİ cümlesinin başında yeniden duyulur.
 // Kesilen ses kısılır, yenisi o sustuktan sonra başlar. Geç kalmış söz söylenmez. Bahçıvan'ın mırıltısı
 // ve ruhların sesi söz değildir: sıraya girmez, biri konuşurken geri çekilir. Bahçıvan konuşunca mırıltısı susar.
 const ROL={
  son:{keser:'son soru tehlike telefon mektup mesaj ani olay bahce radyo kaset',sabir:8},
- soru:{keser:'telefon mektup mesaj ani olay bahce radyo kaset',sabir:8,doner:true},
+ soru:{keser:'telefon mektup mesaj ani olay bahce radyo kaset',sabir:8},
  tehlike:{keser:'tehlike telefon mektup mesaj ani olay bahce radyo kaset',sabir:.5},
- telefon:{keser:'mektup mesaj radyo kaset',sabir:6,doner:true},
+ telefon:{keser:'mektup mesaj radyo kaset',sabir:6},
  mektup:{keser:'mesaj radyo kaset',sabir:5},
  mesaj:{keser:'radyo kaset',sabir:4},
  ani:{keser:'radyo kaset',sabir:2.5},
  olay:{keser:'radyo kaset',sabir:1.5},
  bahce:{keser:'radyo kaset',sabir:1.5},
- radyo:{keser:'',sabir:Infinity,doner:true},
- kaset:{keser:'',sabir:Infinity,doner:true}
+ radyo:{keser:'',sabir:Infinity,arka:true},
+ kaset:{keser:'',sabir:Infinity,arka:true}
 }
 const SIRA=Object.keys(ROL)
 for(const r of Object.values(ROL))r.keser=new Set(r.keser.split(' '))
@@ -47,7 +49,7 @@ const okuma=yazi=>1.1+yazi.length*.061
 // bas ve son kaydın kesiti, ara parçadan sonraki sessizlik (sn), sonra() o sessizliğin bitişi.
 export function sozler(){
  let simdi=null,bos=9,yazan=null,oku=0,box=null
- const sira=[],sonen=[],mirilti=new Set()
+ const sira=[],sonen=[],arkada=new Set(),mirilti=new Set()
  const caption=()=>box??=document.querySelector('#call')
  function sil(){if(!yazan)return;yazan=null;const c=caption();c.hidden=true;c.textContent=''}
  function yaz(z){
@@ -60,13 +62,15 @@ export function sozler(){
  function indir(z,birak){
   if(simdi===z){simdi=null;bos=Math.min(0,-SONME);recede(false)}
   const i=sira.indexOf(z);if(i>=0)sira.splice(i,1)
+  arkada.delete(z)
   if(z.v){kis(z.v,birak);if(birak)z.v=null}
   if(yazan===z)sil()
  }
  function dusur(z){if(z.durum==='bitti'||z.durum==='dustu')return;const hic=!z.duyuldu;indir(z,true);z.durum='dustu';if(hic)z.basla?.(false)}
  function kes(z){
-  if(!ROL[z.rol].doner){dusur(z);return}
-  indir(z,false);z.durum='bekler';z.kesik=true;z.sabir=Infinity;sira.push(z)
+  if(!ROL[z.rol].arka||!z.v){dusur(z);return}
+  // Arkaya geçer: kaydı sürer, sesi ve yazısı çekilir.
+  z.v.fade();sonen.push({v:z.v,t:SONME,sus:true});if(yazan===z)sil();simdi=null;bos=-SONME;recede(false);z.durum='arkada';arkada.add(z)
  }
  function bitir(z){z.v?.drop();z.v=null;z.durum='bitti';if(simdi===z){simdi=null;bos=-.05;recede(false)}}
  function parca(z){
@@ -96,6 +100,20 @@ export function sozler(){
   z.i++;z.no=-1;z.ara=Math.max(p.ara??0,p.son!==undefined?SONME:0)
   if(z.ara>0)z.sonra=p.sonra;else p.sonra?.()
   if(z.ara<=0){if(z.parca[z.i])parca(z);else bitir(z)}
+ }
+ // Arkadaki yayın yürür. Ortalık boşsa, yeni cümlesi başlarken öne döner; cümle ortasında dönmez.
+ function arka(d){
+  for(const z of [...arkada]){
+   const p=z.parca[z.i],el=z.v.el;z.yol+=d
+   if(!z.takildi&&(el.error||z.yol-el.currentTime>TAKILDI))z.takildi=true
+   const t=z.takildi?z.yol:el.currentTime,uzun=el.duration>0?el.duration:Math.max(...p.satir.map(([sn,yazi])=>sn+okuma(yazi)))
+   if(z.takildi?t>=uzun:el.ended){z.v.drop();z.v=null;arkada.delete(z);z.durum='bitti';continue}
+   if(z.pos)z.v.move(nerede(z))
+   while(p.satir[z.no+1]&&t>=p.satir[z.no+1][0]){
+    if(!simdi&&!sonen.length&&!sira.length&&bos>=SOLUK){arkada.delete(z);simdi=z;z.durum='calar';bos=0;recede(true);el.muted=false;z.v.volume(p.volume??z.ses.volume);break}
+    z.no++
+   }
+  }
  }
  // Kanal boşsa sıradakilerden tabloda en üstte olan başlar.
  function siradaki(){
@@ -129,9 +147,9 @@ export function sozler(){
    return {name,rol,
     // done: söylendi ya da düştü. dropped: sonuna gelemeden düştü. waiting: sırasını bekliyor.
     get done(){return z.durum==='bitti'||z.durum==='dustu'},get dropped(){return z.durum==='dustu'},get waiting(){return z.durum==='bekler'},
-    volume(v){z.ses.volume=v;z.v?.volume(v)},move(to){z.pos=to;z.v?.move(to)},
+    volume(v){z.ses.volume=v;if(z.durum!=='arkada')z.v?.volume(v)},move(to){z.pos=to;z.v?.move(to)},
     // Sahibi ara verir (odadan çıkıldı): sırasını bırakır, dönünce yeniden ister.
-    pause(){if(!['calar','bekler'].includes(z.durum))return;z.kesik||=z.durum==='calar';indir(z,false);z.durum='durdu'},
+    pause(){if(z.durum==='arkada'){dusur(z);return}if(!['calar','bekler'].includes(z.durum))return;z.kesik||=z.durum==='calar';indir(z,false);z.durum='durdu'},
     play(){if(z.durum==='durdu')iste(z)},
     stop(){if(yazan===z)sil();dusur(z)}}
   },
@@ -140,12 +158,13 @@ export function sozler(){
   // Bu roldeki söz şimdi istense hemen duyulur mu?
   free:rol=>!simdi&&!sira.some(z=>SIRA.indexOf(z.rol)<=SIRA.indexOf(rol))||!!simdi&&ROL[rol].keser.has(simdi.rol),
   // Kayıt bitti: herkes susar.
-  hush(){for(const z of [simdi,...sira])if(z)dusur(z);for(const m of [...mirilti])m.stop();sil()},
+  hush(){for(const z of [simdi,...sira,...arkada])if(z)dusur(z);for(const m of [...mirilti])m.stop();sil()},
   update(d){
    if(!d)return
-   for(let i=sonen.length-1;i>=0;i--){const s=sonen[i];if((s.t-=d)<=0){sonen.splice(i,1);s.birak?s.v.drop():s.v.pause()}}
+   for(let i=sonen.length-1;i>=0;i--){const s=sonen[i];if((s.t-=d)<=0){sonen.splice(i,1);s.sus?s.v.el.muted=true:s.birak?s.v.drop():s.v.pause()}}
    for(const m of mirilti)if(m.done)mirilti.delete(m)
    if(simdi)ilerle(simdi,d);else bos+=d
+   if(arkada.size)arka(d)
    siradaki()
    for(const z of [...sira])if((z.sabir-=d)<=0)dusur(z)
    if(yazan&&(oku-=d)<=0&&yazan.durum==='bitti')sil()
