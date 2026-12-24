@@ -1,6 +1,6 @@
 # Seranın ters açısı
 
-`public/ters-fotograf.jpg` için yerleşik OpenAI görsel üretim aracıyla iki aday üretildi ve ikincisi 1684×1080 JPEG olarak kaydedildi. Seranın ve sepya baskının örneği `public/son-fotograf.jpg`, Bahçıvan'ın görünüşü için referans ise oyunun `output/Bahcivan-once-sonra.jpg` karşılaştırmasıydı.
+`public/ters-fotograf.jpg` için yerleşik OpenAI görsel üretim aracıyla iki aday üretildi ve ikincisi 1684×1080 JPEG olarak kaydedildi. Seranın ve sepya baskının örneği `public/son-fotograf.jpg`, Bahçıvan'ın görünüşü için referans ise oyundan alınmış bir önce/sonra karşılaştırmasıydı.
 
 # Antredeki resimler
 
@@ -50,7 +50,7 @@ Hikâyenin sahneleri `tape-scenes.js`, çizimi `tape.js`, sesi `tape-sound.js` i
 
 # Servis odaları ve geçitler
 
-Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yalnız kendi pervazlarını ekler. `output/Odalar-duzeltme-once-sonra.jpg` iki farklı eşikteki çakışmayı, VHS oynatıcıyı, bardağı ve dolapları gösterir.
+Ortak kapı kasasını `layout.js` geçit başına bir kere kurar. İki oda yalnız kendi pervazlarını ekler.
 
 `service-kit.js` ve `service-rooms.js` atölye ve pompanın malzemelerini ve nesnelerini oluşturur, revir kendi dosyalarındadır. Görsel üretim aracıyla hazırlanan `servis-dokular.jpg` dokuz ayrı yüzey içerir. `servis-baski.jpg` botanik ve anatomi levhalarını, pompa çizimini ve eski bir seranın arşiv fotoğrafı görünümündeki illüstrasyonunu içerir. Hareketli kadranlar, çark ve manometre `puzzles.js` içinde çalışır.
 
