@@ -180,7 +180,7 @@ for(const name of names){
  try{
   g??=await start();await PARTS[name](g);assert.deepEqual(g.errors,[]);console.log(name,'tamam',((Date.now()-t)/1000).toFixed(0)+' sn')
  }catch(e){console.log(name,'KALDI',e.message.slice(0,600));process.exitCode=1;await g?.shot('hata-'+name).catch(()=>{});console.log(await g?.D().then(JSON.stringify).catch(()=>''))}
- // Ölümle biten bölümden sonra sayfa yenilenmeli.
- if(['kural','kapali'].includes(name)||process.exitCode){await g?.close();g=null}
+ // Ölümle ya da antrenin kapanmasıyla biten bölümden sonra sayfa yenilenmeli: antre bir kez kapanır.
+ if(['kural','son','kapali'].includes(name)||process.exitCode){await g?.close();g=null}
 }
 await g?.close()

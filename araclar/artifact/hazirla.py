@@ -1,10 +1,12 @@
 # Claude artifact paketi. Önce: npx vite build --config araclar/artifact/vite.config.mjs, sonra: python -X utf8 araclar/artifact/hazirla.py
 # Sonuç tmp/y altındadır. Artifact'in kuralları: gömülü (data:) veriye fetch yok, .bin herkese açık bağlantıda verilmez,
-# bir çağrıda en çok 256 dosya. Sesler ada göre sıralanıp numaralanır; ses eklenince numaralar kayar, hepsi yeniden yüklenir.
+# bir çağrıda en çok 256 dosya. Seslerin numarası sesler.json'daki sırasıdır; yeni ses sona eklenir, yayındaki numaralar kaymaz.
 import os,shutil,json,base64
 A='tmp/artifact';Y='tmp/y';shutil.rmtree(Y,ignore_errors=True);os.makedirs(Y+'/s')
 js=open(A+'/oyun.js',encoding='utf-8').read()
-for i,f in enumerate(sorted(os.listdir(A+'/ses')),1):
+L='araclar/artifact/sesler.json';ad=json.load(open(L,encoding='utf-8'));var=set(os.listdir(A+'/ses'));ad+=sorted(var-set(ad));json.dump(ad,open(L,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+for i,f in enumerate(ad,1):
+    if f not in var:continue
     assert js.count('ses/'+f)==1,f
     js=js.replace('ses/'+f,f's/{i}.mp3');shutil.copy(f'{A}/ses/{f}',f'{Y}/s/{i}.mp3')
 open(Y+'/oyun.js','w',encoding='utf-8',newline='').write(js)
