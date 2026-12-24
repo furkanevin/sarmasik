@@ -294,7 +294,7 @@ const PARTS={
   const g=await shared(),{js,run,key,S}=g,click=(b=0)=>js(b=>window.dispatchEvent(new MouseEvent('mousedown',{button:b})),b)
   const put=(p,look,b,s='dur')=>js(([p,look,b,s])=>{B.git();sahne([...p,0],b,s);G.look(...look)},[p,look,b,s])
   // Aşağı bakan öne eğilir, göz gövdenin önüne geçer: nişan gövdeden değil gözden alınır.
-  const gaze=async p=>{for(let i=0;i<5;i++){await run(.3);await js(([x,y,z])=>G.look(x-G.cam.position.x+G.pos.x,y,z-G.cam.position.z+G.pos.z),p)}await run(.1)}
+  const gaze=async p=>{for(let i=0;i<5;i++){await run(.3);await js(([x,y,z])=>G.look(x,y,z),p)}await run(.1)}
   // Yerden E ile alınır, elde görünür.
   for(const [r,x,z] of [['A',2.3,1.9],['D',9.2,-3.8],['C',9.6,-10],['B4',-8.2,-22.6],['F',8,-14],['B6',8.3,-24.1]]){
    const p=await js(r=>G.layout.arms.bottles.find(b=>b.room===r).group.position.toArray(),r);await js(([x,z,p])=>{G.at(x,z);G.look(p[0],p[1]+.14,p[2])},[x,z,p]);await run(.1);await js(p=>G.look(p[0],p[1]+.14,p[2]),p);await run(.1);assert.equal(await js(()=>G.act.current?.label()),'Şişeyi al',r)}

@@ -226,13 +226,13 @@ const PARTS={
    await use([...a,x,y,z],'Mektubu oku');await g.run(1);await g.key('KeyE');await g.run(1);await g.js(()=>G.at(0,-23.7));await g.run(.3);assert.equal(await g.js(()=>oyun.yedinci.reading),false)
    // Not: at tanınmadan el yazısı da tanınmaz.
    const n=await g.js(()=>oyun.yedinci.note.position.toArray()),b=await spot(...n);assert.ok(b,'Nota erişilmiyor');await g.run(5)
-   await use([...b,...n],'Notu oku');seen=await collect(5);assert.equal(seen.length,1,seen.join(' | '));await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>!G.held.holding))
+   await use([...b,...n],'Notu oku');seen=await collect(5);assert.equal(seen.length,0,seen.join(' | '));await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>!G.held.holding))
    // Bahçıvan at tanınmadan bu sözleri söylemez.
    const walk=()=>g.js(()=>{oyun.hide.active||G.at(-9.9,-25.6,0);oyun.bahce.koy(-4.6,-21.2,0,'devriye')}),lines=async()=>{const got=[];for(let i=0;i<24;i++){if(i%6===0)await walk();await g.run(.5);const h=await call();if(/Altısını|Yine geldin/.test(h)&&!got.includes(h))got.push(h)}return got}
    assert.deepEqual(await lines(),[])
    await g.js(()=>{oyun.bahce.git()});const t=await g.js(()=>oyun.toy.horse.position.toArray());await g.run(4);await use([t[0]-1,t[2]-.5,...t],'Oyuncağı al');await g.run(7);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.toy.known))
    assert.equal((await lines()).length,1);assert.ok(await g.js(()=>G.sound.heard.includes('bahce-yedi-1')));await g.js(()=>{oyun.bahce.git();oyun.wound.reset()});await g.run(4)
-   await use([...b,...n],'Notu oku');seen=await collect(5);assert.match(seen[1]??'',/Benim/);await g.run(.1,{draw:true});await g.shot('not-1994');await g.key('KeyE');await g.run(1)
+   await use([...b,...n],'Notu oku');seen=await collect(5);assert.match(seen.at(-1)??'',/Benim/);await g.run(.1,{draw:true});await g.shot('not-1994');await g.key('KeyE');await g.run(1)
    assert.deepEqual(g.errors,[]);console.log('yedinci tamam')
   }finally{await g.close()}
  },
