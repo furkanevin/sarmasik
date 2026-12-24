@@ -1,10 +1,14 @@
 import {locomotion} from './basibos-gait.js'
 import * as T from 'three'
+import {away,net,smin,table} from './ghost-bodies.js'
 
 const {sin,cos,PI,abs,max,min,sqrt}=Math
 const clamp=t=>min(1,max(0,t))
 const smooth=t=>T.MathUtils.smoothstep(t,0,1)
 const V=(...a)=>new T.Vector3(...a)
+const S=T.MathUtils.smoothstep,hump=(x,w)=>Math.exp(-x*x/w/w)
+// Omuz eklemi ve gömleğin dikildiği kol açıklığı: doku sayfasındaki duruşun aynısı.
+const JX=106,JY=211,OPEN=.56
 
 // Kalıp koordinatları doku sayfasında piksel, dünya koordinatları metre.
 // +Z ileri. Karakterin dünyadaki ötelemesini çağıran oyun yönetir.
@@ -52,6 +56,16 @@ export async function createBasibos(){
  const hips=joint(rig,'Pelvis',0,479),spine=joint(hips,'Spine',0,390),
  chest=joint(spine,'Chest',0,284),neck=joint(chest,'Neck',0,169,12),
  head=joint(neck,'Head',0,118,28)
+ // Kollar gövdeden önce gelir: gömlek ikisine birden bağlanır.
+ const arms=[-1,1].map(s=>{
+  const side=s<0?'R':'L',clavicle=joint(chest,'Clavicle.'+side,49*s,191)
+  const arm=joint(clavicle,'Arm.'+side,JX*s,JY),half=joint(clavicle,'Deltoid.'+side,JX*s,JY)
+  const elbow=joint(arm,'Forearm.'+side,JX*s,368),hand=joint(elbow,'Hand.'+side,JX*s,512)
+  // Omuz başı kolun yarısı kadar döner: kol kalkınca kumaş çökmez, boğulmaz.
+  const still=new T.Quaternion()
+  half.updateMatrixWorld=function(force){this.quaternion.slerpQuaternions(still,arm.quaternion,.5);T.Bone.prototype.updateMatrixWorld.call(this,force)}
+  return {clavicle,arm,half,elbow,hand}
+ })
  const pos=[],uv=[],indices=[],skin=[],weights=[],geometry=new T.BufferGeometry()
  // İki yarım yüzeyin UV sınırında normalleri birleştir.
  const seams=[]
@@ -105,21 +119,100 @@ export async function createBasibos(){
  const tone=(r,g=r,b=r)=>[r,g,b]
  const torso=y=>y<274?[chest,neck,smooth((183-y)/52)]:y<378?
   [chest,spine,smooth((y-274)/88)]:[spine,hips,smooth((y-378)/80)]
+ // Gömlek boyundan katlı kollara kadar tek parçadır. Fotoğraftaki açık kollu duruşta bir uzaklık
+ // alanından çıkarılır, sonra kemik ağırlıklarının tersiyle aşağıda asılı bağlanma duruşuna
+ // indirilir: kol aşağıdayken de kalkmışken de omuzda ek yeri kalmaz.
+ const smoothed=[],co=cos(OPEN),si=sin(OPEN)
+ const up=(rows,k=1)=>table(rows.map(r=>[r[0]*k,...r.slice(1)]).sort((a,b)=>a[0]-b[0]),1.1)
+ // [boy, x, z, yarım en, ön, arka, köşelilik]
+ const trunk=up([[143,0,0,38,52,38,2],[151,0,0,47,56,43,2],[160,0,0,57,59,51,2],[170,0,0,69,63,58,2.05],[182,0,0,82,68,65,2.1],[197,0,0,92,75,71,2.2],
+  [217,0,0,99,82,76,2.3],[235,0,0,102,87,79,2.3],[254,0,0,102,89,79,2.3],[272,0,0,101,87,77,2.25],[290,0,0,101,84,75,2.15],[312,0,0,102,82,72,2.1],
+  [340,0,0,106,88,78,2.05],[354,0,0,105,87,80,2],[364,0,0,99,79,76,2],[372,0,0,88,68,68,2]],-1)
+ // Kolun boyunca: omuz başı yuvarlak, pazı dolgun, katın üstünde kumaş birikir.
+ const sleeve=up([[-29,-9,-1,3,3,3,2],[-25,-8,-1,14,17,17,2],[-14,-5,-1,25,30,31,2],[0,-1,-1,32,38,39,2.05],[20,1,0,35,42,42,2.1],[45,0,0,35,41,42,2.1],
+  [70,0,0,34,38,40,2],[88,0,0,36,41,42,2],[99,0,0,35,39,40,2],[112,0,0,33,34,34,2],[124,0,0,29,30,30,2]])
+ const limb=(X,y)=>[(X-JX)*si+(y-JY)*co,(X-JX)*co-(y-JY)*si]
+ const part=[0,0]
+ // Çekme kırışıkları: koltuk altından göğse ve sırta yelpaze, omuz başında büzgü, kolda dönen kıvrım.
+ function folds(x,y,z,d,l){
+  const X=abs(x),s=x<0?1.9:0,face=z>0?0:2.3,px=X-103,py=y-250
+  const fan=sin(Math.atan2(py,-px)*7.5+s+face)*hump(sqrt(px*px+py*py)-46,24)*(1-S(d,20,50)*S(l,-30,0))*S(abs(z),6,28)*S(y,196,226)
+  const turn=Math.atan2(l,z),pucker=sin(turn*8+s)*hump(d-16,13)*S(l,6,24)
+  const w=d*.125+2.3*cos(turn-.6)+s,twist=(sin(w)+.45*sin(1.7*w+2*turn+1))*(.6+.4*sin(turn*2+d*.05+s))*S(d,24,66)*(1-S(d,104,118))*S(part[0]-part[1],-4,10)
+  const across=sin(y*.15+5*x/104)*sin(y*.025)*S(y,205,262)*(1-S(part[0]-part[1],-10,4))
+  return 1.7*fan+.5*pucker+1.9*twist+1.6*across
+ }
+ function cloth3(x,Y,z){
+  const y=-Y,X=abs(x),[d,l]=limb(X,y),dT=away(trunk,X,Y,z),dA=away(sleeve,l,d,z)
+  part[0]=dT;part[1]=dA
+  // Boyundan omuz ucuna inen kas: iki noktanın arasında kalınlaşan yatık gövde.
+  const t=clamp(((X-42)*56+(y-172)*31)/4097),tx=X-42-56*t,ty=y-172-31*t,tz=(z+5)/1.5
+  const dK=sqrt(tx*tx+ty*ty+tz*tz)-(21+7*t)
+  const high=1-S(y,214,262),body=smin(dT,dK,26)
+  const f=smin(body,dA,10+40*high)
+  return f>14||f<-22?f:f-folds(x,y,z,d,l)
+ }
+ // Kumaşın bir noktasını kemiklere bağlar ve bağlanma duruşuna indirir.
+ function hang(x,y,z,n){
+  const s=x<0?-1:1,X=abs(x),{clavicle,arm,half}=arms[s<0?0:1],[d]=limb(X,y)
+  cloth3(x,-y,z)
+  const own=S(part[0]-part[1],-46,36),low=S(y,222,258),q=(X-JX)*.86+(y-JY)*.5
+  const m=own*low+1-low,a1=S(q,-38,22)*m,a2=S(q,0,64)*m*m
+  // Kol kalkınca köprücük kemiği yakanın yanını ve koltuk altını da birlikte çeker.
+  const c=S(X,34,86)*(1-S(y,212,330))
+  const [b0,b1,bw]=torso(y),list=[[arm,a2],[half,a1*(1-a2)],[clavicle,(1-a1)*c]],rest=(1-a1)*(1-c)
+  const near=b1===neck?bw*(1-S(X,42,84)):bw
+  list.push([b0,rest*(1-near)],[b1,rest*near])
+  list.sort((a,b)=>b[1]-a[1]);list.length=4
+  const sum=list.reduce((a,e)=>a+e[1],0);for(const e of list)e[1]/=sum
+  // Kemiklerin karışımı düzlemde tek bir karmaşık sayıdır; tersi bölmedir.
+  let re=0,im=0
+  for(const [b,w] of list){const o=b===arm?OPEN:b===half?OPEN/2:0;re+=w*cos(o);im+=w*sin(o)}
+  im*=s;const k=re*re+im*im,dx=x-JX*s,dy=JY-y
+  const out={x:JX*s+(dx*re+dy*im)/k,y:JY-(dy*re-dx*im)/k,z,list}
+  // Koltuk altının dibi yana baksın: kol kalkınca gerilen kumaş orada kararmaz.
+  if(n){n=[n[0]+s*3*own*(1-own)*low*S(s*n[0],-.75,-.15),n[1],n[2]];const a=(n[0]*re+n[1]*im)/k,b=(n[1]*re-n[0]*im)/k,l=Math.hypot(a,b,n[2])||1;out.n=[a/l,b/l,n[2]/l]}
+  return out
+ }
+ const shirtFront=(x,y)=>{let a=0,b=130;for(let i=0;i<18;i++){const m=(a+b)/2;if(cloth3(x,-y,m)<0)a=m;else b=m}return a}
+ {
+  const h=5.9,lo=[-236,-378,-94],N=[2*236/h,240/h,190/h].map(v=>Math.ceil(v/4)*4),points=[],copies=new Map()
+  const wave=v=>{const m=((v%2)+2)%2;return m>1?2-m:m}
+  const tris=net({lo,N,h,skin:6,field:cloth3,vertex(P,n){
+   const [x,Y,z]=P,y=-Y,X=abs(x),s=x<0?-1:1,[d,l]=limb(X,y),W=S(part[0]-part[1],-14,14)*S(d,-34,10)
+   // Fotoğraf önden ve arkadan düşer; yana dönen yüzde kumaş dokusu gövdeden kola kesintisiz döner.
+   const mix=(a,b)=>a+(b-a)*W
+   const px=mix(X*.94,106+.483*d+.6*l),turnT=Math.atan2(X/100,z/80),turnA=abs(Math.atan2(l,z))
+   const across=mix(100*turnT,157+42*(turnA-PI/2)),along=mix(y-.6*(1-S(y,160,232))*(JX-X),JY+d)
+   const edge=max(sideFade(n[2]),S(X,27,47)*(1-S(y,163,196)),y<166&&(n[2]<0||X>27)?1:0,.3*W)
+   points.push({p:hang(x,y,z,n),nz:n[2],x:s*px,y:mix(y,207+.818*d-.36*l),d:[(wave(across/250)*.93+.035)/3,1-(wave(along/250)*.93+.035)/3,edge],t:tone(mix(1.23,1.18),mix(.96,.91),mix(.82,.77))})
+  }})
+  // Ön ve arka resmin buluştuğu yerde köşe iki kez yazılır, normali birdir.
+  const put=(i,dir)=>{
+   const key=i*2+(dir>0?1:0);if(copies.has(key))return copies.get(key)
+   const {p,x,y,d,t}=points[i],k=pos.length/3;copies.set(key,k)
+   pos.push(p.x,1010-p.y,p.z);uv.push((dir>0?413+x:1119-x)/1536,1-(dir>0?max(160+(y-151)*.48,y):y)/1024)
+   details.push(...d);tints.push(...t);finish.push(1.85);smoothed.push([k,...p.n])
+   for(const [b,w] of p.list){skin.push(b.userData.index);weights.push(w)}
+   return k
+  }
+  const start=indices.length
+  for(let i=0;i<tris.length;i+=3){
+   const [a,b,c]=[tris[i],tris[i+1],tris[i+2]],dir=points[a].nz+points[b].nz+points[c].nz
+   indices.push(put(a,dir),put(b,dir),put(c,dir))
+  }
+  geometry.addGroup(start,indices.length-start,0)
+ }
  shirt=true
- shell([[92,2,3,0,20],[110,35,40,0,16],[134,40,46,0,14],[143,39,45,0,12],[151,48,49,0,6],
-  [167,97,66,0,3],[188,124,71,0,0],[217,127,79,0,3],[252,117,84,0,6],
-  [288,106,80,0,6],[312,103,77,0,6],[347,108,84,0,5],[359,104,83,0,3],
-  [375,96,74,0,1],[381,97,76,0,1],[401,96,76,0,1],[406,94,73,0,1],
+ // Boynun teni yakanın içinde, gömleğin eteği kemerin altında ayrı durur.
+ shell([[92,2,3,0,20],[110,35,40,0,16],[134,40,46,0,14],[143,39,45,0,12],[153,38,44,0,9]],
+  (x,y,z,h,c,r,dir)=>[x,y,z,413+x,y,...torso(y)],40,3,false,(x,y)=>[4,1,(y-95)/64,tone(.52,.44,.39)])
+ shell([[360,92,72,0,1],[375,96,74,0,1],[381,97,76,0,1],[401,96,76,0,1],[406,94,73,0,1],
   [429,99,72,0,-3],[480,107,75,0,-7],[507,103,71,0,-7],[527,78,57,0,0],
   [533,1,1,0,0]],(x,y,z,h,c,r,dir)=>{
-   const u=dir>0?413:1119
    const fold=sin(y*.15+5*h)*sin(y*.025)*1.8
-   return [x,y,z+fold*c,u+dir*h*(r*.94),dir>0?max(160+(y-151)*.48,y):min(495,y),...torso(y)]
- },40,3,false,(x,y,z,c)=>{
-  if(y<149)return [4,1,(y-95)/64,tone(.52,.44,.39)]
-  const edge=max(sideFade(c),smooth((abs(x)-27)/20)*smooth((196-y)/33))
-  return [0,max(edge,smooth((y-488)/17)),(y-150)/365,tone(1.23,.96,.82)]
- })
+   return [x,y,z+fold*c,(dir>0?413:1119)+dir*h*(r*.94),dir>0?y:min(495,y),...torso(y)]
+ },40,3,false,(x,y,z,c)=>[0,max(sideFade(c),smooth((y-488)/17)),(y-150)/365,tone(1.23,.96,.82)])
  shirt=false
  // Kalın, kalkık iş ceketi yakası.
  shell([[123,42,48,0,10],[125,48,53,0,10],[137,51,55,0,9],[154,62,58,0,6],[163,69,62,0,6]],
@@ -140,12 +233,9 @@ export async function createBasibos(){
   })
   layer=null
  }
- // Fotoğraf üst kenarı göğüsten ayrılır, alt kenar cebin altında biter.
- surface(14,10,(u,t)=>{
-  const x=40+58*u-2*t,y=224+41*t+4*u
-  const z=6+84*sqrt(1-(x/118)**2)+7*(1-t)+1.6*sin(PI*u)+.5
-  return [x,y,z,457+47*u,230+36*t+3*u,chest]
- })
+ // Fotoğraf cebin üstünde, kumaşın bir parmak önünde durur; kart olduğu için bükülmez.
+ const cardL=shirtFront(36,244),cardR=shirtFront(88,244)
+ surface(14,10,(u,t)=>[36+54*u-2*t,224+41*t+4*u,cardL+(cardR-cardL)*u+5+5*(1-t)+4*sin(PI*u),457+47*u,230+36*t+3*u,chest])
  // Yüz kesitleri ve kaş, göz çukuru, elmacık, burun, dudak kabartıları.
  const skull=[[9,.2,1,0,20],[12,20,24,0,20],[18,33,40,0,18],[27,42,53,0,18],
   [39,48,61,0,17],[55,51,65,0,17],[69,50,66,0,17],[80,48,65,0,17],
@@ -179,9 +269,7 @@ export async function createBasibos(){
   const thigh=joint(hips,'Thigh.'+side,55*s,479),shin=joint(thigh,'Shin.'+side,55*s,706,0)
   const ankle=joint(shin,'Foot.'+side,55*s,936)
   const toe=joint(ankle,'Toe.'+side,55*s,1010,66)
-  const clavicle=joint(chest,'Clavicle.'+side,49*s,191)
-  const arm=joint(clavicle,'Arm.'+side,119*s,211),elbow=joint(arm,'Forearm.'+side,119*s,368)
-  const hand=joint(elbow,'Hand.'+side,119*s,512)
+  const {clavicle,arm,elbow,hand}=arms[s<0?0:1]
   limbs.push({s,thigh,shin,ankle,toe,clavicle,arm,elbow,hand})
   shell([[430,8,10],[453,45,57],[487,55,66],[523,56,66],[590,54,64],
    [630,49,55],[667,47,51],[690,51,56],[702,49,55],[714,45,48],
@@ -202,27 +290,24 @@ export async function createBasibos(){
     const tip=depth>66?toe:ankle
     return [s*55+x*(1-.1*shrink),y,depth,(dir>0?413:1119)+dir*(s*center+h*r*.73),max(784,min(1005,y)),shin,tip,smooth((y-904)/54)]
    },32,3,false,(x,y,z,c,t)=>[2,max(sideFade(c),.33),t,tone(.8)])
-  // Kollar aşağıda bağlanır, atlas üzerindeki A duruşuna geri yansıtılır.
-  shell([[176,0,0],[178,16,19],[184,27,31],[199,39,44],[224,42,50],[255,38,45],[282,36,40],
-   [300,39,43],[310,37,41],[325,34,34],[330,38,39],[334,41,42],[357,40,41],
+  // Katlı koldan aşağısı aşağıda bağlanır, atlas üzerindeki A duruşuna geri yansıtılır.
+  shell([[322,26,27],[326,33,34],[330,38,39],[334,41,42],[357,40,41],
    [361,36,37],[362,26,28],[378,28,31],[403,30,33],[429,27,29],[457,21,24],
    [489,17,19],[511,16,17],[521,11,13]],(x,y,z,h,c,r,dir)=>{
     const d=y-211
     const v=207+d*.818-s*h*r*.41
     const center=v<330?106+(v-207)*.59:179+(v-330)*.64
     const u=(dir>0?413:1119)+dir*s*(center+s*h*r*.66)
-    return [119*s+x-8*s*(1-smooth((y-171)/49)),y-9*smooth((y-310)/20)*(1-smooth((y-361)/26)),z,y>328&&y<362?588+24*h:u,y>328&&y<362?343-h*15-(y-346)*.44:v,...(y<250?[clavicle,arm,smooth((y-184)/62)]:
-     y<462?[arm,elbow,smooth((y-357)/38)]:[elbow,hand,smooth((y-487)/32)])]
+    return [JX*s+x,y-9*smooth((y-310)/20)*(1-smooth((y-361)/26)),z,y>328&&y<362?588+24*h:u,y>328&&y<362?332-h*14-(y-346)*.36:v,...(y<462?[arm,elbow,smooth((y-357)/38)]:[elbow,hand,smooth((y-487)/32)])]
    },32,3,false,(x,y,z,c,t,u,dir)=>{
-    if(y>328&&y<362)return [6,.62,(y-328)/34,tone(1.3,1.75,2.4)]
-    if(y<=328)return [0,max(sideFade(c),.36),(y-170)/190,tone(1.16,.88,.74)]
+    if(y<362)return [6,.62,clamp((y-322)/40),tone(1.3,1.75,2.4)]
     return [3,1,(y-361)/160,tone(.86,.8,.72),.5*u+(s===dir?0:.5)]
    })
   if(s<0)shell([[474,22,24],[476,24,26],[480,24,26],[482,22,24],[500,21,22],[508,19,21],[514,18,19]],
-    (x,y,z)=>[119*s+x,y,z,153,445,elbow,hand,smooth((y-487)/32)],
+    (x,y,z)=>[JX*s+x,y,z,153,445,elbow,hand,smooth((y-487)/32)],
     28,2,false,(x,y,z,c,t)=>[5,1,t,tone(1.25)])
   shell([[494,14,16],[506,18,19],[523,22,26],[546,20,27],[557,15,23],[561,4,8]],
-   (x,y,z,h,c,r,dir)=>[119*s+x,y,z,(s>0?665:155)+s*(y-510)*.23+h*r*.56,449+(y-510)*.70,hand],24,3,false,(x,y,z,c,t)=>[s>0?4:5,1,t,s>0?tone(.82,.72,.66):tone(1.2)])
+   (x,y,z,h,c,r,dir)=>[JX*s+x,y,z,(s>0?665:155)+s*(y-510)*.23+h*r*.56,449+(y-510)*.70,hand],24,3,false,(x,y,z,c,t)=>[s>0?4:5,1,t,s>0?tone(.82,.72,.66):tone(1.2)])
  }
 
 
@@ -268,6 +353,7 @@ export async function createBasibos(){
  geometry.setIndex(indices)
  geometry.computeVertexNormals()
  const normal=geometry.attributes.normal
+ for(const [k,x,y,z] of smoothed)normal.setXYZ(k,x,y,z)
  for(const [a,b] of seams){
   const v=V().fromBufferAttribute(normal,a).add(V().fromBufferAttribute(normal,b)).normalize()
   for(const k of [a,b])normal.setXYZ(k,v.x,v.y,v.z)
