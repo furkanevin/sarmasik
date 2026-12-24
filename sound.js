@@ -24,13 +24,11 @@ const levels={
  'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34}
-let ctx,master,ring,ambience,output,volume=1
+let ctx,master,ring,ambience,output,back,volume=1
 export function volumeLevel(value){
  volume=value
  if(output)output.gain.setTargetAtTime(volume,ctx.currentTime,.02)
 }
-
-export const loudness=()=>volume
 
 function play(key,volume,rate=1,pan=0,delay=0,out=master){
  const source=ctx.createBufferSource(),gain=ctx.createGain(),position=ctx.createStereoPanner()
@@ -65,11 +63,12 @@ export function audio(active){
   output=ctx.createGain();output.gain.value=volume
   master.connect(output).connect(ctx.destination)
   ambience=ctx.createGain();ambience.connect(master)
+  back=ctx.createGain();back.connect(master)
   preload()
  }
  if(active)ctx.resume()
  else ctx.suspend()
- // Oyun durunca yarım kalan söz de durur.
+ // Oyun durunca yarım kalan söz de durur; sırasını bekleyen duraklamış söz geri dönüşte kıpırdamaz.
  for(const el of live)if(!active){el.cut??=!el.paused;el.pause()}else if(el.cut!==undefined){if(el.cut)el.play().catch(()=>{});delete el.cut}
 }
 
@@ -103,7 +102,7 @@ export function sfx(name){
 
 // ── Yeri olan sesler ───────────────────────────────────────────────────────────
 // Kulaklar kameradadır. Dosyası olmayan ses sessizce geçer: çağıran ayrıca bakmaz.
-const speech=import.meta.glob(['./voices/kaset-*.mp3','./voices/olay-*.mp3','./voices/bahce-*.mp3'],{eager:true,query:'?inline',import:'default'})
+const speech=import.meta.glob('./voices/*.mp3',{eager:true,query:'?inline',import:'default'})
 const V=['X','Y','Z']
 export function listen(cam){
  if(!ctx)return
@@ -114,8 +113,8 @@ export function listen(cam){
   l['forward'+k].setTargetAtTime(-m[8+i],t,.02);l['up'+k].setTargetAtTime(m[4+i],t,.02)
  })
 }
-// at: [x,y,z] ya da boş (kulağın içinde). muffle: duvarın arkası, Hz.
-function route(at,{volume=.8,muffle=0,near=1.4,roll=1.15}={}){
+// at: [x,y,z] ya da boş (kulağın içinde). muffle: duvarın arkası, Hz. out: bağlanacağı yer.
+function route(at,{volume=.8,muffle=0,near=1.4,roll=1.15,out=master}={}){
  const gain=ctx.createGain();gain.gain.value=volume
  let tail=gain
  if(muffle){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=muffle;f.Q.value=.4;tail.connect(f);tail=f}
@@ -124,8 +123,12 @@ function route(at,{volume=.8,muffle=0,near=1.4,roll=1.15}={}){
   V.forEach((k,i)=>{p['position'+k].value=at[i]});tail.connect(p);tail=p
   gain.move=to=>V.forEach((k,i)=>p['position'+k].setTargetAtTime(to[i],ctx.currentTime,.05))
  }
- tail.connect(master);return gain
+ tail.connect(out);return gain
 }
+// Sözsüz insan sesleri: mırıltı, ruhlar, çocuk gülüşü. Biri konuşurken geri çekilirler (soz.js).
+const wordless=/^(ruh-|cocuk-|fisilti-|bahce-mirilti|bahce-nefes)/
+const lane=name=>wordless.test(name)?back:master
+export function recede(on){back?.gain.setTargetAtTime(on?.3:1,ctx.currentTime,on?.08:.5)}
 const has=name=>!!ctx&&!!urls['./fx/'+name+'.mp3']
 // Kayıttaki vuruşların saniyeleri, dalganın kendisinden ölçülür: hareket sese uyar, kayıt
 // aynı adla yenilenirse kendiliğinden yeni vuruşlara geçer. Kayıt hazır değilse plan kullanılır.
@@ -150,7 +153,7 @@ export const heard=[]
 export function at(name,pos,{rate=1,delay=0,...o}={}){
  if(import.meta.env.DEV){heard.push(name);if(heard.length>400)heard.shift()}
  if(!has(name))return false
- const out=route(pos,{...o,volume:(o.volume??.8)*(levels[name]??.42)})
+ const out=route(pos,{...o,out:lane(name),volume:(o.volume??.8)*(levels[name]??.42)})
  let s=null,dead=false
  const go=()=>{
   if(dead)return
@@ -166,7 +169,7 @@ export function loop(name,pos,o={}){
  let gain,source,want=o.volume??0,dead=false;const level=levels[name]??.42
  function begin(){
   if(dead||gain||!bank.has(name))return
-  gain=route(pos,{...o,volume:0});source=ctx.createBufferSource()
+  gain=route(pos,{...o,out:lane(name),volume:0});source=ctx.createBufferSource()
   source.buffer=bank.get(name);source.loop=true;source.playbackRate.value=o.rate??1
   source.connect(gain);source.start(0,(o.offset??0)%source.buffer.duration);set(want,.2)
  }
@@ -186,29 +189,33 @@ export function duck(seconds=2,depth=.08){
  quiet=Math.max(quiet,t+seconds)
  g.cancelScheduledValues(t);g.setTargetAtTime(depth,t,.18);g.setTargetAtTime(1,quiet,.9)
 }
-// Kayıtlı söz. Duraklatılabilir; konumu ve sesi oynarken değişir. Kayıt yoksa null.
+// Tek bir insan sesi kaydı. Oyun bunu doğrudan çağırmaz: sözler sıraya soz.js'te girer. Kayıt yoksa null.
 const live=new Set()
 const speechLevels={
  'olay-son-1':.95,'olay-son-2':.96,'olay-son-3':1,'olay-son-4':.9,'olay-son-5':.98,'olay-son-6':1,
  'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
  'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-sekiz':1.45,
- 'olay-amca':.93,'olay-teyze':1,'tel-bakar-1':.85,'tel-bakar-2':.85,'tel-bakar-3':.85,
+ 'olay-amca':.93,'olay-teyze':1,
  'bahce-son-1':.96,'bahce-sardim-1':1,'bahce-vuruldu-1':1,'bahce-vuruldu-2':1.22,
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
 }
-export function voice(name,{pos,volume=.8,...o}={}){
+// line: ahize. Ev seslerinin sıkıştırıcısından geçmez.
+export function take(name,{pos,volume=.8,line=false,...o}={}){
  if(import.meta.env.DEV)heard.push(name)
  const url=speech['./voices/'+name+'.mp3']
  if(!url||!ctx)return null
- const level=speechLevels[name]??1
- const el=new Audio(url),gain=route(pos,{volume:volume*level,...o})
+ const el=new Audio(url),level=speechLevels[name]??1,gain=route(pos,{...o,volume:0,out:line?output:lane(name)});let want=volume
+ const set=(v,time)=>gain.gain.setTargetAtTime(v*level,ctx.currentTime,time)
  ctx.createMediaElementSource(el).connect(gain)
- el.play().catch(()=>{})
- live.add(el);el.onended=el.onerror=()=>live.delete(el)
- return {el,name,get done(){return el.ended||!!el.error},
-  volume(v){gain.gain.setTargetAtTime(v*level,ctx.currentTime,.06)},move:to=>gain.move?.(to),
-  pause(){el.pause()},play(){if(el.paused&&!el.ended)el.play().catch(()=>{})},
-  stop(){gain.gain.setTargetAtTime(0,ctx.currentTime,.05);live.delete(el);setTimeout(()=>{el.pause();gain.disconnect()},260)}}
+ el.onended=el.onerror=()=>live.delete(el)
+ return {el,name,move:to=>gain.move?.(to),
+  volume(v){want=v;set(v,.06)},
+  // from: kaydın saniyesi. Verilmezse olduğu yerden.
+  play(from){if(from!==undefined&&Math.abs(el.currentTime-from)>.02)el.currentTime=from;live.add(el);set(want,.008);el.play().catch(()=>{})},
+  // Önce kısılır; kaydı, kulak artık duymazken soz.js durdurur.
+  fade(){set(0,.03)},pause(){live.delete(el);el.pause()},drop(){live.delete(el);el.pause();gain.disconnect()}}
 }
 export const context=()=>ctx?{ctx,out:ambience}:null
+// Bütün sözler aynı kapıdan geçer (soz.js).
+export {voice} from './soz.js'

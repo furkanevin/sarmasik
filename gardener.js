@@ -77,12 +77,11 @@ export function gardener(g){
  let voice=null,spoke=-99,hum=20,hummed=false
  const muffled=()=>puppet?puppet.visible?0:900:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?0:near<6?1150:720
  const noise=(name,o={})=>sound.at(name,[me.x,(o.y??.1)+level(),me.z],{near:1.9,roll:1.05,muffle:muffled(),...o})
- // Söz yalnız duyulacak kadar yakındaysa söylenir; arası gap saniyeden kısa olmaz.
+ // Söz yalnız duyulacak kadar yakındaysa söylenir; arası gap saniyeden kısa olmaz. Başka söz varsa kimin susacağına soz.js bakar.
+ // Yüzü görülene kadar altyazıda adı yoktur.
  function speak(name,gap=11){
   if(clock-spoke<gap||near>13)return false
-  spoke=clock;const text=LINES[name]
-  voice?.stop();voice=sound.voice(name,{pos:[me.x,1.62+level(),me.z],volume:1,near:2.3,muffle:muffled()})
-  if(text)say('“'+text+'”',2200+text.length*45);return true
+  spoke=clock;voice=sound.voice(name,{pos:()=>[me.x,1.62+level(),me.z],volume:1,near:2.3,muffle:muffled(),ad:met||captive?.count?'Bahçıvan':'Ses',satir:LINES[name]??[]});return true
  }
  function murmur(){
   if(near>14||clock-spoke<8)return

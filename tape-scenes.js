@@ -75,11 +75,11 @@ export const SCENES=[
    // Fener fotoğraftan boş duvara kayar, döndüğünde bir kişi daha eksiktir.
    const away=bump(s,4.6,5.7,.75)
    f.wall([2.36+.42*away,1.56-.05*away],33);f.hand=1.2
-   f.torch=[.16+.9*away,.02-.2*away,.72,1];f.breath=1
+   f.torch=[.16+.9*away,.02-.2*away,.72,1]
   }},
  {name:'kapı',len:9.5,stamp:'14 KAS 1994',cap:[6.9,'Buradaydı.',2.4,'kaset-4'],
   frame(f,s){
-   f.plate='kapi';f.hand=1.5;f.breath=1
+   f.plate='kapi';f.hand=1.5
    const go=ramp(.3,4.6,s),a=ramp(1.2,3.1,s),b=ramp(4,5.6,s),c=ramp(6.2,7.6,s)
    f.eye[0]+=.85*go;f.aim=[9,1.12-.1*go,-1.15*a+1.75*b-.95*c]
    f.fov=54;f.torch=[-.32*a+.62*b-.3*c,-.02,.95,3.4]
@@ -104,13 +104,13 @@ export const SCENES=[
    // Çerçevenin yanındaki küçük baskı: bu televizyonun önünde duran biri, arkadan.
    const t=ramp(3.4,6.2,s),near=ramp(6,10.5,s)
    f.wall([mix(2.2,2.873,t),mix(1.56,1.452,t)],mix(34,12.5,.55*t+.45*near));f.hand=mix(1.1,.42,t)
-   f.torch=[-.06+.3*bump(s,3.5,5,.9),0,.86,1];f.breath=1
+   f.torch=[-.06+.3*bump(s,3.5,5,.9),0,.86,1]
   }},
  {name:'arkandan',len:9.5,live:true,stamp:'',
   frame(f,s){
    // Biri kamerayı yandaki odadan oyuncunun sırtına doğru yürütüyor.
    const door=s>5.4
-   f.plate=door?'esik':'gecit';f.hand=1.9;f.steps=s<9?1.02:0;f.breath=1.4
+   f.plate=door?'esik':'gecit';f.hand=1.9;f.steps=s<9?1.02:0
    f.glitch=.2+.8*bump(s,5.2,5.6,.3);f.snow=.7*bump(s,5.3,5.5,.3)
    f.eye[0]-=door?1.15*ramp(5.2,10,s):1.05*ramp(-1,6.4,s)
    f.cold=door?.42:.5;f.fov=door?52:46
@@ -123,7 +123,7 @@ export const SCENES=[
    // arkasında biri daha vardır.
    const at=[4.6,7.1,9.5,11.9],n=at.filter(t=>s>=t).length
    let light=1;for(const t of at)light*=dip(s,t,.95,.05)
-   f.cold=light;f.warm=.075*light;f.glitch=s<16.2?.08+.02*n:0;f.breath=1.5;f.near=true;f.fov=68
+   f.cold=light;f.warm=.075*light;f.glitch=s<16.2?.08+.02*n:0;f.near=true;f.fov=68
    // Çok yanda duran oyuncu kadrajın kenarında kalsın.
    const x=f.you[0],deep=Math.max(.6,x+2.75),side=clamp((f.you[1]-.24)/deep,-.6,.6)
    const line=clamp(x+1.6,-.7,2.3),far=line+2.75,cold=.33*light,slot=lineup(.24+side*far,.83*far,line>1.1?1.3:2.2) // geride sağdaki kolon başlar

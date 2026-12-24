@@ -18,6 +18,7 @@
     "test:donem": "node tests/donem.mjs",
     "test:hikaye": "node tests/hikaye.mjs",
     "test:telefon": "node tests/telefon.mjs",
+    "test:konusma": "node tests/konusma.mjs",
     "test:kaset": "node tests/kaset.mjs",
     "test:odalar": "node tests/odalar.mjs",
     "dev": "vite --host 127.0.0.1 --port 5386",

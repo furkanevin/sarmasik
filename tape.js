@@ -231,6 +231,8 @@ void main(){
 
 const MONTHS=['OCA','ŞUB','MAR','NİS','MAY','HAZ','TEM','AĞU','EYL','EKİ','KAS','ARA']
 const ROLL=new T.Vector3(0,0,1)
+// Sahnelerin kasetteki başlangıcı (sn)
+const LENGTH=SCENES.reduce((n,c)=>n+c.len,0),START=SCENES.map((_,i)=>SCENES.slice(0,i).reduce((n,c)=>n+c.len,0))
 const picture=(w,h)=>{
  const c=document.createElement('canvas');c.width=w;c.height=h
  const map=new T.CanvasTexture(c);map.colorSpace=T.NoColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter
@@ -249,9 +251,8 @@ function scissors(c,[x,y,w]){
  path(0,0);c.strokeStyle='#e6d6b4';c.lineWidth=2.4;c.stroke()
 }
 
-export function tape({scene,layout,sfx,calls}){
+export function tape({scene,layout,sfx}){
  const {devices,kit}=layout.salon,sets=['B2','B6'].map(id=>devices[id]),idle=sets[0].tv.map
- const caption=document.querySelector('#call')
  const atlas=new T.Texture()
  atlas.generateMipmaps=false;atlas.minFilter=T.LinearFilter
  new T.ImageLoader().load(window.embedded?.['kaset.jpg']||'/kaset.jpg',image=>{atlas.image=image;atlas.needsUpdate=true})
@@ -283,6 +284,7 @@ export function tape({scene,layout,sfx,calls}){
 
  // Tüpün satırları ve üç renkli fosforu ekranın kendi üstünde: uzaktan bakınca erir.
  for(const {tv} of sets){
+  tv.defines={...tv.defines,TUP:'.012'};tv.roughness=.2
   const wired=tv.onBeforeCompile,key=tv.customProgramCacheKey()
   tv.onBeforeCompile=(sh,r)=>{
    wired.call(tv,sh,r)
@@ -308,30 +310,25 @@ export function tape({scene,layout,sfx,calls}){
    f.eye[0]=f.aim[0]=x;f.eye[1]=f.aim[1]=y;f.eye[2]=-2.45;f.aim[2]=-3.6;f.fov=fov
  }
  }
- let mode='bos',index=0,s=0,skip=0,calm=false,clock=0,tick=-1,spoken=-1,mine=false,stepIn=0,breathIn=0,step=0,drawn='',done=false,again=false
+ let mode='bos',index=0,s=0,skip=0,calm=false,clock=0,tick=-1,spoken=-1,stepIn=0,step=0,drawn='',done=false,again=false
  let renderer=null,warmed=false,dirty=true,sound=null,shown=1,held=-1
  const pad=n=>String(n).padStart(2,'0')
 
- // Anlatıcının sesi televizyondan gelir. Kaydı yoksa eski fısıltı onun yerini tutar.
- let speech=null,finished=0,tvAt=null
- function speak([,text,span,name]){
-  say(text,span);speech?.stop()
-  speech=calls.active?null:audio.voice(name,{pos:tvAt,volume:1,near:1.5,roll:.9})
-  if(!speech)sound?.whisper(span*.62)
+ // Anlatıcının sesi televizyondan gelir. Başkası konuşuyorsa bant durur; sırası gelince cümlenin
+ // başına sarar (soz.js). said: söylenen satır, frozen: bant o an duruyor.
+ let speech=null,said=null,frozen=false,finished=0,tvAt=null
+ function speak(line){
+  speech?.stop();said=line;const [,satir,sure,name]=line
+  speech=audio.voice(name,{pos:()=>tvAt,volume:1,near:1.5,roll:.9,ad:'Kaset',satir,sure})
  }
- function quiet(){speech?.stop();speech=null}
- function say(text,span){
-  if(calls.active)return
-  caption.hidden=false;caption.textContent='Kaset  ·  '+text;mine=span
- }
- function hush(){if(mine===false)return;mine=false;if(!calls.active){caption.hidden=true;caption.textContent=''}}
+ function quiet(){speech?.stop();speech=null;frozen=false}
  function begin(i){
-  hush();quiet();index=i;s=0;held=-1;spoken=0;stepIn=.4;breathIn=.9;dirty=true
+  quiet();index=i;s=0;held=-1;spoken=0;stepIn=.4;dirty=true
   if(i)sound?.click()
  }
  // Kasetsiz ekran: ilk izleyişten önce parazit, sonra camda kalan son kare.
  function rest(){
-  hush();quiet();sound?.stop();sound=null;sfx('step');skip=0
+  quiet();sound?.stop();sound=null;sfx('step');skip=0
   if(!done){mode='bos';show(idle);return}
   drawn='';pen.clearRect(0,0,W,H);osd.needsUpdate=true
   d.off.value=d.burnt.value=1;d.snow.value=d.blue.value=d.ff.value=d.print.value=0;d.glitch.value=.05
@@ -356,7 +353,7 @@ export function tape({scene,layout,sfx,calls}){
  function compose(){
   const scene=SCENES[index],o=f
   o.plate='salon';o.kind='oda';o.warm=o.cold=o.top=0;o.glitch=.1;o.snow=o.blue=o.roll=o.hand=o.print=o.off=0;o.zoom=1
-  o.torch=null;o.steps=o.breath=0;o.hold=o.near=false;o.fov=64;o.again=again;o.count=0
+  o.torch=null;o.steps=0;o.hold=o.near=false;o.fov=64;o.again=again;o.count=0
   const p=plates[o.plate];for(let i=0;i<3;i++){o.eye[i]=p.eye[i];o.aim[i]=p.look[i]}
   const before=o.plate
   scene.frame(o,s)
@@ -405,7 +402,7 @@ export function tape({scene,layout,sfx,calls}){
    u.who.value[i].set(x,z,TALL[c.who],c.who)
    u.how.value[i].set(c.back,c.alpha,c.warm*.5+c.top,c.cold+c.top*.6);u.torchOn.value[i]=c.torch
   }
-  d.glitch.value=f.glitch*(calm?.45:1);d.snow.value=f.snow*(calm?.75:1);d.blue.value=f.blue;d.print.value=f.print
+  d.glitch.value=Math.max(f.glitch,frozen?.4:0)*(calm?.45:1);d.snow.value=f.snow*(calm?.75:1);d.blue.value=f.blue;d.print.value=f.print
   d.ff.value=skip>0?(calm?.4:1)*Math.min(1,skip*4):0
  }
  const rollM=new T.Matrix4()
@@ -413,7 +410,7 @@ export function tape({scene,layout,sfx,calls}){
  function letters(scene){
   const now=new Date(),stamp=scene.today?pad(now.getDate())+' '+MONTHS[now.getMonth()]+' '+now.getFullYear():scene.stamp
   const time=stamp?'21:00:'+pad(Math.floor(7+s)):''
-  const print=f.print>.5?1:0,top=skip>0?'İLERİ ►►':scene.osd??''
+  const print=f.print>.5?1:0,top=skip>0?'İLERİ ►►':frozen?'DURAKLA ❚❚':scene.osd??''
   const key=[stamp,time,top,print].join()
   if(key===drawn)return
   drawn=key;pen.clearRect(0,0,W,H)
@@ -438,7 +435,7 @@ export function tape({scene,layout,sfx,calls}){
  }
  function paint(){
   const old=renderer.getRenderTarget()
-  if(mode==='oynuyor'&&(!f.hold||held!==index)){held=index;renderer.setRenderTarget(shot);renderer.render(stage,flat)}
+  if(mode==='oynuyor'&&!frozen&&(!f.hold||held!==index)){held=index;renderer.setRenderTarget(shot);renderer.render(stage,flat)}
   if(mode==='yak'){
    // Son kareyi fosfora işle; bundan sonra iki televizyonda da kalır.
    renderer.setRenderTarget(burn);renderer.render(copy,flat);mode='bitti'
@@ -457,10 +454,10 @@ export function tape({scene,layout,sfx,calls}){
   get playing(){return mode==='oynuyor'},
   // Sonuna kadar kaç kez izlendi
   get finished(){return finished},
-  get speech(){return speech?.name??null},
+  get speech(){return speech&&!speech.done?speech.name:null},get frozen(){return frozen},
   get state(){return {mode,index,s,scene:SCENES[index].name}},
-  // Sınama için: kaseti belirli bir ana getirir.
-  seek(i,t){if(mode!=='oynuyor')play();begin(i);s=t},
+  // Sınama için: kaseti belirli bir ana getirir. Geride kalan söz söylenmez.
+  seek(i,t){if(mode!=='oynuyor')play();begin(i);s=t;const {cap,cap2}=SCENES[i];spoken=cap2&&t>cap2[0]?2:cap&&t>cap[0]?1:0},
   label:()=>mode==='oynuyor'?'Kaseti durdur':done?'Kaseti başa sar':'Kaseti oynat',
   remote:()=>mode==='oynuyor'?'Kaydı ileri sar':done?'Kaseti başa sar':'Kaseti oynat',
   toggle(){mode==='oynuyor'?stop():play()},
@@ -468,7 +465,7 @@ export function tape({scene,layout,sfx,calls}){
   // inside: oyuncu bu iki salondan birinde ya da eşiğinde; u ve w salonun yerel konumu.
   // at: o odadaki televizyonun dünyadaki yeri.
   update(dt,inside,x,z,comfort,at){
-   if(!dt){speech?.pause();return}
+   if(!dt)return
    tvAt=at??tvAt
    calm=comfort
    if(renderer&&!warmed&&atlas.image){
@@ -481,8 +478,10 @@ export function tape({scene,layout,sfx,calls}){
    const gap=Math.hypot(x+2.9,z-.24)
    sound?.level(inside?1/(1+(gap/1.9)**2):0)
    // Odadan çıkınca bant durur, dönünce kaldığı yerden sürer.
-   if(!inside){hush();speech?.pause();return}
-   if(speech){speech.play();if(speech.done)speech=null}
+   if(!inside){speech?.pause();return}
+   speech?.play()
+   if(frozen&&!speech.waiting)s=said[0]
+   frozen=!!speech?.waiting&&skip<=0
    clock+=dt
    let scene=SCENES[index]
    if(skip>0){
@@ -491,7 +490,7 @@ export function tape({scene,layout,sfx,calls}){
      if(index<SCENES.length-1)begin(index+1);else s=16.2
      scene=SCENES[index]
     }else s=Math.min(s+dt*2.5,scene.len-.02)
-   }else s+=dt
+   }else if(!frozen)s+=dt
    if(s>=scene.len){
     if(index===SCENES.length-1){
      done=true;finished++;mode='yak';rest();return
@@ -504,12 +503,10 @@ export function tape({scene,layout,sfx,calls}){
    if(n!==tick){tick=n;compose();u.clock.value=clock;upload();frame();letters(scene);show(glass.texture);d.off.value=f.off;dirty=true}
    const cap=spoken===0&&scene.cap&&s>=scene.cap[0]?scene.cap:spoken<2&&scene.cap2&&s>=scene.cap2[0]?scene.cap2:null
    if(cap&&!(cap===scene.cap&&spoken)){spoken=cap===scene.cap2?2:1;speak(cap)}
-   if(mine!==false&&(mine-=dt)<=0&&!speech)hush()
-   // Ses sahneyi izler: adım, nefes, alçak ton.
-   sound?.mood(f.glitch+f.snow*.6,scene.today?.35+.65*Math.min(1,s/12):index/SCENES.length*.5,f.hold)
-   if(f.steps){step+=dt/f.steps;stepIn-=dt;if(stepIn<=0){stepIn=f.steps;sound?.step(scene.live)}}
-   if(f.breath&&!f.hold&&(breathIn-=dt)<=0){breathIn=scene.today?2.7:3.3;sound?.breath(f.breath,scene.today)}
-   if(f.hold&&spoken<9){spoken=9;hush();sound?.shutter()}
+   // Ses sahneyi izler: adım, bandın yırtılması ve kaset boyunca yalnız yükselen alçak ton.
+   sound?.mood(f.glitch+f.snow*.6,((START[index]+s)/LENGTH)**1.6,f.hold)
+   if(f.steps&&!frozen){step+=dt/f.steps;stepIn-=dt;if(stepIn<=0){stepIn=f.steps;sound?.step(scene.live)}}
+   if(f.hold&&spoken<9){spoken=9;quiet();sound?.shutter()}
    const bright=f.kind==='duvar'?.9:f.kind==='arsiv'?.7:.25+.9*f.top+.55*f.warm+.45*f.cold
    shown+=((bright+.5*f.snow)*(1-.85*f.off)-shown)*Math.min(1,dt*5)
   },

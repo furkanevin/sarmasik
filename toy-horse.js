@@ -185,7 +185,7 @@ export function toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,env,at
  moving.push({tick(){
   if(!out)return false
   time+=Math.max(0,Math.min(.1,P.time-last));last=P.time
-  if(!known&&step===0&&time>1.1){step=1;sound.voice('olay-oyuncak',{volume:.7});say('Bunu… bir yerden hatırlıyorum.',3600)}
+  if(!known&&step===0&&time>1.1){step=1;sound.voice('olay-oyuncak',{volume:.7,basla:()=>say('Bunu… bir yerden hatırlıyorum.',3600)})}
   if(!known&&step===1&&time>5.2){step=2;known=true;say('Sol arka tekeri yok. Merdivenden düşürmüştüm.',3800)}
   // Altını çevirip bakınca kendi yazısını tanır.
   if(!read&&held.settled&&(known||step>1)&&time>(step?9.2:3.6)){

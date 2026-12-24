@@ -1526,21 +1526,6 @@
       ],
       "review": "dinlendi"
     },
-    "kaset-nefes": {
-      "prompt": "One shaky human breathing cycle, inhale for one second then slowly exhale, close microphone, no speech. Natural isolated field recording, no score, no synthesizer.",
-      "seconds": 2.55,
-      "loop": false,
-      "node": "dc4GvXXXzChnP1SGL92v",
-      "sessions": [
-        "kpaNkK0JodyKG1pEwzjv",
-        "XR6HQMqIvh09O1gRcAUw",
-        "hFeYOaoi9AxYiiaiJtzx"
-      ],
-      "takes": [
-        2
-      ],
-      "review": "dinlendi"
-    },
     "kaset-adim": {
       "prompt": "One heavy shoe footstep landing on hollow wood floor, muted thud, indoor. Natural isolated field recording, no score, no synthesizer.",
       "seconds": 0.6,

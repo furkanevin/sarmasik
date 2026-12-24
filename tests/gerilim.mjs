@@ -190,9 +190,9 @@ const PARTS={
   const g=await open({hash:'#isikli'}),{aim,use,reach}=tools(g)
   try{
    await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false;G.at(-9,-22.4,2)});await g.run(.5)
-   const lines=async(sec,stop)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await g.js(()=>G.hint);if(h&&h!==seen.at(-1))seen.push(h);if(stop?.(seen)||!await g.js(()=>G.events.active))break}return seen}
+   const lines=async(sec,stop)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await g.js(()=>document.querySelector('#call').textContent);if(h&&h!==seen.at(-1))seen.push(h);if(stop?.(seen)||!await g.js(()=>G.events.active))break}return seen}
    await g.js(()=>G.events.fire('radyo'));let seen=await lines(60)
-   assert.equal(seen.length,7,'Haber eksik: '+seen.join(' | '));assert.match(seen[0],/şehir radyosu/);assert.match(seen[4],/bahçıvanı/);assert.equal(seen[6],'Radyo: “Bir çocuk o gece evde değildi.”')
+   assert.equal(seen.length,7,'Haber eksik: '+seen.join(' | '));assert.match(seen[0],/şehir radyosu/);assert.match(seen[4],/bahçıvanı/);assert.equal(seen[6],'Radyo  ·  Bir çocuk o gece evde değildi.')
    // Yan odada sürer; uzaklaşınca ve düğmeye dokununca kesilir.
    await g.js(()=>G.events.fire('radyo'));await lines(20,s=>s.length===2);await g.js(()=>G.at(-2,-23.7));await g.run(.5);assert.equal(await g.js(()=>G.events.active),'radyo','Yan odada haber kesildi');await g.js(()=>G.at(0,-9));await g.run(.5);assert.equal(await g.js(()=>G.events.active),null,'Uzakta haber sürüyor')
    await g.js(()=>G.at(-9,-22.4,2));await g.run(7);await g.js(()=>G.events.fire('radyo'));await lines(20,s=>s.length===2)
@@ -213,12 +213,12 @@ const PARTS={
  },
  // Yedinci kişinin izleri: mektup, 1994 notu, Bahçıvan'ın tanıması, son fotoğraf
  async yedinci(){
-  const g=await open({hash:'#isikli'}),{use}=tools(g),hint=()=>g.js(()=>G.hint)
-  const collect=async(sec)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await hint();if(h&&h!==seen.at(-1))seen.push(h)}return seen}
+  const g=await open({hash:'#isikli'}),{use}=tools(g),hint=()=>g.js(()=>G.hint),call=()=>g.js(()=>document.querySelector('#call').textContent)
+  const collect=async(sec,read=hint)=>{const seen=[];for(let t=0;t<sec;t+=.5){await g.run(.5);const h=await read();if(h&&h!==seen.at(-1))seen.push(h)}return seen}
   try{
    await g.js(()=>{G.start();G.events.enabled=false;oyun.bahce.enabled=false});await g.run(.5)
    const [x,y,z]=await g.js(()=>oyun.yedinci.table),spot=(x,y,z)=>g.js(([x,y,z])=>{for(const r of [1,1.2,1.4])for(let i=0;i<24;i++){const u=x+r*Math.cos(i*.2618),v=z+r*Math.sin(i*.2618);if(!G.clear(u,v))continue;G.at(u,v);G.look(x,y,z);G.cam.updateMatrixWorld();__loop();G.look(x,y,z);__loop();if(/(Mektubu|Notu) oku/.test(G.act.current?.label()??''))return [u,v]}},[x,y,z])
-   const a=await spot(x,y,z);assert.ok(a,'Mektuba erişilmiyor');await use([...a,x,y,z],'Mektubu oku');let seen=await collect(24)
+   const a=await spot(x,y,z);assert.ok(a,'Mektuba erişilmiyor');await use([...a,x,y,z],'Mektubu oku');let seen=await collect(24,call)
    assert.equal(seen.length,4,seen.join(' | '));assert.match(seen[2],/Annem halamla konuştu/);assert.match(seen[3],/Bu yaz eve gel/);assert.ok(await g.js(()=>['olay-mektup','olay-mektup-2'].every(n=>G.sound.heard.includes(n))));assert.ok(await g.js(()=>G.held.holding),'Mektup elde değil');await g.key('KeyE');await g.run(1)
    // Uzaklaşınca mektup susar.
    await use([...a,x,y,z],'Mektubu oku');await g.run(1);await g.key('KeyE');await g.run(1);await g.js(()=>G.at(0,-23.7));await g.run(.3);assert.equal(await g.js(()=>oyun.yedinci.reading),false)
@@ -226,7 +226,7 @@ const PARTS={
    const n=await g.js(()=>oyun.yedinci.note.position.toArray()),b=await spot(...n);assert.ok(b,'Nota erişilmiyor');await g.run(5)
    await use([...b,...n],'Notu oku');seen=await collect(5);assert.equal(seen.length,1,seen.join(' | '));await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>!G.held.holding))
    // Bahçıvan at tanınmadan bu sözleri söylemez.
-   const walk=()=>g.js(()=>{oyun.hide.active||G.at(-9.9,-25.6,0);oyun.bahce.koy(-4.6,-21.2,0,'devriye')}),lines=async()=>{const got=[];for(let i=0;i<24;i++){if(i%6===0)await walk();await g.run(.5);const h=await hint();if(/Altısını|Yine geldin/.test(h)&&!got.includes(h))got.push(h)}return got}
+   const walk=()=>g.js(()=>{oyun.hide.active||G.at(-9.9,-25.6,0);oyun.bahce.koy(-4.6,-21.2,0,'devriye')}),lines=async()=>{const got=[];for(let i=0;i<24;i++){if(i%6===0)await walk();await g.run(.5);const h=await call();if(/Altısını|Yine geldin/.test(h)&&!got.includes(h))got.push(h)}return got}
    assert.deepEqual(await lines(),[])
    await g.js(()=>{oyun.bahce.git()});const t=await g.js(()=>oyun.toy.horse.position.toArray());await g.run(4);await use([t[0]-1,t[2]-.5,...t],'Oyuncağı al');await g.run(7);await g.key('KeyE');await g.run(1);assert.ok(await g.js(()=>oyun.toy.known))
    assert.equal((await lines()).length,1);assert.ok(await g.js(()=>G.sound.heard.includes('bahce-yedi-1')));await g.js(()=>{oyun.bahce.git();oyun.wound.reset()});await g.run(4)
@@ -341,7 +341,7 @@ const SCENE={
  'kapi-carpma':{at:[7.4,-8.6,0],before:()=>G.doors['F-C'].set(true),turnTo:0,after:()=>!G.doors['F-C'].open},borular:{at:[7.4,-8.8,0]},
  karyola:{at:[8.2,-.5,-1.57],turn:[3,2.62],see:'abla'},dolap:{at:[6.6,-.6,1.57],before:()=>{if(!G.cabinet.open)G.cabinet.toggle()},after:()=>G.cabinet.open},
  kol:{at:[2,1.5,-1.57]},saklambac:{at:[2.4,-14.6,1.57],see:'kız'},agaclar:{at:[1,-17.2,-2],face:'dede',see:'dede'},
- 'su-adim':{at:[7.4,-15.4,0],after:()=>G.props.feet.filter(f=>f.visible).length>=4&&G.sound.heard.includes('nefes-ense')},
+ 'su-adim':{at:[7.4,-15.4,0],after:()=>G.props.feet.filter(f=>f.visible).length>=4},
  servis:{at:[8.6,-17,-1.57]},cekmece:{at:[0,1,1.57],after:()=>G.parts.drawer.every(d=>d.userData.motion.open)},
  top:{at:[.9,3.2,.9],after:()=>G.props.ball.visible&&Math.abs(G.props.ball.position.y-.105)<.01},
  'ust-kapi':{at:[-1.2,3.2,0],turn:[2,0],move:[2,-2.8,-1.7],check:()=>G.upper.ajar,after:()=>!G.upper.ajar&&G.parts.upper.door.rotation.y===0},

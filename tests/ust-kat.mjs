@@ -54,7 +54,7 @@ const PARTS={
   // Bakarken durana bir şey olmaz.
   await js(()=>surt(true));await run(2);await until(()=>{surt(true);return C.durum.watched},25);const a=(await D()).rope;assert.ok(a>.1,'İp ilerlemiyor '+a);await until(()=>!C.durum.watched,5);assert.ok(Math.abs((await D()).rope-a)<.03);assert.equal((await D()).tight,false)
   // Bakarken sürten yakalanır: ip sıkılır, ilerlemenin bir kısmı gider.
-  await js(()=>{B.git();C.birak();tutsak()});await until(()=>{surt(true);return C.durum.watched},25);const b=(await D()).rope;await js(()=>G.keys.add('KeyE'));await until(()=>C.durum.tight,2);await js(()=>G.keys.delete('KeyE'));assert.match(await js(()=>G.hint),/Kıpırdama/);await until(()=>!C.durum.tight,8);const c=(await D()).rope;assert.ok(c<b-.15&&c>=0,`İp sıkılmadı ${b} → ${c}`)
+  await js(()=>{B.git();C.birak();tutsak()});await until(()=>{surt(true);return C.durum.watched},25);const b=(await D()).rope;await js(()=>G.keys.add('KeyE'));await until(()=>C.durum.tight,2);await js(()=>G.keys.delete('KeyE'));assert.match(await js(()=>document.querySelector('#call').textContent),/Kıpırdama/);await until(()=>!C.durum.tight,8);const c=(await D()).rope;assert.ok(c<b-.15&&c>=0,`İp sıkılmadı ${b} → ${c}`)
   // Baştan, dikkatli oyuncu
   await js(()=>{B.git();C.birak();tutsak()});const [t,u]=await g.free();console.log('  ip çözülene kadar',t.toFixed(1),'sn, ayağa kalkana kadar',u.toFixed(1),'sn');assert.ok(t>20&&t<48,'İp süresi '+t)
   assert.deepEqual([(await D()).phase,await js(()=>B.durum.visible)],['oda',false])

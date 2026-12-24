@@ -43,7 +43,6 @@ export function director(g){
  const ghost=who=>layout.apparitions.get(who)
  const eye=()=>new T.Vector3(P.x,1.46+P.h,P.z)
  const ear=side=>[P.x+Math.cos(P.yaw)*.16*side+Math.sin(P.yaw)*.12,1.5+P.h,P.z-Math.sin(P.yaw)*.16*side+Math.cos(P.yaw)*.12]
- const back=d=>[P.x+Math.sin(P.yaw)*d,1.2+P.h,P.z+Math.cos(P.yaw)*d]
  const hit=(name='vurus-1',volume=.55)=>sound.at(name,null,{volume})
  // Görülünce bir süre durur, ışık çekilince gider. Işık yoksa fener çeker.
  function*vanish(zones,who,hold=.45){
@@ -103,7 +102,7 @@ export function director(g){
     }
     if(P.room==='B1'){
      const [a,b]=cctv.beside(P,.95,.34);cctv.them.put(2,0,a,b,cctv.cam.position,.5)
-     hit('vurus-1',.5);yield watch(1.35);sound.voice('olay-arkani',{pos:ear(1),volume:.8})
+     hit('vurus-1',.5);yield watch(1.35);sound.voice('olay-arkani',{pos:ear(1),volume:.8,ad:'Fısıltı',satir:'Arkanı dönme.'})
      yield* anim(.5,e=>{u.lost.value=e})
     }
    }finally{u.lost.value=u.glitch.value=0;cctv.off()}
@@ -155,12 +154,14 @@ export function director(g){
     // Oda kısılır. Yandan gelen soluk ekran ışığı yüzlerin yarısını karanlıkta bırakır.
     for(const w of who)ghost(w).show(1);power.fade(id,.07,.9)
     const out=[(center[0]-P.x)/1.5,(center[1]-P.z)/1.5];face.position.set(P.x+out[0]*.95-out[1]*1.75,1.25,P.z+out[1]*.95+out[0]*1.75);face.intensity=4.6
-    sound.at('nefes-ense',back(.4),{volume:.7})
-    yield until(()=>facing(...center)>.62||P.room!==id,30)
+    // Çıt yok. Yalnız arkadaki tahta, bir kez, ağırlık değiştirir.
+    const turned=()=>facing(...center)>.62||P.room!==id
+    yield until(turned,1.4);if(!turned())sound.at('ruh-tahta-1',[center[0],.05,center[1]],{volume:1,near:1.8})
+    yield until(turned,30)
     if(P.room!==id)return
     hit('vurus-2',.75);sound.at('kalp',null,{volume:.5});let t=0
     yield ()=>{t+=dt;for(const w of who)ghost(w).look(eye());return t>(comfort?1.6:1.25)}
-    yield* vanish([id],who,.55);sound.voice('olay-yedi',{pos:ear(1),volume:.85})
+    yield* vanish([id],who,.55);sound.voice('olay-yedi',{pos:ear(1),volume:.85,ad:'Fısıltı',satir:'Yedi.'})
     yield 1.6;say('Altı kişiydiler. Aralarında bir kişilik yer vardı.',3600)
    }finally{for(const w of who)ghost(w).hide();face.intensity=0;torch.sag(0);power.fade(id,1,1.6)}
   }},
@@ -173,13 +174,10 @@ export function director(g){
    let v=null,inside=true
    try{
     sound.duck(NEWS.at(-1)[0]+8,.2);sound.at('radyo-ara',at,{volume:.7,near:1.8});yield 3.1
-    v=sound.voice('olay-radyo',{pos:at,volume:.75,near:1.9})
-    let t=0,k=0
+    v=sound.voice('olay-radyo',{pos:at,volume:.75,near:1.9,ad:'Radyo',satir:NEWS})
     yield ()=>{
-     t+=dt
-     if(inside!==(P.room==='B4')){inside=!inside;v?.volume(inside?.75:1.25)}
-     if(k<NEWS.length&&t>=NEWS[k][0]){const [from,text]=NEWS[k++];say('Radyo: “'+text+'”',Math.min(6500,((NEWS[k]?.[0]??from+5)-from)*1000))}
-     return gone()||t>NEWS.at(-1)[0]+4.2
+     if(inside!==(P.room==='B4')){inside=!inside;v.volume(inside?.75:1.25)}
+     return gone()||v.done
     }
    }finally{v?.stop();sound.at('button',at,{volume:.5})}
   }},
@@ -242,7 +240,7 @@ export function director(g){
    yield 1.5;if(!cabinet.open){cabinet.quiet=true;cabinet.toggle();sound.at('dolap-kapi',at,{volume:.8})}
    yield 3.2;cabinet.rate=1
    // Arkada bir tepsi devrilir. Dönüp bakınca hiçbir şey düşmemiştir.
-   sound.at('tepsi',[5.6,.9,-4.2],{volume:.8});yield 1.4;sound.at('nefes-ense',ear(-1),{volume:.5})
+   sound.at('tepsi',[5.6,.9,-4.2],{volume:.8});yield 2.6;sound.at('karyola',[6.8,.6,2.2],{volume:.6,rate:.88})
   }},
   // A–D: kapalı kapının kolu gözünüzün önünde yavaşça iner, durur, bırakılır.
   'kol':{big:false,when:()=>P.room==='A'&&P.time>5&&doors['A-D'].t===0&&far(3.98,1.5)<3.4&&sees(3.98,1.5,.8)&&!visits.D,*run(){
@@ -257,13 +255,12 @@ export function director(g){
    const her=ghost('kız'),[x,z]=P.z>-14.2&&Math.abs(P.x)<1.7?[-1.9,-16.1]:[-1.35,-14]
    try{
     her.pose('arkadon');her.place(x,z,Math.atan2(P.x-x,P.z-z)+.25);her.look(null);her.show(1);sound.duck(12)
-    const v=sound.voice('olay-say',{pos:[x,1.05,z],volume:1,near:2});
     // Kelimelerin kayıttaki yerleri
-    const words=[['Bir.',0],['İki.',1.2],['Üç.',2.48],['Dört.',3.64],['Beş.',4.86],['Altı.',6.1]];let k=0
-    let t=0;yield ()=>{t+=dt;if(k<6&&t>=words[k][1]){say('“'+words[k][0]+'”',1150);k++}return t>7.2||far(x,z)<2.1||P.room!=='E'}
-    v?.stop();yield .5
+    const v=sound.voice('olay-say',{pos:[x,1.05,z],volume:1,near:2,ad:'Kız',sure:.9,satir:[[0,'Bir.'],[1.2,'İki.'],[2.48,'Üç.'],[3.64,'Dört.'],[4.86,'Beş.'],[6.1,'Altı.']]})
+    yield ()=>v.done||far(x,z)<2.1||P.room!=='E'
+    v.stop();yield .5
     yield* vanish(['E'],['kız'],.7);yield 2.2
-    sound.voice('olay-yedi',{pos:ear(P.x>0?1:-1),volume:1});hit('vurus-1',.3);torch.sag(.8);yield .35;torch.sag(0)
+    sound.voice('olay-yedi',{pos:ear(P.x>0?1:-1),volume:1,ad:'Fısıltı',satir:'Yedi.'});hit('vurus-1',.3);torch.sag(.8);yield .35;torch.sag(0)
    }finally{her.hide();torch.sag(0)}
   }},
   // E: kök kesilince ağaçların arasında biri başını yana eğmiş bakıyor.
@@ -296,7 +293,10 @@ export function director(g){
     n++;yield n<4?.78:n<8?.66:.56
    }
    if(P.room!=='F')return
-   yield 1.5;sound.at('nefes-ense',[P.x+Math.sin(Math.atan2(x-P.x,z-P.z))*.3,1.45,P.z+Math.cos(Math.atan2(x-P.x,z-P.z))*.3],{volume:.95});torch.sag(.85);yield .5;torch.sag(0)
+   // Durdu. Uzun bir sessizlik, sonra tek bir adım: ayağının dibinde.
+   yield 2.3;if(P.room!=='F')return
+   const yaw=Math.atan2(P.x-x,P.z-z),fx=P.x-Math.sin(yaw)*.38,fz=P.z-Math.cos(yaw)*.38
+   puzzle.water.step(fx,fz,yaw);props.footprint(fx,fz,yaw+Math.PI,n%2===0);sound.at(steps[n%2],[fx,.05,fz],{volume:1.15,rate:.86});torch.sag(.85);yield .5;torch.sag(0)
   }},
   // F: dışarıdan biri servis kapısını yoklar, sonra omuz atar.
   'servis':{room:'F',big:true,when:()=>P.time>5&&(g.tried.service||state.pins>0)&&far(10.95,-17.1)>1.6&&!state.drain,*run(){
@@ -426,8 +426,8 @@ export function director(g){
   yield .6
   for(const [i,x,y,m] of [[0,-.33,1.42,1],[1,.3,1.36,-1],[2,.68,1.22,1]]){glass.palm[i].set(x,y,m,.95);sound.at('cam-el',[x,1.4,-4.85],{volume:.9,near:2});yield .55}
   // Kızın sorusu ve kapının altından itilen dört resim (secim.js). Gerisi oyuncunun.
-  yield .9;const ask=sound.voice('olay-kim',{pos:[.68,1.2,-4.8],volume:1,near:2.6});say('“Bizi ona kim verdi?”',3600);let t=0
-  yield ()=>{t+=dt;return t>1.7&&(!ask||ask.done||t>6)};yield .5
+  yield .9;const ask=sound.voice('olay-kim',{pos:[.68,1.2,-4.8],volume:1,near:2.6,ad:'Kız',sure:3.6,satir:'Bizi ona kim verdi?'})
+  yield ()=>ask.done;yield .5
   for(let i=0;i<4;i++){g.secim.slide(i);yield [1.15,.95,1.05,1][i]}
   yield ()=>state.exit
  }

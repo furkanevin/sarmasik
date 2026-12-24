@@ -17,12 +17,12 @@ try{
   const r=await route.fetch()
   await route.fulfill({response:r,body:(await r.text()).replace('fx.render(scene,t,comfort,exposure,shutter)',`
    let now=0
-   window.captions??=new Set();window.game={act,extras,layout,scene,T,ROOMS,walk,
+   window.captions??=new Set();window.game={act,soz,extras,layout,scene,T,ROOMS,walk,
     // Bir oyun karesi: hikâye ilerler, kamera (u,w) yerel konumundan ekrana bakar.
     step(id,u,w,dt=1/30,fov=44,look=[-3.2,1.04,.24],comfort=false,draw=true){
      const r=ROOMS[id],c=Math.cos(r.rot),cx=(r.x[0]+r.x[1])/2,cz=(r.z[0]+r.z[1])/2
      const X=cx+u*c,Z=cz+w*c
-     extras.update(dt,X,Z,comfort)
+     extras.update(dt,X,Z,comfort);soz.update(dt)
      const said=document.querySelector('#call').textContent;if(said)captions.add(said)
      if(!draw)return
      now+=1/30
@@ -48,6 +48,12 @@ try{
  assert.ok(walkable);assert.equal(label,'Kaseti oynat')
  await run(()=>game.act.use())
  assert.equal(await run(()=>game.step('B2',-1.45,.2)[1]),'Kaseti durdur')
+ // Tuşun yazısı bir iki saniye sonra ekrandan çekilir; tuş çalışmayı sürdürür, kıpırdayınca yazı döner.
+ const faded=await run(()=>{
+  const look=(n,u)=>{for(let i=0;i<n;i++){game.step('B2',u,.2);game.act.update(false,1/30)}return [game.act.faded,game.act.current?.label()]}
+  return [look(20,-1.45),look(45,-1.45),look(2,-1.75)]
+ })
+ assert.deepEqual(faded,[[false,'Kaseti durdur'],[true,'Kaseti durdur'],[false,'Kaseti durdur']],'Tuşun yazısı')
  const lengths=await run(async()=>(await import('/tape-scenes.js')).SCENES.map(s=>s.len))
  const total=lengths.reduce((a,b)=>a+b);console.log('Süre',total.toFixed(1),'sn')
  assert.ok(total>=60&&total<=100)
