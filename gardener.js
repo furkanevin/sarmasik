@@ -51,6 +51,12 @@ const LINES={
  'bahce-vurdu-1':'Bu ilk budama.','bahce-kok-1':'Köküme mi dokundun?','bahce-cam-1':'O kapı bana kapanmaz.',
  'bahce-sardim-1':'Kesilen dal sarılır. Kıpırdama.','bahce-vuruldu-1':'Yaşlı ağaç bir kurşunla devrilmez.'}
 
+// İlk izleyiş: açık televizyon onun için yemdir ve kaseti ilk kez izleyeni hep yarıda bırakıyordu. Kaset bir kez
+// sonuna varana dek, oyuncu ekranın odasındayken Bahçıvan gelmez; evdeyse ve oyuncu onu görmüyorsa sessizce çıkar.
+// Kovalayan, arayan ya da oyuncuyu gören bırakmaz. budget: bütün oyunda en çok bu kadar saniye; after: kaset bitince
+// ailenin göründüğü sahne için pay; back: sonra gelişine en az bu kadar kalır. Kökten sonra hiç geçmez.
+export const FIRST={budget:170,after:40,back:20}
+
 // g: stage (main.js) ve antre, blockers, hide, wound, close (açık ekranları kapatır).
 export function gardener(g){
  const {scene,P,power,torch,puzzle,extras,events,doors,glassDoor,glass,layout,parts,upper,walk,cabinet,say,dirty,antre,blockers,hide,wound,close,captive}=g
@@ -301,8 +307,22 @@ export function gardener(g){
   const tv=extras.kaset.playing;if(tv&&!was.play)was.tv=hypot(P.x-TVS.B2[0],P.z-TVS.B2[1])<hypot(P.x-TVS.B6[0],P.z-TVS.B6[1])?'B2':'B6';was.play=tv
  }
  // Açık unutulmuş alet: gidip kapatır.
+ // İlk izleyiş sürüyor mu? Her karede bir kez sorulur.
+ let spent=0,tail=0,first=false
+ function watching(){
+  const k=extras.kaset,here=P.room==='B2'||P.room==='B6',old=first
+  if(stage===3||wound.down||captive?.up)first=false
+  else if(k.playing&&!k.finished&&here&&spent<FIRST.budget){spent+=dt;first=true}
+  else if(old&&k.finished===1&&tail<FIRST.after&&here&&(tail<4||events.active==='kaset-son')){tail+=dt;first=true}
+  else first=false
+  if(old&&!first&&!home&&stage!==3){left=max(left,FIRST.back);if(left>R.key){entry=null;if(state==='uyari')state='yok'}}
+  if(first&&home&&(['devriye','suphe','cekilme'].includes(state)&&mind.lost>4||state==='arama'&&(mind.trail||mind.lost>10))&&!mind.sees&&mind.meter<.2&&!me.door&&near>3.4&&!nav.sight(P.x,P.z,me.x,me.z,true)){
+   sound.at('kapi-metal-kapan',[10.9,1.1,-17.1],{volume:.8,near:3,roll:.7,muffle:P.room==='F'?0:700});mind.trail=null;me.nose=0;gone(FIRST.back)
+  }
+  return first
+ }
  function lure(){
-  const all=[];if(was.play)all.push({kind:'tv',at:TVS[was.tv]});if(extras.tuned)all.push({kind:'radyo',at:RADIO})
+  const all=[];if(was.play&&!first)all.push({kind:'tv',at:TVS[was.tv]});if(extras.tuned)all.push({kind:'radyo',at:RADIO})
   for(const l of all){if(hypot(l.at[0]-me.x,l.at[1]-me.z)<R.lure&&nav.reach(me.x,me.z,...l.at,R.lure)<R.lure)return l}
   return null
  }
@@ -842,7 +862,7 @@ export function gardener(g){
    if(quiet){score(false);return}
    dt=d;clock+=d;near=apart();fierce=hunting();R=fierce?FIERCE:RULES
    if(puppet){hinges();drift();draw();shadow();score(true);return}
-   shed();ears();hinges();schedule(reading);radio()
+   shed();ears();hinges();const seyir=watching();schedule(reading||seyir);radio()
    if(home){
     visit+=dt
     // Son yürüyüş: oyuncu anahtarla antredeyse ve o dışarıdaysa antre kapanır.
@@ -861,8 +881,6 @@ export function gardener(g){
   get durum(){return {fierce,trail:mind.trail?mind.trail.den?'in':'iz':null,state,home,left:+left.toFixed(1),stage,visits,visit:+visit.toFixed(1),x:me.x,z:me.z,yaw:me.yaw,v:me.v,near,meter:+mind.meter.toFixed(2),sees:mind.sees,kind:mind.kind,room:roomAt(me.x,me.z),entry:entry?.id??null,hit:me.hit,look:me.look,sealed,met,hurt:wound.hurt,door:me.door?.f.id??null,t,dwell:mind.dwell,check:mind.check?.id??null,visible:!!body?.group.visible}},
   cagir(){if(home)return false;if(!stage)stage=1;enabled=true;held=99;left=min(left,R.key);entry=null;return true},
   git(){if(home||me.stage)gone(any(...R.again));return true},
-  // Geri sarılan kayıtta soluk payı: ev kök kesildikten sonra daha az bekler.
-  rest(){gone(stage===3?16:75)},
   set enabled(v){enabled=v},get enabled(){return enabled},set left(v){left=v},set visits(v){visits=v},
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},

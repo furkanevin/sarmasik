@@ -77,8 +77,7 @@ document.onpointerlockchange=()=>{
   started=true
   if(intro&&!comfort)intro.start()
   else if(intro)intro.stop()
- }else if(active&&dead)geri.start(revive)
- else if(!active){
+ }else if(!active){
   if(puzzle.lock.active)puzzle.lock.close()
   menu.show(ended&&(dead||closing.done),dead)
  }
@@ -245,7 +244,7 @@ function gameFrame(t,dt){
  fx.stamp(time,(active||lit)&&!osd.hidden&&!echo.cine)
  if(echo.active)fx.render(echo.scene,t,comfort,exposure,shutter)
  else {fx.render(scene,t,comfort,exposure,shutter)}
- if(active&&!ended&&!echo.active){kayit.keep(dt);geri.mark(puzzle.state,{x,z,yaw},!captive.up&&!wound.down)}
+ if(active&&!ended&&!echo.active)kayit.keep(dt)
  if(active)geri.update(dt,comfort)
  torch.release()
 }
@@ -419,15 +418,10 @@ const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,en
  at:[(ROOMS.B4.x[0]+ROOMS.B4.x[1])/2+2.05,.676,(ROOMS.B4.z[0]+ROOMS.B4.z[1])/2+3.1]})
 // Evin sahibi ve ondan kaçmanın yolları.
 const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
-// Yaralıyken yakalanmak: ekran kararmıştır. Menüden bant geri sarılır (geri-sar.js) ya da oyun baştan başlar.
+// Yaralıyken yakalanmak: ekran kararır, bant ilk kareye sarar (geri-sar.js) ve oyun sıfırdan başlar.
 function lost(){
  ended=dead=true;keys.clear();extras.calls.stop();soz.hush()
- setTimeout(()=>{document.exitPointerLock();panel.hidden=false;menu.show(true,true)},2600)
-}
-function revive(spot){
- ended=dead=false;wound.rewind();bahce.rest();if(!torch.on)torch.toggle(true)
- x=spot.x;z=spot.z;yaw=spot.yaw;pitch=-.035;vx=vz=bob=0;energy=7;keys.clear();inspecting=false;fx.adapt(1.6)
- say('Buraya kadar olan kayıtta duruyor. Kolum hâlâ kanıyor.',4200)
+ btn.onclick=()=>location.reload();geri.start(()=>location.reload())
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
 const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,look:(a,b)=>{yaw=a;pitch=b},
@@ -454,7 +448,7 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,revive}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

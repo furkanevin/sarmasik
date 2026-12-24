@@ -1,5 +1,5 @@
 // Bahçıvan'ın sınaması: node tests/bahcivan.mjs [bölüm süzgeci]
-// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
+// Bölümler: saat, duyu, yol, kose, hiz, saklan, dolap, savunma, arkasi, darbe, seyir, yem, yonetmen, final, performans, av, ilkav [deneme sayısı], oyun [oyun sayısı], denge [deneme sayısı]
 // Hepsi ilk yakalanıştan sonraki kurallarla koşar (captive.count=1); av ve ilkav hiç yakalanmamış oyuncunun avıdır.
 // hiz, saklan, dolap, savunma, arkasi ve darbe aynı tarayıcıyı sırayla kullanır: 'hiz|saklan|dolap' tek açılıştır.
 import assert from 'node:assert/strict'
@@ -426,6 +426,27 @@ const PARTS={
   // Yaralıyken ikinci darbe kaydı bitirir. Oyunu kapattığı için en sonda.
   await js(()=>{B.git();sahne([7.4,-6.4,0],[7.4,-9,0],'devriye');oyun.wound.hit(0)});await g.wait(()=>oyun.wound.down,9,.1);await run(1.4);assert.match(await js(()=>document.querySelector('#yara b').textContent),/Yaralıyken tekrar yakalandın/);await run(1.4);assert.deepEqual(await js(()=>[uyanis,G.pos.ended]),[1,true],'İkinci darbe oyunu bitirmedi')
   assert.deepEqual(g.errors,[]);console.log('darbe ve iğne tamam')
+ },
+ // İlk izleyiş: kaset bir kez sonuna kadar izlenir; kovalanan, uzaklaşan ya da ikinci kez izleyen korunmaz.
+ async seyir(){
+  const g=await start(),{js,run,S,wait}=g,TV=[-8.6,-8.7,1.57],play=()=>js(()=>{if(!G.extras.kaset.playing)G.extras.kaset.toggle()})
+  // Kaset sayfa başına bir kez ilk kez izlenir: her deneme sayfayı yeniler.
+  const fresh=async(fierce)=>{await start();await js(f=>{oyun.captive.count=f?0:1;G.events.enabled=true;for(const n of G.events.names)if(n!=='kaset-son')G.events.done.add(n);B.unut();G.torch.toggle(true)},fierce)}
+  try{
+   // İlk avdaki, kapıda olan ve evde gezen Bahçıvan; hepsinde kaset bitmeli, oyuncu yakalanmamalı.
+   for(const [ad,fierce,yer] of [['kapıda',true,null],['yan odada',false,[-7.4,-17.5]],['ilk avda, iz sürerken',true,[7,-23.5]]]){
+    await fresh(fierce);await js(([tv,yer])=>{G.at(...tv);if(yer)B.koy(...yer,0,'devriye');else{B.enabled=true;B.left=4}},[TV,yer]);await run(.3);await play()
+    let near=99,end=null;for(let t=0;t<150;t+=1){await run(1,{dt:1/15});await js(tv=>G.at(...tv),TV);const d=await S();if(d.home)near=Math.min(near,d.near);assert.equal(d.hurt,0,ad+': izlerken vuruldu '+t);assert.ok(d.state!=='kovalama',ad+': izlerken kovaladı '+t);if(await js(()=>G.extras.kaset.finished)){end=t;break}}
+    assert.ok(end!==null,ad+': kaset bitmedi');const c=await wait(()=>B.home,90,.5);console.log('ilk izleyiş,',ad+': kaset',end,'sn, en yakını',near===99?'evde değil':near.toFixed(1)+' m','| bitince',c,'sn sonra geldi');assert.ok(c!==null&&c>=12,ad+': dönüş '+c)
+   }
+   // İkinci izleyiş yemdir: evdeyse gelir, kapatır.
+   await js(tv=>{G.events.enabled=false;B.git();G.at(-10.2,-20.7,0);B.koy(1.6,-8.2,-1.5,'devriye');G.at(tv[0],tv[1],0)},TV);await play();const again=await wait(()=>B.durum.kind==='yem'||B.durum.state==='kovalama',30);assert.ok(again!==null,'İkinci kasette de gelmiyor')
+   // Kovalanırken açılan ilk kaset kurtarmaz.
+   await fresh(false);await js(()=>{sahne([-8.6,-8.7,1.57],[-5.2,-9,-1.57],'kovalama');B.mind.last=[-8.6,-8.7];B.mind.lost=0});await play();await run(1.5);assert.ok((await S()).home,'Kovalarken televizyon kurtardı')
+   // Oyuncu odadan çıkınca koruma biter: açık televizyon yine yemdir.
+   await fresh(false);await js(tv=>G.at(...tv),TV);await play();await run(2);await js(()=>{G.at(-10.2,-20.7,0);B.koy(1.6,-8.2,-1.5,'devriye')});assert.ok(await wait(()=>!G.extras.kaset.playing,40)!==null,'Boş odadaki televizyonu kapatmadı')
+   assert.deepEqual(g.errors,[]);console.log('seyir tamam')
+  }finally{await g.close()}
  },
  async yem(){
   const g=await start(),{js,run,S}=g

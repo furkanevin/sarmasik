@@ -5,7 +5,7 @@ import {label} from './izler.js'
 export function mainMenu(panel,{preview,camera}){
  const find=selector=>panel.querySelector(selector)
  const home=find('#home'),back=find('.back'),primary=find('button'),exit=find('[data-page=exit]')
- const options=[...panel.querySelectorAll('nav>*')],fresh=find('#bastan')
+ const options=[...panel.querySelectorAll('nav>*')]
  const settings=find('#settings'),comfort=find('#comfort'),stamp=find('#stamp'),dot=find('#dot'),volume=find('#volume')
  const storageKey='sarmasik.ayarlar'
  find('footer span').textContent=label()
@@ -44,17 +44,28 @@ export function mainMenu(panel,{preview,camera}){
  }
  for(const item of options){
   item.onpointerenter=item.onfocus=()=>select(item)
-  if(item!==primary)item.onclick=item===fresh?()=>location.reload():()=>page(item.dataset.page)
+  if(item!==primary)item.onclick=()=>page(item.dataset.page)
  }
  back.onclick=()=>page()
  find('#restart').onclick=()=>location.reload()
+ // Açılış: müzik hemen denenir. Tarayıcı izin vermezse menü kapalı bekler, ilk tuş ya da tıklama ikisini birden açar.
+ const gate=find('#kapi')
+ function wake(e){
+  if(!panel.classList.contains('kapali'))return
+  // Bu tuşlar tarayıcınındır ya da sesi açmaz.
+  if(e.type==='keydown'&&(e.ctrlKey||e.altKey||e.metaKey||/^(F\d+|Escape|Tab|Shift|Control|Alt|AltGraph|Meta|CapsLock)$/.test(e.key)))return
+  e.preventDefault();e.stopImmediatePropagation()
+  panel.classList.remove('kapali');gate.hidden=true;pauseTheme(true);if(!primary.disabled)select(primary),primary.focus()
+ }
+ if(!preview)pauseTheme(true).then(plays=>{if(plays||panel.hidden)return;panel.classList.add('kapali');gate.hidden=false})
+ for(const type of ['keydown','pointerdown'])window.addEventListener(type,wake,true)
  window.addEventListener('keydown',e=>{
   if(panel.hidden||preview||e.altKey||e.ctrlKey||e.metaKey)return
   if(home.hidden){if(e.key==='Escape')page();return}
   const dir=({ArrowDown:1,ArrowUp:-1,KeyW:1,KeyS:-1})[e.code]
   if(dir){
    e.preventDefault()
-   const items=options.filter(o=>!o.disabled&&!o.hidden)
+   const items=options.filter(o=>!o.disabled)
    items[(items.indexOf(selected)+dir+items.length)%items.length].focus()
   }else if(['Enter','Space'].includes(e.code)&&!e.repeat){
    e.preventDefault();selected.click()
@@ -67,9 +78,7 @@ export function mainMenu(panel,{preview,camera}){
   toggleStamp(){stamp.checked=!stamp.checked;save()},
   show(ended,dead){
    panel.hidden=false;panel.classList.add('paused')
-   primary.textContent=dead?'Kaydı geri sar':ended?'Yeniden oyna':'Devam Et'
-   // Ölünce iki yol: bandı son dönüm noktasına sarmak ya da oyuna baştan başlamak.
-   fresh.hidden=!dead
+   primary.textContent=dead?'Baştan başla':ended?'Yeniden oyna':'Devam Et'
    exit.value='Ana Menü';exit.dataset.page='reset'
    select(primary);primary.focus()
   },

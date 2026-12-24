@@ -32,8 +32,6 @@ export function wounds({torch,say=()=>{}}){
   bind(){hurt=0;shown=0;breath=9},
   // Şırınga görülünce halka yeniden belirir.
   remind(){if(hurt)shown=Math.max(shown,2.5)},
-  // Bant geri sarıldı (geri-sar.js): kol hâlâ kanar, karanlık kalkar.
-  rewind(){this.reset();hurt=1;shown=6;breath=3},
   reset(){hurt=0;shown=0;down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
   update(dt,cam,comfort){
    if(!dt)return
