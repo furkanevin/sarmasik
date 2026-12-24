@@ -3,7 +3,7 @@ import {NEAR} from './hand-torch.js'
 
 // Atışın görünen yanı: ağızda iki karelik alev, odayı bir an aydınlatan ışık, ince duman ve kurşunun
 // değdiği duvardan kalkan toz. Işık yeni değildir (main.js'teki face): sahnedeki ışık sayısı değişmez.
-const {sin,exp,min,random,PI}=Math
+const {sin,exp,min,max,random,PI}=Math
 const LIFE=.075
 export function blast(scene,g){
  const root=new T.Group();root.name='Namlu alevi';root.visible=false;scene.add(root)
@@ -11,13 +11,15 @@ export function blast(scene,g){
  // Arkadan bakınca: ağzın çevresinden taşan, her atışta başka dağılan alev.
  const star=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{seed,heat},vertexShader:'varying vec2 v;void main(){v=uv*2.-1.;'+NEAR+'}',
   fragmentShader:`varying vec2 v;uniform float seed,heat;void main(){float r=length(v),a=atan(v.y,v.x);
-   float t=.42+.20*sin(a*3.+seed)+.16*sin(a*5.-seed*2.3)+.10*sin(a*9.+seed*4.1),f=smoothstep(t,t*.12,r),core=exp(-r*r*34.);
+   float t=max(.14,.42+.20*sin(a*3.+seed)+.16*sin(a*5.-seed*2.3)+.10*sin(a*9.+seed*4.1)),f=1.-smoothstep(t*.12,t,r),core=exp(-r*r*34.);
    gl_FragColor=vec4((vec3(1.,.42,.12)*f*f*2.4+vec3(1.,.80,.48)*core*4.5)*heat,1.);}`})
  const jet=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{seed,heat},vertexShader:'varying vec2 v;void main(){v=uv;'+NEAR+'}',
   fragmentShader:`varying vec2 v;uniform float seed,heat;void main(){float x=v.x,y=(v.y-.5)*2.,w=.62*sqrt(x)*(1.-x)+.05,n=.8+.2*sin(x*17.+seed*3.)*sin(y*9.+seed);
    float f=exp(-y*y/(w*w))*(1.-smoothstep(.45,1.,x))*n;gl_FragColor=vec4(mix(vec3(1.,.8,.5),vec3(1.,.34,.08),smoothstep(0.,.6,x))*f*4.5*heat,1.);}`})
  const face=new T.Mesh(new T.PlaneGeometry(.30,.30),star);face.position.z=-.03;root.add(face)
  for(let i=0;i<2;i++)root.add(new T.Mesh(new T.PlaneGeometry(.24,.11).rotateY(PI/2).translate(0,0,-.115).rotateZ(i*PI/2+.4),jet))
+ // Topla namlunun arasındaki dar aralıktan iki yana sızan alev
+ for(const s of [-1,1])root.add(new T.Mesh(new T.PlaneGeometry(.062,.04).translate(s*.024,-.004,.1215),star))
  for(const o of root.children){o.frustumCulled=false;o.renderOrder=3;o.castShadow=false}
 
  // Duman ve toz: dönen, yumuşak kenarlı, oda ışığı kadar görünen parçalar.
@@ -40,7 +42,7 @@ export function blast(scene,g){
   start(mouth,dir,{comfort:soft=false}={}){
    comfort=soft;t=0;wisp=1;seed.value=random()*40;root.position.copy(mouth);root.quaternion.setFromUnitVectors(z,at.copy(dir).negate());root.visible=true
    for(let i=0;i<4;i++)puff(at.copy(mouth).addScaledVector(dir,.05+.09*i),spread(dir,.35).multiplyScalar(2.1-.45*i),{life:.9+.5*random(),from:.05,to:.34+.1*i,a:.20-.02*i,tone:GREY})
-   const f=g.face;if(f){kept??={i:f.intensity,d:f.distance,c:f.color.clone(),p:f.position.clone()};f.color.setHex(0xffb468);f.position.copy(mouth).addScaledVector(dir,.3);f.distance=13}
+   const f=g.face;if(f){kept??={i:f.intensity,d:f.distance,c:f.color.clone(),p:f.position.clone()};f.color.setHex(0xffb468);f.position.copy(mouth).addScaledVector(dir,min(1.1,max(.3,(g.torch?.gap??1)-.6)));f.distance=13}
    glow()
   },
   dust(p,dir){for(let i=0;i<4;i++){const v=spread(dir,1.6).multiplyScalar(-.28).clone();puff(at.copy(p).addScaledVector(dir,-.04),v,{life:.8+.6*random(),from:.04,to:.3,a:.26,tone:EARTH})}},
