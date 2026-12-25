@@ -2,6 +2,10 @@
 
 Göğüs kamerası (bodycam) bakış açısıyla oynanan, Three.js ile tarayıcıda çalışan bir korku oyunu. Ders kapsamında öğrencilerle birlikte geliştiriliyor.
 
+## Tarayıcıda oyna
+
+**[Sarmaşık'ı hemen oyna](https://sarmasik.k7v4m9.workers.dev)** — kurulum gerekmez; bilgisayarda klavye, fare ve kulaklıkla oynanır.
+
 ## Çalıştırma
 
 ```
@@ -9,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Tarayıcıda `http://127.0.0.1:5386` adresini aç.
+Tarayıcıda `http://127.0.0.1:5386` adresini aç. Canlı web yayınını güncellemek için `npm run deploy:web` çalıştır.
 
 ## Kontroller
 
