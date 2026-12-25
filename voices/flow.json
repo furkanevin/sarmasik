@@ -2743,30 +2743,11 @@
       "source": "elle"
     },
     "bahce-anahtar-1": {
-      "prompt": "Four heavy brass keys on a leather belt 50 cm from mic in quiet hall, one short muted clinking swing during a step, no footstep. no voice, no music, no synth, close dry foley recording",
-      "seconds": 0.56,
-      "loop": false,
-      "node": "EDuxyw78jZ4dOsz4t6NH",
-      "model": "eleven_text_to_sound_v2",
-      "sessions": [
-        "ZCMvMfVNZBtThuLUNciP",
-        "zPO3qYgnQRLN6nkSNWtj"
-      ],
-      "raw": "bahce-anahtar-1",
-      "takes": [
-        0
-      ],
-      "generated_seconds": 0.63,
-      "review": "dinlendi",
-      "layers": [],
-      "heard": "Kısa ve toplu şıngırtı",
-      "confidence": "Yüksek",
-      "metrics": {
-        "rms": 0.06225,
-        "peak": 0.70431,
-        "onset_ms": 4.376
-      },
-      "source": "elle"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-anahtar-2": {
       "prompt": "Four heavy brass keys on a leather belt 50 cm from mic in quiet hall, one short loose metallic jangle against buckle during a step, no footstep. no voice, no music, no synth, close dry foley recording",
@@ -5546,34 +5527,18 @@
       "review": "Gemini dinledi"
     },
     "bahce-tahta-1": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "ruh-tahta-2",
-        "bahce-adim-4"
-      ],
-      "sessions": [
-        "4f6dfk2pKkuwEga4ZT7V",
-        "UPvxc8N3ql9XniHtFzj8",
-        "abBN0heV3kH2HNIJFstg"
-      ],
-      "seconds": 0.68,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tahta-2": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "ruh-tahta-3",
-        "bahce-adim-1"
-      ],
-      "sessions": [
-        "SlemkYqsQexXGAXACAY9",
-        "abBN0heV3kH2HNIJFstg",
-        "gXZEdQv09wpqHnZmPL9q"
-      ],
-      "seconds": 0.68,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tahta-3": {
       "prompt": null,
@@ -5583,19 +5548,11 @@
       "review": "Gemini dinledi"
     },
     "bahce-tahta-4": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "ruh-tahta-2",
-        "bahce-adim-2"
-      ],
-      "sessions": [
-        "GionXfdlTRx2OlO43zlH",
-        "Xr9J7A268bawxJYTk4OI",
-        "abBN0heV3kH2HNIJFstg"
-      ],
-      "seconds": 0.68,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tahta-5": {
       "prompt": null,
@@ -5605,61 +5562,25 @@
       "review": "Gemini dinledi"
     },
     "bahce-makas-1": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "drawer",
-        "snip",
-        "tik-ahsap"
-      ],
-      "sessions": [
-        "6g9WrBagHWShejq0OyGf",
-        "G4ppPiMLsQctC48ERlxH",
-        "RvZP20t3jllKP8xMXJQZ",
-        "chatgpt-2026-12-24",
-        "lD9n71brj2CsdqveGEMz",
-        "nEhS4EoKqzGfvKdKucjX",
-        "q0Ob5ZdAGFhSWAJKFhlr",
-        "qCMkGX96lXunyPacCbYF",
-        "riB3RwOQocLZ0q3UQRLJ"
-      ],
-      "seconds": 0.3,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-makas-2": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "kol",
-        "snip",
-        "tik-ahsap"
-      ],
-      "sessions": [
-        "chatgpt-2026-12-24",
-        "lD9n71brj2CsdqveGEMz",
-        "nEhS4EoKqzGfvKdKucjX",
-        "qCMkGX96lXunyPacCbYF",
-        "riB3RwOQocLZ0q3UQRLJ"
-      ],
-      "seconds": 0.3,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-makas-3": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "tik-ahsap",
-        "snip"
-      ],
-      "sessions": [
-        "chatgpt-2026-12-24",
-        "lD9n71brj2CsdqveGEMz",
-        "nEhS4EoKqzGfvKdKucjX",
-        "qCMkGX96lXunyPacCbYF",
-        "riB3RwOQocLZ0q3UQRLJ"
-      ],
-      "seconds": 0.3,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-2": {
       "prompt": "[humming softly with closed mouth, an old Turkish lullaby, very slow, off key, tender] Mmm hmm hmmm... mmm hmm hmmm... mmm... hmm hmm mmmm...",
@@ -6092,15 +6013,6 @@
       "source": "voices/eleven.py",
       "review": "Gemini dinledi"
     },
-    "y-kan": {
-      "prompt": "Thick slow drops falling one by one on a wooden floor, irregular, close, quiet room, realistic field recording, no music, no reverb",
-      "model": "eleven_text_to_sound_v2",
-      "sessions": [
-        "B5qJNik7XFoc9gF75S9W"
-      ],
-      "source": "voices/eleven.py",
-      "review": "Gemini dinledi"
-    },
     "y-kavra": {
       "prompt": "LOUD close-up foley: violent grab of a thick canvas jacket collar with a leather glove, fabric yanked hard, strap buckle clinks, prominent, dry realistic recording, no music, no reverb",
       "model": "eleven_text_to_sound_v2",
@@ -6152,15 +6064,6 @@
       "model": "eleven_v4",
       "sessions": [
         "gNd5FBTlEiR2TtRTFkG3"
-      ],
-      "source": "voices/eleven.py",
-      "review": "Gemini dinledi"
-    },
-    "y-tirnak": {
-      "prompt": "Fingernails scraping desperately along wooden floor boards while being pulled away, close, dry, realistic field recording, no music, no reverb",
-      "model": "eleven_text_to_sound_v2",
-      "sessions": [
-        "YsE9cz1nWSe57FkzeBe8"
       ],
       "source": "voices/eleven.py",
       "review": "Gemini dinledi"

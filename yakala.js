@@ -77,10 +77,10 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
     s.o={f:yol([[0,s.f0],[.19,.78,'out'],[.34,.72],[.98,.72-D,'in'],[1.35,.68-D],[2.3,.62-D],[2.62,.70-D],[2.98,.76-D],[3.16,.60-D,'in'],[3.6,.92-D],[4.0,.94-D],[4.7,.50-D],[6.1,.48-D]]),r:yol([[0,s.r0],[.19,.03],[3.2,.03],[3.9,.18],[4.6,.10]]),lean:yol([[0,.22],[.19,.40,'out'],[.98,.20],[1.4,.30],[2.3,.46],[2.7,.12],[2.98,.02],[3.14,.44,'in'],[3.6,.20],[4.4,.10]]),bas:yol([[0,.02],[.98,.0],[1.45,-.05],[1.75,-.02],[2.3,.0],[2.98,-.06],[3.4,.25],[4.6,.62],[6.1,.75]]),yan:yol([[0,0],[1.35,0],[1.9,.13],[2.35,.10],[2.6,-.03]]),diz:yol([[0,0],[4.72,0],[5.5,1]])}
     s.sap=yol([[0,[.34,.98,.62]],[2.38,[.36,1.02,.52]],[2.72,[.47,1.62,.60],'out'],[2.92,[.38,1.88,.56],'io'],[3.02,[.39,1.92,.58]],[3.16,[.05,1.52,.20],'in'],[3.34,[-.16,1.24,.34],'out'],[3.9,[.30,.86,.40]],[6.1,[.32,.84,.42]]])},
    oyna(t){const D=s.D,o=s.o,lean=o.lean(t),diz=o.diz(t),cu=s.kam.u(t),hold=t>.16&&t<3.2
-    if(cross(.17)){ses('y-kavra',null);ses('y-irkil',null,{volume:.9,delay:.04})}
+    if(cross(.17)){ses('y-kavra',null);ses('y-omuz',null,{volume:.45});ses('y-irkil',null,{volume:.9,delay:.04})}
     if(cross(.36))ses('y-savur',loc(0,.1,-.2),{volume:.8});if(cross(.95)){ses('y-duvar',null,{volume:1});sound.duck(2.4,.1)}
     if(cross(1.32))ses('bahce-kokla-2',loc(0,1.5,.3-D),{near:.6,volume:.9});if(cross(1.95))ses('bahce-kulak-1',loc(0,1.5,.3-D),{near:.7,volume:1})
-    if(cross(3.13))darbe();if(cross(3.80))ses('y-dusus',null,{volume:1});if(cross(4.12))ses('y-cizme',loc(.1,.1,.7-D),{near:1,volume:.9})
+    if(cross(3.13))darbe();if(cross(3.80)){ses('y-dusus',null,{volume:1});ses('y-omuz',null,{volume:.55,delay:.03})};if(cross(4.12))ses('y-cizme',loc(.1,.1,.7-D),{near:1,volume:.9})
     adam(o.r(t),o.f(t),0)
     const w=t<.98?t*9:t>3.3&&t<4.75?(t-3.3)*5.2:0,l=t<.98||t>3.3&&t<4.75?1:0
     body.oyna({hips:[0,-20*lean-10,40*lean],turn:[.10*lean,.10*sin(w)*l,0],feet:[[-92,-60+90*sin(w)*l,.12*max(0,sin(w+1.2))*l,34*max(0,cos(w))*l],[88,70-90*sin(w)*l,.12*max(0,sin(w-1.9))*l,34*max(0,-cos(w))*l]],diz,
@@ -105,7 +105,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
     s.o={f:yol([[0,-min(1.05,s.f0)],[.10,-.56,'out'],[1.5,-.54],[1.90,-.74],[2.4,-.72],[3.8,-.63],[5.4,-.66]]),r:yol([[0,-.04],[.12,-.10],[1.5,-.08],[1.9,0]]),lean:yol([[0,.1],[.12,.34,'out'],[.8,.30],[1.3,.42],[1.86,.22],[2.4,.34],[4.2,.38],[5.6,.66]])}
     s.guc=yol([[2.05,0],[2.5,1,'out'],[3.5,.95],[4.5,.35],[5.0,0]])},
    oyna(t){const o=s.o,lean=o.lean(t),cu=s.kam.u(t),kf=s.kam.f(t)
-    if(cross(.09)){ses('y-omuz',loc(-.22,1.4,0),{volume:1});ses('y-irkil',null,{volume:1,delay:.10});sound.duck(5,.05)}
+    if(cross(.09)){ses('y-omuz',loc(-.22,1.4,0),{volume:1});ses('y-bogaz',loc(-.22,1.4,0),{volume:.5,delay:.35});ses('y-irkil',null,{volume:1,delay:.10});sound.duck(5,.05)}
     if(cross(.62))ses('bahce-kulak-2',loc(-.10,1.5,-.24),{near:.5,volume:1});if(cross(1.55))ses('y-kavra',null,{volume:.9})
     if(cross(2.0)){ses('y-bogaz',null,{volume:1});ses('y-bogul',null,{volume:1,delay:.12})}if(cross(2.75))s.mir=ses('bahce-mirilti-7',loc(0,1.55,-.4),{near:.8,volume:.9});if(cross(3.6))ses('y-bogul',null,{volume:.7,rate:.9});if(cross(5.9))ses('y-dusus',null,{volume:.8,muffle:700})
     adam(o.r(t),o.f(t),PI)
@@ -145,7 +145,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
    oyna(t){const o=s.o,h=s.h,cu=s.kam.u(t),kf=s.kam.f(t)
     if(cross(.02))ses('bahce-soluk-3',loc(0,h+.2,1.1),{near:.8,volume:.9});if(cross(1.05))ses('bahce-kokla-1',loc(0,h,.95),{near:.7,volume:.9});if(cross(2.12))ses('y-cizme',loc(0,.1,1.4),{near:1,volume:.5})
     if(cross(2.45))ses('y-sindir',null,{volume:.55});if(cross(3.10)){ses('y-bilek',loc(.1,.15,.9),{volume:1});ses('y-irkil',null,{volume:1,delay:.04});sound.duck(6,.05)}
-    if(cross(3.58)){ses('y-cek-1',null,{volume:1});ses('y-cekil',null,{volume:.9})}if(cross(4.14))ses('y-tirnak',loc(-.3,.1,kf),{volume:.9});if(cross(4.59))ses('y-cek-2',null,{volume:1})
+    if(cross(3.58)){ses('y-cek-1',null,{volume:1});ses('y-cekil',null,{volume:.9})}if(cross(4.59))ses('y-cek-2',null,{volume:1})
     if(cross(6.05))ses('y-birak',loc(.1,.05,2.3),{volume:1});if(cross(6.3))ses('y-cizme',loc(.1,.1,2.2),{near:1.2,volume:.9});if(cross(7.3))ses('bahce-kulak-1',loc(0,1.4,2.0),{near:1,volume:.8});if(cross(8.0))darbe()
     const ayak=[s.ayak.r(t)+.018*sin(t*19)*step(3.2,3.3,t)*(1-step(5.95,6.02,t)),s.ayak.u(t),s.ayak.f(t)]
     // Bilekten dize: diz kameranın önünde ve altında kalır.

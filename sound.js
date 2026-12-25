@@ -7,7 +7,7 @@ const levels={
  // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
  'bahce-soluk-5':4,
  // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
- 'civi-1':.44,'civi-2':.44,'kadin-adim':.421,'kadin-avuc':.518,'kadin-kay':.429,'kadin-nefes':1.458,'kosu-nefes-1':2.566,'kosu-nefes-2':.891,'sandalye-don':.298,'surun-1':4,'surun-2':1.681,'tahta-kaldir':2.392,'takoz-sok':1.307,'tavan-citir':2.478,'tavan-kir':1.022,'y-bilek':1.417,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.27,'y-cek-1':1.546,'y-cek-2':1.546,'y-cekil':1.209,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.026,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.955,'y-kan':.49,'y-kavra':1.854,'y-merdiven':1.389,'y-omuz':1.417,'y-sap':2.935,'y-savur':1.121,'y-sindir':1.841,'y-tirnak':1.166,'y-uyan':2.355,
+ 'civi-1':.44,'civi-2':.44,'kadin-adim':.801,'kadin-avuc':4,'kadin-kay':.429,'kadin-nefes':1.458,'kosu-nefes-1':2.566,'kosu-nefes-2':.891,'sandalye-don':.298,'surun-1':4,'surun-2':1.681,'tahta-kaldir':2.392,'takoz-sok':1.307,'tavan-citir':2.478,'tavan-kir':1.022,'y-bilek':1.417,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.27,'y-cek-1':1.546,'y-cek-2':1.546,'y-cekil':1.209,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.026,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.955,'y-kavra':1.854,'y-merdiven':1.389,'y-omuz':1.417,'y-sap':2.935,'y-savur':1.121,'y-sindir':1.841,'y-uyan':2.355,
  'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:1.641,portre:.29,tirnak:.32,
  whisper:.16,
  valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
@@ -24,8 +24,8 @@ const levels={
  'ruh-surunme':1.512,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
- 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
- 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':1.005,'bahce-tahta-4':.62,'bahce-tahta-5':1.033,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':3.873,'yara-nefes-2':1.891,'yara-nefes-3':1.161,'muzik-bahce':.34,
+ 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.303,'bahce-anahtar-2':.4,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.702,'bahce-tahta-2':.784,'bahce-tahta-3':1.005,'bahce-tahta-4':1.126,'bahce-tahta-5':1.033,'bahce-makas-1':.27,'bahce-makas-2':.506,'bahce-makas-3':.176,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':3.873,'yara-nefes-2':1.891,'yara-nefes-3':1.161,'muzik-bahce':.34,
  // Yakından arayan adam (voices/korku.py)
  'bahce-soluk-1':.588,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':2.245,'bahce-kokla-2':.182,'bahce-yutkun-1':.458,'bahce-tut-1':.583,'nefes-ikinci-1':.855,'nefes-ikinci-2':.603,
  // Kulağın dibindekiler ve alttan gelenler

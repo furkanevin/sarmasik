@@ -6,7 +6,9 @@ SR=44100
 SEC=json.load(open(('ses/' if __import__('os').path.isdir('ses') else '')+'voices/secim.json',encoding='utf-8'))
 YOL={'a':'tmp/yeni/%s.mp3','b':'tmp/yeni3/%s@b.mp3','c':'tmp/yeni4/%s@c.mp3','d':'tmp/yeni4/%s@d.mp3','e':'tmp/yeni5/%s@e.mp3','f':'tmp/yeni6/%s@f.mp3','g':'tmp/yeni6/%s@g.mp3','1':'tmp/yeni/%s-1.mp3',**{k:'tmp/yeni8/%s@'+k+'.mp3' for k in 'hij'}}
 # eski:ad → kör yarışı kazanan, evde zaten olan kayıt.
-yolu=lambda harf,ad:'fx/'+harf[5:]+'.mp3' if harf.startswith('eski:') else YOL[harf]%ad
+def yolu(harf,ad):
+ if harf.startswith('eski:'):return 'fx/'+harf[5:]+'.mp3'
+ y=YOL[harf]%ad;return y if os.path.exists(y) else y.replace('@'+harf,'')
 # Çok nefesli uzun kayıtlardan alınan kesit [sn, sn]; yazmayan kayıt baş ve son sessizliği atılıp bütün alınır.
 KES={'fx/bahce-soluk-3':(0,4.72),'fx/bahce-soluk-4':(0,4.62),'fx/yara-nefes-1':(0,2.72),'fx/yara-nefes-2':(3.30,5.02),'fx/yara-nefes-3':(0,2.74),'fx/kosu-nefes-1':(0,4.18),'fx/kosu-nefes-2':(0,3.40),
  'fx/y-irkil':(1.70,2.40),'fx/y-bogul':(0,3.52),'fx/y-inle':(2.86,3.62),'fx/y-cekil':(1.10,4.30),'fx/y-sindir':(0,4.05),'fx/y-uyan':(0,3.12)}
