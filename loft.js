@@ -241,7 +241,7 @@ export function loft({scene,layout,parts}){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.computeVertexNormals();add(g,dry[m])}
   {const r=dice(5);for(let i=0;i<15;i++)twig(-3.5+.24*r(),by,-7.32+.6*r(),r()*6.3,.12+.12*r(),i%3)
    // Yere düşenler
-   for(let i=0;i<70;i++){const x=-3.05+r()*2.6,z=-8.2+r()*2.7;foliage(i%3,x,.004,z,r()*6.3,.03+.035*r(),.12*r())}
+   for(let i=0;i<70;i++){const x=-3.05+r()*2.6,z=-8.2+r()*2.7,o=[r()*6.3,.03+.035*r(),.12*r()];if(!(x>-2.12&&x<-1.38&&z>-6.16))foliage(i%3,x,.004,z,...o)}
    for(let i=0;i<9;i++)twig(-2.95+r()*.8,0,-7.9+r()*1.5,r()*6.3,.08+.1*r(),i%3)}
   // Duvardaki askı: testere, budama kancası, çit makası, mala
   plank(old,x0+.018,1.66,-7.62,.03,.09,1.22,{});const peg=z=>rod(old,[x0+.03,1.665,z],[x0+.1,1.685,z],.008,8)
@@ -337,7 +337,7 @@ export function loft({scene,layout,parts}){
 
  // ── Bağlı bilekler ───────────────────────────────────────────────────────────────
  const {arms,dressing,grow,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
- const paths=routes(scene,k,root,FLOOR,{wood,oak,iron,floor,dry,linen,splinter,cordM})
+ const paths=routes(scene,k,root,FLOOR,{wood,oak,iron,floor,dry,linen,splinter,cordM,board:layout.tavan.ceiling})
 
  // Herbaryum levhaları ve bir tanesinin üstündeki kâğıt
  const flat=-pi/2,SHEETS=[

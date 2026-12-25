@@ -1,20 +1,20 @@
 import * as T from 'three'
 import * as sound from './sound.js'
+import {mergeGeometries} from './batches.js'
 
 // B1 (2010 ofisi) asma tavanındaki kırılabilir 60×60 cm paneller.
 // Kırılan panel oyunun sonuna dek eksik kalır: kırık alçıpan kenarı, sarkan çelik çıta,
 // içeride karanlık tavan arası boşluğu, zeminde düşen parçalar ve alçı tozu.
 const CELL=.60,THICK=.018,OX=0,OZ=-8.86,H=2.65
 const {sin,cos,abs,min,max,PI}=Math
-// [ci, ri, early]: sütun (-3: x=-1.50, -2: x=-0.90), satır (-1: z=-9.16, 1: z=-7.96, 3: z=-6.76).
-// Hepsi B1'de boş, kuru halı üstü ve floresan armatürsüz (armatürler ci=-1'de).
+// ci: sütun (x=-1,50), ri: satır. Tünelin geçtiği tek sütundur. Çıkış uzaktan yakına kırılır: önceki delik yolda
+// kalmaz. İkisinin altı da boş halıdır (makaralı araba z -8,05 ile -9,15 arasındadır).
+// early: oyuncu onu Bahçıvan altındayken kırar. menfez: baştan beri oradaki havalandırma ızgarası.
 const DEFS=[
- {id:'b1-a',ci:-3,ri:1,early:false},
- {id:'b1-c',ci:-2,ri:1,early:false},
- {id:'b1-b',ci:-3,ri:-1,early:false},
- {id:'b1-d',ci:-2,ri:-1,early:false},
- {id:'b1-e1',ci:-3,ri:3,early:true},
- {id:'b1-e2',ci:-2,ri:3,early:true}
+ {id:'b1-a',ci:-3,ri:-3},
+ {id:'b1-b',ci:-3,ri:-2},
+ {id:'b1-e',ci:-3,ri:2,early:true},
+ {id:'b1-m',ci:-3,ri:3,early:true,menfez:true}
 ]
 export const SLOTS=DEFS.map(s=>({...s,u:(s.ci+.5)*CELL,v:(s.ri+.5)*CELL,cx:OX+(s.ci+.5)*CELL,cz:OZ+(s.ri+.5)*CELL}))
 
@@ -32,27 +32,26 @@ function tileBox(u0,u1,y0,y1,v0,v1){
  return g
 }
 
-// B1'in sabit tavanı: 6 kırılabilir kare hariç tüm 7,2 × 7,2 m alanı kesintisiz örer.
+// B1'in sabit tavanı: 4 kırılabilir kare hariç tüm 7,2 × 7,2 m alanı kesintisiz örer.
 export function tavanShell(k,ceiling,h=H){
  const parts=[
   [-3.6,-1.8,-3.6,3.6],
-  [-.6,3.6,-3.6,3.6],
-  [-1.8,-.6,-3.6,-.6],
-  [-1.8,-.6,0,.6],
-  [-1.8,-.6,1.2,1.8],
-  [-1.8,-.6,2.4,3.6]
+  [-1.2,3.6,-3.6,3.6],
+  [-1.8,-1.2,-3.6,-1.8],
+  [-1.8,-1.2,-.6,1.2],
+  [-1.8,-1.2,2.4,3.6]
  ]
  for(const [u0,u1,v0,v1] of parts)k.add(tileBox(u0,u1,h,h+THICK,v0,v1),ceiling)
  // Eski tek box(ceiling) çağrısının doku payını koru.
  k.rnd()
 }
 
-// B1 X-çıtaları: kırılabilir panellerin kuzey kenarındaki (j=-1,1,3) orta segmenti tavan.js çizer.
+// B1 X-çıtaları: kırılabilir panellerin kuzey kenarındaki (j=-3,-2,2,3) kısa parçayı tavan.js çizer.
 export function ceilingRails(k,steel,j,a){
  k.box(steel,a,2.64,0,.021,.026,7.2)
- if(j===-1||j===1||j===3){
+ if(j===-3||j===-2||j===2||j===3){
   k.box(steel,-2.7,2.642,a,1.8,.024,.021)
-  k.box(steel,1.5,2.642,a,4.2,.024,.021)
+  k.box(steel,1.2,2.642,a,4.8,.024,.021)
  }else k.box(steel,0,2.642,a,7.2,.024,.021)
 }
 
@@ -61,13 +60,15 @@ function brokenRim(u,v,seed){
  const r=dice(seed),half=CELL/2-.004
  const outer=new T.Shape()
  outer.moveTo(-half,-half);outer.lineTo(half,-half);outer.lineTo(half,half);outer.lineTo(-half,half);outer.closePath()
- const pts=[],n=22
+ // Gövde panelin ortasını bütünüyle götürür: kenarda parmak eni kırıntı, iki köşede el ayası kadar dil kalır.
+ const pts=[],n=46,dil=[1+Math.floor(4*r()),0];dil[1]=(dil[0]+1+Math.floor(2*r()))%4
+ let k=.93
  for(let i=0;i<n;i++){
-  const a=i/n*2*PI,c=cos(a),s=sin(a),box=1/max(abs(c),abs(s))
-  // Bazı köşelerde geniş alçıpan dili kalır, bazı yerlerde çıtaya kadar kopar.
-  const jagged=.66+.29*r()-.14*Math.pow(max(0,sin(a*3+seed)),2)
-  const rad=min(half-.012,half*min(1.18,box)*jagged)
-  pts.push([c*rad,s*rad])
+  const a=i/n*2*PI,c=cos(a),s=sin(a),box=1/max(abs(c),abs(s)),kose=min(1.3,box)
+  k=i%3?k+(r()-.5)*.035:.86+.11*r()
+  let j=min(.975,k)
+  for(const [m,q] of dil.entries()){let d=abs(a-(q*PI/2+PI/4));d=min(d,2*PI-d);j-=(m?.2:.32)*Math.exp(-((d/.3)**2))*(.8+.35*r())}
+  const rad=half*box*j/(box/kose)*(box>1.3?1.04:1);pts.push([c*min(rad,half*box-.006),s*min(rad,half*box-.006)])
  }
  const hole=new T.Path()
  pts.forEach(([x,y],i)=>i?hole.lineTo(x,y):hole.moveTo(x,y))
@@ -81,20 +82,44 @@ function brokenRim(u,v,seed){
  return g
 }
 
-// Düşen tek kırık alçıpan parçası: düzensiz çokgen, 16 mm kalınlık.
-function shardGeo(radius,seed){
- const r=dice(seed),n=5+Math.floor(r()*3),s=new T.Shape()
- for(let i=0;i<n;i++){
-  const a=i/n*2*PI+(r()-.5)*.28,rad=radius*(.65+.55*r())
-  i?s.lineTo(cos(a)*rad,sin(a)*rad):s.moveTo(cos(a)*rad,sin(a)*rad)
+// Panel kendi parçalarına ayrılır: gözün ortasındaki kare on iki hücreye bölünür, komşu iki parça aynı kırık kenarı
+// paylaşır. Dönen her parça kendi ağırlık merkezinde: {geo, at:[x,z], r}.
+function kirik(seed,u,v){
+ const r=dice(seed),h=CELL/2-.02,tohum=[],list=[]
+ for(let i=0;i<12;i++){const a=i*2.4+r()*.7,d=h*.98*Math.sqrt((i+.35)/12);tohum.push([cos(a)*d*1.12+(r()-.5)*.05,sin(a)*d*1.12+(r()-.5)*.05])}
+ for(const [i,[x,z]] of tohum.entries()){
+  let p=[[-h,-h],[h,-h],[h,h],[-h,h]]
+  for(const [j,[a,b]] of tohum.entries())if(j!==i){
+   // İki tohumun orta dikmesinin öbür yanı kesilir.
+   const nx=a-x,nz=b-z,c=(a*a+b*b-x*x-z*z)/2,ust=q=>q[0]*nx+q[1]*nz-c,out=[]
+   p.forEach((q,k)=>{const w=p[(k+1)%p.length],f=ust(q),g=ust(w);if(f<=0)out.push(q);if(f*g<0){const t=f/(f-g);out.push([q[0]+(w[0]-q[0])*t,q[1]+(w[1]-q[1])*t])}})
+   p=out;if(p.length<3)break
+  }
+  if(p.length<3)continue
+  const pts=[]
+  p.forEach((q,k)=>{
+   const w=p[(k+1)%p.length],l=Math.hypot(w[0]-q[0],w[1]-q[1]);if(l<.004)return
+   const ters=q[0]*7+q[1]*13>w[0]*7+w[1]*13,[s,e]=ters?[w,q]:[q,w],n=max(1,Math.round(l/.021)),yol=[]
+   const pay=dice(1+Math.round(abs((s[0]+e[0])*5e4+(s[1]+e[1])*9e4)));pay()
+   for(let m=0;m<n;m++){const t=m/n,o=m?(pay()-.5)*.013:0;yol.push([s[0]+(e[0]-s[0])*t-(e[1]-s[1])/l*o,s[1]+(e[1]-s[1])*t+(e[0]-s[0])/l*o])}
+   yol.push(e);if(ters)yol.reverse();yol.pop();pts.push(...yol)
+  })
+  const cx=pts.reduce((a,q)=>a+q[0],0)/pts.length,cz=pts.reduce((a,q)=>a+q[1],0)/pts.length,sh=new T.Shape()
+  pts.forEach(([a,b],k)=>k?sh.lineTo(a-cx,b-cz):sh.moveTo(a-cx,b-cz));sh.closePath()
+  const g=new T.ExtrudeGeometry(sh,{depth:.015,bevelEnabled:false});g.rotateX(PI/2);g.translate(0,.0075,0)
+  const o=g.attributes.position,uv=g.attributes.uv;for(let k=0;k<o.count;k++)uv.setXY(k,(o.getX(k)+cx+u)/2.4,(o.getZ(k)+cz+v)/2.4)
+  g.computeVertexNormals();list.push({geo:g,at:[cx,cz],r:Math.hypot(cx,cz)})
  }
- s.closePath()
- const g=new T.ExtrudeGeometry(s,{depth:.015,bevelEnabled:false})
- g.rotateX(PI/2);g.translate(0,.0075,0)
- const p=g.attributes.position,uv=g.attributes.uv
- for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/2.4+.3,p.getZ(i)/2.4+.3)
- g.computeVertexNormals()
- return g
+ return list
+}
+
+// Havalandırma ızgarası: sac çerçeve, on yatay lama, ortada iki kayıt. Yerel başlangıç panelin ortası, y=0 alt yüz.
+function menfezGeo(){
+ const list=[],bar=(w,h,d,x,y,z)=>list.push(new T.BoxGeometry(w,h,d).translate(x,y,z)),r=CELL/2-.004
+ for(const s of [-1,1]){bar(2*r,.02,.034,0,.008,s*(r-.017));bar(.034,.02,2*r-.068,s*(r-.017),.008,0);bar(2*r-.068,.004,.01,0,-.003,s*(r-.039))}
+ for(let i=0;i<9;i++)bar(2*r-.06,.013,.0045,0,.0075,(i-4)*.0575)
+ for(const x of [-.09,.09])bar(.004,.009,2*r-.06,x,.013,0)
+ return mergeGeometries(list)
 }
 
 function dustTex(){
@@ -106,18 +131,14 @@ function dustTex(){
 }
 
 function floorDustTex(seed){
- const c=document.createElement('canvas');c.width=c.height=256
- const x=c.getContext('2d'),r=dice(seed)
- const g=x.createRadialGradient(128,128,12,128,128,122)
- g.addColorStop(0,'rgba(216,209,190,.66)');g.addColorStop(.48,'rgba(202,195,176,.34)');g.addColorStop(.82,'rgba(184,177,160,.1)');g.addColorStop(1,'rgba(184,177,160,0)')
- x.fillStyle=g;x.fillRect(0,0,256,256)
- // Ufak alçı kırıntıları ve dağılan pudra izleri.
- for(let i=0;i<180;i++){
-  const a=r()*2*PI,d=Math.pow(r(),.7)*114,rad=1+r()*3.5
-  x.fillStyle=i%3?'rgba(228,221,202,.65)':'rgba(165,158,142,.45)'
-  x.beginPath();x.ellipse(128+cos(a)*d,128+sin(a)*d,rad,rad*(.5+.6*r()),r()*3,0,7);x.fill()
- }
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t
+ const S=512,c=document.createElement('canvas');c.width=c.height=S
+ const x=c.getContext('2d'),r=dice(seed),bell=()=>(r()+r()+r()-1.5)/1.5
+ // Üst üste binen dağınık bulutlar, dışa savrulan ince izler, sonra toz kadar kırıntı
+ for(let i=0;i<34;i++){const a=r()*2*PI,d=S*.2*r(),px=S/2+cos(a)*d,py=S/2+sin(a)*d,q=S*(.07+.17*r()),g=x.createRadialGradient(px,py,0,px,py,q);g.addColorStop(0,'rgba(168,161,142,.05)');g.addColorStop(1,'rgba(176,169,150,0)');x.fillStyle=g;x.fillRect(px-q,py-q,2*q,2*q)}
+ for(let i=0;i<70;i++){const a=r()*2*PI,d=S*(.08+.2*r()),l=S*(.03+.11*r());x.strokeStyle=`rgba(186,179,160,${.05+.08*r()})`;x.lineWidth=1+3*r();x.beginPath();x.moveTo(S/2+cos(a)*d,S/2+sin(a)*d);x.lineTo(S/2+cos(a+.05)*(d+l),S/2+sin(a+.05)*(d+l));x.stroke()}
+ for(let i=0;i<4200;i++){const px=S/2+bell()*S*.45,py=S/2+bell()*S*.45,q=.35+.9*r()**3;x.fillStyle=`rgba(${i%4?'204,197,178':'120,114,100'},${.25+.45*r()})`;x.fillRect(px,py,q,q*(.6+r()))}
+ for(let i=0;i<70;i++){const px=S/2+bell()*S*.42,py=S/2+bell()*S*.42,q=1.2+2.6*r()**2;x.fillStyle=i%3?'rgba(198,191,172,.85)':'rgba(150,143,127,.8)';x.beginPath();for(let k=0;k<5;k++){const a=k*1.257+r()*.8;x.lineTo(px+cos(a)*q*(.5+.7*r()),py+sin(a)*q*(.5+.7*r()))}x.fill()}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
 }
 
 export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
@@ -134,10 +155,12 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
 
  const mark=(o,shadow=false)=>{o.userData.cell='B1';o.castShadow=shadow;o.receiveShadow=true;return o}
 
+ const grille=menfezGeo(),enamel=new T.MeshStandardMaterial({color:0xa9a596,roughness:.55,metalness:.3,envMap:k.patina.envMap,envMapIntensity:.25})
  const items=SLOTS.map((slot,idx)=>{
   const {u,v,cx,cz}=slot,seed=107+idx*41,r=dice(seed)
   // 1. Sağlam panel ve kuzey çıta segmenti (başlangıçta B1 tavanıyla birebir aynı).
-  const intact=mark(new T.Mesh(tileBox(u-CELL/2,u+CELL/2,H,H+THICK,v-CELL/2,v+CELL/2),ceiling))
+  const intact=mark(slot.menfez?new T.Mesh(grille,enamel):new T.Mesh(tileBox(u-CELL/2,u+CELL/2,H,H+THICK,v-CELL/2,v+CELL/2),ceiling)),home=slot.menfez?[u,H,v]:[0,0,0]
+  intact.position.set(...home)
   intact.name='Panel · '+slot.id;group.add(intact)
 
   const railZ=slot.ri*CELL
@@ -171,7 +194,7 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
   wire.visible=false;group.add(wire)
 
   // 4. İçerisi karanlık tavan arası boşluğu (y=2.668..3.34; tünel gizlenince açılır).
-  const cavity=new T.Group();cavity.visible=false;cavity.name='Tavan boşluğu · '+slot.id;group.add(cavity)
+  const cavity=new T.Group();cavity.visible=!!slot.menfez;cavity.name='Tavan boşluğu · '+slot.id;group.add(cavity)
   const cw=.62,ch=.68,cy=H+THICK+ch/2
   const addC=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{
    const o=mark(new T.Mesh(geo,m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);cavity.add(o);return o
@@ -188,34 +211,32 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
 
   // 5. Düşen ve yerde kalan kırık panel parçaları (8 adet).
   const pieces=[]
-  for(let i=0;i<8;i++){
-   const rad=i<3?.14+.05*r():i<6?.09+.04*r():.055+.03*r()
-   const m=mark(new T.Mesh(shardGeo(rad,seed+50+i*19),[dropFace,gypsum]))
-   m.visible=false;m.name='Kırık parça · '+slot.id+'-'+i;group.add(m)
-   const a=i/8*2*PI+(r()-.5)*.45,d=.04+.16*r()
-   pieces.push({
-    mesh:m,
-    home:[u+cos(a)*d,H-.01-(i%3)*.012,v+sin(a)*d],
-    vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,
-    rest:false,bounces:0,flat:r()<.5?0:PI,yaw0:r()*2*PI,
-    spread:[cos(a)*(.35+.55*r()),sin(a)*(.35+.55*r())]
-   })
+  if(slot.menfez){
+   const m=mark(new T.Mesh(grille,enamel));m.visible=false;m.name='Düşen ızgara';group.add(m)
+   pieces.push({mesh:m,home:[u,H,v],flat:0,yaw0:0,spread:[.22,.3],grille:true})
+  }else for(const [i,q] of kirik(seed+50,u,v).entries()){
+   const m=mark(new T.Mesh(q.geo,[dropFace,gypsum]));m.visible=false;m.name='Kırık parça · '+slot.id+'-'+i;group.add(m)
+   // Ortadakiler gövdenin altında ezilip iner, kenardakiler içe devrilerek ardından gelir.
+   const a=Math.atan2(q.at[1],q.at[0]),k=q.r/.3,hiz=.12+.34*r()+.42*k
+   pieces.push({mesh:m,home:[u+q.at[0],H+.0105,v+q.at[1]],flat:r()<.45?0:PI,yaw0:0,spread:[cos(a)*hiz,sin(a)*hiz],dal:1.5-1.1*k,don:[sin(a)*(1.2+2.6*k),(r()-.5)*2,-cos(a)*(1.2+2.6*k)]})
   }
-
   // 6. Yerde kalıcı alçı tozu halkası.
   const decalMat=new T.MeshStandardMaterial({map:floorDustTex(seed+99),transparent:true,opacity:0,depthWrite:false,roughness:.98,polygonOffset:true,polygonOffsetFactor:-2})
   const decal=mark(new T.Mesh(new T.PlaneGeometry(1.45,1.45).rotateX(-PI/2),decalMat))
   decal.position.set(u,.005,v);decal.visible=false;group.add(decal)
 
   // 7. Havada süzülen alçı tozu taneleri (dünya koordinatında: power.js B1 bölgesini doğru okur).
-  const N=96,pos=new Float32Array(N*3),vel=new Float32Array(N*3),life=new Float32Array(N)
+  const N=230,pos=new Float32Array(N*3),vel=new Float32Array(N*3),life=new Float32Array(N)
   const dustGeo=new T.BufferGeometry();dustGeo.setAttribute('position',new T.BufferAttribute(pos,3))
   dustGeo.boundingSphere=new T.Sphere(new T.Vector3(0,1.3,0),2.2)
-  const dustMat=new T.PointsMaterial({color:0xd8d1be,map:moteMap,size:.11,transparent:true,opacity:0,depthWrite:false})
+  const dustMat=new T.PointsMaterial({color:0x8d8776,map:moteMap,size:.042,transparent:true,opacity:0,depthWrite:false})
   const dust=new T.Points(dustGeo,dustMat);dust.position.set(cx,0,cz);dust.visible=false;dust.userData.cell='B1';scene.add(dust)
 
+  const puf=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(16*3),3)),new T.PointsMaterial({color:0x8f897a,map:moteMap,size:.85,transparent:true,opacity:0,depthWrite:false}))
+  puf.position.set(cx,0,cz);puf.visible=false;puf.frustumCulled=false;puf.userData.cell='B1';scene.add(puf);puf.userData.t=9
+
   return {
-   ...slot,broken:false,crack:0,swingT:0,swingAmp:0,decalGoal:0,
+   puf,...slot,home,broken:false,crack:0,swingT:0,swingAmp:0,decalGoal:0,
    intact,railIntact,rim,railPivot,wire,cavity,pieces,decal,decalMat,dust,dustGeo,dustMat,pos,vel,life,dustOn:false
   }
  })
@@ -242,14 +263,14 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
   const it=items.find(q=>q.id===slot.id);if(!it||it.broken)return
   it.crack=stage
   // Çatlayan panel ve çıtası hafifçe çöker (döndürmeden: yerel shader konumu bozulmaz).
-  it.intact.position.y=stage===1?-.014:-.038
+  it.intact.position.y=it.home[1]-(stage===1?.014:.038)
   it.railIntact.position.y=stage===1?-.006:-.022
-  spawnDust(it,stage===1?28:56,false)
+  spawnDust(it,stage===1?50:110,false)
  }
 
- function dustAt(slot){
-  const it=items.find(q=>q.id===slot.id);if(!it||it.broken)return
-  spawnDust(it,20,false)
+ // Kırık kenardan dökülmeye devam eden toz da buradan gelir.
+ function dustAt(slot,n=20){
+  const it=items.find(q=>q.id===slot.id);if(it)spawnDust(it,n,false)
  }
 
  function breakPanel(slot,{cavity=true}={}){
@@ -257,7 +278,7 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
   if(it.broken){it.cavity.visible=cavity;return}
   it.broken=true;it.crack=3
   it.intact.visible=false;it.railIntact.visible=false
-  it.rim.visible=true;it.railPivot.visible=true;it.wire.visible=true
+  it.rim.visible=!it.menfez;it.railPivot.visible=true;it.wire.visible=true
   it.cavity.visible=cavity
   it.swingT=0;it.swingAmp=1
   it.railPivot.rotation.set(.12,0,-.66)
@@ -265,31 +286,32 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
   for(const p of it.pieces){
    p.mesh.visible=true
    p.mesh.position.set(...p.home)
-   p.mesh.rotation.set((Math.random()-.5)*.5,p.yaw0,(Math.random()-.5)*.5)
-   p.vx=p.spread[0];p.vz=p.spread[1];p.vy=-.4-Math.random()*1.1
-   p.wx=(Math.random()-.5)*6.5;p.wy=(Math.random()-.5)*4.5;p.wz=(Math.random()-.5)*6.5
+   p.mesh.rotation.set(0,0,0);p.vx=p.spread[0];p.vz=p.spread[1]
+   if(p.grille){p.wx=1.5;p.wy=.5;p.wz=-.6;p.vy=-.9}
+   else{[p.wx,p.wy,p.wz]=p.don.map(w=>w*(.8+.4*Math.random()));p.vy=-.5-p.dal}
    p.rest=false;p.bounces=0
   }
   spawnDust(it,it.life.length,true)
+  // Göğüs hizasında asılı kalan bulut parçaların ardından alçalır.
+  const a=it.puf.geometry.attributes.position;for(let i=0;i<16;i++)a.setXYZ(i,(Math.random()-.5)*.9,.5+1.9*Math.random(),(Math.random()-.5)*.9);a.needsUpdate=true;it.puf.userData.t=0
  }
 
  function setCavity(slot,on){
   const it=items.find(q=>q.id===slot.id)
-  if(it&&it.broken)it.cavity.visible=on
+  if(it&&(it.broken||it.menfez))it.cavity.visible=on
  }
 
  function setCavities(on){
-  for(const it of items)if(it.broken)it.cavity.visible=on
+  for(const it of items)if(it.broken||it.menfez)it.cavity.visible=on
  }
 
- // Sıradaki kırılmamış normal çıkış paneli. Hepsi kırıldıysa sonuncuya düşer.
+ // Sıradaki sağlam çıkış, uzaktan yakına. Hepsi kırıldıysa en yakın delikten inilir.
  function next(){
   const pool=items.filter(i=>!i.early)
   return pool.find(i=>!i.broken)??pool.at(-1)
  }
- function earlyFor(slot){
-  return items.find(i=>i.early&&i.ci===slot.ci)??items.find(i=>i.early)
- }
+ // z'nin üstündeki kırılabilir göz (yoksa en yakını).
+ const earlyFor=z=>items.filter(i=>i.early).sort((a,b)=>abs(a.cz-z)-abs(b.cz-z))[0]
 
  function update(dt){
   if(!dt)return
@@ -311,10 +333,11 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
     p.vy-=9.8*dt
     p.mesh.position.x+=p.vx*dt;p.mesh.position.y+=p.vy*dt;p.mesh.position.z+=p.vz*dt
     p.mesh.rotation.x+=p.wx*dt;p.mesh.rotation.y+=p.wy*dt;p.mesh.rotation.z+=p.wz*dt
-    const floor=.011+p.bounces*.001
+    const floor=(p.grille?.016:.011)+p.bounces*.001
     if(p.mesh.position.y<=floor){
      p.mesh.position.y=floor
-     if(p.bounces===0&&abs(p.vy)>1.5)sound.at('tik-ahsap',[ox+p.mesh.position.x,.05,oz+p.mesh.position.z],{volume:.32,near:1.6,rate:.75+Math.random()*.45})
+     if(p.grille&&p.bounces<2)sound.at('tik-sac',[ox+p.mesh.position.x,.05,oz+p.mesh.position.z],{volume:p.bounces?.4:1,near:1.8,rate:.7})
+     if(p.bounces===0&&!p.grille&&abs(p.vy)>1.5)sound.at('tik-ahsap',[ox+p.mesh.position.x,.05,oz+p.mesh.position.z],{volume:.32,near:1.6,rate:.75+Math.random()*.45})
      p.bounces++
      if(abs(p.vy)<.45||p.bounces>=3){
       p.rest=true;p.vx=p.vy=p.vz=p.wx=p.wy=p.wz=0
@@ -325,6 +348,7 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
      }
     }
    }
+   const pt=it.puf.userData.t+=dt;if((it.puf.visible=pt<7)){it.puf.material.opacity=.075*min(1,pt*3)*(1-pt/7);it.puf.position.y=-.11*pt;it.puf.scale.setScalar(1+.12*pt)}
    // Havada süzülen toz taneleri.
    if(it.dustOn){
     let alive=0,peak=0
@@ -340,7 +364,7 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
      it.pos[i*3+2]+=it.vel[i*3+2]*dt
     }
     it.dustGeo.attributes.position.needsUpdate=true
-    it.dustMat.opacity=.58*peak
+    it.dustMat.opacity=.5*peak
     if(!alive){it.dustOn=false;it.dust.visible=false;it.dustMat.opacity=0}
    }
   }
@@ -349,17 +373,17 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
  function reset(){
   for(const it of items){
    it.broken=false;it.crack=0;it.swingT=it.swingAmp=0;it.decalGoal=0
-   it.intact.visible=true;it.intact.position.set(0,0,0)
+   it.intact.visible=true;it.intact.position.set(...it.home)
    it.railIntact.visible=true;it.railIntact.position.set(0,0,0)
-   it.rim.visible=false;it.railPivot.visible=false;it.wire.visible=false;it.cavity.visible=false
+   it.rim.visible=false;it.railPivot.visible=false;it.wire.visible=false;it.cavity.visible=!!it.menfez
    it.decal.visible=false;it.decalMat.opacity=0
-   it.dustOn=false;it.dust.visible=false;it.dustMat.opacity=0;it.life.fill(0)
+   it.dustOn=false;it.dust.visible=false;it.dustMat.opacity=0;it.life.fill(0);it.puf.visible=false;it.puf.userData.t=9
    for(const p of it.pieces){p.mesh.visible=false;p.rest=false}
   }
  }
 
  return {
-  group,slots:items,next,earlyFor,crack,dustAt,breakPanel,setCavity,setCavities,update,reset,
+  group,slots:items,ceiling,next,earlyFor,crack,dustAt,breakPanel,setCavity,setCavities,update,reset,
   get broken(){return items.filter(i=>i.broken).map(i=>i.id)}
  }
 }

@@ -3,6 +3,8 @@ import {ROOMS,DOORS,GLASS} from './layout.js'
 
 // Gölge kameraları iki katmanı da görür. Oyun kamerası yalnızca katman
 // 0'ı çizer. Duvar arkasında kalan cisimler gölge vermeye devam eder.
+// altta: göz, üst kat odasıyla B1 arasındaki boşluktadır (baca.js). Yüksekliği odanınkidir, gördüğü yer B1.
+export const goz={altta:false}
 export function prepareView(scene){
  const cells=Object.entries(ROOMS).map(([id,{x,z}])=>({
   id,edges:[],frustum:new T.Frustum(),area:new T.Box3(
@@ -95,7 +97,7 @@ export function prepareView(scene){
   eye.setFromMatrixPosition(camera.matrixWorld)
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   queue.length=0;ranks=0
-  const loft=upper.area.containsPoint(eye)
+  const loft=!goz.altta&&upper.area.containsPoint(eye)
   for(const cell of cells){
    cell.seen=false
    if(cell===upper?loft:!loft&&cell.area.containsPoint(eye))extend(cell,-1,1,-1,1)
