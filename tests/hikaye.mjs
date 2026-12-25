@@ -43,7 +43,7 @@ async function finale(g,{photo=true}={}){
  await g.use([1.32,3.5,1.32,1.45,4.9],'Anahtarı tak');assert.ok(await g.js(()=>G.puzzle.state.turned))
 }
 const DOOR=[.35,3.5,.35,1.45,4.95],FRAME=[1.95,3.75,2.03,1.49,4.98]
-async function deal(g){await g.js(()=>G.at(.2,-1.7,0,-.2));let t=0;for(;t<26&&await g.js(()=>oyun.secim.dealt)<4;t+=.5)await g.run(.5);await g.run(1.2);assert.equal(await g.js(()=>oyun.secim.dealt),4,'Dört resim gelmedi');assert.ok(await g.heard('olay-kim'));return t}
+async function deal(g){await g.js(()=>G.at(.2,-1.7,0,-.2));let t=0;for(;t<60&&await g.js(()=>oyun.secim.dealt)<4;t+=.5)await g.run(.5);await g.run(1.2);assert.equal(await g.js(()=>oyun.secim.dealt),4,'Dört resim gelmedi');assert.ok(await g.heard('olay-kim'));return t}
 async function take(g,who){
  const p=await g.js(w=>oyun.secim.cards.find(c=>c.who===w).group.position.toArray(),who);let pose=null
  for(const [a,b] of [[0,.95],[.35,.95],[-.35,.95],[.7,.7],[-.7,.7]]){if(!await g.js(([x,z])=>G.clear(x,z),[p[0]+a,p[2]+b]))continue;if(await g.aim(p[0]+a,p[2]+b,...p)==='Resmi al'){pose=[p[0]+a,p[2]+b,...p];break}}

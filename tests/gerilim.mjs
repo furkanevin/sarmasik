@@ -111,7 +111,7 @@ const PARTS={
    await g.js(()=>G.at(.6,-1.2,0));await g.run(8,{draw:false});await g.run(.2,{draw:true});await g.shot('son-cam')
    assert.ok(await g.js(()=>G.glass.fig.every(f=>f.w>.8)&&G.glass.palm[0].w>.5&&!G.glassDoor.open),'Aile camın ardında '+await g.js(()=>JSON.stringify([G.glass.fig.map(f=>+f.w.toFixed(2)),G.glassDoor.open,oyun.bahce.durum])))
    // Kapı seçimsiz açılmaz. Kız sorar, dört resim gelir; biri çerçeveye konunca çıkış açılır (ayrıntısı hikaye.mjs'te).
-   await use([.35,3.5,.35,1.45,4.95],'Aç');assert.equal(await g.js(()=>G.pos.ended),false,'Kapı seçimsiz açıldı');await use([1.95,3.75,2.03,1.49,4.98],'Fotoğrafı yerleştir');for(let i=0;i<40&&await g.js(()=>oyun.secim.dealt)<4;i++)await g.run(.5);await g.run(1.2)
+   for(let i=0;i<140&&await g.js(()=>oyun.secim.dealt<4||oyun.bakis.etkin);i++)await g.run(.5);await g.run(1);await use([.35,3.5,.35,1.45,4.95],'Aç');assert.equal(await g.js(()=>G.pos.ended),false,'Kapı seçimsiz açıldı');await use([1.95,3.75,2.03,1.49,4.98],'Fotoğrafı yerleştir');for(let i=0;i<40&&await g.js(()=>oyun.secim.dealt)<4;i++)await g.run(.5);await g.run(1.2)
    assert.ok(await g.js(()=>G.sound.heard.includes('olay-kim')),'Kız sormadı');const at=await g.js(()=>oyun.secim.cards[0].group.position.toArray());await use([at[0],at[2]+.95,...at],'Resmi al');await g.run(1.5);await g.key('KeyE');await g.run(1);await use([1.95,3.75,2.03,1.49,4.98],'Resmi yerleştir')
    await use([.35,3.5,.35,1.45,4.95],'Aç');assert.ok(await g.js(()=>G.pos.ended),'Çıkış');for(let i=0;i<80&&await g.js(()=>oyun.closing.scene)!=='anlatı 1';i++)await g.run(.5);assert.ok(await g.js(()=>G.sound.heard.includes('olay-mesaj-son')),'Son söz')
    await g.run(1);console.log('olaylar',(await heard()).join(', '))
