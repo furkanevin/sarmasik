@@ -54,6 +54,16 @@ Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde ça
 
 `npm run test:bahcivan` kuralları, yolu, kapıları, saklanmayı, dolap sırasını, şişeyi, tabancayı ve envanteri, ilk avı, sonu ve dengeyi sınar. `node tests/bahcivan.mjs ilkav 30` ilk avda kaç oyuncunun, ne kadar sürede yakalandığını ölçer. Tek bölüm için: `node tests/bahcivan.mjs yol`, birkaçı için `'hiz|saklan'` (bölümler dosyanın başında).
 
+**Yakalanış** (`gardener.js`, `grip`). Üç sahne, art arda aynısı gelmez: önden yüzünü merceğe dayar, arkadan el omzun üstünden gelir ve bakış ona döner, saklanma yerinden eğilip bakar ve sürükler. Sonra eskisi gibi `wound.hit`.
+
+**Yakından arama.** 5 m'den yakında soluğu, koklaması duyulur; saklanana yaklaşınca bazen soluğunu tutup dinler. Son saklanılan yeri hatırlar (atölyedeki dolaplar hariç), bulamadan geçtiği yere kesik bir dal bırakır. Geçtiği anın fotoğrafı sonraki uyanışta üst kattaki boş iğnede asılıdır (`loft-photo.js`).
+
+**Kaçışlar** (`captive.js`, `loft-routes.js`, `loft-sleep.js`). İlk yakalanışta dört tamburlu dolap; sonrakilerde uyuyan Bahçıvan'ın kucağındaki anahtar (yalnız soluk verirken yürünür) ya da sandığın altındaki servis bacası. Art arda aynısı gelmez. Sınamak için `oyun.captive.kacis='uyuyan'` (`dolap`, `baca`).
+
+**Oto kamera** (`bakis.js`). `bakis.don(hedef,{sure,tut,boy})` bakışı çevirir, `boy` verilirse yakınlaşır. Yalnız kaçırılınca yazık olan olaylarda kullanılır; koşan çocuk gibi küçük olaylarda kullanılmaz.
+
+**Sessiz ayrıntılar.** `kavanoz.js`: yedinci kavanoz her yakalanışta dolar. `donen.js`: oyuncu odada yokken bir oturak gireceği kapıya döner, oyun boyunca en çok dört kez.
+
 ## Sayı kilitleri
 
 Alet kutusu ve üst kattaki anahtar dolabı aynı yakın planla açılır (`tambur.js`): kamera kilide yaklaşır, arkası bulanıp kararır. Seçili tambur ışığından belli olur: hüzme daralıp ona döner, yuvasından öne çıkar, halkası ısınır, ötekiler kararır (`SHADE`, `WARM`, `NEAR`; kilide özel değer `view` içindeki `out`, `shade`, `warm`). `A` `D` tambur seçer, `W` `S` ya da fare tekerleği çevirir, `J` günlüğü yanında açar, `E` bırakır. Doğru dizide tambur durunca kilit kendiliğinden düşer. Bahçıvan yaklaşınca ekran kapanır. Sınaması `npm run test:kilit`.
