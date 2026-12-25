@@ -93,6 +93,8 @@ void main(){
  vec3 leke=vec3(0.);
  if(kan.x>.001){
   leke=texture2D(kanMap,vec2(v.x,v.y-.018*kan.y*(1.-kan.y))).rgb;leke.gb-=.5;
+  // Göz odaklanamıyorken mercekteki damla da seçilmez.
+  leke.r*=1.-.85*smoothstep(.05,.7,dream.x);
   leke.r*=smoothstep(0.,.30,kan.x*1.3-(1.-leke.r)*.30)*mix(1.,smoothstep(.16,.62,r2+.30*leke.r),kan.y);
   p+=vec2(leke.g,-leke.b)*min(1.,leke.r*5.)*mix(.30,.05,kan.y);
  }

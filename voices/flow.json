@@ -1512,188 +1512,114 @@
       "raw": "new-kaset-perde"
     },
     "bahce-ara-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Buralarda bir yerdesin.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "7pKOcUv1wFEkfgmKRrvC",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Buralarda bir yerdesin.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "4xBFKvtelcsdgV8qbldh"
+        "SS2LCvGuYchWIOBqkE6I"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Buralarda bi yerdesin.",
-      "source": "voices/korku.py",
-      "seconds": 2.08
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Halıya basmışsın. Akıllıca.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "BOP5H4g5gi4alXoPS4GS",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Halıya basmışsın. Akıllıca.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "HuZ2eVRVQ2oBkUrbcnPL"
+        "FKrzMkuGmowigybqDUtn"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Halıya basmışsın. Akıllıca.",
-      "source": "voices/korku.py",
-      "seconds": 2.905
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-3": {
-      "prompt": "[muttering softly, gravelly older man, calm and certain] Işığın duvara vuruyor.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "qAfCRBf1ArYiHQGiiWB5",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Işığın duvara vuruyor.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "C8Kifvb66LcQwsQXLc6m",
-        "U53obgjFmfK7RQhFLloa"
+        "rNjIxaxUnKFwVaLgAyvU"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Işığın duvara vuruyor.",
-      "attempts": [
-        {
-          "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Işığın duvara vuruyor.",
-          "voice_id": "RVA2BqRR4pXnnydAyOpv",
-          "node": "sagtuXrHOHVYxX5eBtjM",
-          "sessions": [
-            "C8Kifvb66LcQwsQXLc6m"
-          ]
-        },
-        {
-          "prompt": "[muttering softly, gravelly older man, calm and certain] Işığın duvara vuruyor.",
-          "voice_id": "RVA2BqRR4pXnnydAyOpv",
-          "node": "qAfCRBf1ArYiHQGiiWB5",
-          "sessions": [
-            "U53obgjFmfK7RQhFLloa"
-          ]
-        }
-      ],
-      "source": "voices/korku.py",
-      "seconds": 2.045
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-4": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Çıkarsan canını yakmam. Çok yakmam.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "psBcHNrRbKh976T5eIiR",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Çıkarsan canını yakmam. Çok yakmam.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "rqtRdHjUs3aLahmZrg7Y"
+        "u8EjEU1dMFpEi9e1QrRc"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Çıkarsan canını yakmam. Çok yakmam.",
-      "source": "voices/korku.py",
-      "seconds": 3.477
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-cam-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] O kapı bana kapanmaz.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "g9KIAn6FbHCXNX12EtIM",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, flat, certain, through a door] O kapı bana kapanmaz.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "MgXYPX80IPWebsDfA40c"
+        "IMjLrEANnY2g4mDKUHGI"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "O kapı bana kapanmaz.",
-      "source": "voices/korku.py",
-      "seconds": 2.315
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Hah. Oradasın.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "abdra7oLT5qamEFXhUDQ",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Hah. Oradasın.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "CKj8yWtkG5q4EG3bE271"
+        "rfknuWMGc9uaVBjd7z2A"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Hah. Ordasın.",
-      "source": "voices/korku.py",
-      "seconds": 2.197
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kıpırdama. Düzgün keseyim.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "dhRimzhds5gteAMPiCRP",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Kıpırdama. Düzgün keseyim.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "iwohZ9k15wfcmW4oy0RE"
+        "vr2wliqhqSsB4NM2BRXv"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Kıpırdama. Düzgün keseyim.",
-      "source": "voices/korku.py",
-      "seconds": 2.502
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-3": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Koşma, ter kokuyorsun.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "ZK4rBs9p28kafQRvh4sN",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Koşma, ter kokuyorsun.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "wbRcboXJNFBtVdQ39TGs"
+        "nxOZclwaclFqdVp6nj1u"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Koşma, ter kokuyorsun.",
-      "source": "voices/korku.py",
-      "seconds": 2.234
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kayip-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Neyse. Kökler bulur seni.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "8rqd5m8Q9rNiod2irR7n",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, patient, amused, turning away] Neyse. Kökler bulur seni.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "kzdr8JBigAvjCxbPPVU2"
+        "6R2wjJGLQ7Rhvfc8LYgy"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Neyse. Kökler bulur seni.",
-      "source": "voices/korku.py",
-      "seconds": 2.923
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kayip-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Acelem yok benim.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "yimb900nYNRGBFneAhEt",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, patient, amused, turning away] Acelem yok benim.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "ycNZo9P9Vnv87Rm0o2xL"
+        "SS7PVtw7xhfOoHKKL7rt"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Acelem yok benim.",
-      "source": "voices/korku.py",
-      "seconds": 1.737
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kok-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, quietly hurt] Köküme mi dokundun?",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "LucxRLjJIPy1G51uCDvn",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, wounded and cold with rage, not shouting] Köküme mi dokundun?",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "R0oALo5afTE3wDCzVchg"
+        "mmUaiLWBZ38DZFC2fkkZ"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Köküme mi dokundun?",
-      "source": "voices/korku.py",
-      "seconds": 1.639
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti": {
       "prompt": "[slow low nasal humming a simple five note tune, mouth closed] Mmmm… mmmm… mmmm… mmmm… mmmmm…",
@@ -1707,53 +1633,38 @@
       ],
       "review": "dinlendi",
       "heard": "[Sözsüz mırıltı, La2 Mi3 Mi♭3 Sol2 Mi2]",
-      "source": "voices/korku.py",
+      "source": "elle",
       "seconds": 9.481
     },
     "bahce-sakli-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Orası küçük gelmiyor mu sana?",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "8DspjodJOT9IlPWsjeDH",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, tender, right in front of the hiding place] Orası küçük gelmiyor mu sana?",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "8QMrzY3eK0wZbIWtKwqu"
+        "SN44eXBzK6inVuKWhs0n"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Orası küçük gelmiyor mu sana?",
-      "source": "voices/korku.py",
-      "seconds": 2.659
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-vurdu-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Bu ilk budama.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "AqgEqUKt0pJ3bmd0KBZQ",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, satisfied after a hard blow, exhaling] Bu ilk budama.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "tyCJq9bvHGBYwUkrLIZ7"
+        "vf1GmdPl7hgKSPoodlxk"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Bu ilk budama.",
-      "source": "voices/korku.py",
-      "seconds": 2.096
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-yem-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kim açtı bunu?",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "SgwHT4uskbXaznmpuyR4",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suspicious, muttering to himself] Kim açtı bunu?",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "NZSrcJ9vZO5LBjKA0ggU"
+        "PYmljaWzRkKAXSdnCSfk"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Kim açtı bunu?",
-      "source": "voices/korku.py",
-      "seconds": 1.522
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "tel-abi-1": {
       "prompt": "[young sister, worried, natural, conversational] Abi? Üç gündür telefonu açmıyorsun.",
@@ -3186,7 +3097,7 @@
         "peak": 0.74614,
         "onset_ms": 0.0
       },
-      "source": "voices/korku.py"
+      "source": "elle"
     },
     "bahce-vurus": {
       "prompt": "One blunt wooden tool handle hits a padded work vest and hard plastic chest camera at mic distance indoors, thick muffled fabric thud and little plastic crackle, no flesh. no voice, no music, no synth, close dry foley recording",
@@ -4112,107 +4023,34 @@
       "source": "elle"
     },
     "yara-nefes-1": {
-      "raw": "ef3-n3",
-      "prompt": "One shallow hesitant breath that catches halfway and stops, then a tiny leak of air. One nervous adult man, chest microphone on cotton jacket 20 cm below chin. One isolated 1.5 second breath. Air only",
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 1,
-      "node": "nfkfreb3gRlfmCP1mp4G",
+      "prompt": "[young man badly hurt, trembling shallow breathing, tries to stay quiet, no words] hh... hhh... ah...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
       "sessions": [
-        "KXSbOPCtR6ADoVOtqKxh"
+        "vl5IqiDQiBfQCKQEJjoW"
       ],
-      "takes": [
-        0
-      ],
-      "seconds": 1.68,
-      "loop": false,
-      "review": "dinlendi",
-      "layers": [
-        {
-          "raw": "sin-nefes-r1",
-          "prompt": "Bodycam on a cotton jacket picks up a nervous adult man breathing, one long quiet take. At first calm, at 3s catches his breath, uneven shallow breaths then at 9s one sharp intake. Constant faint empty room tone and movement of clothes at chest mic, no speech. no voice, no music, no synth, close dry foley recording",
-          "model": "eleven_text_to_sound_v2",
-          "generated_seconds": 11,
-          "node": "D3eo8BaAypr03ojHiyOM",
-          "sessions": [
-            "nRoqYMOnK5IKAlrjW46G"
-          ],
-          "takes": [
-            0
-          ]
-        }
-      ],
-      "heard": "Kısa diş arası çekiş, küçük bir bekleme ve titreyerek sönen veriş.",
-      "confidence": "Yüksek",
-      "metrics": {
-        "rms": 0.08001,
-        "peak": 0.53683,
-        "onset_ms": 5.805
-      },
-      "source": "elle"
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "yara-nefes-2": {
-      "raw": "sin-nefes-r1",
-      "prompt": "Bodycam on a cotton jacket picks up a nervous adult man breathing, one long quiet take. At first calm, at 3s catches his breath, uneven shallow breaths then at 9s one sharp intake. Constant faint empty room tone and movement of clothes at chest mic, no speech. no voice, no music, no synth, close dry foley recording",
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 11,
-      "node": "D3eo8BaAypr03ojHiyOM",
+      "prompt": "[young man in pain, breath catches, short whimper held back, no words] hhh... mmh... hhh...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
       "sessions": [
-        "nRoqYMOnK5IKAlrjW46G"
+        "8LAi6uyXRXOp0hV8L5Zm"
       ],
-      "takes": [
-        0
-      ],
-      "seconds": 1.63299,
-      "loop": false,
-      "review": "dinlendi",
-      "layers": [],
-      "heard": "Ağır, boğuk ve tek seferde uzayıp hafifleyen veriş.",
-      "confidence": "Yüksek",
-      "metrics": {
-        "rms": 0.07999,
-        "peak": 0.45872,
-        "onset_ms": 6.508
-      },
-      "source": "elle"
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "yara-nefes-3": {
-      "raw": "sin-nefes-r2",
-      "prompt": "One anxious man trying to breathe quietly in an empty old room, chest microphone 20cm below chin. Uneven soft nasal breathing, a brief held breath then quivering exhale and sudden gasp. Low room ambience and shirt friction throughout. no voice, no music, no synth, close dry foley recording",
-      "model": "eleven_text_to_sound_v2",
-      "generated_seconds": 11,
-      "node": "YYH9SIXeVDCsaOx1Pmd8",
+      "prompt": "[young man exhausted and wounded, slow shaky exhale, swallows, no words] haaah... hh...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
       "sessions": [
-        "pjfPurce1BD8xXeT7AXv"
+        "l1JFpf22pIUvmjE3MpVw"
       ],
-      "takes": [
-        0
-      ],
-      "seconds": 1.22,
-      "loop": false,
-      "review": "dinlendi",
-      "layers": [
-        {
-          "raw": "ef3-n9",
-          "prompt": "Natural breathing of one adult man after an injury, close to chest mic. Several short shallow breaths that catch midway, then a long weary breath out. Unvoiced air only. Six second recording, no voice, no music, no synth, close dry foley recording.",
-          "model": "eleven_text_to_sound_v2",
-          "node": "0dsbMwVzyB4dbCLNUlLN",
-          "sessions": [
-            "82Pne2iFNV2mMiYij9Hu"
-          ],
-          "takes": [
-            0
-          ],
-          "generated_seconds": 1
-        }
-      ],
-      "heard": "Sığ alış yarıda tutuluyor, ardından çok az hava kaçıyor.",
-      "confidence": "Orta",
-      "metrics": {
-        "rms": 0.08001,
-        "peak": 0.52526,
-        "onset_ms": 6.531
-      },
-      "source": "elle"
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "adim-hali-1": {
       "source": "elle",
@@ -4266,38 +4104,24 @@
       "raw": "olay-mektup"
     },
     "bahce-yedi-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Altısını buldum. Biri evde yoktu.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "lgP9pCB4qbklJU30i9uh",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, remembering, unsettling affection] Altısını buldum. Biri evde yoktu.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "HnXGBSpfQHnMEMsLcUJj",
-        "ovXhxyAKonq4hgtQuhdO",
-        "j9Rd1sZXlu7LJwUdLSBd"
+        "uWQuZ1hMl4b2k9jhMvwJ"
       ],
-      "takes": [
-        2
-      ],
-      "review": "dinlendi",
-      "heard": "Altısını buldum. Biri evde yoktu.",
-      "source": "voices/korku.py",
-      "seconds": 3.331
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-yedi-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, dry recording, soft recognition] Yine geldin. [almost tender] Büyümüşsün.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "SXtp6kXlcieGYhLSEsDb",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, remembering, unsettling affection] Yine geldin... büyümüşsün.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "6smrUbDh1jafxkM0KZpb",
-        "7UpJ3jk7LgUczbrECuke",
-        "TLn5Ve6b97NU754mCpO8"
+        "SdgTqqjhCSnjQKb6Ry09"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Yine geldin. Büyümüşsün.",
-      "source": "voices/korku.py",
-      "seconds": 3.326
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "dolap-ac": {
       "source": "elle",
@@ -4908,113 +4732,44 @@
       }
     },
     "bahce-son-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Ben yalnız keserim. Kim istedi, onu sor.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "VyVrSYMW7uxH10YxDSIU",
-      "sessions": [
-        "CgblVse4zAxYJV4woGYR",
-        "GDlvf3JVCjxsjuHhZjmI"
-      ],
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, honest, tired] Ben yalnız keserim. Kim istedi... onu sor.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
       "model": "eleven_v4",
-      "raw": "bahce-son-1",
-      "takes": [
-        0
+      "sessions": [
+        "qAWVOKcPM381Fi1LCzwW"
       ],
-      "review": "dinlendi",
-      "heard": "Ben yalnız keserim. Kim istedi, onu sor.",
-      "confidence": "Yüksek",
-      "source": "voices/korku.py",
-      "seconds": 4.025,
-      "metrics": {
-        "rms": 0.14864,
-        "peak": 0.753,
-        "onset_ms": 2.44898
-      }
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-sardim-1": {
-      "prompt": "[calm older man, gravelly, slow, matter of fact, dry recording] Kesilen dal sarılır. [stern, quietly] Kıpırdama.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "0QPLCcbj70zJrvceaAvN",
-      "sessions": [
-        "Ma7NlKaDrE4UqM0CqwQv",
-        "NETDOM1Bl10TQeJcp9N4"
-      ],
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, soothing like to a child, working with rope] Kesilen dal sarılır. Kıpırdama.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
       "model": "eleven_v4",
-      "raw": "bahce-sardim-1",
-      "takes": [
-        1
+      "sessions": [
+        "GuOr1xnJE7KYLVhPZFki"
       ],
-      "review": "dinlendi",
-      "heard": "Kesilen dal sarılır. Kıpırdama.",
-      "confidence": "Yüksek",
-      "source": "voices/korku.py",
-      "seconds": 3.362,
-      "metrics": {
-        "rms": 0.1483,
-        "peak": 0.75719,
-        "onset_ms": 10.92971
-      }
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-vuruldu-1": {
-      "prompt": "[in pain, gravelly old man, through gritted teeth, mocking, dry recording] Yaşlı ağaç bir kurşunla devrilmez.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "Ie3PQav2kOS0SZQradmj",
-      "sessions": [
-        "5YARqGXVn4LkGWTAxULW",
-        "bc0by4qJsQcDxIftBxdg"
-      ],
+      "prompt": "[old man in pain, through clenched teeth, low, breath held, then calm] Yaşlı ağaç bir kurşunla devrilmez.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
       "model": "eleven_v4",
-      "raw": "bahce-vuruldu-1",
-      "takes": [
-        0
+      "sessions": [
+        "bbUV0LG5VZtg4IZ5J3NQ"
       ],
-      "review": "dinlendi",
-      "heard": "Yaşlı ağaç bir kurşunla devrilmez.",
-      "confidence": "Orta",
-      "attempts": [
-        {
-          "prompt": "[old gravelly man, each word clear and slow, in pain, mocking, suppressing a groan] Yaşlı ağaç bir kurşunla devrilmez.",
-          "voice_id": "RVA2BqRR4pXnnydAyOpv",
-          "node": "95qCs3dtWpzNZsBEN385",
-          "sessions": [
-            "dXxNakOevJM3tbkIibSS",
-            "4KgB5kkGWngnkehfrg1T"
-          ],
-          "model": "eleven_v4",
-          "raw": "yarali"
-        }
-      ],
-      "source": "voices/korku.py",
-      "seconds": 3.592,
-      "metrics": {
-        "rms": 0.14808,
-        "peak": 0.75435,
-        "onset_ms": 2.13152
-      }
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-vuruldu-2": {
-      "prompt": "[sudden gasp of pain] Hhh... [strained, deep male groan of pain through clenched teeth] Nnghh... [breath catches, exhales shakily]",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "08DQ5LASTughWruOO8sP",
-      "sessions": [
-        "siBmtg2oRoOduBRU1y1b",
-        "uzbVi4JSNPa9M05hOtPg"
-      ],
+      "prompt": "[old man grunts sharply in pain, short, breath knocked out] Hıgh!",
+      "voice_id": "zJViEq59smXEO09tKGWb",
       "model": "eleven_v4",
-      "raw": "soluk",
-      "takes": [
-        0
+      "sessions": [
+        "0zRix9WlxxBnDLh5TpyT"
       ],
-      "review": "dinlendi",
-      "heard": "Soluk aniden kesiliyor, boğuk bir inleme ve diş arasından hava sesi geliyor.",
-      "confidence": "Yüksek",
-      "source": "voices/korku.py",
-      "seconds": 2.443,
-      "metrics": {
-        "rms": 0.08,
-        "peak": 0.50126,
-        "onset_ms": 12.9932
-      }
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "olay-son-1": {
       "prompt": "[a loving Turkish mother, smiling at an old memory, very slow, measured, warm and personal, clearly articulated] O yaz sen bendeydin. [pause] Geceleri korkunca elimi tutardın.\n[long pause]\n[slowly] Sonra ablandan mektup geldi. [pause] Bu yaz eve gel, diyordu. [pause] Sana okumadım. [pause] Ağlarsın diye.\n[long pause]\n[calm, very slowly] On bir ağustosta o eve tek başıma gittim. [pause] Ateşi var, dedim. [pause] Yine de sana çay koydular.\n[long pause]\n[small smile] Hepsini serada yan yana dizdim. [pause] Gülümseyin, dedim.\n[long pause]\n[calmly] Bahçıvan arkamda bekliyordu.\n[long pause]\n[lovingly, very slowly] Gece döndüğümde uyuyordun. [pause] Saçını okşadım. [pause] Artık seni kimse benden alamazdı.\n[long pause]\n[voice trembles slightly] Büyüdün. [pause] Bir gün bana anne dedin.\n[long pause]\n[relieved, slowly] Bir kere o eve gittin. [pause] Yanlış ismi söyledin, yine bana döndün.\n[long pause]\n[deeply sad, full voice] Keşke sormasaydın, filizim.\n[long pause]\n[earnestly] Ben senden hiçbir şey saklamadım. [pause] Fotoğrafın arkasına bile yazdım.\n[long pause]\n[warm smile] Hepimiz buradayız.",
@@ -5571,350 +5326,224 @@
       "note": "İkinci kayıtta tek damla suya tam oturuyor ve küçük bir boşluk sesi bırakıyor. Birinci daha ince bir tık."
     },
     "bahce-gordu-4": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, quietly satisfied but flat] Buldum seni.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "u472V7kkTiwWeb0lLs27",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Buldum seni.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "UgzcM7IlS6QHweVFEOhP"
+        "48gXMy9wHVf6m37zCWIY"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Buldum seni.",
-      "source": "voices/korku.py",
-      "seconds": 1.418
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-5": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, dry, decisive, even low voice] Uzatma. Budarım.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "jhaC2GtRH9HFMSfDLw5Z",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Uzatma. Budarım.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "dihOXYcmXg9PC8JMZirp",
-        "ff7LHjI8wLyNyl9ypY3P"
+        "3QbKGCvPcbZSbOceGtl1"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Uzatma. Budarım.",
-      "source": "voices/korku.py",
-      "seconds": 2.203
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-6": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, low and heavy] Gözüm sende.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "xi4Q7FBry2DVgwuKkkYg",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Gözüm sende.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "Vb9HPtrg3B7PEZqNI5Ka",
-        "5vDN2xCIYpsnP0ppXPgZ"
+        "tvXKCTmRNXUPClRmraWP"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Gözüm sende.",
-      "source": "voices/korku.py",
-      "seconds": 1.349
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-7": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, weary and tired] Yine sen.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "X5snmTrNqzoHEa77ZitJ",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Yine sen.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "OwOHkXJJpDCGQaz7jWH5"
+        "Nu8cPxMVD5VLyDNz7RiK"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Yine sen.",
-      "source": "voices/korku.py",
-      "seconds": 1.502
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-8": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, firm promise to himself, even volume] Bu sefer kaçırmam.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "7dyDWYU8YYsqvLLr2C1x",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Bu sefer kaçırmam.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "XdKIL0Xu6xdIfgpVcIf2",
-        "f1TBZa3G4HxLjKSH93Lk"
+        "zVGG5r33B8QJnA6gB3QX"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Bu sefer kaçırmam.",
-      "source": "voices/korku.py",
-      "seconds": 1.639
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-9": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, slightly raised voice, unhurried, clear Turkish] Koş. Anahtarlar bende.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "UH44GWgFIQYMSGMIxg3z",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Koş. Anahtarlar bende.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "37Khw7XI5uvLaRN1osd3",
-        "JhdPZI26U2VwI7GY7257"
+        "NEr58urt4F0CKTu57ytx"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Koş. Anahtarlar bende.",
-      "source": "voices/korku.py",
-      "seconds": 2.483
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-10": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, steady, like an old saying, fluent Turkish] Kaçan dal eğri büyür.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "mBebEiJ615rFTSJCTJnC",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Kaçan dal eğri büyür.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "j5GKh2TMMrOs5OyRjOkM",
-        "CxkS7MgWSdA1g3TSKGNp"
+        "s3d0qf6XP7CSSzzQhb29"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Kaçan dal eğri büyür.",
-      "source": "voices/korku.py",
-      "seconds": 2.221
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-11": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, calm, slightly breathy] Yorulursun. Kökler yorulmaz.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "1D6vKlbWzUBNk0JTtoOc",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Yorulursun. Kökler yorulmaz.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "8kvhZvPHJnlds1jNHxg4"
+        "QGwRFCuS3t3D37f9BZB1"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Yorulursun. Kökler yorulmaz.",
-      "source": "voices/korku.py",
-      "seconds": 3.155
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-12": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, very close, gently reassuring, even voice] Titreme. Elim kayar.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "OiUN77bB7tX6pBbjZaMp",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Titreme. Elim kayar.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "SdbxvUcj0S71wSkZrmRn",
-        "kpskW2aBnTEsYOYy8eba"
+        "LA55RIe5ghkS46j4Dsro"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Titreme. Elim kayar.",
-      "source": "voices/korku.py",
-      "seconds": 2.25
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-13": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, as to a child] Aferin. Öyle dur.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "BvqzO01MsYisX3emm3M5",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Aferin. Öyle dur.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "POLPhTvyqBH47Ju4UMnn",
-        "MDGpXkJjPT6vDtuqbjF8"
+        "wmBzCcjpxPIlQ9Gnhhlm"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Aferin. Öyle dur.",
-      "source": "voices/korku.py",
-      "seconds": 1.741
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-14": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, homeowner annoyed by a mess] Yerlere damlatmışsın.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "8PoUQim1B97QZ0cjPKDh",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Yerlere damlatmışsın.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "tDCdEdrJlQYHHztj46WU"
+        "2we5lcg10vFZJpCcU7pa"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Yerlere damlatmışsın.",
-      "source": "voices/korku.py",
-      "seconds": 1.991
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-gordu-15": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, soft warning, almost whispering, clear Turkish] Işığı kapat. Uyuyorlar.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "8ZatreHm2Zi3SaKBT3xb",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suddenly pleased, breath quickening] Işığı kapat. Uyuyorlar.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "MTlJEdeyZHE2PCqpCBsd",
-        "eSz95q1GeVtOZGCBYMkq"
+        "5yWlHdm4DEr4K0HUto7i"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Işığı kapat. Uyuyorlar.",
-      "source": "voices/korku.py",
-      "seconds": 2.258
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-5": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, listening, pausing] Nefesini duyuyorum.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "zbh6PN3n05ZPfpDmFwrL",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Nefesini duyuyorum.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "fs2yeZ6nOqgBQoEsJl6X"
+        "LhaqU93YMZakRgfkFVKc"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Nefesini duyuyorum.",
-      "source": "voices/korku.py",
-      "seconds": 1.75
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-6": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, unhurried, even low voice] Saklan. Gece uzun.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "lIxn4MYYieXgljwtxl4I",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Saklan. Gece uzun.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "rswMEXLingBQQj7tip24",
-        "c6n6mHmt4RrLuGmBVBJw"
+        "sWYNwsjg8D3zQoCKjjZL"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Saklan. Gece uzun.",
-      "source": "voices/korku.py",
-      "seconds": 2.457
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-ara-7": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, murmuring, clearly articulated Turkish] Bu evin her köşesini bilirim.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "vj4Bhw9qZgTjCWMrddob",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, searching, gentle, almost kind] Bu evin her köşesini bilirim.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "tcguv8Cqb8moCWhEgkTv",
-        "nbtvOdj7Cva8Vtt9fUlZ"
+        "FwTtfiFQx1NfMiUjCTY4"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Bu evin her köşesini bilirim.",
-      "source": "voices/korku.py",
-      "seconds": 2.663
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-iz-1": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, to himself, clear Turkish, deliberate articulation] Buradan geçmişsin.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "oVFaQuzo8yIrDwtTMWND",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, sniffing, certain] Buradan geçmişsin.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "UCae5mavTiDcsjMAfgN4",
-        "zzsiJjeLNRflNJ8XcUNd"
+        "5LlL5OK5uXWIwofpyHcn"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Burdan geçmişsin.",
-      "source": "voices/korku.py",
-      "seconds": 1.702
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-iz-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, curious, nasal breath, articulate Turkish, even voice] Korkunca başka kokuyorsun.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "7rVx5Bx1jdC8F76qanw0",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, sniffing, certain] Korkunca başka kokuyorsun.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "QHzpfhQTLKyv5KMmRzTI",
-        "GRDjtLJSH69atmj88OwB"
+        "ur1K3wI2L64ohyc5RAvE"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Korkunca başka kokuyorsun.",
-      "source": "voices/korku.py",
-      "seconds": 2.718
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kayip-3": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, casual, indifferent, fluent Turkish] Nereye gideceksin ki?",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "zEC3Yj9vZK7e7LwOk5Wi",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, patient, amused, turning away] Nereye gideceksin ki?",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "e4QTlQflhceKkN9UP38e",
-        "ExTOmPTriMVRIwSzIZoc"
+        "xm1dd8dJO2WZ7AKyLjG2"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Nereye gideceksin ki?",
-      "source": "voices/korku.py",
-      "seconds": 1.671
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kayip-4": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, walking away] Dışarısı da benim bahçem.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "LxLm4OggAweR5vIPQKVI",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, patient, amused, turning away] Dışarısı da benim bahçem.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "lWXvJnuYHrmWK8cOWokC"
+        "V8XVetJskvL1jhE0ZVXG"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Dışarısı da benim bahçem.",
-      "source": "voices/korku.py",
-      "seconds": 2.213
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-sakli-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, leaning down close] Çık. Karanlıkta çürürsün.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "h5HoTs06AOVchpfI4LjR",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, tender, right in front of the hiding place] Çık. Karanlıkta çürürsün.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "XG23YXzmflN6cWe6RQrD",
-        "F8Xl0Sk3s0xOLqr4iuyy"
+        "La7EUb8uBlFGLgaJOJRl"
       ],
-      "takes": [
-        0
-      ],
-      "review": "dinlendi",
-      "heard": "Çık. Karanlıkta çürürsün.",
-      "source": "voices/korku.py",
-      "seconds": 2.578
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-sakli-3": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, flat, clear Turkish pronunciation] Ayakkabın görünüyor.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "vh64caneX1Ls9r33NYuv",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, tender, right in front of the hiding place] Ayakkabın görünüyor.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "wmIgn3bAQrnG64lrLUm6",
-        "fny0i7kHTdaGeUEGCVn5"
+        "fCpUgPyMiGyfKEMZBwfE"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Ayakkabın görünüyor.",
-      "source": "voices/korku.py",
-      "seconds": 2.129
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-yem-2": {
-      "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, mildly annoyed, clear Turkish diction] Açık bırakma demiştim.",
-      "voice_id": "RVA2BqRR4pXnnydAyOpv",
-      "node": "jk5RhhjSQTFg4Zlih8pj",
+      "prompt": "[very quiet, close to the ear, breathy, wet, slow, suspicious, muttering to himself] Açık bırakma demiştim.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
       "sessions": [
-        "DBHCS9a3zZAXUM127iBl",
-        "5YkKXCgZBT5BKPPkialC"
+        "XWPO1hUGdTruX19jBaVw"
       ],
-      "takes": [
-        1
-      ],
-      "review": "dinlendi",
-      "heard": "Açık bırakma demiştim.",
-      "source": "voices/korku.py",
-      "seconds": 1.962
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tahta-1": {
       "source": "voices/bahce.py",
@@ -6049,81 +5678,154 @@
       "review": "ölçüldü, dinlenmedi"
     },
     "bahce-mirilti-2": {
-      "source": "voices/korku.py",
-      "seconds": 9.305,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[humming softly with closed mouth, an old Turkish lullaby, very slow, off key, tender] Mmm hmm hmmm... mmm hmm hmmm... mmm... hmm hmm mmmm...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "I596u75N8diUk1KRc07F"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-3": {
-      "source": "voices/korku.py",
-      "seconds": 7.97,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[humming a slow waltz with closed mouth, slightly off key, absent minded while working, then stops suddenly in the middle and holds his breath] Hmm hm hm, hmm hm hm, hmmm hm—",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "Q6RZn9tlwzfHaLiI2wv0"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-4": {
-      "source": "voices/korku.py",
-      "seconds": 8.64,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[humming a cheerful childish nursery tune far too slowly, closed mouth, ends with a tiny private chuckle] Hm hm hmm hm, hm hm hmmm... heh.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "sLTuEU7aKJt6G2JkHrlX"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-5": {
-      "source": "voices/korku.py",
-      "seconds": 7.55,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[low droning humming like an old prayer, deep in the throat, trembling, long notes, breathing between] Mmmmmmm... mmmmmmm... hmmmmm...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "2m1VMOw9OypqZkgFJkLj"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-6": {
-      "source": "voices/korku.py",
-      "seconds": 6.32,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[whistling very softly through his teeth, breathy, a sad wandering tune, stops to inhale] *whistles* fsss... fiii fuuu...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "eSURjB3S8XP1EZtIlbn9"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-mirilti-7": {
-      "source": "voices/korku.py",
-      "seconds": 5.71,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[humming one falling note that turns into a long wet exhale, lip smack at the end] Hmmmmmm... haaaahhh...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "gaF6Frag4oeuTzDRHeAv"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "olay-neden": {
-      "source": "voices/korku.py",
-      "seconds": 3.009,
-      "review": "ölçüldü, kulakla dinlenmedi",
-      "prompt": "Bizim ölmemizin asıl sebebi ne?",
-      "tool": "edge-tts tr-TR-EmelNeural"
+      "prompt": "[little girl, almost whispering, gently curious, innocent, calm, clear] Bizim ölmemizin asıl sebebi ne?",
+      "voice_id": "xpL1ZDXV5e2JlFDz6T6P",
+      "model": "eleven_v4",
+      "sessions": [
+        "5aix023veC80e5HxZVtZ"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-soluk-1": {
-      "source": "voices/korku.py",
-      "seconds": 3.48,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[breathing slowly through a stuffy nose very close to the microphone, no words, old man, calm] ... hhhh ... hhhh ...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "qHy1fG3gbdbMgkd797a8"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-soluk-2": {
-      "source": "voices/korku.py",
-      "seconds": 2.52,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[one long shaky inhale through the nose, pause, slow wet exhale through the mouth, no words] ... haaah ...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "YyRjn7QXY0Ao29twyndX"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-soluk-3": {
-      "source": "voices/korku.py",
-      "seconds": 3.83,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[old man breathing with a faint wheeze while bending down, small effort, no words] hhh... hmmf... hhhh...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "5noli6XnI3c8d6LIInIH"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-soluk-4": {
-      "source": "voices/korku.py",
-      "seconds": 2.98,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[excited uneven breathing close to the microphone, trying to stay quiet, saliva swallow, no words] hh... hh... hhhh...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "ipJczRXdUHJyvJvcKd11"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kokla-1": {
-      "source": "voices/korku.py",
-      "seconds": 1.23,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[sniffs the air deeply twice through a wet nose, very close] Hmmff... hmmff... [slow satisfied exhale] haaa...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "oEvK9v5Q88RhMYKh5ysh"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-kokla-2": {
-      "source": "voices/korku.py",
-      "seconds": 0.91,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[one very long deep sniff through the nose, very close, then a quiet pleased hum] Hhhhmmmff... mmm.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "XaSAVLNckrSqhCW48fQn"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-yutkun-1": {
-      "source": "voices/korku.py",
-      "seconds": 1.04,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[swallows loudly, lips part with a wet click, exhales] *gulp*... hah...",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "Bvox810eJVlfR8HWqNy5"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tut-1": {
-      "source": "voices/korku.py",
-      "seconds": 1.7,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": "[inhales sharply through the nose and suddenly holds his breath, listening] Hhhh—",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "fMFpIItqZnhkDSi7cqOD"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "nefes-ikinci-1": {
       "source": "voices/korku.py",
@@ -6135,15 +5837,375 @@
       "seconds": 1.668,
       "review": "ölçüldü, kulakla dinlenmedi"
     },
-    "bahce-suruk-1": {
-      "source": "voices/korku.py",
-      "seconds": 3.0,
-      "review": "ölçüldü, kulakla dinlenmedi"
+    "civi-1": {
+      "prompt": "LOUD close-up foley: long rusty nail pulled out of old wood with pliers, slow high squealing creak rising for two seconds, then pops free, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "I84zGUgD3A3wcALMnUfM"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
-    "sinir-1": {
-      "source": "voices/korku.py",
-      "seconds": 6.0,
-      "review": "ölçüldü, kulakla dinlenmedi"
+    "civi-2": {
+      "prompt": "Rusty nail pulled from old wood with pliers, short rising squeal, pop, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "s7S0DR3JHaCFjrtukCkU"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kadin-adim": {
+      "prompt": "Bare wet feet, five quick light steps on stone, then sudden stop, muffled behind a window, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "lBJs5FqlGKybYbZkXeBT"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kadin-avuc": {
+      "prompt": "Wet palm pressed suddenly against cold window glass, soft slap, close, night, dry, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "JE3YnExlmfvVxo7sl3Ik"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kadin-kay": {
+      "prompt": "LOUD close-up: wet fingers sliding slowly down a window glass, stuttering rubbery squeak, prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "wD5f3XUMOvsUft2pHY5G"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kadin-nefes": {
+      "prompt": "Woman breathing shakily right against cold glass, breath fogging the window, one stifled sob, muffled behind glass, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "xpC0YjXeWQ2t9pg1mt4E"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kosu-nefes-1": {
+      "prompt": "[young man completely out of breath after sprinting, panting hard, no words] hah hah hah... hah hah...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "YJrFOlk6c8yhkJOWq2fn"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "kosu-nefes-2": {
+      "prompt": "[young man catching his breath, panting slows down, tries to be quiet, no words] hah... hah... hhh...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "pAI9a1UAq7xqTxLfvEUq"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "sandalye-don": {
+      "prompt": "Close-up foley: wooden chair leg turns on a wooden floor, one dry creak with a short scrape, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "2fLhR9KcIxuA1PszXoGp"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "surun-1": {
+      "prompt": "LOUD close-up foley: person crawling on elbows and knees over wooden boards and thin metal, cloth scraping, one strong effort, prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "c1stUDwbT6cpkJloKSmd"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "surun-2": {
+      "prompt": "LOUD close-up foley: person dragging himself forward over a metal ceiling grid, metal ticks and flexes, cloth scraping, prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "1m1LwEmDu0LoleIYYcGy"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "tahta-kaldir": {
+      "prompt": "LOUD close-up foley: old floorboard pried up with a tool, wood cracks and creaks, then the board is lifted and laid aside with a knock, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "NBuSLp7DLT4mipHRLi7z"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "takoz-sok": {
+      "prompt": "Small wooden wedge knocked and twisted out from under a heavy chest, dry squeak, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "BQqjGee0HJWrPnVtVjMH"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "tavan-citir": {
+      "prompt": "Old mineral fibre office ceiling tile cracking under weight, two dry cracks, fine dust falling, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "E2gmF5h3PvIR5e4ZL8Wb"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "tavan-kir": {
+      "prompt": "Suspended ceiling tile snaps, metal grid bends and clangs, a person falls through with debris and lands heavily on a carpeted floor, dust and small pieces settle, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "N8Z14bgT14lqIQOpS1F0"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-bilek": {
+      "prompt": "LOUD close-up foley: strong leather gloved hand suddenly slaps and clamps around a leather boot, hard grip impact, short violent tug, prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "4NbQe1I96MRxBcZ2tBSD"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-birak": {
+      "prompt": "Boot heel dropped on a wooden floor, single dull knock, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "fiGNV03jM6KeiliHB41e"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-bogaz": {
+      "prompt": "LOUD close-up foley: thick leather glove squeezing tightly, strong leather creaking and stretching under tension, prominent, continuous, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "2cneGGArK1EPla5HvH9Y"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-bogul": {
+      "prompt": "[young man being strangled, choking, gurgling, desperate gasps getting weaker, no words] kkh... ghk... khh... hh...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "lx05aQTiVZasbZ1E99zb"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-cek-1": {
+      "prompt": "LOUD close-up foley: heavy human body dragged hard across a dirty wooden floor in one long pull, thick fabric scraping, belt buckle and boots scraping wood, strong and prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "fKrl3gFLJKgKpfRuz4zp"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-cek-2": {
+      "prompt": "LOUD close-up foley: heavy human body yanked and dragged over ceramic tiles, coarse fabric scraping, rubber boot squeak, strong and prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "zZPUgCvoAsXdXyOc901h"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-cekil": {
+      "prompt": "[young man dragged along the floor, panicked grunts and strained breaths, struggling, no words] ngh! ah! hh—ngh! ah!",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "zKt2IW6XiJGgdIeIOgIs"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-cinlama": {
+      "prompt": "Subjective hearing after a head blow: thin high ringing tone fading slowly over a dull underwater rumble, no music, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "ouuyBbwfzt8xQVD0uAeX"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-cizme": {
+      "prompt": "Heavy work boots take two slow steps on wood and stop right next to the microphone lying on the floor, then leather creaks as the man crouches, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "YVGSaKN9vcMPSnR1utuh"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-dusus": {
+      "prompt": "Limp body collapses on a wooden floor, knees then shoulder then head, small plastic camera knocks on the floor, realistic, close, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "Q9XpIKbngzKari3cBn6V"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-duvar": {
+      "prompt": "Heavy body slammed into an old plaster wall, deep low thud, picture frame and glass rattle, plaster crumbs falling, close, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "YHA1RaWcWNoEEfWd1Nfn"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-inle": {
+      "prompt": "[young man hit hard on the head, one short dull grunt, air leaves the lungs, no words] Uhh!",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "YDXEAbLEUKorAS5D3mWG"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-ip": {
+      "prompt": "Thick hemp rope pulled tight around wrists and a wooden chair arm, two knots, fibers creaking, close, dry, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "eOL6SAAXQCc7KPcg1qeq"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-irkil": {
+      "prompt": "[young man gasps sharply in sudden terror, breath stuck, no words] HHH!",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "VeoHndqNyZhEUofJcAk9"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-kan": {
+      "prompt": "Thick slow drops falling one by one on a wooden floor, irregular, close, quiet room, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "B5qJNik7XFoc9gF75S9W"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-kavra": {
+      "prompt": "LOUD close-up foley: violent grab of a thick canvas jacket collar with a leather glove, fabric yanked hard, strap buckle clinks, prominent, dry realistic recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "tdU0x0OFNoa5YqRUZzVu"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-merdiven": {
+      "prompt": "Limp body dragged up old wooden stairs, heels knocking on each step one by one, slow heavy steps of the man pulling, six steps, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "Ft3s3CFw4mUqFMPPuwfO"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-omuz": {
+      "prompt": "Heavy gloved hand slaps down hard on a shoulder, leather on canvas jacket, sudden and close, then slow leather creak as fingers tighten, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "sr8N1eHtIdNm6kLfd2b3"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-sap": {
+      "prompt": "Blunt thick wooden tool handle striking a head once, short hard crack with a dull heavy thud, close, dry, realistic, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "PQqD0ije2z8W3Y39GKYC"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-savur": {
+      "prompt": "Man shoved backwards, four stumbling boot steps on old wooden floor, heavy, close, dry, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "ryu0OOmnFBQZLfxAKtMd"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-sindir": {
+      "prompt": "[young man hiding in terror, tiny trembling breaths through the nose, one swallowed gulp, no words] hh. hh. hh. *gulp* hh.",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "gNd5FBTlEiR2TtRTFkG3"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-tirnak": {
+      "prompt": "Fingernails scraping desperately along wooden floor boards while being pulled away, close, dry, realistic field recording, no music, no reverb",
+      "model": "eleven_text_to_sound_v2",
+      "sessions": [
+        "YsE9cz1nWSe57FkzeBe8"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "y-uyan": {
+      "prompt": "[young man wakes up with a sudden deep ragged inhale and a weak cough, disoriented, no words] HHHAAH... khh khh... hh...",
+      "voice_id": "k8jGgBJdwuz3ndWOZtfP",
+      "model": "eleven_v4",
+      "sessions": [
+        "ZBjUr8xv72bD7G3f4qvU"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "bahce-kulak-1": {
+      "prompt": "[whispers directly into the ear, inhales slowly first, tender] Şşş... kıpırdama.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "6iruksTogWD7CLZ2gwFe"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "bahce-kulak-2": {
+      "prompt": "[whispers directly into the ear, smiling, long exhale] Hah... oradasın.",
+      "voice_id": "zJViEq59smXEO09tKGWb",
+      "model": "eleven_v4",
+      "sessions": [
+        "ydc5GuBSRO5noYq7iZiv"
+      ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     }
   },
   "theme": {

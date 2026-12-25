@@ -51,17 +51,17 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
    if(ince<.55)titreme=.036*Math.sin(ince*39)*Math.sin(ince*Math.PI/.55)
   }
  }
- // Yorgunluk ve yara aynı ağzı kullanır. Tükenme anında bir önceki soluk kesilir.
+ // Yorgunluk ve yara aynı ağzı kullanır. Kayıtlar birkaç nefes sürer; hızları değiştirilmez, yoksa yapaylaşır.
  function nefes(dt,energy){
   const az=energy<2.45,bitti=!energy&&once>0,yara=hurt&&ache<BREATH
-  sonraki-=dt;breath-=dt;once=energy
-  if(!bitti&&(sonraki>0||!az&&(!yara||breath>0)))return
-  if(bitti)soluk?.stop?.()
-  const e=Math.max(0,1-energy/2.45),name='yara-nefes-'+(1+puffs++%3)
-  const volume=Math.max(bitti?.93:.22+.37*e,yara?.9*Math.max(.34,shown/6):0),rate=.97+.16*e+.04*Math.random()
-  soluk=sound.at(name,null,{volume,rate});if(yara)breaths++
-  sonraki=Math.max((sound.clip(name)?.duration??1.68)/rate+.04,az?2.25-.86*e:1.7)
-  breath=shown>0?2.1:7.5
+  sonraki-=dt;breath-=dt;const once2=once;once=energy
+  // Tükendiği an öndeki soluk kesilir, kesik kesik solur; toparlanırken yavaşlar.
+  if(bitti){soluk?.stop?.();soluk=sound.at('kosu-nefes-1',null,{volume:1});if(yara)breaths++;sonraki=(sound.clip('kosu-nefes-1')?.duration??4)+.05;return}
+  if(sonraki>0)return
+  if(az){const son=energy>once2;soluk=sound.at(son?'kosu-nefes-2':'kosu-nefes-1',null,{volume:son?.75:.6});sonraki=(sound.clip(son?'kosu-nefes-2':'kosu-nefes-1')?.duration??3.4)+.1;return}
+  if(!yara||breath>0)return
+  const name='yara-nefes-'+(1+puffs++%3);soluk=sound.at(name,null,{volume:.95*Math.max(.5,shown/6)});breaths++
+  sonraki=(sound.clip(name)?.duration??2.7)+.1;breath=sonraki+(shown>0?.7:4.6)
  }
  return {
   get titreme(){return titreme},get breaths(){return breaths},

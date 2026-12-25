@@ -4,6 +4,8 @@ const urls=import.meta.glob('./fx/*.mp3',{eager:true,query:'?inline',import:'def
 const bank=new Map()
 // Kazançlar, kaydın en gür 100 ms'sinin ölçülen gürlüğünü rolünün hedefine getirir.
 const levels={
+ // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
+ 'civi-1':1.028,'civi-2':.839,'kadin-adim':2.977,'kadin-avuc':3.154,'kadin-kay':.429,'kadin-nefes':.405,'kosu-nefes-1':2.566,'kosu-nefes-2':4,'sandalye-don':.298,'surun-1':.742,'surun-2':.468,'tahta-kaldir':1.526,'takoz-sok':1.307,'tavan-citir':2.985,'tavan-kir':1.169,'y-bilek':2.414,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.416,'y-cek-1':1.546,'y-cek-2':.836,'y-cekil':1.48,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.665,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.953,'y-kan':.49,'y-kavra':1.742,'y-merdiven':1.389,'y-omuz':2.839,'y-sap':2.935,'y-savur':1.811,'y-sindir':1.841,'y-tirnak':1.166,'y-uyan':2.355,
  'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:1.641,portre:.29,tirnak:.32,
  whisper:.16,
  valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
@@ -21,9 +23,9 @@ const levels={
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
  'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
- 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.482,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':.64,'bahce-tahta-4':.62,'bahce-tahta-5':.39,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':.6,'yara-nefes-2':.6,'yara-nefes-3':.6,'muzik-bahce':.34,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':.64,'bahce-tahta-4':.62,'bahce-tahta-5':.39,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':4,'yara-nefes-2':1.891,'yara-nefes-3':4,'muzik-bahce':.34,
  // Yakından arayan adam (voices/korku.py)
- 'bahce-soluk-1':.482,'bahce-soluk-2':.482,'bahce-soluk-3':.482,'bahce-soluk-4':.482,'bahce-kokla-1':.482,'bahce-kokla-2':.482,'bahce-yutkun-1':.405,'bahce-tut-1':.482,'nefes-ikinci-1':.482,'nefes-ikinci-2':.482,'bahce-suruk-1':1.282,'sinir-1':.114,
+ 'bahce-soluk-1':1.321,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':.378,'bahce-kokla-2':.326,'bahce-yutkun-1':.79,'bahce-tut-1':1.156,'nefes-ikinci-1':.482,'nefes-ikinci-2':.482,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
@@ -137,7 +139,7 @@ function route(at,{volume=.8,muffle=0,near=1.4,roll=1.15,out=master}={}){
  tail.connect(out);return gain
 }
 // Sözsüz insan sesleri: mırıltı, ruhlar, çocuk gülüşü. Biri konuşurken geri çekilirler (soz.js).
-const wordless=/^(ruh-|cocuk-|fisilti-|bahce-(mirilti|nefes|soluk|kokla|yutkun|tut)|nefes-ikinci)/
+const wordless=/^(ruh-|cocuk-|fisilti-|bahce-(mirilti|nefes|soluk|kokla|yutkun|tut)|nefes-ikinci|y-sindir)/
 const lane=name=>wordless.test(name)?back:master
 export function recede(on){back?.gain.setTargetAtTime(on?.3:1,ctx.currentTime,on?.08:.5)}
 const has=name=>!!ctx&&!!urls['./fx/'+name+'.mp3']
@@ -216,13 +218,15 @@ export const inner=()=>ctx?{ctx,out:output}:null
 // Tek bir insan sesi kaydı. Oyun bunu doğrudan çağırmaz: sözler sıraya soz.js'te girer. Kayıt yoksa null.
 const live=new Set()
 const speechLevels={
+ // Bahçıvan'ın yeni sesi (ElevenLabs, voices/eleven.py)
+ 'bahce-ara-1':2.04,'bahce-ara-2':1.35,'bahce-ara-3':1.56,'bahce-ara-4':1.81,'bahce-cam-1':1.51,'bahce-gordu-1':1.34,'bahce-gordu-2':2.42,'bahce-gordu-3':1.9,'bahce-kayip-1':1.54,'bahce-kayip-2':1.82,'bahce-kok-1':1.24,'bahce-kulak-1':1.66,'bahce-kulak-2':1.21,'bahce-mirilti-2':0.39,'bahce-mirilti-3':0.33,'bahce-mirilti-4':0.39,'bahce-mirilti-5':0.73,'bahce-mirilti-6':0.47,'bahce-mirilti-7':0.48,'bahce-sakli-1':1.4,'bahce-vurdu-1':1.13,'bahce-yedi-1':1.6,'bahce-yedi-2':1.46,'bahce-yem-1':1.95,
  'olay-son-1':.95,'olay-son-2':.96,'olay-son-3':1,'olay-son-4':.9,'olay-son-5':.98,'olay-son-6':1,
  'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
- 'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-neden':1.34,'olay-sekiz':1.45,
+ 'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-neden':.95,'olay-sekiz':1.45,
  'olay-amca':.93,'olay-teyze':1,
  // Bahçıvan'ın 24 Aralık'ta eklenen sözleri kısık kayıtlardır; burada eskilerin gürlüğüne gelir.
- 'bahce-gordu-4':1.21,'bahce-gordu-5':1.6,'bahce-gordu-6':1.08,'bahce-gordu-7':.93,'bahce-gordu-8':1.17,'bahce-gordu-9':1.6,'bahce-gordu-10':1.34,'bahce-gordu-11':1.08,'bahce-gordu-12':1.28,'bahce-gordu-13':1.38,'bahce-gordu-14':1.08,'bahce-gordu-15':1.6,'bahce-ara-5':1.08,'bahce-ara-6':1.54,'bahce-ara-7':1.16,'bahce-iz-1':1.08,'bahce-iz-2':1.3,'bahce-kayip-3':1.17,'bahce-kayip-4':1.18,'bahce-sakli-2':1.45,'bahce-sakli-3':1.6,'bahce-yem-2':1.47,
- 'bahce-son-1':.96,'bahce-sardim-1':1,'bahce-vuruldu-1':1,'bahce-vuruldu-2':1.22,
+ 'bahce-gordu-4':2.12,'bahce-gordu-5':1.47,'bahce-gordu-6':1.9,'bahce-gordu-7':1.11,'bahce-gordu-8':2.24,'bahce-gordu-9':2.15,'bahce-gordu-10':1.77,'bahce-gordu-11':1.68,'bahce-gordu-12':1.6,'bahce-gordu-13':1.64,'bahce-gordu-14':1.44,'bahce-gordu-15':1.62,'bahce-ara-5':2.25,'bahce-ara-6':2.13,'bahce-ara-7':1.48,'bahce-iz-1':2.26,'bahce-iz-2':1.67,'bahce-kayip-3':1.23,'bahce-kayip-4':1.5,'bahce-sakli-2':1.96,'bahce-sakli-3':1.32,'bahce-yem-2':1.99,
+ 'bahce-son-1':1.17,'bahce-sardim-1':1.98,'bahce-vuruldu-1':1.49,'bahce-vuruldu-2':.62,
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
 }
