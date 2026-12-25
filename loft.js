@@ -188,8 +188,12 @@ export function loft({scene,layout,parts}){
  const fall=(H-ROOM.low)/(ROOM.flat-z0),tilt=Math.atan(fall),roof=z=>z>ROOM.flat?H:H-(ROOM.flat-z)*fall
 
  room(()=>{
-  // Döşeme, duvarlar, eğimli çatı tahtaları
-  box(floor,mid,-.03,(z0+z1)/2,wide,.06,z1-z0);box(trim,cx,.004,-5.18,W+.02,.012,.31)
+  // Döşeme (sandığın altındaki -2.06..-1.44 × -5.94..-5.42 bölümü üç sökülür tahtaya bırakılır)
+  box(floor,-2.93,-.03,(z0+z1)/2,1.74,.06,z1-z0)
+  box(floor,-.62,-.03,(z0+z1)/2,1.64,.06,z1-z0)
+  box(floor,-1.75,-.03,-7.57,.62,.06,3.26)
+  box(floor,-1.75,-.03,-5.375,.62,.06,.09)
+  box(trim,cx,.004,-5.18,W+.02,.012,.31)
   box(wall,x0-.05,H/2,(z0+z1)/2,.1,H,z1-z0);box(wall,x1+.05,H/2,(z0+z1)/2,.1,H,z1-z0);box(wall,mid,ROOM.low/2+.06,z0-.05,wide,ROOM.low+.12,.1)
   const g0=cx-W/2-.036,g1=cx+W/2+.036
   box(wall,(x0+g0)/2,H/2,z1+.05,g0-x0,H,.1);box(wall,(g1+x1)/2,H/2,z1+.05,x1-g1,H,.1);box(wall,cx,(H+D+.036)/2,z1+.05,g1-g0,H-D-.036,.1)
@@ -333,7 +337,7 @@ export function loft({scene,layout,parts}){
 
  // ── Bağlı bilekler ───────────────────────────────────────────────────────────────
  const {arms,dressing,grow,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
- const paths=routes(scene,k,root,FLOOR,wood,oak,iron)
+ const paths=routes(scene,k,root,FLOOR,{wood,oak,iron,floor,dry,linen,splinter,cordM})
 
  // Herbaryum levhaları ve bir tanesinin üstündeki kâğıt
  const flat=-pi/2,SHEETS=[
