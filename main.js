@@ -114,7 +114,8 @@ onkeydown=e=>{
  }
  if(dead||bahce.caught)return
  if(ended){if(['KeyE','Space'].includes(e.code))closing.skip();return}
- if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
+ if(wound.down||wound.asleep){if(e.code!=='KeyE')return}
+ else if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
  // Açık günlük E'yi ve Boşluk'u yutar: saklanandan çıkarmaz, eldekini bırakmaz.
  if(notes.open&&!puzzle.lock.active&&['KeyE','Space'].includes(e.code)){if(e.code==='KeyE'){notes.toggle(false);sfx('page')}return}
@@ -130,7 +131,7 @@ onkeydown=e=>{
  if(e.code==='Space'&&held.back){held.flip();sfx('page');return}
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.release()}else if(hide.active)hide.leave();else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
- if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
+ if(e.code==='KeyF'&&active&&!ended&&!echo.active&&!captive.bound&&!hide.active){torch.toggle();click()}
  if(e.code==='KeyC'){menu.toggleComfort();say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
  if(e.code==='KeyH')menu.toggleStamp()
  // Ders görünümlerinde L oda etiketlerini açar.
@@ -180,7 +181,8 @@ function gameFrame(t,dt){
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
- if(bahce.caught)vx=vz=0
+ // Yakalanışın üstünde yarım kalmış bir düşünce yazısı durmaz.
+ if(bahce.caught){vx=vz=0;if(left>0){left=0;hint.textContent=''}}
  const free=!bahce.caught&&!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine
  if(!welcomed&&time>.7)welcome()
  if(bakis.etkin||bakis.fare<1){
@@ -228,7 +230,10 @@ function gameFrame(t,dt){
  }
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
- const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ // Duraklatılınca görüntü olduğu yerde donar: saklanan, yerde yatan ya da tavanda sürünen oyuncunun kamerası menünün
+ // ardında ayağa kalkmaz. Kilidin yakın planı kapanıyorsa bir kare daha işler.
+ const donuk=!active&&time>0&&!rooms&&!dials.work.k
+ const shutter=donuk?still.set(0,0):pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
  // Yaralı bacak: iki adımda bir gövde o yana düşer.
  if(wound.hurt&&active&&!echo.active&&!captive.up){const l=Math.max(0,Math.sin(phase))**2*Math.min(1,bob*1.4)*(comfort?.35:1);cam.position.y-=.030*l;cam.rotation.z-=.024*l;cam.rotation.x-=.014*l}
  kanIzi.update(active?dt:0,{x,z,h:P.h,hurt:wound.hurt,on:!echo.active&&!captive.up&&!hide.active&&!wound.down&&!ended})
@@ -461,7 +466,9 @@ function lost(){
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
 const captive=captivity(Object.assign(stage,{fx,clear,scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,renderer,comfort:()=>comfort,look:(a,b)=>{yaw=a;pitch=b},
- pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
+ yazisiz:()=>left<=0&&!soz.active,
+ // Aynı karenin kalanı da (düşen eşya, sesin yeri) yeni yeri görür.
+ pose:(a,b,c=yaw,d=0)=>{x=P.x=a;z=P.z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){inspecting=false;if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
 // Taşınan tabanca ve şişe (defense.js, envanter.js). Sol tık eller boştayken ateş eder ya da fırlatır; sağ tık tabancayla nişan alır.
@@ -492,7 +499,7 @@ if(dene)import('./deneme.js').then(m=>{deneme=m.default({events,bahce,captive,hi
 if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,donen}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
- prepareView(scene)
+ bahce.hazirla();prepareView(scene)
  await fx.prepare(scene)
  await fx.prepare(echo.scene)
  // İlk kare ışıklar açıkken çizilir: suyun oda yansıması ve gölge haritaları hazır olsun.

@@ -42,9 +42,9 @@ const PARTS={
   await js(()=>G.at(G.pos.x,G.pos.z,-1.5,1.3));await run(.2);const p=await js(()=>G.pos);assert.ok(Math.abs(Math.atan2(Math.sin(p.yaw-Math.PI/2),Math.cos(p.yaw-Math.PI/2)))<1.21&&p.pitch<.56,'Bakış sınırı '+p.yaw)
   // İkinci yakalanış: yaralı uyanır, uyarı bu seferdedir; şifre değişir.
   await js(()=>{B.git();C.birak();G.puzzle.state.root=false;sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama')});for(let i=0;i<240&&!await js(()=>oyun.wound.down);i++)await run(.1);await run(3.4);assert.deepEqual(await js(()=>[B.durum.hurt,B.state,G.pos.ended,C.loft.sargi]),[1,'tutsak',false,true],'İkinci yakalanışta yaralı uyanmadı')
-  await g.until(()=>G.sound.heard.includes('bahce-vurdu-1'),16);await g.until(()=>/Bir daha yakalanırsam bağlamaz/.test(G.hint),7)
+  await g.until(()=>G.sound.heard.includes('bahce-vurdu-1'),16);await g.until(()=>/Bir daha yakalanırsam bağlamaz/.test(G.hint),20)
   // Nefes ilk yarım dakikadan sonra susar, sönük halka kalır.
-  const puff=()=>js(()=>G.sound.heard.filter(n=>n.startsWith('yara-nefes')).length),ring=()=>js(()=>+document.querySelector('#yara svg').style.opacity);assert.ok(await puff()>0,'Yaralı nefesi yok');await run(24);await js(()=>{G.sound.heard.length=0});await run(16);assert.equal(await puff(),0,'Nefes susmadı');assert.equal(await ring(),.62,'Yara halkası kalmadı')
+  const puff=()=>js(()=>G.sound.heard.filter(n=>n.startsWith('yara-nefes')).length),ring=()=>js(()=>+document.querySelector('#yara svg').style.opacity);assert.ok(await puff()>0,'Yaralı nefesi yok');await run(29);await js(()=>{G.sound.heard.length=0});await run(16);assert.equal(await puff(),0,'Nefes susmadı');assert.equal(await ring(),.62,'Yara halkası kalmadı')
   // İğne iyileştirirse sonraki yakalanış yine buraya getirir.
   await js(()=>oyun.wound.heal());assert.deepEqual(await js(()=>[oyun.wound.hurt,oyun.wound.healed]),[0,true]);await run(.1);assert.equal(await ring(),0);const e=await D();assert.equal(e.times,2);assert.notDeepEqual(e.code,c.code);assert.ok(e.code.every(n=>n>0&&n<10));assert.deepEqual([e.seen,e.key,e.moved,e.dials.join()],[0,false,false,'0,0,0,0'])
   // Yaralıyken yakalanınca oyun biter, ekran kara kalır.

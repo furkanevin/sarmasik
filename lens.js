@@ -39,7 +39,7 @@ u.focus={value:new T.Vector2()}
 // Ayılan göz (uyanis.js): x bulanıklık, y çift görmenin yana kayması.
 u.dream={value:new T.Vector2()}
 // Mercekteki kan (wound.js): x miktar, y kuruma, z kalbin vuruşu, w yaralı olmanın kenar karartısı.
-u.kan={value:new T.Vector4()};u.kanMap={value:null}
+u.kan={value:new T.Vector4(0,0,0,0)};u.kanMap={value:null}
 u.hudFit={value:new T.Vector2(1,1)};u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
@@ -383,6 +383,8 @@ function whole(rt){
 
 return {
 async prepare(scene){
+ // Kan dokusu ilk yaraya kalmaz: çözülmesi o karede takılırdı.
+ if(!u.kanMap.value){const t=new T.TextureLoader().load(window.embedded?.['kan.jpg']||'/kan.jpg',()=>renderer.initTexture(t));t.generateMipmaps=false;t.minFilter=T.LinearFilter;u.kanMap.value=t}
  scene.userData.air?.before(renderer);scene.userData.air?.after(renderer,target,cam)
  // Oda değiştirirken ilk kez görünen malzemelerin derlenmesini beklemeyelim.
  renderer.setRenderTarget(target)
@@ -439,8 +441,7 @@ adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
 tracking(value){u.tracking.value=value},
 focus(k,distance){u.focus.value.set(k,distance)},
 dream(k,split){u.dream.value.set(k,split)},
-// Doku ilk yarada yüklenir.
-kan(x,y=0,z=0,w=0){if(x>0&&!u.kanMap.value){const t=new T.TextureLoader().load(window.embedded?.['kan.jpg']||'/kan.jpg');t.generateMipmaps=false;t.minFilter=T.LinearFilter;u.kanMap.value=t}u.kan.value.set(x,y,z,w)},
+kan(x,y=0,z=0,w=0){u.kan.value.set(x,y,z,w)},
 // Çizilen görüntüdeki nokta (ndc) → merceğin büktüğü ekrandaki yeri. HTML işaretleri buna konur.
 unwarp(x,y){
  const a=u.aspect.value,s=u.strength.value;let p=x,q=y

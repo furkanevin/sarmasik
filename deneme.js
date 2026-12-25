@@ -1,6 +1,6 @@
 // Deneme menüsü: http://localhost:<port>/#dene . Yalnız geliştirme sunucusunda yüklenir (main.js), yayındaki pakete girmez.
 // Her satır oyunu doğrudan bir ana götürür; oyuncu Esc ile menüye döner, beğenip beğenmediğini ve notunu yazar.
-const DEPO='sarmasik-dene-aksam',GIT='sarmasik-dene-git'
+const DEPO='sarmasik-dene-aksam2',GIT='sarmasik-dene-git'
 const css=`
 #panel{display:none!important}
 #dene{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(250px,330px) 1fr;background:#0b0d0bf2;color:#d9d3c3;font:15px/1.5 Georgia,serif}
@@ -52,11 +52,12 @@ export default function deneme(api){
  }
  const L=[
   ['Yakalanış',[
-   ['on','Önden: yakadan tutup duvara çarpıyor','Kıpırdama, üstüne gelsin. Tutar, savurur, yüzünü dayar, kancanın sapıyla vurur; yerden botlarını görürsün.',()=>{api.at(7.4,-6.4,0);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
-   ['arka','Arkadan: el omzuna iniyor','Sırtın dönük, dönmeden bekle. Eldiveni omzunda görürsün; çevirir, boğar, ellerin bileğine yapışır.',()=>{api.at(7.4,-6.4,PI);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
-   ['yatak','Yatağın altından sürüklüyor','Girerken gördü, bekle. Bakar, çekilir; ayak bileğinden yakalayıp dışarı çeker.',()=>{const s=yer('D');api.at(6.5,1,PI);B.koy(7.4,-3.4,0,'kovalama');B.mind.last=[6.5,1];B.mind.meter=1;sonra(.2,()=>hide.enter(s))}],
-   ['cekip','Paravanın arkasından çekiyor','Girerken gördü. Örgünün yırtığına bak.',()=>{const s=yer('B3');api.at(...s.out,0);hide.enter(s);sonra(1.5,()=>{B.koy(...s.stand,0,'arama');B.yakala(s)})}],
-   ['bayil','Bayılma ve uyanma','Yakalanıştan sonrasını izle: göz kapanışı, karanlık, iki gözün aralanması.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}]]],
+   ['on','Önden: yakandan tutup duvara çarpıyor','Kıpırdama, üstüne gelsin. Sol kolu omzundan yakana uzanır, seni duvara çarpar; sağ eli kancayı yandan kaldırıp sapıyla vurur. Kolları, elleri ve adımları gerçek duruyor mu?',()=>{api.at(7.4,-6.4,0);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
+   ['arka','Arkadan: el omzuna iner, iki eliyle boğar','Sırtın dönük başlıyorsun. Dönmeden bekle. Seni çevirince iki kolunu da omzundan eline kadar göreceksin.',()=>{api.at(7.4,-6.4,PI);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
+   ['yatak','Saklandığın yerden sürüklüyor','Yatağın altındasın ve girerken gördü. Bekle. Eğilip bakar, kancayı beline asar, bileğini iki eliyle tutup çeker.',()=>{const s=yer('D');api.at(6.5,1,PI);B.koy(7.4,-3.4,0,'kovalama');B.mind.last=[6.5,1];B.mind.meter=1;sonra(.2,()=>hide.enter(s))}],
+   ['cekip','Paravanın arkasından çekiyor','Örgünün arkasındasın ve girerken gördü. Yırtığa bak. Önce gözü gelir, sonra kolu.',()=>{const s=yer('B3');api.at(...s.out,0);hide.enter(s);sonra(1.5,()=>{B.koy(...s.stand,0,'arama');B.yakala(s)})}],
+   ['bayil','Bayılma, sürükleniş ve uyanma','Yakalanış biter bitmez başlıyor. Gözün üç kez aralanır: kapının eşiği, merdiven, üst kattaki sandalye. Sonra uyanırsın.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';C.count=0;B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}],
+   ['gec','Sonraki yakalanışta sürükleniş','İkinci seferden sonra yalnız iki parçası görünür. E’yi yarım saniye basılı tutarsan geçer.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';C.count=2;B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}]]],
   ['Bahçıvan yakında',[
    ['soluk','Saklanmışken yanında arıyor','Yatağın altındasın, seni bilmiyor. Soluğunu, koklamasını ve bir an susup dinlemesini duyacaksın.',saklan('D',[7.4,-3.2])],
    ['paravan','Paravanın arkasında','Bahçıvan önünden geçecek, örgünün arasından bak. Bakışını oynatabilirsin.',saklan('B3',[-9.6,-15.4])],
@@ -82,7 +83,7 @@ export default function deneme(api){
    ['stamina','Nefesin tükenmesi','Shift ile tükenene kadar koş, sonra dinle.',()=>{api.at(.38,3.4,0);if(!glassDoor.open)glassDoor.toggle()}]]],
   ['Sessiz ayrıntılar',[
    ['donen','Peşini bırakmayan sandalye','Sandalyeye bak, arkanı dön, yer değiştir, tekrar bak. Birkaç kez yinele.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
-  ['Sesler (daha tamamlanıyor)',[
+  ['Sesler',[
    ['sozler','Bahçıvan’ın sözleri','Yeni ve eski hâlini yan yana dinle. Oyunda üstüne oda ve mesafe eklenir.',null,[['bahce-gordu-1','Hah. Oradasın.'],['bahce-ara-5','Nefesini duyuyorum.'],['bahce-gordu-12','Titreme. Elim kayar.'],['bahce-sakli-1','Orası küçük gelmiyor mu sana?'],['bahce-kayip-2','Acelem yok benim.'],['bahce-kayip-4','Dışarısı da benim bahçem.']]],
    ['ezgiler','Mırıltılar','Yedi ezgi. İlki bulmacanın beş notası, ezgisi değişmedi.',null,[['bahce-mirilti','1 · Beş nota'],['bahce-mirilti-2','2 · Dandini dastana'],['bahce-mirilti-3','3 · Tersten'],['bahce-mirilti-4','4 · Yarım kalan'],['bahce-mirilti-5','5 · Vals'],['bahce-mirilti-6','6 · Fış fış kayıkçı'],['bahce-mirilti-7','7 · Nefese dönen']]],
    ['soluklar','Bahçıvan’ın soluğu','Yakında ararken çıkardıkları. Hepsi aynı oyuncunun kendi nefesi.',null,[['fx/bahce-soluk-1','Soluk 1'],['fx/bahce-soluk-2','Soluk 2'],['fx/bahce-soluk-3','Eğilirken'],['fx/bahce-soluk-4','Heyecanlı'],['fx/bahce-kokla-1','Koklama 1'],['fx/bahce-kokla-2','Koklama 2'],['fx/bahce-yutkun-1','Yutkunma'],['fx/bahce-tut-1','Soluğunu tutma'],['bahce-kulak-1','Kulağına fısıltı 1'],['bahce-kulak-2','Kulağına fısıltı 2']]],

@@ -244,7 +244,7 @@ export function servis(g,o){
    sus();torch.toggle(lit);kaldir=0;if(g.gardener.state==='tutsak')b.seated=null
    paths.tunnel.visible=goz.altta=false;o.loft.root.visible=true;tavan.setCavities(true)
    yan=0;s.asagi=s.fener=false
-   if(!tamam){o.low=0;o.bound=false}
+   if(!tamam){o.low=0;o.bound=false;sound.veil(0)}
   }
  }
  function citir(slot,k,x,z){

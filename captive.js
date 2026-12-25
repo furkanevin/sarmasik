@@ -106,7 +106,7 @@ export function captivity(g){
  function swing(to,rate=1.1){if(leaf.to===to)return;leaf.to=to;leaf.rate=rate;if(to)sound.at('kapi-ahsap',[DOOR,FLOOR+1,-5],{volume:.75,near:2})}
  function*kept(short){
   body.place(...WORK,-PI/2,FLOOR);body.visible=true;body.lamp=.3;body.pose({prune:1,look:0,bend:0})
-  const start=clock;let cut=short?1:.45,n=0
+  const start=clock;let cut=short?1:.45,n=0,oku=0
   const busy=()=>{if((cut-=dt)<0){cut=any([.9,1.7]);click()}}
   // Gözleri kapalı olana konuşmaz.
   yield until(()=>{busy();return !g.wound.asleep&&clock-start>(short?2.6:3.6)})
@@ -114,11 +114,12 @@ export function captivity(g){
   else{
    // İlk uyanış sarılı kolla; uyarı ancak yaralı uyandığı seferde, bir kez.
    const hurt=g.wound.hurt>0,told=clock;body.speak(hurt?'bahce-vurdu-1':'bahce-sardim-1');yield until(()=>{busy();return clock-told>3.6})
-   if(hurt&&!warned){warned=true;say('Bir daha yakalanırsam bağlamaz.',3400)}
+   // Koluna ilişkin düşüncesinin üstüne yazılmaz; ilk ezginin yazısı da bunun üstüne yazmaz.
+   if(hurt&&!warned){yield until(()=>{busy();return g.yazisiz()},5);warned=true;say('Bir daha yakalanırsam bağlamaz.',3400);oku=clock+3.4}
   }
   while(rope<1&&clock-start<TIMES.limit){
    // İlk aralık, uyanış cümlesi okunacak kadar uzundur.
-   let w=max(n?0:3.4,any(TIMES.work)*(n?1:.6));if(Math.random()<.6)hum=body.hum({pos:at(1.6),volume:.8,near:2.1})
+   let w=max(n?0:3.4,any(TIMES.work)*(n?1:.6));if(clock>=oku&&Math.random()<.6)hum=body.hum({pos:at(1.6),volume:.8,near:2.1})
    yield* anim(.4,e=>body.pose({prune:e}))
    yield until(()=>{busy();return (w-=dt)<=0||rope>=1})
    if(rope>=1)break
@@ -424,9 +425,11 @@ export function captivity(g){
   },
   // Denge sınamasındaki bot için: odayı oynamadan geçer, oyuncu sahanlıkta, Bahçıvan evde.
   atla(){if(phase==='yok')return;finish();g.pose(-2.8,-4.1,PI);g.gardener.free({at:[0,-8],yaw:PI,route:[[-7.4,-9]]})},
+  // Sürüklenişin son bölümü (yakala.js): oda, bağlanmadan önce görünür. Fenerini de yakar; gerisini begin kurar.
+  oda(on){if(phase!=='yok')return;show(on);hands(on);loft.sargi=true;loft.lamp=1;for(const w of loft.arms[0].wraps)w.visible=!on;if(!on)loft.man(0,0,0)},
   // Tavandaki yol: nesne seçilmez.
   get sahne(){return phase==='baca'},
-  loft,cab,times:TIMES,yol,tavan:g.layout.tavan,
+  loft,cab,times:TIMES,koltuk:{x:SEAT_X,y:FLOOR,z:CHAIR.z,lamba:[LAMP[0],FLOOR+LAMP[1],LAMP[2]]},yol,tavan:g.layout.tavan,
   // Deneme: odada ayağa kaldırır; hazir ise delik açıktır, başında durur.
   ayakta(hazir=false){
    if(phase==='yok'||mode!=='baca')return false

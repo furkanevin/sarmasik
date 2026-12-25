@@ -364,7 +364,7 @@ export function gardener(g){
  // Saklanan oyuncunun önü: durur, koklar, söyler, ağır ağır gelir, eğilir ve çeker. Bu arada çıkıp kaçılabilir.
  function den(q){
   const o=q.den,{s,k}=o;o.t+=dt
-  if(hide.spot!==s){
+  if(hide.spot!==s||hide.leaving){
    // Çıktı: kapağı ya da hışırtıyı duyar, son bastığı yere bakar.
    me.nose=0;dens++;mind.trail=null;if(mind.open){hide.door(mind.open,false);mind.open=null}mind.last=[...s.out];enter('kovalama');me.fast=true;mind.lost=1;mind.guess=true;mind.plan=0;mind.grace=dens===1?.9:.35;since=clock;return
   }
@@ -624,7 +624,7 @@ export function gardener(g){
   mind.dwell+=dt;me.turn=-PI/2;me.look=0
   if(mind.dwell>.6&&!mind.open){mind.open=s;hide.door(s,true)}
   mind.peek=mind.dwell>.5;me.bow=mind.dwell>.95&&mind.dwell<2.1?.3:0
-  if(hide.spot===s&&mind.dwell>1.5){drag(s);return}
+  if(hide.spot===s&&!hide.leaving&&mind.dwell>1.5){drag(s);return}
   if(mind.dwell>2.3){hide.door(s,false);mind.open=null;mind.peek=false;mind.dwell=0;mind.row.shift()}
  }
  const STATES={
@@ -686,7 +686,7 @@ export function gardener(g){
    me.look=0;me.want=pace()
    // Girerken gördüyse eğilip çeker.
    if(mind.spot){
-    if(!hide.active){mind.last=[...mind.spot.out];mind.spot=null;mind.lost=1;return}
+    if(!hide.active||hide.leaving){mind.last=[...mind.spot.out];mind.spot=null;mind.lost=1;return}
     const s=mind.spot;if(!mind.dwell&&far(...s.stand)>.8&&arrived()&&!go(...s.stand,pace(),.8)){mind.spot=null;return}
     if(!arrived()&&far(...s.stand)>.3)return
     stop();me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);mind.dwell+=dt
@@ -787,30 +787,36 @@ export function gardener(g){
  const {cam}=g,prompt=document.querySelector('#act')
  const eye=new T.Vector3(),target=new T.Vector3()
  // Parçalar gelişinden önce, ev sakinken yontulur.
- const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear})
+ const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear,fits:nav.fits})
  function land(){seize(null)}
  function drag(s){seize(s)}
  function seize(spot){
   const facing=atan2(P.x-me.x,P.z-me.z),delta=wrap(facing-cam.rotation.y)
-  let kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
-  // Aynısı üst üste gelmesin: yüzü dönükken arkadan tutamaz, ama arkadan geldiğinde önüne geçebilir.
-  if(kind==='arka'&&previous==='arka')kind='on'
+  const kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
   const x=spot?spot.at[0]:P.x,z=spot?spot.at[2]:P.z
   let him=[me.x,me.z]
   if(spot){const dx=spot.out[0]-x,dz=spot.out[1]-z,l=hypot(dx,dz)||1,d=max(l+.16,1.0);him=[x+dx/l*d,z+dz/l*d];if(spot.door!==undefined)hide.door(spot,true)}
   close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.97)
-  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:spot?{spot}:{}})
+  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:{...spot&&{spot},tekrar:kind===previous}})
   grip={kind,spot,age:0,yaw:cam.rotation.y,pitch:cam.rotation.x}
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   if(spot)enter('vurus');prompt.style.visibility='hidden'
   stop();me.v=me.gait=me.look=me.bend=0;me.door=null;walking=0;afterStep=null
  }
+ // Bayıldıktan sonra göz arada aralanır: yakalandığı yerden merdivene, oradan üst kata sürüklenir (yakala.js, surukle).
+ // Yaralıyken oynamaz: o karanlık ölümdür. Fener karanlıkta söner, uyanmadan önceki hâli geri gelir.
+ function surukle(){
+  const r=grip;if(r.surukle||wound.hurt>0)return false
+  const [x,z]=r.spot?r.spot.out:[P.x,P.z],yol=nav.path(x,z,-2.55,2.2)?.pts;sahne.bitir();if(hide.active)hide.leave({silent:true});if(r.spot)g.pose(x,z)
+  r.surukle=true;r.fener=torch.on;torch.toggle(false)
+  sahne.basla('surukle',{x,z,h:0,yaw:cam.rotation.y,pitch:0,him:[x,z-1],soft:calm,ek:{yol,kez:captive.count,loft:captive.loft,loftYer:captive.koltuk,oda:captive.oda,kapali:id=>nav.leafOf[id]&&!nav.passed(nav.leafOf[id])}});return true
+ }
  function finishGrip(commit){
   const r=grip
   if(!r)return
   grip=null;prompt.style.visibility=''
-  if(!commit)sahne.sustur()
-  sahne.bitir();wound.uyanis.goz(commit?0:1.3)
+  if(!commit||r.surukle)sahne.sustur()
+  sahne.bitir();wound.uyanis.goz(commit?0:1.3);if(r.fener)torch.toggle(true)
   // Sürüklendiği yer açıklığın önüdür.
   if(r.spot){if(hide.active)hide.leave({silent:true});if(commit)g.pose(...r.spot.out)}
   body.reset()
@@ -821,9 +827,9 @@ export function gardener(g){
   wound.hit(0,ends,true)
  }
  function capture(){
-  grip.age+=dt;const end=sahne.adim(dt);me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y
-  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b)g.look(b[0],b[1])
-  if(end)finishGrip(true)
+  grip.age+=dt;const end=sahne.adim(dt);if(!grip.surukle){me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y}
+  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b&&!grip.surukle)g.look(b[0],b[1])
+  if(end&&!surukle())finishGrip(true)
  }
  // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
  function recede(dx,dz,most){
@@ -1089,7 +1095,9 @@ export function gardener(g){
  }
 
  const api={
-  hum,ready:gardenerBody(scene).then(b=>{body=b}),
+  hum,ready:gardenerBody(scene,g.parts.surfaces).then(b=>{body=b}),
+  // Yakalanışın yakın plan parçaları açılışta yontulur: gölgelendiricileri evle birlikte derlenir, yakalanışta kare takılmaz.
+  hazirla(){hazir()},
   // İlk karede bir kez çizilir: kaplama, iskelet ve fener gölgesi baştan hazır olsun.
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get passed(){return passed},get caught(){return !!grip},get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},
