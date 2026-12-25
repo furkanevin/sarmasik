@@ -41,6 +41,7 @@ import {toyHorse} from './toy-horse.js'
 import {seventh} from './yedinci.js'
 import {ambience} from './ortam.js'
 import {soz} from './soz.js'
+import {donenler} from './donen.js'
 
 const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true
@@ -236,6 +237,7 @@ function gameFrame(t,dt){
   soz.update(dt)
   bahce.update(dt,{comfort,quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended||events.soru})
+  if(!echo.active&&!ended)donen.update(dt)
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
  const titreme=active&&!echo.active&&!ended&&!inspecting&&!puzzle.lock.active&&!held.holding?wound.titreme:0
@@ -472,7 +474,8 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri}}
+const donen=donenler({scene,P,cam,power,layout,blockers,dirty,gorus:events.gorus})
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,donen}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)
