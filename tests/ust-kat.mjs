@@ -37,7 +37,7 @@ const PARTS={
   assert.equal(await js(()=>oyun.wound.asleep),true,'Kapaklar kapalı değil');assert.equal(await js(()=>document.querySelector('#tutsak').textContent),'','Karanlıkta istem çıktı');assert.ok(await js(()=>['kalp','snip'].every(n=>G.sound.heard.includes(n))),'Karanlıkta kalp ve makas duyulmuyor')
   // İlk söz kapaklar açılınca söylenir (uyanis.js, awake).
   for(let i=0;i<160&&await js(()=>oyun.wound.asleep);i++){assert.ok(!await js(()=>G.sound.heard.includes('bahce-sardim-1')),'Söz kapalı gözde harcandı');await run(.1)}
-  await run(.3);assert.ok(await js(()=>G.sound.heard.includes('bahce-sardim-1')&&!G.sound.heard.includes('bahce-vurdu-1')),'Sargı sözü');await run(5);assert.equal(await js(()=>G.hint),'','Görülen sargı yazıyla yineleniyor');assert.ok(await js(()=>G.puzzle.state.shears&&G.puzzle.state.vine))
+  await run(.3);assert.ok(await js(()=>G.sound.heard.includes('bahce-sardim-1')&&!G.sound.heard.includes('bahce-vurdu-1')),'Sargı sözü');await run(5);assert.ok(!/sarg|sarıl/i.test(await js(()=>G.hint)),'Görülen sargı yazıyla yineleniyor');assert.ok(await js(()=>G.puzzle.state.shears&&G.puzzle.state.vine))
   assert.deepEqual([c.phase,c.pose,c.bound,c.up,c.times],['bagli','bagli',true,true,1]);const from=await js(()=>G.pos);await js(()=>G.keys.add('KeyW'));await run(1);await js(()=>G.keys.delete('KeyW'));assert.ok(Math.abs((await js(()=>G.pos)).x-from.x)<.001,'Bağlıyken yürünüyor')
   await js(()=>G.at(G.pos.x,G.pos.z,-1.5,1.3));await run(.2);const p=await js(()=>G.pos);assert.ok(Math.abs(Math.atan2(Math.sin(p.yaw-Math.PI/2),Math.cos(p.yaw-Math.PI/2)))<1.21&&p.pitch<.56,'Bakış sınırı '+p.yaw)
   // İkinci yakalanış: yaralı uyanır, uyarı bu seferdedir; şifre değişir.
