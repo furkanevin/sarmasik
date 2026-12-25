@@ -13,7 +13,7 @@ const twin=(room,{label,box:[a,b,y0,y1,c,d],at:[u,y,v],yaw,wide,out,stand,pitch}
  const to=(u,v)=>[cx+u*cs+v*sn,cz-u*sn+v*cs],[p,s]=[to(a,c),to(b,d)],e=to(u,v)
  return {id:room,room,label,box:[Math.min(p[0],s[0]),Math.max(p[0],s[0]),y0,y1,Math.min(p[1],s[1]),Math.max(p[1],s[1])],at:[e[0],y,e[1]],yaw:yaw+q,wide,pitch,out:to(...out),stand:to(...stand)}
 }
-const BITKI={label:'Büyük saksının arkasına saklan',box:[2.5,3.5,.02,1.5,2.5,3.5],at:[3.3,.7,3.28],yaw:.8,wide:.5,out:[2.2,2.95],stand:[2.08,2.9]}
+const BITKI={label:'Paravanın arkasına saklan',box:[2.66,3.42,.02,1.8,2.48,3.52],at:[3.136,1.25,2.942],yaw:1.18,wide:.45,pitch:[-.28,.28],out:[2.22,3.0],stand:[2.04,2.96]}
 const KANEPE={label:'Kanepenin arkasına saklan',box:[-1.6,-.5,.02,1.05,2.7,3.5],at:[-1.06,.36,3.465],yaw:1.12,wide:.5,out:[-1.78,2.95],stand:[-1.92,2.88]}
 export const HIDES=[
  {id:'A',room:'A',label:'Konsolun altına saklan',box:[2.86,3.7,.02,.62,-1.95,-.05],at:[3.4,.42,-1.02],yaw:Math.PI/2,wide:.75,out:[2.45,-1.05],stand:[2.3,-1.05]},
