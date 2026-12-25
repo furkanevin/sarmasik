@@ -1,5 +1,5 @@
 // Peşini bırakmayan sandalye: node tests/sandalye.mjs [bölüm süzgeci] [gezinti saniyesi] [tohum]
-// bak: dört noktada arkasını dönüp yeniden bakış, her seferinde sana dönmüş mü.  dur: kovalama, saklanma, üst kat.
+// bak: dört noktada arkasını dönüp yeniden bakış, her seferinde sana dönmüş mü.  dur: kovalama, saklanma, üst kat, kaset, olay.
 // goz: rastgele gezen, hızlı dönen oyuncu; sandalyenin kıpırdadığı her kare eski ve yeni pozla çizilir, tek piksel
 //      (gölge, su, cam dahil) değişmişse kalır.  tasin: bir kezlik oda değiştirme ve eve dönüş.
 import assert from 'node:assert/strict'
@@ -24,8 +24,8 @@ const PARTS={
  },
  async dur(){
   const kur=()=>js(()=>{oyun.donen.sifirla();G.at(-6.35,-8.75);oyun.donen.zorla('sandalye-b2','B1-B2',1);const e=oyun.donen.durum.esyalar[0];G.look(e.konum[0],.5,e.konum[1])}),don=()=>js(()=>{const q=G.pos;G.at(q.x,q.z,q.yaw+Math.PI)}),say=()=>js(()=>oyun.donen.durum.esyalar[0].ziyaret)
-  for(const [ad,ac,kapa] of [['kovalama',()=>{oyun.bahce.koy(-9.4,-13,0,'kovalama');oyun.bahce.mind.last=[G.pos.x,G.pos.z]},()=>{oyun.bahce.git()}],['üst kat',()=>{Object.defineProperty(oyun.P,'up',{configurable:true,get:()=>true,set(){}})},()=>{delete oyun.P.up;oyun.P.up=false}],['kaset',()=>{Object.defineProperty(oyun.extras.kaset,'playing',{configurable:true,value:true})},()=>{delete oyun.extras.kaset.playing}],['olay',()=>{Object.defineProperty(G.events,'active',{configurable:true,value:'sinama'})},()=>{delete G.events.active}],['serbest',()=>{},()=>{}]]){
-   await kur();await run(.8);await js(ac);await don();await run(ad==='kovalama'?.6:2.2);const n=await say();await js(kapa);assert.equal(n,ad==='serbest'?1:0,ad)
+  for(const [ad,ac,kapa] of [['kovalama',()=>{oyun.bahce.koy(-9.4,-13,0,'kovalama');oyun.bahce.mind.last=[G.pos.x,G.pos.z]},()=>{oyun.bahce.git()}],['saklanma',()=>{Object.defineProperty(oyun.hide,'active',{configurable:true,value:true})},()=>{delete oyun.hide.active}],['telefon',()=>{Object.defineProperty(oyun.extras.calls,'active',{configurable:true,value:true})},()=>{delete oyun.extras.calls.active}],['üst kat',()=>{Object.defineProperty(oyun.P,'up',{configurable:true,get:()=>true,set(){}})},()=>{delete oyun.P.up;oyun.P.up=false}],['kaset',()=>{Object.defineProperty(oyun.extras.kaset,'playing',{configurable:true,value:true})},()=>{delete oyun.extras.kaset.playing}],['olay',()=>{Object.defineProperty(G.events,'active',{configurable:true,value:'sinama'})},()=>{delete G.events.active}],['serbest',()=>{},()=>{}]]){
+   await kur();await run(.8);await js(()=>{window.ESKI=[[oyun.hide,'active'],[oyun.extras.calls,'active'],[oyun.extras.kaset,'playing'],[G.events,'active'],[oyun.P,'up']].map(([o,k])=>[o,k,Object.getOwnPropertyDescriptor(o,k)])});await js(ac);await don();await run(ad==='kovalama'?.6:2.2);const n=await say();await js(kapa);await js(()=>{for(const [o,k,d] of ESKI)if(d)Object.defineProperty(o,k,d)});assert.equal(n,ad==='serbest'?1:0,ad)
   }
  },
  async goz(){
