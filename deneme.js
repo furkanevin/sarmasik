@@ -28,7 +28,7 @@ const css=`
 @media(max-width:760px){#dene{grid-template-columns:1fr;grid-template-rows:38vh 1fr}#dene nav{border-right:0;border-bottom:1px solid #2b2f28}}`
 
 export default function deneme(api){
- const {events,bahce:B,captive:C,hide,wound,torch,soz,held,notes,keys,puzzle,cabinet,glassDoor,donen,extras,sound,P,bakis}=api,{PI}=Math
+ const {arms,events,bahce:B,captive:C,hide,wound,torch,soz,held,notes,keys,puzzle,cabinet,glassDoor,donen,extras,sound,P,bakis}=api,{PI}=Math
  let kirli=false,sira=[],secili=null,calan=null
  const veri=JSON.parse(localStorage.getItem(DEPO)??'{}'),yaz=()=>localStorage.setItem(DEPO,JSON.stringify(veri))
  const yer=id=>hide.spots.find(s=>s.id===id)
@@ -36,7 +36,7 @@ export default function deneme(api){
  const sonra=(sn,is)=>sira.push([sn,is])
  function temizle(){
   sira=[];events.stop();C.birak();C.tavan.reset();C.kacis='';C.count=1;B.git();B.unut();B.enabled=false;events.enabled=false
-  wound.reset();if(hide.active)hide.leave({silent:true});if(held.holding)held.drop();notes.toggle(false);soz.hush();if(extras.kaset.playing)extras.kaset.toggle()
+  wound.reset();if(hide.active)hide.leave({silent:true});if(held.holding)held.drop();if(arms.held)arms.drop();notes.toggle(false);soz.hush();if(extras.kaset.playing)extras.kaset.toggle()
   keys.clear();api.zoom(false);api.dinlen();torch.toggle(true);donen.sifirla?.()
  }
  const kac=(mode,foto)=>()=>{
@@ -83,6 +83,11 @@ export default function deneme(api){
    ['stamina','Nefesin tükenmesi','Shift ile tükenene kadar koş, sonra dinle.',()=>{api.at(.38,3.4,0);if(!glassDoor.open)glassDoor.toggle()}]]],
   ['Sessiz ayrıntılar',[
    ['donen','Peşini bırakmayan sandalye','Sandalyeye bak, arkanı dön, yer değiştir, tekrar bak. Birkaç kez yinele.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
+  ['Taslak: onayını bekliyor',[
+   ['sera-1','Sera levhası: mabet ağacı','Bu bölümdekiler oyunda yok, yalnız burada. Eskiden burada sarmaşık levhası vardı. Yaklaş, sağ tıkla yakınlaş: gerçek bir baskı gibi mi, bilgisayar çizimi gibi mi?',()=>{api.at(1.9,-17.74,0);api.look(3.6,1.75,-17.74)}],
+   ['sera-2','Sera levhası: limonluğun kesiti','Eskiden burada, atölyedekiyle aynı limonluk levhası vardı.',()=>{api.at(2.57,-14.2,PI);api.look(2.57,1.7,-12.66)}],
+   ['revir-levha','Revir levhası: okaliptüs','Eskiden burada da sarmaşık levhası vardı.',()=>{api.at(5.6,-1.83,0);api.look(4.06,1.65,-1.83)}],
+   ['vurulma','Vurulunca geri basan ayağı','Elinde tabanca var, üç fişeği dolu. O bekliyor, üstüne gelmez. Sol tıkla omzuna ya da göğsüne ateş et, sonra ayaklarına bak: diz çökerken geriye bastığı ayak kayıyor mu, inandırıcı mı?',()=>{api.at(7.4,-5.9,0);B.koy(7.4,-10.3,0,'dur');B.mind.grace=60;arms.give('tabanca');arms.pistol.hits=0;api.look(7.4,1.2,-10.3)}]]],
   ['Sesler',[
    ['sozler','Bahçıvan’ın sözleri','Yeni ve eski hâlini yan yana dinle. Oyunda üstüne oda ve mesafe eklenir.',null,[['bahce-gordu-1','Hah. Oradasın.'],['bahce-ara-5','Nefesini duyuyorum.'],['bahce-gordu-12','Titreme. Elim kayar.'],['bahce-sakli-1','Orası küçük gelmiyor mu sana?'],['bahce-kayip-2','Acelem yok benim.'],['bahce-kayip-4','Dışarısı da benim bahçem.']]],
    ['ezgiler','Mırıltılar','Yedi ezgi. İlki bulmacanın beş notası, ezgisi değişmedi.',null,[['bahce-mirilti','1 · Beş nota'],['bahce-mirilti-2','2 · Dandini dastana'],['bahce-mirilti-3','3 · Tersten'],['bahce-mirilti-4','4 · Yarım kalan'],['bahce-mirilti-5','5 · Vals'],['bahce-mirilti-6','6 · Fış fış kayıkçı'],['bahce-mirilti-7','7 · Nefese dönen']]],
