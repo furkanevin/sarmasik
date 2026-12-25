@@ -96,7 +96,7 @@ export function captivity(g){
   }
   while(rope<1&&clock-start<TIMES.limit){
    // İlk aralık, uyanış cümlesi okunacak kadar uzundur.
-   let w=max(n?0:3.4,any(TIMES.work)*(n?1:.6));if(Math.random()<.6)hum=sound.voice('bahce-mirilti',{pos:at(1.6),volume:.8,near:2.1})
+   let w=max(n?0:3.4,any(TIMES.work)*(n?1:.6));if(Math.random()<.6)hum=body.hum({pos:at(1.6),volume:.8,near:2.1})
    yield* anim(.4,e=>body.pose({prune:e}))
    yield until(()=>{busy();return (w-=dt)<=0||rope>=1})
    if(rope>=1)break

@@ -143,7 +143,7 @@ export function sozler(){
   if(simdi&&['tehlike','bahce'].includes(simdi.rol))return null
   const v=take(name,o);if(!v)return null
   v.play()
-  const m={name,get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,stop(){if(mirilti.delete(m))kis(v,true)}}
+  const m={name,get progress(){return v.el.currentTime/v.el.duration},get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,stop(){if(mirilti.delete(m))kis(v,true)}}
   mirilti.add(m);return m
  }
  return {

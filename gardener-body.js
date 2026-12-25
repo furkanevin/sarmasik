@@ -5,16 +5,68 @@ import {distanceToStrike} from './basibos-gait.js'
 // Bahçıvan'ın gövdesi oyunun içinde. Model ve yürüyüş basibos.js'ten gelir; burada evin
 // ışığına uydurulur (kendi kendine parlayan hiçbir yeri kalmaz), üstüne eğilme, budama ve
 // kapıda kancayı toplama için küçük kemik payları eklenir, ayak temasları bildirilir.
-const {sin,cos,max,min}=Math,smooth=T.MathUtils.smoothstep
+const {sin,cos,max,min,abs}=Math,smooth=T.MathUtils.smoothstep
 const SCALE=.00185
 export const REACH=distanceToStrike(0)
 // Darbede gövdenin geri gidişi (m): çabuk başlar, son adımda biter. Yeri gardener.js yürütür, tabanlar buna göre çakılı kalır.
 export const knocked=(t,len)=>len*(1-(1-min(1,t/.72))**2.3)
 
+// Tek geometri, taze kesitte açık odun ve ince bir kabuk halkası. Yan sürgünde iki kıvrık yaprak.
+export function cutting(){
+ const points=[],colors=[],indices=[],up=new T.Vector3(0,1,0)
+ function vertex(p,color){
+  points.push(...p.toArray());colors.push(...new T.Color(color).toArray());return points.length/3-1
+ }
+ const strip=(a,b,c,d)=>indices.push(a,b,c,b,d,c)
+ function stem(path,r){
+  const curve=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)))
+  for(let i=0;i<=12;i++){
+   const u=i/12,p=curve.getPoint(u),axis=curve.getTangent(u)
+   const x=new T.Vector3().crossVectors(axis,up).normalize(),y=new T.Vector3().crossVectors(x,axis)
+   const base=points.length/3,radius=r*(1-u*.67+.16*Math.sin(u*9)**8)
+   for(let j=0;j<10;j++){
+    const a=j*Math.PI/5,edge=p.clone().addScaledVector(x,cos(a)*radius).addScaledVector(y,sin(a)*radius)
+    if(!i)edge.addScaledVector(axis,sin(a)*r*.62)
+    const n=vertex(edge,[0x573f26,0x705634,0x49341b,0x694b28,0x775832][j%5])
+    if(i){const b=base+(j+1)%10;strip(n-10,b-10,n,b)}
+   }
+   if(!i){
+    const c=vertex(p,0xffdf94)
+    for(let j=0;j<10;j++)vertex(new T.Vector3().fromArray(points,(base+j)*3).lerp(p,.13),0xe5bd79)
+    for(let j=0;j<10;j++){
+     const b=(j+1)%10
+     strip(base+j,base+b,c+1+j,c+1+b);indices.push(c,c+1+j,c+1+b)
+    }
+   }
+  }
+ }
+ stem([[-.151,.016,-.018],[-.081,.011,.006],[.004,.012,0],[.09,.02,.026],[.161,.008,.023]],.011)
+ stem([[-.041,.012,.004],[.006,.015,-.031],[.047,.022,-.074]],.005)
+ function leaf(x,y,z,a,len){
+  for(let i=0;i<=10;i++){
+   const t=i/10,h=sin(t*Math.PI),l=t*len
+   for(const side of [-1,-.038,.038,1]){
+    const d=side*h*len*(i%2?.283:.256)
+    const n=vertex(new T.Vector3(x+cos(a)*l-sin(a)*d,y+.016*h-.009*t-.19*abs(d),z+sin(a)*l+cos(a)*d),
+     abs(side)<1?0x9b9951:side>0?0x456124:0x637635)
+    if(i&&side!==-1)strip(n-5,n-4,n-1,n)
+   }
+  }
+ }
+ leaf(.034,.021,-.062,-.47,.105);leaf(.022,.02,-.048,-1.81,.078)
+ leaf(.085,.019,.022,.94,.083)
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const mesh=new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.63,side:T.DoubleSide}))
+ mesh.name='Kesilmiş dal';mesh.receiveShadow=true
+ return mesh
+}
+
 export async function gardenerBody(scene){
  const actor=await createBasibos(),group=new T.Group(),root=actor.root
  group.name='Bahçıvan';group.visible=false;group.add(root);scene.add(group)
- const lamp={value:1},bones={}
+ const lamp={value:1},close={value:0},bones={}
  // Kurşun yarası: kumaşta ağır ağır büyüyen koyu leke. xyz bağlanma duruşunda (basibos.js), w yarıçap.
  const stains={value:[new T.Vector4(-104,800,46,0),new T.Vector4(56,352,54,0)]}
  root.traverse(o=>{
@@ -32,7 +84,7 @@ export async function gardenerBody(scene){
   if(m.metalness>.3){m.metalness=min(.42,m.metalness);m.roughness=max(.46,m.roughness);m.color.multiplyScalar(.62)}
   const base=m.onBeforeCompile,key=m.customProgramCacheKey()
   m.onBeforeCompile=(sh,r)=>{
-   base?.call(m,sh,r);sh.uniforms.lamp=lamp
+   base?.call(m,sh,r);sh.uniforms.lamp=lamp;sh.uniforms.closeUp=close
    if(o.isSkinnedMesh){
     sh.uniforms.stains=stains
     sh.vertexShader='varying vec3 vBind;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBind=position;')
@@ -42,8 +94,16 @@ export async function gardenerBody(scene){
    }
    // Üst kattayken (loft.js) B1'in antre spotu döşemenin altındadır; gölge kamerası tavanı kaçırıyor.
    const spots=T.ShaderChunk.lights_fragment_begin.replace('getSpotLightInfo( spotLight, geometryPosition, directLight );','getSpotLightInfo( spotLight, geometryPosition, directLight );if(cameraPosition.y-(vViewPosition*mat3(viewMatrix)).y>2.8&&abs(spotLight.decay-1.55)<.005){directLight.color=vec3(0.);directLight.visible=false;}')
-   sh.fragmentShader='uniform float lamp;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',spots).replace('#include <opaque_fragment>',`
+   sh.fragmentShader='uniform float lamp,closeUp;\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>',spots).replace('#include <opaque_fragment>',`
     outgoingLight+=(outgoingLight-reflectedLight.directDiffuse-reflectedLight.directSpecular)*(lamp-1.)-reflectedLight.directSpecular*.55;
+    if(closeUp>0.){
+     float edge=pow(clamp(1.-dot(normal,normalize(vViewPosition)),0.,1.),4.)*max(.12,normal.y-normal.x*.34);
+     outgoingLight=mix(outgoingLight,outgoingLight*.78+vec3(.026,.021,.015)*edge,closeUp);
+     ${o.isSkinnedMesh?`if(vBind.z>50.){
+      vec2 eye=vec2(abs(vBind.x-1.)-20.,vBind.y-930.);
+      outgoingLight+=vec3(.15,.16,.14)*exp(-dot(eye,eye)*3.8)*closeUp;
+     }`:''}
+    }
     #include <opaque_fragment>`)
   }
   m.customProgramCacheKey=()=>key+'|bahce'+(o.isSkinnedMesh?'-govde':'')
@@ -91,22 +151,30 @@ export async function gardenerBody(scene){
   // Önlük öndeki uyluğun üstünden sarkar.
   if(bones['Apron1'])bones['Apron1'].rotation.x=T.MathUtils.lerp(bones['Apron1'].rotation.x,-1.0,k)
  }
- // Sol eli gövdedeki bir noktaya götürür (omuz ve dirsek, iki kemikli çözüm).
- function reachTo(target,k,palm){
-  const arm=bones['Arm.L'],fore=bones['Forearm.L'],hand=bones['Hand.L'];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
+ // Eli hedefe götürür (omuz ve dirsek, iki kemikli çözüm).
+ function reachTo(target,k,palm,brace=0){
+  const sfx=brace<0?'.R':'.L'
+  const arm=bones['Arm'+sfx],fore=bones['Forearm'+sfx],hand=bones['Hand'+sfx];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
   target(to);const turn=k
   // Yüze ya da göğse giden el yayı başının üstünden değil, düz çizer.
   if(palm){to.lerpVectors(hand.getWorldPosition(mid),to,k);k=min(1,k*2.5)}
   arm.getWorldPosition(at);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
   el.copy(to).sub(at);const d=T.MathUtils.clamp(el.length(),Math.abs(A-B)+.002,(A+B)*.995);el.normalize()
-  // Dirsek dışarı ve aşağı bakar.
-  mid.set(1,-.75,-.15).applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
+  // Yere dayanırken dirsek yukarıda ve geride kalır.
+  if(brace)mid.set(brace*.73,.6,-1)
+  else mid.set(1,-.75,-.15)
+  mid.applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
   const c=(A*A+d*d-B*B)/(2*A*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(at).addScaledVector(el,d).sub(at).addScaledVector(upper,-A).normalize()
   const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.addScaledVector(upper,-lower.dot(upper)).normalize();upper.negate()
   m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.parent.getWorldQuaternion(pq).invert().multiply(wq)
   arm.quaternion.slerp(pq,k);fore.quaternion.slerp(q.setFromAxisAngle(X,-bend),k)
   if(!palm){hand.quaternion.slerp(q.setFromEuler(e.set(-.35,-.5,.1)),k);return}
   // Parmakların ve avucun baktığı yön, değdiği kemiğe göre.
+  if(palm.isQuaternion){
+   fore.getWorldQuaternion(pq).invert().multiply(palm)
+   hand.quaternion.slerp(pq,turn)
+   return
+  }
   const [bone,f,p]=PALM[palm];ay.set(...f).normalize().negate();ax.set(...p).addScaledVector(ay,-ay.dot(ax.set(...p))).normalize().negate();az.crossVectors(ax,ay)
   bones[bone].getWorldQuaternion(wq).multiply(pq.setFromRotationMatrix(m4.makeBasis(ax,ay,az)));arm.updateWorldMatrix(false,true);fore.getWorldQuaternion(pq).invert().multiply(wq)
   hand.quaternion.slerp(pq,turn)
@@ -213,10 +281,55 @@ export async function gardenerBody(scene){
    pads[i].material.uniforms.strength.value=.62*Math.exp(-f.air*.025)
   }
  }
+ // Kancayı tepede tutar. Elin hedefi merceğin kenarında, dirsek omzun dışında kalır.
+ const wrist=new T.Quaternion(),fingers=bones['Hand.L'].children.filter(o=>o.isGroup)
+ const eye=v=>bones.Head.localToWorld(v.set(0,36,44))
+ function grip(cam,k,back){
+  if(!k)return
+  const side=back?-1:1
+  ay.set(back?-.44:.63,back?-.2:-.69,back?1:-.36).normalize()
+  ax.set(side,.1,back?0:-.55);ax.addScaledVector(ay,-ax.dot(ay)).normalize()
+  az.crossVectors(ax,ay)
+  wrist.setFromRotationMatrix(m4.makeBasis(ax,ay,az)).premultiply(cam.quaternion)
+  reachTo(v=>cam.localToWorld(v.set(side*(back?.116:.17),back?-.079:-.148,back?-.022:-.15)),k,wrist)
+  for(const [i,f] of fingers.entries())f.rotation.z-=(.24+.07*i)*smooth(k,.6,1)
+ }
+ // Alt açıklıklarda bir dizi yere iner, göğüs uyluğun yanına düşer. Beklerken saat de durur.
+ function seize(dt,{low=0,lean=0,tilt=0,sniff=0,back=false}){
+  zero()
+  if(low){
+   actor.update(0,0)
+   const k=min(1,low*1.5),fold=low*1.6
+   kneel(k);bones.Pelvis.position.y-=66*smooth(low,.65,1.35)
+   ease('Pelvis',.12+.55*low,.06,0,1)
+   ease('Spine',.09+fold*.51,0,.05*low,1)
+   ease('Chest',.08+fold*.38,0,-.1*low,1)
+   ease('Neck',-.05-.83*low,0,0,1)
+   ease('Head',-.07-1.1*low,-.08*low,.36*low,1)
+   // Bir avuç döşemede, öteki elde kanca yere paralel ve dışarıda.
+   for(const side of [-1,1]){
+    const left=side>0,h=left?.049:.17
+    if(left)wrist.setFromRotationMatrix(m4.makeBasis(ax.set(0,1,0),ay.set(0,0,-1),az.set(-1,0,0)))
+    else wrist.setFromEuler(e.set(.24,Math.PI,0))
+    wrist.premultiply(group.quaternion)
+    reachTo(v=>group.localToWorld(v.set(side*.34,h+(left?.84:.75)*(1-smooth(low,.16,1.04)),left?.62:.51)),1,wrist,side)
+   }
+  }else{
+   actor.attack(.645)
+   ease('Pelvis',0,0,0,1)
+   ease('Spine',.12+.13*lean,0,0,1)
+   ease('Chest',.1+.12*lean-.035*sniff,0,0,1)
+   ease('Neck',-.05-.13*lean,0,0,1)
+   ease('Head',-.02-.095*lean-.09*sniff,.08*tilt,-.28*tilt,1)
+   ease('Arm.R',back?.13:-1.2,-.18,back?-.44:-1.38,1)
+   ease('Forearm.R',back?-.25:-1.49,0,0,1)
+  }
+  settle(dt,.38);contact();steps.length=0
+ }
  let clock=0,lurch=0
  // Yürüyüş bu kemiklerin yalnız x eksenini yazar; bizim eklediğimiz pay birikmesin.
  const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0);for(const n of ['Shin.R','Shin.L','Toe.R','Toe.L']){bones[n].rotation.y=0;bones[n].rotation.z=0}}
- return {group,root,bones,lamp,feet:actor.feet,
+ return {group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
   // Bu karede yere basan ayaklar (0 sağ, 1 sol)
   steps(){const s=steps.splice(0);return s},
   reset(){actor.reset(0);ground=[true,true];steps.length=0;mix=1;hit=null},
