@@ -24,7 +24,7 @@ try{
   const acik=(p,ek,kol)=>{const d=p.clone().sub(G.cam.position),l=d.length();ray.set(G.cam.position,d.normalize());ray.near=.02;ray.far=l-.02;const b=B.body();return !ray.intersectObjects([b.root.getObjectByProperty('isSkinnedMesh',true),b.eller.L.mesh,b.eller.R.mesh,...ek],true).some(h=>Math.min(seg(h.point,kol[0],kol[1]),seg(h.point,kol[1],kol[2]),h.point.distanceTo(kol[2])-.10)>.10)}
   window.kareOku=()=>{
    const b=B.body(),k=b.bones,s=__yakala.ara.s;if(!s||!b.group.visible||s.perde===1)return null
-   b.group.updateMatrixWorld(true);const at=n=>k[n].getWorldPosition(new V()),o={t:s.t-s.kay,tur:s.kind,bolum:s.son?.ad??'',kol:{}}
+   b.group.updateMatrixWorld(true);const at=n=>k[n].getWorldPosition(new V()),o={t:s.t-s.kay,tur:s.kind,M:s.M,bolum:s.son?.ad??'',kol:{}}
    for(const e of ['L','R']){
     const S=at('Arm.'+e),E=at('Forearm.'+e),W=at('Hand.'+e),c=k.Chest.worldToLocal(E.clone()),u=E.clone().sub(S),w=W.clone().sub(E),m=b.eller[e].mesh
     // Eldivenin bilek halkasının ortası
@@ -76,7 +76,7 @@ try{
   if(tur==='sakli'){const y=r.K.filter(k=>k&&k.t>1&&k.t<2),o=y.filter(k=>k.yuz).length/y.length;if(o<.9)de('eğilen yüz kadrajda değil',o,1)}
   const oran=l=>l.length?l.filter(Boolean).length/l.length:null,kd=oran(r.kad.on.concat(r.kad.arka))
   if(kd!==null&&kd<.85)de('kadraj',kd,0)
-  const satir=Object.entries(hata).map(([k,h])=>`${k} ×${h.n} (${h.en.toFixed(3)} @${h.t})`);if(once)assert.equal(await js(()=>__yakala.ara.s?.M??0),-1,'Üst üste gelen sahne aynı');console.log(ad.padEnd(16),goren+' kare',r.saniye.toFixed(1)+' sn',Object.entries(en).map(([k,v])=>k+' '+v.toFixed(3)).join(', '),kd===null?'':'kadraj %'+Math.round(kd*100)+' '+JSON.stringify(r.say),satir.length?'\n   KALDI: '+satir.join('\n          '):'tamam')
+  const satir=Object.entries(hata).map(([k,h])=>`${k} ×${h.n} (${h.en.toFixed(3)} @${h.t})`);if(once)assert.equal(r.K.find(k=>k)?.M,-1,'Üst üste gelen sahne aynı');console.log(ad.padEnd(16),goren+' kare',r.saniye.toFixed(1)+' sn',Object.entries(en).map(([k,v])=>k+' '+v.toFixed(3)).join(', '),kd===null?'':'kadraj %'+Math.round(kd*100)+' '+JSON.stringify(r.say),satir.length?'\n   KALDI: '+satir.join('\n          '):'tamam')
   if(satir.length)kotu.push(ad);if(goren<60)kotu.push(ad+' (görünmedi)')
  }
  assert.deepEqual(kotu,[]);assert.deepEqual(g.errors,[]);console.log('yakalanış tamam')

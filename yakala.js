@@ -212,17 +212,17 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
   // Baştaki yön oyuncunun baktığı yöndür; adam -f tarafında. Kanca bu sahnede hep belindedir: iki eli de lazım.
   // s.M: ikinci kez üst üste geldiğinde sahne aynalanır; bu kez sağ omza, sağ eliyle iner.
   arka:{sure:6.7,kur(){const M=s.M=s.tekrar?-1:1
-    s.hizli=[[.52,.86],[1.48,2.18]];s.vur=[[.32,[-.03,-.075,.02],[-.13,.04,.17],3.6,5.5],[1.02,[-.006,-.022,0],[-.02,.01,.05],4,8],[2.02,[0,.02,.03],[.06,-.10,-.08],4.4,6],[2.16,[0,.03,-.02],[.12,.02,0],6,8]].map(([a,[x,y,z],[p,q,w],...n])=>[a,[M*x,y,z],[p,M*q,M*w],...n])
-    s.kam={r:yol([[0,0],[1.5,0],[1.9,.05],[6.6,.02]]),u:yol([[0,1.46],[.30,1.46],[.48,1.42],[.86,1.505],[1.46,1.50],[2.1,1.47]]),f:yol([[0,0],[.30,0],[.42,.05,'out'],[.72,.02],[1.5,0],[1.95,-.04],[6.6,-.03]])}
+    s.hizli=[[.52,.86],[1.48,2.18]];s.vur=[[.37,[-.03,-.075,.02],[-.13,.04,.17],3.6,5.5],[1.02,[-.006,-.022,0],[-.02,.01,.05],4,8],[2.02,[0,.02,.03],[.06,-.10,-.08],4.4,6],[2.16,[0,.03,-.02],[.12,.02,0],6,8]].map(([a,[x,y,z],[p,q,w],...n])=>[a,[M*x,y,z],[p,M*q,M*w],...n])
+    s.kam={r:yol([[0,0],[1.5,0],[1.9,.05],[6.6,.02]]),u:yol([[0,1.46],[.35,1.46],[.52,1.42],[.88,1.505],[1.46,1.50],[2.1,1.47]]),f:yol([[0,0],[.35,0],[.47,.05,'out'],[.74,.02],[1.5,0],[1.95,-.04],[6.6,-.03]])}
     s.kalk=egri([[2.1,1.47],[2.5,1.48],[3.3,1.545],[4.2,1.535],[4.9,1.42],[5.7,.98],[6.7,.60]])
-    s.bak={p:yol([[0,s.pit0],[.46,s.pit0-.03],[.84,-.60,'io'],[1.44,-.56],[1.86,.0],[2.3,-.15],[3.2,-.13],[4.2,-.05],[5.4,.34],[6.6,.60]]),y:yol([[0,0],[.48,.03],[.84,1.12,'io'],[1.44,1.04],[1.56,.98],[2.02,PI+.10,'io'],[2.2,PI],[4.3,PI-.03],[6.6,PI+.18]]),r:yol([[0,0],[.40,.05],[.84,.10],[1.44,.07],[1.74,-.20],[2.02,.03],[4.2,.05],[6.4,.34]])}
+    s.bak={p:yol([[0,s.pit0],[.50,s.pit0-.03],[.88,-.60,'io'],[1.44,-.56],[1.86,.0],[2.3,-.15],[3.2,-.13],[4.2,-.05],[5.4,.34],[6.6,.60]]),y:yol([[0,0],[.52,.03],[.88,1.12,'io'],[1.44,1.04],[1.56,.98],[2.02,PI+.10,'io'],[2.2,PI],[4.3,PI-.03],[6.6,PI+.18]]),r:yol([[0,0],[.40,.05],[.84,.10],[1.44,.07],[1.74,-.20],[2.02,.03],[4.2,.05],[6.4,.34]])}
     s.don=egri([[1.44,0],[1.62,.28],[1.98,2.75],[2.16,PI]])
-    const kok=egri([[0,[-.04,-min(1.05,s.f0),PI]],[.36,[-.08,-.60,PI]],[1.44,[-.07,-.56,PI]],[1.72,[-.05,-.66,PI]],[2.1,[0,-.84,PI]],[2.6,[0,-.80,PI]],[3.4,[0,-.88,PI]],[4.6,[0,-.84,PI]],[5.6,[0,-.76,PI]],[6.7,[0,-.74,PI]]]);s.kok=t=>{const p=kok(t);return [M*p[0],p[1],p[2]]}
+    const kok=egri([[0,[-.04,-min(1.05,s.f0),PI]],[.42,[-.08,-.60,PI]],[1.44,[-.07,-.56,PI]],[1.72,[-.05,-.66,PI]],[2.1,[0,-.84,PI]],[2.6,[0,-.80,PI]],[3.4,[0,-.88,PI]],[4.6,[0,-.84,PI]],[5.6,[0,-.76,PI]],[6.7,[0,-.74,PI]]]);s.kok=t=>{const p=kok(t);return [M*p[0],p[1],p[2]]}
     s.plan=adimla(s.kok,this.sure,{ilk:s.ilk,one:(i,t)=>{const on=s.tekrar?!i:!!i;return t<1.5?on?[.02,0]:[-.10,0]:on?[.10,.02]:[-.18,.02]}})
     s.g=egri([[0,[.18,-.22,.03]],[.22,[.34,-.30,.05]],[.8,[.30,-.26,.04]],[1.3,[.44,-.22,.05]],[1.50,[.34,-.36,.06]],[1.78,[.18,.34,.08]],[2.14,[.30,-.02,.08]],[2.6,[.40,0,.06]],[3.4,[.24,0,.0]],[4.4,[.28,0,.01]],[5.1,[.52,0,.12]],[5.8,[.82,0,.30]],[6.7,[.92,0,.42]]])
     s.guc=yol([[2.15,0],[2.6,1,'out'],[3.5,.95],[4.5,.35],[5.0,0]])},
    oyna(t){const M=s.M,EL=M>0?'L':'R',OT=M>0?'R':'L',[L,B,cok]=s.g(t),kok=s.kok(t),kr=M*s.kam.r(t),cu=t<2.1?s.kam.u(t):s.kalk(t),kf=s.kam.f(t),g=s.guc(t)
-    if(cross(.30)){ses('y-omuz',loc(-.22*M,1.4,0),{volume:1});ses('y-bogaz',loc(-.22*M,1.4,0),{volume:.5,delay:.35});ses('y-irkil',null,{volume:1,delay:.10});sound.duck(5,.05)}
+    if(cross(.35)){ses('y-omuz',loc(-.22*M,1.4,0),{volume:1});ses('y-bogaz',loc(-.22*M,1.4,0),{volume:.5,delay:.35});ses('y-irkil',null,{volume:1,delay:.10});sound.duck(5,.05)}
     if(cross(.62))ses('bahce-kulak-2',loc(-.10*M,1.5,-.24),{near:.5,volume:1});if(cross(1.62))ses('y-kavra',null,{volume:.9})
     if(cross(2.12)){ses('y-bogaz',null,{volume:1});ses('y-bogul',null,{volume:1,delay:.12})}if(cross(2.85))s.mir=ses('bahce-mirilti-7',loc(0,1.55,-.4),{near:.8,volume:.9});if(cross(3.7))ses('y-bogul',null,{volume:.7,rate:.9});if(cross(6.0))ses('y-dusus',null,{volume:.8,muffle:700});if(t>1.4)adimlar(.5)
     const tr=t>2.2?g:t<1.5&&t>.2?.35:0,ti=.0035*g;kamera([kr+shake(t,.0045*tr),cu+shake(t+3,.0050*tr),kf],[s.bak.p(t)+shake(t+1,.016*tr),M*s.bak.y(t)+shake(t+2,.020*tr,.7),M*s.bak.r(t)])
@@ -234,7 +234,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
     const G=(k,v)=>at(v,kr+k*(.050+ti*sin(t*41)),cu-.128+ti*sin(t*37+k),kf-.205+.004*sin(t*29)*g)
     if(bg>0)b.lerp(G(-M,c),bg)
     const Lb=dir(new V(),.05*M,1,.42+.12*sik*(t<1.5?1:0)).normalize();if(bg>0)Lb.lerp(ondan(x,EL,.80,.58,.0),bg)
-    kol(EL,{p:b.clone(),h:lerp(-.030,-.026,bg),l:-.088,buk:-.18*bg,d:[lerp(.62,.96,bg),lerp(-.72,-.12-.12*(1-ger),bg),lerp(-.25,.0,bg)],b:Lb,n:t<.37?[.10,-.36,.30]:null,k:step(0,.37,t),yay:[.03,.14,-.02]})
+    kol(EL,{p:b.clone(),h:lerp(-.030,-.026,bg),l:-.088,buk:-.18*bg,d:[lerp(.62,.96,bg),lerp(-.72,-.12-.12*(1-ger),bg),lerp(-.25,.0,bg)],b:Lb,n:t<.42?[.10,-.36,.30]:null,k:step(0,.42,t),yay:[.03,.14,-.02]})
     if(t<1.9)body.parmak(EL,'omuz','bogaz',step(1.72,1.9,t),t<1.5?7*sik:0);else body.parmak(EL,'bogaz','bogaz',0,-10*(1-step(2.06,2.22,t))+4*g+3*sin(t*13)*g)
     // Sağ el boştur: dönerken boğazın öbür yanına gelir.
     const sg=step(1.62,2.12,t);kol(OT,{n:sal(OT,.02),p:G(M,b).clone(),k:sg,yay:[.12,.02,.0],h:-.026,l:-.088,buk:-.18*sg,d:[lerp(.45,.96,sg),lerp(-.10,-.12-.12*(1-ger),sg),lerp(-.9,.0,sg)],b:ondan(new V(),OT,lerp(.96,.80,sg),lerp(.05,.58,sg),lerp(.25,0,sg))})
