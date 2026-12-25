@@ -375,7 +375,7 @@ export function routes(scene,k,root,FLOOR,{wood,oak,iron,floor,dry,linen,splinte
  function crack(slot,stage){
   const m=floorTiles.get(slot.ri);if(!m)return
   m.position.y=.008-(stage?stage===1?.003:.012:0);m.rotation.set(stage*.008,0,-stage*.011)
-  crackM.color.setRGB(.74,.96,.9).multiplyScalar((stage===2?.44:.3)*max(.08,tU.b1Pow.value))
+  crackM.color.setRGB(.78,.9,.82).multiplyScalar((stage===2?.33:.24)*max(.08,tU.b1Pow.value))
   cracks.forEach((c,i)=>{c.visible=stage>i&&!slot.menfez;c.position.set(0,m.position.y+.009,slot.cz);c.rotation.copy(m.rotation)})
  }
  function setupTunnel(){

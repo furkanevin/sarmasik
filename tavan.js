@@ -155,7 +155,7 @@ export function createTavan({scene,k,ox=OX,oz=OZ,ceiling,steel}){
 
  const mark=(o,shadow=false)=>{o.userData.cell='B1';o.castShadow=shadow;o.receiveShadow=true;return o}
 
- const grille=menfezGeo(),enamel=new T.MeshStandardMaterial({color:0xa9a596,roughness:.55,metalness:.3,envMap:k.patina.envMap,envMapIntensity:.25})
+ const grille=menfezGeo(),enamel=new T.MeshStandardMaterial({color:0x68645a,roughness:.72,metalness:.12,envMap:k.patina.envMap,envMapIntensity:.25})
  const items=SLOTS.map((slot,idx)=>{
   const {u,v,cx,cz}=slot,seed=107+idx*41,r=dice(seed)
   // 1. Sağlam panel ve kuzey çıta segmenti (başlangıçta B1 tavanıyla birebir aynı).

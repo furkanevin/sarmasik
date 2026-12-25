@@ -226,12 +226,12 @@ export function captivity(g){
   cagir(){script?.stop();script=run(visit)},
   uyut(){coming=inside=false;body.stop();body.visible=false},
   basla(make){script?.stop();phase='baca';pressed=true;script=run(make)}})
- // Tavandan inen oyuncu artık B1'dedir. Bahçıvan yan odadadır, düşeni birkaç saniye sonra yoklar.
+ // Tavandan inen oyuncu artık B1'dedir. Bahçıvan yan odanın dibinde, sırtı dönüktür; düşeni birkaç saniye sonra yoklar.
  let yanki=null
  function indi(){
-  const b=yol.bitti,B=g.gardener,far=[-7.4,-9];finish()
+  const b=yol.bitti,B=g.gardener,far=B.nav.near(-9.2,-11.2,1.5)??[-7.4,-9];finish()
   if(b.at){B.free({at:b.at,yaw:b.yaw});B.mind.grace=b.pay;return}
-  B.free(b.ustte?{at:[-2.7,1.6],yaw:0,route:[[-.3,-.9]]}:{at:far,yaw:PI/2,route:[[-9.4,-10.4]]})
+  B.free(b.ustte?{at:[-2.7,1.6],yaw:0,route:[[-.3,-.9]]}:{at:far,yaw:-PI/2,route:[[-9.4,-10.4]]})
   // Antre kapandıysa free onu bu odaya koyardı.
   if(B.sealed)B.koy(-1,-26,PI)
   yanki={t:b.ses,at:b.nerede}
@@ -430,7 +430,7 @@ export function captivity(g){
   // Deneme: odada ayağa kaldırır; hazir ise delik açıktır, başında durur.
   ayakta(hazir=false){
    if(phase==='yok'||mode!=='baca')return false
-   g.wound.rise();tw=null;hands(false);pose='ayak';phase='oda';bound=tight=false;low=0;rope=1;gone=true;if(hazir)yol.hazir();g.pose(X+.06,-6.42,PI,-.62);torch.toggle(true);return true
+   g.wound.rise();tw=null;hands(false);pose='ayak';phase='oda';bound=tight=false;low=0;rope=1;gone=true;if(hazir)yol.hazir();g.pose(X+.06,-6.42,PI,-1.15);torch.toggle(true);return true
   },
   get durum(){return {kacis:mode,soluk:sleep?.phase,baca:mode==='baca'?yol.durum:null,phase,pose,up,bound,rope,gone,coming,inside,watched,tight,visited,key,moved,code:code.slice(),dials:cab.code.slice(),seen:seen.size,door:leaf.t,low,hinted,times,body:body?{x:body.x,z:body.z,y:body.y,visible:body.visible}:null}}
  }

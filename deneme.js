@@ -35,7 +35,7 @@ export default function deneme(api){
  // sn: sahnedeki saniye. Oyun durunca o da durur.
  const sonra=(sn,is)=>sira.push([sn,is])
  function temizle(){
-  sira=[];events.stop();C.birak();C.kacis='';C.count=1;B.git();B.unut();B.enabled=false;events.enabled=false
+  sira=[];events.stop();C.birak();C.tavan.reset();C.kacis='';C.count=1;B.git();B.unut();B.enabled=false;events.enabled=false
   wound.reset();if(hide.active)hide.leave({silent:true});if(held.holding)held.drop();notes.toggle(false);soz.hush();if(extras.kaset.playing)extras.kaset.toggle()
   keys.clear();api.zoom(false);api.dinlen();torch.toggle(true)
  }
@@ -63,7 +63,8 @@ export default function deneme(api){
    ['adim','Sen durunca geç kalan adım','Altı saniyeden uzun yürü, sonra birden dur. Birkaç kez dene.',()=>{api.at(0,-6,0);if(!glassDoor.open)glassDoor.toggle();const ac=()=>{B.takip();sonra(9,ac)};ac()}]]],
   ['Kaçışlar',[
    ['uyuyan','Uyuyan Bahçıvan','E’yi basılı tutup ipi çöz. Soluk verirken yürü, alırken dur. Anahtar kucağında, kapı arkasında.',kac('uyuyan')],
-   ['baca','Servis bacası','İpi çöz, sandığı it, altındaki kapağı aç.',kac('baca')],
+   ['baca','Servis bacası: girişi bulmak','İpi çöz. Yol gösteren yazı yok: kıpırdayan bez, yapraklar ve alttan gelen mırıltı var. Mırıltı susarsa dinliyordur, gürültüye devam edersen yukarı çıkar.',kac('baca')],
+   ['baca-yol','Servis bacası: yol ve düşüş','Delik açık, başındasın. İn, W ile sürün. O altından geçerken durmayı da kıpırdamayı da dene; sonunda düştüğün yere ve tavandaki deliğe bak.',()=>{kac('baca')();sonra(.1,()=>C.ayakta(true))}],
    ['dolap','İlk kaçış (eskisi)','Karşılaştırmak için. Dört tamburlu dolap.',kac('dolap')],
    ['duvar','Duvardaki fotoğraf ve kavanozlar','İpi çözünce duvardaki yeni fotoğrafa ve tezgâhın yanındaki yedi kavanoza bak. Sağ tık yakınlaştırır.',()=>{C.count=2;kac('baca',true)()}]]],
   ['Oto kamera',[

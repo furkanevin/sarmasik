@@ -357,5 +357,5 @@ export function servis(g,o){
  }
  // Açık deliğin içine yürünmez.
  const delik=(x,z)=>!!s.tahta&&x>X-.42&&x<X+.42&&z>-6.12
- return {tick,kamera,kapat,birak,hazir,gecit,delik,get kay(){return s.kay},get mesgul(){return !!is},get asagi(){return s.asagi},get sahne(){return s.asagi||!!s.bitti},get karanlik(){return s.asagi&&!s.fener},get bitti(){return s.bitti},get durum(){const {kerpeten,takoz,hamle,kay,civi,tahta,gurultu,asagi,kirik}=s;return {kerpeten,takoz,hamle,kay,civi:civi.slice(),tahta,gurultu:+gurultu.toFixed(2),asagi,kirik,hal:s.hal,mir:!!mir,is:!!is}}}
+ return {tick,kamera,kapat,birak,hazir,gurultu:duy,gecit,delik,get kay(){return s.kay},get mesgul(){return !!is},get asagi(){return s.asagi},get sahne(){return s.asagi||!!s.bitti},get karanlik(){return s.asagi&&!s.fener},get bitti(){return s.bitti},get durum(){const {kerpeten,takoz,hamle,kay,civi,tahta,gurultu,asagi,kirik}=s;return {kerpeten,takoz,hamle,kay,civi:civi.slice(),tahta,gurultu:+gurultu.toFixed(2),asagi,kirik,hal:s.hal,mir:!!mir,is:!!is}}}
 }
