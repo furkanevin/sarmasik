@@ -4,6 +4,7 @@ import * as T from 'three'
 import {fittings} from './fittings.js'
 import {secateurs} from './puzzle-models.js'
 import {specimen} from './graft.js'
+import {kavanozlar} from './kavanoz.js'
 
 // Bahçıvan'ın odası: sahanlıktaki kilitli kapının ardı, B1'in tavanının üstü. Aynı sahnede
 // durur ama yalnız gerekince görünür (captive.js). Evin ışıkları döşemenin altındadır; oda
@@ -362,10 +363,11 @@ export function loft({scene,layout,parts}){
   if(m.isMeshStandardMaterial&&!m.userData.loft){if(!made.has(m))made.set(m,loftLit(m,{wet:WET.get(m)??0}));o.material=made.get(m)}
   if(o.material.transparent||o.material.isMeshBasicMaterial)o.castShadow=false
  }
+ const jars=kavanozlar(root,{k,old,linen,rope,FLOOR})
  root.visible=door.visible=false;scene.add(root);parts.upper.door.updateMatrixWorld();parts.upper.door.attach(door)
  // Kanat iki hücrenin kapısıdır: kapalıyken oda hiçbir yerden çizilmez.
  parts.upper.door.userData.portal={id:'A-U',closed:()=>Math.abs(parts.upper.door.rotation.y)<.004||!root.visible}
- return {root,door,arms,tick,get sargi(){return dressing.visible},set sargi(v){dressing.visible=v},sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
+ return {root,door,arms,tick,jars,get sargi(){return dressing.visible},set sargi(v){dressing.visible=v},sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
   set lamp(v){U.loftLamp.value=v},man(x,z,on,h=1.94){U.loftMan.value.set(x,z,on,h)},set spill(v){spill.value=v},
   draw(i,cuts,seed){const s=SHEETS[i];herbarium(s.map.image.getContext('2d'),s.mark,cuts,seed);s.map.needsUpdate=true}}
 }

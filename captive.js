@@ -277,6 +277,7 @@ export function captivity(g){
    do code=MARKS.map(()=>1+Math.floor(Math.random()*9));while(new Set(code).size<3)
    loft.sheets.forEach((s,i)=>loft.draw(i,code[i],times*4+i));cab.set([0,0,0,0]);loft.cover.position.copy(rest.pos);loft.cover.quaternion.copy(rest.quat)
    loft.sargi=times===1
+   loft.jars.set(times)
    lit=torch.on;up=true;show(true);tie(TIMES.rope)
    // Baş kucağına düşmüştür; kapaklarla birlikte ağır ağır kalkar (uyanis.js, head).
    const [wait,len]=g.wound.wake(times===1?'ilk':'sonra');tug=times===1?5.7:0
