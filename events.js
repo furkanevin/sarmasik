@@ -545,7 +545,7 @@ export function director(g){
    if(!ask?.done)ask?.stop()
    soru=false;sound.evSesi(1)
    yield until(()=>!bakis.engelli,3)
-   bakis.don([.12,.12,-4.3],{sure:.84,tut:4.6,indir:true,boy:1.5})
+   bakis.don([.12,.12,-4.3],{sure:.84,tut:4.6,indir:true,boy:1.1})
    yield comfort?1.08:.84
    for(let i=0;i<4;i++){
     g.secim.slide(i)

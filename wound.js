@@ -24,7 +24,7 @@ function damarlar(){
    c.strokeStyle='#4a0f0a30';c.lineWidth=2.6*b+1.4;c.stroke()
    c.strokeStyle=n===2?'#1a0604f2':'#260a06d9';c.lineWidth=b+.6;c.stroke()
    // Kökün ıslak sırtı: koyu odada da seçilsin.
-   c.beginPath();c.moveTo(x-b*.18,y-b*.18);c.lineTo(u-b*.18,v-b*.18);c.strokeStyle='#8a5a4438';c.lineWidth=b*.16+.2;c.stroke()
+   c.beginPath();c.moveTo(x-b*.18,y-b*.18);c.lineTo(u-b*.18,v-b*.18);c.strokeStyle='#a5654c70';c.lineWidth=b*.18+.25;c.stroke()
    if(n&&i>0&&i<13&&r()<.32)kok(u,v,a+(r()<.5?-1:1)*(.48+.62*r()),len*(1-i/16)*(.38+.4*r()),b*.45,n-1)
    x=u;y=v
   }
