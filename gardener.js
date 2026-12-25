@@ -2,6 +2,7 @@ import * as T from 'three'
 import {ROOMS} from './layout.js'
 import {navigation,roomAt,carpet,heightAt} from './gardener-nav.js'
 import {soz} from './soz.js'
+import {yakalama} from './yakala.js'
 import {gardenerBody,cutting,distanceToStrike,knocked,REACH} from './gardener-body.js'
 import * as sound from './sound.js'
 import {best} from './gorus.js'
@@ -781,98 +782,47 @@ export function gardener(g){
   body.blend();noise('bahce-kanca',{y:1.3,volume:.85})
  }
  // Karar hâlâ hamlenin .8'inci saniyesinde verilir. O ana kadar ıskalayabilir, sersemletilebilir.
- let grip=null,previous='',calm=false,black=0
- const {cam}=g,cut=document.querySelector('#cut'),prompt=document.querySelector('#act')
+ // Yakalanış: sahnenin kendisi yakala.js'te. Burada hangisinin oynayacağı, başı ve sonu.
+ let grip=null,previous='',calm=false,sahne=null
+ const {cam}=g,prompt=document.querySelector('#act')
  const eye=new T.Vector3(),target=new T.Vector3()
+ // Parçalar gelişinden önce, ev sakinken yontulur.
+ const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear})
  function land(){seize(null)}
  function drag(s){seize(s)}
  function seize(spot){
   const facing=atan2(P.x-me.x,P.z-me.z),delta=wrap(facing-cam.rotation.y)
-  let kind=spot&&captive.count?'sakli':abs(delta)>1.12?'arka':'on'
-  if(kind===previous)kind=kind==='on'?'arka':'on'
-  const back=kind==='arka',low=kind==='sakli',dur=low?2.76:back?2.52:2.38
-  grip={kind,spot,back,low,dur,age:0,from:cam.position.clone(),yaw:cam.rotation.y,pitch:cam.rotation.x,
-   x:me.x,z:me.z,angle:me.yaw,facing,delta,soft:calm,fx:[]}
+  let kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
+  // Aynısı üst üste gelmesin: yüzü dönükken arkadan tutamaz, ama arkadan geldiğinde önüne geçebilir.
+  if(kind==='arka'&&previous==='arka')kind='on'
+  const x=spot?spot.at[0]:P.x,z=spot?spot.at[2]:P.z
+  let him=[me.x,me.z]
+  if(spot){const dx=spot.out[0]-x,dz=spot.out[1]-z,l=hypot(dx,dz)||1,d=max(l+.16,1.0);him=[x+dx/l*d,z+dz/l*d];if(spot.door!==undefined)hide.door(spot,true)}
+  close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.97)
+  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:spot?{spot}:{}})
+  grip={kind,spot,age:0,yaw:cam.rotation.y,pitch:cam.rotation.x}
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
-  if(spot){enter('vurus');prompt.style.visibility='hidden';if(!low)hide.leave({to:spot.out})}
-  stop();me.v=me.gait=me.look=me.bend=0;me.door=null;body.blend()
-  walking=0;afterStep=null;close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.94);sound.duck(dur,.09)
+  if(spot)enter('vurus');prompt.style.visibility='hidden'
+  stop();me.v=me.gait=me.look=me.bend=0;me.door=null;walking=0;afterStep=null
  }
  function finishGrip(commit){
   const r=grip
   if(!r)return
-  try{
-   if(!commit){
-    for(const fx of r.fx)fx?.stop()
-    if(r.spot)hide.leave({silent:true})
-    torch.sag(0);g.look(r.yaw,r.pitch)
-    return
-   }
-   previous=r.kind
-   if(r.spot&&hide.active)hide.leave({silent:true})
-   me.turn=me.yaw;me.fast=false;me.rest=R.rest;enter('toparlanma');body.reset();if(!r.spot)aside()
-   black=1.08
-   wound.hit(wrap(r.yaw-r.facing),ends)
-   wound.uyanis.carry(hum,r.low?r.fx[0]:null)
-  }finally{
-   grip=null;body.close.value=0;prompt.style.visibility=''
-   if(!commit){black=0;cut.style.opacity='';patrol()}
-  }
+  grip=null;prompt.style.visibility=''
+  if(!commit)sahne.sustur()
+  sahne.bitir();wound.uyanis.goz(commit?0:1.3)
+  if(r.spot&&hide.active)hide.leave({silent:true})
+  body.reset()
+  if(!commit){torch.sag(0);g.look(r.yaw,r.pitch);patrol();return}
+  previous=r.kind
+  me.turn=me.yaw;me.fast=false;me.rest=R.rest;enter('toparlanma')
+  // Göz sahnenin sonunda zaten kapalıdır; karanlık oradan sürer.
+  wound.hit(0,ends,true)
  }
  function capture(){
-  const r=grip,{spot,back,low,soft,age:before,from,delta}=r,u=r.age=min(r.dur,r.age+dt)
-  const cross=s=>before<s&&u>=s,play=(name,pos,v)=>{const f=sound.at(name,pos,{volume:v,near:.65});if(f)r.fx.push(f)}
-  // Omuzdan dönerken boynu sonuna dek çevirmek yerine adam da yana gelir.
-  const turn=smooth(u,back?.42:0,back?2.4:soft?1.55:.94)
-  const side=back&&abs(delta)<1.12?(delta<0?1:-1)*sin(PI*turn)*(soft?.35:1.06):0
-  const arc=soft?T.MathUtils.clamp(delta,-.94,.94)-delta:0
-  const pull=low?smooth(u,1.62,2.72):0,lean=smooth(u,.24,back?1.84:1.19)
-  let yaw=r.yaw+delta*turn+side+arc*turn,pitch=lerp(r.pitch,.08,turn)
-  me.yaw=r.angle+wrap(r.facing-r.angle)*smooth(u,0,.48)+arc*turn
-  const sn=sin(me.yaw),cs=cos(me.yaw)
-  if(low){
-   const [x,z]=spot.out,d=atan2(spot.stand[0]-x,spot.stand[1]-z)
-   me.x=lerp(r.x,x+sin(d)*.95,pull);me.z=lerp(r.z,z+cos(d)*.95,pull)
-   if(cross(1.62)){hide.leave({to:spot.out});play('bahce-suruk-1',[x,.12,z],.96)}
-  }else if(arc){
-   // Dönerken yanaşır: geniş yay kamerayı kapı eşiğinde duvara sokuyordu.
-   const d0=hypot(r.x-P.x,r.z-P.z),d=lerp(d0,min(d0,.6),smooth(u,0,.58))
-   me.x=P.x-d*sn;me.z=P.z-d*cs
-  }
-  body.group.position.set(me.x,level(),me.z);body.group.rotation.y=me.yaw
-  body.group.visible=true;body.close.value=smooth(u,0,.55)
-  // Omuzdan gelen el ışığa çıkmaz; yüz dönerken karanlıktan ağır ağır seçilir.
-  if(back){body.lamp.value=.07+.6*smooth(u,1.15,1.9);body.close.value=smooth(u,0,.12)*(1+2.6*(1-smooth(u,1.1,1.8)))}
-  const fold=low?(spot.at[1]<.8?1.39-spot.at[1]:1.32-.79*spot.at[1])*(1-.68*pull):0
-  body.seize(dt,{low:fold,lean,back,tilt:smooth(u,1.13,1.87),sniff:back?0:sin(PI*smooth(u,.89,1.38))})
-  body.eye(eye)
-  if(low){
-   // İlk .42 saniye eğilir. Gözünü kırpmadan 1.2 saniye bakar, sonra geriye asılır.
-   const [x,z]=spot.out
-   target.set(x,spot.at[1],z)
-   cam.position.lerpVectors(from,target,smooth(u,0,.42)*.37+.63*pull)
-   cam.position.y+=pull*(1.32-spot.at[1])
-   const dx=eye.x-cam.position.x,dz=eye.z-cam.position.z
-   yaw=r.yaw+wrap(atan2(-dx,-dz)-r.yaw)*smooth(u,0,.42)
-   pitch=lerp(r.pitch,atan2(eye.y-cam.position.y,hypot(dx,dz))-.045,smooth(u,0,.42))
-  }else{
-   // Kamera burna değil göz çizgisine göre yerleşir; poz ve boy değişince de aradaki pay aynı kalır.
-   const gap=back?.26+.08*turn:.28
-   target.copy(eye);target.x+=gap*sn;target.z+=gap*cs;target.y-=.057
-   cam.position.lerpVectors(from,target,smooth(u,spot?0:.08,back?.58:1.12))
-  }
-  cam.rotation.set(pitch,yaw,(soft?.012:.055)*(back?-1:1)*(lean+pull),'YXZ')
-  cam.updateMatrixWorld();g.look(yaw,pitch)
-  if(!low){
-   const k=back?smooth(u,.08,.61)*(1-smooth(u,.78,1.45)):smooth(u,.09,.68)
-   body.grip(cam,k,back)
-   if(back&&cross(.01))play(nextBreath(),behindEar(),.94)
-   if(!back&&cross(.92))play(nextSniff(),eye.toArray(),.89)
-   if(!back&&cross(1.57))play(nextBreath(),eye.toArray(),.6)
-   if(!back&&cross(2.19))play('bahce-kes',cam.localToWorld(target.set(-.16,0,.025)).toArray(),.65)
-  }
-  cut.style.opacity=String(smooth(u,r.dur-(soft?.32:.17),r.dur))
-  if(u>=r.dur)finishGrip(true)
+  grip.age+=dt;const end=sahne.adim(dt);me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y
+  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b)g.look(b[0],b[1])
+  if(end)finishGrip(true)
  }
  // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
  function recede(dx,dz,most){
@@ -1150,7 +1100,6 @@ export function gardener(g){
   update(d,{quiet=false,over=false,reading=false,comfort=false}={}){
    if(!d||!body)return
    calm=comfort
-   if(black&&(!wound.down||(black-=d)<=0)){black=0;cut.style.opacity=''}
    if(grip&&(over||quiet))finishGrip(false)
    if(over||quiet){walking=0;afterStep=null;echoAt=0}
    if(over){dt=d;near=far(P.x,P.z);if(home){stop();me.look=0;move();draw()}shadow();score(false);return}

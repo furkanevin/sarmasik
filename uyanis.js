@@ -16,23 +16,23 @@ const FALL={lids:[[0,1.3],[.14,1.05],[.4,.3],[.62,.5],[1,0]],blur:[[0,0],[.1,.45
 const after=(a,b)=>a.concat(b),SOFTLY=[[0,1.3],[1,0]]
 const SCRIPTS={
  ilk:{
-  lids:after(FALL.lids,[[3.92,0],[4.28,.21],[4.6,.16],[4.8,0],[5.3,0],[5.95,.5],[6.2,.42],[6.42,.5],[6.62,0],[7.02,0],[7.75,.74],[8.05,.8],[8.35,.68],[9.3,1.3]]),
+  lids:after(FALL.lids,[[3.92,0],[4.10,.10],[4.22,.05],[4.40,.15],[4.62,0],[5.30,0],[5.75,.44],[6.05,.36],[6.30,.42],[6.44,0],[6.95,0],[7.12,.12],[7.22,0],[7.55,0],[8.15,.80],[8.45,.84],[8.60,.10],[8.95,.92],[9.6,1.3]]),
   calm:after(SOFTLY,[[3.92,0],[5.1,.42],[5.7,.42],[6.5,0],[7,0],[8.8,1.3]]),
   blur:after(FALL.blur,[[4,1],[6.6,.8],[7.4,.72],[8.6,.34],[10.4,0]]),
-  split:after(FALL.split,[[5.3,1],[7,.8],[9.4,0]]),
+  split:after(FALL.split,[[5.3,1],[6.4,.85],[8.0,.62],[8.7,.34],[10.2,0]]),
   hz:after(FALL.hz,[[3.9,2800],[6.6,4000],[7.8,8000],[9.4,18000]]),
   roll:[[AT,.34],[5.2,.3],[6.6,.22],[8.8,0]],
   beats:after(FALL.beats,[2.34,3.12,3.98,4.74,5.4,6.02,6.6,7.12,7.6,8.08,8.56,9.06,9.6,10.2,10.9,11.7]),loud:[[0,.6],[1.2,1],[7.1,1],[8,.25],[11.9,.08]],
-  glare:[[3.98,9],[5.5,8],[7.1,6]],light:[[AT,0],[3.4,1]],awake:8,end:12,head:[3,3.9]},
+  glare:[[3.98,9],[5.5,8],[7.7,6]],light:[[AT,0],[3.4,1]],awake:8.6,end:12,head:[3.4,4.4],ara:6.4,duy:[[.15,'y-merdiven',.95,900],[.7,'y-ip',0,0],[5.0,'y-ip',1,1700]],nefes:3.86},
  sonra:{
-  lids:after(FALL.lids,[[2.95,0],[3.4,.4],[3.62,.34],[3.82,0],[4.2,0],[4.9,.78],[5.6,1.3]]),
+  lids:after(FALL.lids,[[2.95,0],[3.10,.12],[3.22,.03],[3.55,.42],[3.80,.36],[3.94,0],[4.25,0],[4.85,.80],[5.05,.82],[5.17,.10],[5.45,.92],[6.0,1.3]]),
   calm:after(SOFTLY,[[2.95,0],[4.8,1.3]]),
   blur:after(FALL.blur,[[3,1],[4.2,.7],[5.2,.34],[6.6,0]]),
-  split:after(FALL.split,[[3,1],[5.4,0]]),
+  split:after(FALL.split,[[3,1],[4.3,.7],[5.2,.4],[6.6,0]]),
   hz:after(FALL.hz,[[3,3200],[4.6,8000],[6,18000]]),
   roll:[[AT,.26],[3.4,.2],[5.4,0]],
   beats:after(FALL.beats,[2.3,3,3.62,4.2,4.72,5.24,5.8,6.42,7.1]),loud:[[0,.6],[1.2,1],[4.3,1],[5.5,.22],[7.2,.1]],
-  glare:[[2.95,5.5],[4.2,5]],light:[[AT,0],[2.8,1]],awake:5,end:7.2,head:[.6,3.2]},
+  glare:[[2.95,5.5],[4.2,5]],light:[[AT,0],[2.8,1]],awake:5.4,end:7.4,head:[.9,3.4],ara:3.4,duy:[[.1,'y-ip',1,1300]],nefes:2.9},
  bag:{
   lids:[[0,1.3],[.34,0],[2.1,0],[2.5,.5],[2.66,.46],[2.82,0],[3.02,0],[3.95,1.3]],
   calm:[[0,1.3],[.7,0],[2.1,0],[3.7,1.3]],
@@ -52,7 +52,9 @@ const octave=(a,b,e)=>a*(b/a)**e,step=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));retu
 // ── Kapaklar ──────────────────────────────────────────────────────────────────────
 // Göze yapışık duran her şey gibi netsizdir: küçük bir tuvale piksel piksel çizilir, büyütülünce yumuşar.
 // Üst kapak çok, alt kapak az yürür; kapanınca aşağı kavisli tek çizgide birleşirler.
-const AREA=83000,SOFT=.15
+// Tek bir badem değil, iki gözün birleşik görüşü: kapak kenarı ekranı boydan boya geçer, köşesi hiç görünmez. Göz
+// kapağı burnun dibindedir; kenarı yumuşak bir karartıdır, kirpik yalnız belli belirsiz bir tarama bırakır.
+const AREA=60000,SOFT=.30
 function lids(){
  const el=document.createElement('canvas'),x=el.getContext('2d');el.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:auto;display:none'
  // Kirpik sırası: köke göre koyuluk ve boy. Her kapakta iki sıra vardır, ayrı yönlere kıvrılıp birbirini keserler.
@@ -75,10 +77,11 @@ function lids(){
    const ratio=min(5,max(.2,innerWidth/max(1,innerHeight))),w0=Math.round(Math.sqrt(AREA*ratio)),h0=Math.round(w0/ratio)
    if(w0!==W||h0!==H){W=el.width=w0;H=el.height=h0;img=x.createImageData(W,H);last='';[top,low,warm]=[0,0,0].map(()=>new Float32Array(W))}
    const key=[open,lamp.x,lamp.y,glow].map(v=>v.toFixed(3)).join();if(key===last)return;last=key
-   const d=img.data,w=1+1.45*open,lash=.25+.1*min(1,open),lashLow=.12+.05*min(1,open)
+   const d=img.data,lash=.42+.12*min(1,open),lashLow=.24
    for(let i=0;i<W;i++){
-    const u=(i+.5)/W*2-1,f=1-min(1,abs((u+.05)/w))**2.3,g=1-min(1,abs((u-.03)/w))**2,mid=-.13-.15*(1-u*u)
-    top[i]=mid+open*1.66*f-SOFT;low[i]=mid-open*1.04*g+SOFT*.92;warm[i]=glow*exp(-1.5*(u-lamp.x)**2)
+    // Burun köprüsü iki gözün ortasında kenarı hafifçe indirir; sol ve sağ göz aynı anda ama birebir aynı açılmaz.
+    const u=(i+.5)/W*2-1,bas=.055*exp(-((u/.30)**2)),kay=.050*u*(1-min(1,open)),mid=-.12-.05*(1-u*u)
+    top[i]=mid+open*(1.56-.16*u*u)-bas*open+kay-SOFT*.86;low[i]=mid-open*(1.06-.10*u*u)+.5*kay+SOFT*.80;warm[i]=glow*exp(-1.5*(u-lamp.x)**2)
    }
    for(let j=0,o=0;j<H;j++){
     const y=1-(j+.5)/H*2,heat=exp(-1.5*(.62*(y-lamp.y))**2)
@@ -87,8 +90,8 @@ function lids(){
      let t=a<=-SOFT||b<=-SOFT?0:step(-SOFT,SOFT,a)*step(-SOFT,SOFT,b)
      if(t>0){
       const s=(a+SOFT*.7)/lash,z=(b+SOFT*.7)/lashLow
-      if(s<1.3)t*=(1-up[0](u,s))*(1-up[1](u,s))
-      if(z<1.3)t*=(1-down[0](u,z))*(1-down[1](u,z))
+      if(s<1.3)t*=(1-.34*up[0](u,s))*(1-.30*up[1](u,s))
+      if(z<1.3)t*=(1-.26*down[0](u,z))*(1-.22*down[1](u,z))
      }
      // Işık ince kenardan ve kapalı kapaktan koyu kızıl geçer.
      const deep=max(-a,-b)-SOFT*.4,c=t===1?0:warm[i]*heat*(.6+(open>0&&deep<.5?.6*min(1,open*3)*exp(-9*max(0,deep)):0))
@@ -120,7 +123,7 @@ function thud(delay,volume,rate){
 // fx: mercek (dream, adapt). lamp: uyanılan odanın ışığı, dünya konumu.
 export function consciousness({fx,lamp}){
  const eye=lids(),spot=new T.Vector3()
- let kind='',s=null,t=0,calm=false,fresh=false,beat=0,hot=0,since=9,hz=0
+ let kind='',s=null,t=0,calm=false,fresh=false,beat=0,hot=0,since=9,hz=0,ara=0,arada=0,atis=0,disi=1.3,soludu=false
  let haul=null
  function quiet(){
   if(!haul)return
@@ -130,24 +133,35 @@ export function consciousness({fx,lamp}){
  function stop(){quiet();if(!s)return;s=null;kind='';if(hz){hz=0;sound.veil(0)}fx.dream(0,0);eye.draw(9,spot,0)}
  function play(name,from){
   s=SCRIPTS[name];kind=name;t=from;fresh=true;since=9
-  beat=s.beats.findIndex(b=>b>=t);if(beat<0)beat=1e9;hot=0;while(s.glare[hot]?.[0]<t)hot++
+  beat=s.beats.findIndex(b=>b>=t);if(beat<0)beat=1e9;hot=0;while(s.glare[hot]?.[0]<t)hot++;ara=0;arada=0;atis=.2;soludu=false
  }
  return {el:eye.el,
   // Darbe anı. last: yaralıydı, uyanmayacak.
-  faint(last){quiet();play(last?'olum':'ilk',0)},
+  // closed: yakalanış sahnesi gözü zaten kapattı.
+  faint(last,closed=false){quiet();play(last?'olum':'ilk',closed?1.02:0)},
+  // Sahnenin kendi kapağı (yakala.js): 0 kapalı, 1.3 açık.
+  goz(v){disi=v;if(!s)eye.draw(v,spot,0)},
   // Yerde başlayan sürüklenme aynı kayıtla karanlığa taşar.
   carry(hum,drag){
    haul={hum:hum({volume:.78,muffle:1800}),drag:drag||sound.at('bahce-suruk-1',null,{volume:.68})||null}
   },
   // Karanlıkta yeri değişti. Başın kalkışı ({bekle, sür}) döner.
-  wake(name){quiet();play(name,name==='bag'?0:AT);return s.head},
+  wake(name){quiet();play(name,name==='bag'?0:AT);ara=calm?.5*(s.ara??0):s.ara??0;return s.head&&[s.head[0]+ara,s.head[1]]},
   stop,
   // Kapaklar oyuncu odayı görecek kadar açılana dek: söz, ip ve istem bekler.
   get asleep(){return !!s&&t<s.awake},get kind(){return kind},
   update(dt,cam,comfort){
    if(!s)return
    if(fresh){fresh=false;calm=comfort}
-   t+=dt;since+=dt
+   since+=dt
+   // Karanlık: nereye götürüldüğümüzü yalnız duyarız. Saat burada durur, kalp ağır ağır sürer.
+   if(ara>0&&t>=AT+.35){
+    const was=arada;arada+=dt;for(const [an,ad,v,m] of s.duy??[])if(v&&was<an&&arada>=an)sound.at(ad,null,{volume:v,muffle:m})
+    if((atis-=dt)<=0){atis=1.16;thud(0,.62,.96);since=0}
+    if(arada<ara){eye.draw(0,spot,.10*min(1,arada));dull(420);fx.dream(1,0);return}
+    ara=0
+   }
+   t+=dt;if(s.nefes&&!soludu&&t>=s.nefes){soludu=true;sound.at('y-uyan',null,{volume:.95})}
    if(t>=s.end){stop();return}
    if(haul){
     haul.hum?.volume(.78*(1-step(.12,1.94,t)))
@@ -162,7 +176,7 @@ export function consciousness({fx,lamp}){
    const bump=u=>u<0?0:min(1,u/.045)*exp(-u/.11),pulse=(bump(since)+.7*bump(since-DUB))*track(s.loud,t)*(comfort?.25:1),k=comfort?.35:1
    const open=track(calm?s.calm:s.lids,t),blur=track(s.blur,t)*(comfort?.45:1),split=track(s.split,t)*(comfort?0:1)
    dull(track(s.hz,t,octave))
-   fx.dream(blur>0?min(1,blur*(1+.12*pulse)):0,split*.011*(1+.5*sin(t*2.3)))
+   fx.dream(blur>0?min(1,blur*(1+.12*pulse)):0,split*.046*(1+.22*sin(t*1.9)+.10*sin(t*5.3)))
    const roll=track(s.roll,t)*k
    cam.rotation.z+=roll+.004*pulse;cam.rotation.x-=.35*abs(roll)+.007*pulse;cam.updateMatrixWorld()
    spot.set(...lamp).project(cam);if(spot.z>1)spot.set(0,1.2,0);spot.x=min(1.5,max(-1.5,spot.x));spot.y=min(1.7,max(-1.5,spot.y))

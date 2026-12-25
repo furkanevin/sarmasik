@@ -108,12 +108,14 @@ function laces(){
  return c
 }
 // Paça: botun koncunun üstüne düşer, dize doğru genişler; kıvrımları bileğe toplanır.
-function trouser(len=.62){
+function trouser(len=.50){
  const g=weave(150,64,(i,j)=>{
   const s=len*i/150,a=j/64*2*PI,low=1-step(.02,.16,s)
-  let r=.066+.040*step(.05,.62,s),fold=0
+  let r=.060+.013*step(.05,.50,s),fold=0
   for(let k=0;k<7;k++){const at=.018+.026*k+.012*sin(k*2.3),q=sin(a+k*1.9+3*s)*.5+.5,h=(.0085-.0007*k)*q*bell((s-at-.012*sin(a*2+k))/.0085);r+=h;fold+=h/.0085}
   r+=.0035*sin(a*2+s*14)+.0022*sin(a*3-s*31)*low-.006*bell((s-.012)/.006)*low
+  // Diz: kumaş yuvarlanıp kapanır, içi görünmez.
+  r*=Math.sqrt(max(0,1-max(0,(s-len+.085)/.085)**2))
   return [new V(cos(a)*r*1.02,sin(a)*r*.98+.010*step(.1,.5,s),s+.088),a*.07,s,min(1,.58+.38*fold)]
  })
  return paint(g,(i,v)=>[v,v,v])
@@ -125,7 +127,7 @@ const YOL=new T.CatmullRomCurve3([[.135,-.150,.070],[.030,-.098,.052],[-.075,-.0
 function shoulder(){
  const N=110,M=64,f=YOL.computeFrenetFrames(N),g=weave(N,M,(i,j)=>{
   const u=i/N,p=YOL.getPointAt(u),a=j/M*2*PI,up=new V(0,1,0),t=f.tangents[i],n=up.clone().addScaledVector(t,-up.dot(t)).normalize(),b=new V().crossVectors(t,n)
-  let r=.074+.004*step(0,.3,u)-.010*step(.5,1,u),crest=0
+  let r=.080+.006*step(0,.3,u)-.012*step(.5,1,u),crest=0
   for(const [at,w,h,ph] of [[.34,.020,.0046,.4],[.41,.015,.0034,2.1],[.50,.016,.0052,1.2],[.57,.013,.0042,3.4],[.64,.015,.0056,.2],[.72,.014,.0046,2.6],[.81,.016,.0050,1.0]]){const q=(sin(a+ph)*.5+.5)**1.6*bell((u-at-.02*sin(a*2+ph))/w);r+=h*q;crest+=q}
   // Kolun gövdeye dikildiği çizgi
   r-=.0028*bell((u-.595)/.005);r+=.0020*bell((u-.608)/.006)
@@ -136,6 +138,17 @@ function shoulder(){
 function strap(){
  const c=new T.CatmullRomCurve3([[-.050,-.050,.130],[-.072,.006,.075],[-.080,.013,.020],[-.078,-.022,-.040],[-.062,-.120,-.062]].map(p=>new V(...p)))
  const g=weave(60,10,(i,j)=>{const u=i/60,p=c.getPointAt(u),t=c.getTangentAt(u),x=new V(1,.12,0).addScaledVector(t,-t.x).normalize(),n=new V().crossVectors(x,t).normalize(),v=j/10*2-1;return [p.addScaledVector(x,v*.0145).addScaledVector(n,-.0016*(1-v**6)),v*.3,u*.6,.7+.3*(1-v**4)]})
+ return paint(g,(i,v)=>[v,v,v])
+}
+
+// Uyluk: dizden kalçaya; kameranın altında kaybolur. İki ucu da kapalıdır.
+function thigh(len=.46){
+ const g=weave(90,64,(i,j)=>{
+  const s=len*i/90,a=j/64*2*PI;let r=.072+.020*step(0,len,s),c=0
+  for(let k=0;k<5;k++){const q=sin(a+k*2.1)*.5+.5,h=.0062*q*bell((s-.05-.034*k-.014*sin(a*2+k*1.7))/.010);r+=h;c+=h/.0062}
+  r+=.003*sin(a*2+s*17);r*=Math.sqrt(max(0,1-max(0,(.075-s)/.075)**2))
+  return [new V(cos(a)*r,sin(a)*r*.95,s),a*.08,s,min(1,.60+.34*c)]
+ })
  return paint(g,(i,v)=>[v,v,v])
 }
 
@@ -166,7 +179,8 @@ export function limbs(surfaces){
  function leg(){
   const o=new T.Group();o.name='Oyuncunun bacağı';o.add(mesh(boot(),black,'Bot'),mesh(trouser(),pants,'Paça'));for(const g of laces())o.add(mesh(g,cord,'Bağcık'));o.visible=false;return o
  }
+ const uyluk=()=>{const o=mesh(thigh(),pants,'Uyluk');o.visible=false;return o}
  const olive=cloth(0x565b4c),web=cloth(0x24262a)
  const omuz=()=>{const o=new T.Group();o.name='Oyuncunun omzu';o.add(mesh(shoulder(),olive,'Mont'),mesh(strap(),web,'Askı'));o.visible=false;return o}
- return {glove,leg,omuz,suede,pants,dark}
+ return {glove,leg,uyluk,omuz,suede,pants,dark}
 }

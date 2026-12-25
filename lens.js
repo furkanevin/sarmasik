@@ -38,10 +38,13 @@ u.tracking={value:0}
 u.focus={value:new T.Vector2()}
 // Ayılan göz (uyanis.js): x bulanıklık, y çift görmenin yana kayması.
 u.dream={value:new T.Vector2()}
+// Mercekteki kan (wound.js): x miktar, y kuruma, z kalbin vuruşu, w yaralı olmanın kenar karartısı.
+u.kan={value:new T.Vector4()};u.kanMap={value:null}
 u.hudFit={value:new T.Vector2(1,1)};u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
-uniform sampler2D frame,depthTex,hud,fog;
+uniform sampler2D frame,depthTex,hud,fog,kanMap;
+uniform vec4 kan;
 uniform float fogOn;
 uniform mat4 inv,world;
 uniform float door;
@@ -85,6 +88,13 @@ void main(){
  if(tracking>0.){
   float row=floor(v.y*180.);
   p.x+=tracking*((noise(vec2(row,floor(clock*24.)))-.5)*.047+.11*step(.91,fract(v.y+clock*1.7)));
+ }
+ // Kan merceğin önündedir: damla ışığı kırar, kalın yeri koyudur. Kurudukça ortadakiler dökülür, kenardakiler matlaşır.
+ vec3 leke=vec3(0.);
+ if(kan.x>.001){
+  leke=texture2D(kanMap,vec2(v.x,v.y-.018*kan.y*(1.-kan.y))).rgb;leke.gb-=.5;
+  leke.r*=smoothstep(0.,.30,kan.x*1.3-(1.-leke.r)*.30)*mix(1.,smoothstep(.16,.62,r2+.30*leke.r),kan.y);
+  p+=vec2(leke.g,-leke.b)*min(1.,leke.r*5.)*mix(.30,.05,kan.y);
  }
  vec2 fringe=q*strength*(.0003+.0024*r2*r2);
  float lod=r2*r2*1.3*strength;
@@ -183,6 +193,17 @@ void main(){
   vec2 f=(p-vec2(.5,.47))*vec2(aspect,1.);
   float near=min(1.,z*.55);
   color+=mains.z*vec3(1.,.86,.66)*near*(.0075*exp(-dot(f,f)*9.)+.003*exp(-dot(f,f)*2.2));
+ }
+ if(kan.x>.001||kan.w>.001){
+  // Kenarlar kalbin vuruşuyla daralır, görüşün çevresi donuklaşır.
+  float kenar=smoothstep(.26,.98,r2);color*=1.-kan.w*(.46+.30*kan.z)*kenar;color=mix(color,vec3(dot(color,vec3(.3,.55,.15))),kan.w*(.18+.42*kenar));
+  float kl=leke.r*mix(1.,.80,kan.y),var=smoothstep(.015,.07,leke.r);
+  if(var>0.){
+   float lum=dot(color,vec3(.3,.55,.15));vec3 yas=color*exp(-kl*vec3(1.9,13.,15.))+vec3(.42,.012,.008)*(.05+lum)*(1.-exp(-kl*7.))*exp(-kl*2.6);
+   vec3 kuru=vec3(.105,.030,.017)*(.10+.95*lum)*(.65+.7*leke.r)+color*exp(-kl*vec3(7.,13.,16.))*.5;
+   vec3 yuz=normalize(vec3(-leke.g*3.2,leke.b*3.2,.42));float par=pow(max(0.,dot(yuz,normalize(vec3(-.42,.62,.66)))),46.)*(.10+1.5*lum);
+   color=mix(color,mix(yas+par*vec3(1.,.90,.84),kuru,kan.y),var);
+  }
  }
  // Wide-lens vignetting: cos⁴ fall-off plus the barrel's mechanical shading, so the
  // corners sink to roughly a quarter of the centre and the edges dim gently.
@@ -416,6 +437,8 @@ adapt(exposure){ev=Math.log2(exposure);evSpeed=0;reading=null},
 tracking(value){u.tracking.value=value},
 focus(k,distance){u.focus.value.set(k,distance)},
 dream(k,split){u.dream.value.set(k,split)},
+// Doku ilk yarada yüklenir.
+kan(x,y=0,z=0,w=0){if(x>0&&!u.kanMap.value){const t=new T.TextureLoader().load(window.embedded?.['kan.jpg']||'/kan.jpg');t.generateMipmaps=false;t.minFilter=T.LinearFilter;u.kanMap.value=t}u.kan.value.set(x,y,z,w)},
 // Çizilen görüntüdeki nokta (ndc) → merceğin büktüğü ekrandaki yeri. HTML işaretleri buna konur.
 unwarp(x,y){
  const a=u.aspect.value,s=u.strength.value;let p=x,q=y

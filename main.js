@@ -1,3 +1,4 @@
+import {bloodTrail} from './kan-izi.js'
 import * as T from 'three'
 import {echoHall} from './echo.js'
 import {houseExtras} from './extras.js'
@@ -228,6 +229,9 @@ function gameFrame(t,dt){
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
  const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ // Yaralı bacak: iki adımda bir gövde o yana düşer.
+ if(wound.hurt&&active&&!echo.active&&!captive.up){const l=Math.max(0,Math.sin(phase))**2*Math.min(1,bob*1.4)*(comfort?.35:1);cam.position.y-=.030*l;cam.rotation.z-=.024*l;cam.rotation.x-=.014*l}
+ kanIzi.update(active?dt:0,{x,z,h:P.h,hurt:wound.hurt,on:!echo.active&&!captive.up&&!hide.active&&!wound.down&&!ended})
  const title=!lit&&!active&&!started
  if(title)intro.idle(comfort?0:t)
  if(active&&!echo.active)wound.update(dt,cam,comfort,{run,energy,quiet:ended||events.soru,serbest:left<=0&&!notes.open&&!held.holding&&!soz.active})
@@ -440,6 +444,7 @@ const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.ad
 const tehlike=()=>hide.active||wound.down||wound.asleep||captive.bound||bahce.state==='kovalama'||bahce.state==='vurus'||bahce.home&&bahce.mind.sees
 const bakis=otoBakis(cam,()=>!active||ended||echo.active||inspecting||held.holding||notes.open||puzzle.lock.active||tehlike(),()=>comfort,tehlike)
 const stage={bakis,cam,izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
+const kanIzi=bloodTrail(scene)
 const wound=wounds({torch,say,fx,ekran:renderer.domElement})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const mesaj=stage.mesaj=greeting({sound,calls:extras.calls})
@@ -455,7 +460,7 @@ function lost(){
  btn.onclick=()=>location.reload();geri.start(()=>location.reload())
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
-const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,renderer,comfort:()=>comfort,look:(a,b)=>{yaw=a;pitch=b},
+const captive=captivity(Object.assign(stage,{fx,clear,scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,renderer,comfort:()=>comfort,look:(a,b)=>{yaw=a;pitch=b},
  pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){inspecting=false;if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))

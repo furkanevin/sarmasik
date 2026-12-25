@@ -7,45 +7,6 @@ import {FLOOR,LAMP} from './loft.js'
 // sonrakinde yaralı uyanır, yaralıyken yakalanmak oyunu bitirir. Yara hareketi yavaşlatmaz; kırık bir halkadan okunur, ilk
 // yarım dakikada ağır nefes de duyulur. Revirdeki iğne bir kez iyileştirir.
 const BREATH=30
-// Tek sefer çizilir. Uçlar inceldikçe yolları sapar, yan kökler giderek kısalır.
-function damarlar(){
- const el=document.createElement('canvas'),c=el.getContext('2d')
- const w=el.width=1800,h=el.height=1100
- el.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:auto;opacity:0'
- let seed=3721
- const r=()=> (seed=seed*16807%2147483647)/2147483647
- function kok(x,y,a,len,width,n){
-  const yon=a,adim=len/16
-  c.lineCap='round'
-  for(let i=0;i<16;i++){
-   a+=.26*(yon-a)+.54*(r()-.5)
-   const u=x+adim*Math.cos(a),v=y+adim*Math.sin(a),b=width*(1-i/16)**1.15
-   c.beginPath();c.moveTo(x,y);c.lineTo(u,v)
-   c.strokeStyle='#4a0f0a30';c.lineWidth=2.6*b+1.4;c.stroke()
-   c.strokeStyle=n===2?'#1a0604f2':'#260a06d9';c.lineWidth=b+.6;c.stroke()
-   // Kökün ıslak sırtı: koyu odada da seçilsin.
-   c.beginPath();c.moveTo(x-b*.18,y-b*.18);c.lineTo(u-b*.18,v-b*.18);c.strokeStyle='#a5654c70';c.lineWidth=b*.18+.25;c.stroke()
-   if(n&&i>0&&i<13&&r()<.32)kok(u,v,a+(r()<.5?-1:1)*(.48+.62*r()),len*(1-i/16)*(.38+.4*r()),b*.45,n-1)
-   x=u;y=v
-  }
- }
- function kenar(boy,en,yerler){
-  const g=c.createLinearGradient(0,0,en*.2,0)
-  g.addColorStop(0,'#1e0302d0');g.addColorStop(.5,'#420d0846');g.addColorStop(1,'#3c100800')
-  c.fillStyle=g;c.fillRect(0,0,en*.2,boy)
-  for(const p of yerler){
-   const a=(r()-.5)*1.15
-   kok(0,p*boy,a,en*(.155+r()*.05),7+5*r(),2)
-   kok(0,p*boy+12,a-.58,en*.11,4.4,1)
-  }
- }
- kenar(h,w,[.045,.17,.33,.63,.71,.92])
- c.setTransform(-1,0,0,1,w,0);kenar(h,w,[.09,.26,.49,.77,.86,.97])
- c.setTransform(0,1,1,0,0,0);kenar(w,h,[.08,.21,.58,.8,.88])
- c.setTransform(0,-1,1,0,0,h);kenar(w,h,[.07,.32,.71,.83,.94])
- return el
-}
-
 export function wounds({torch,fx,ekran,say=()=>{}}){
  const root=document.createElement('div');root.id='yara'
  root.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1'
@@ -56,7 +17,6 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
   <b style="position:absolute;inset:0;background:#020302;opacity:0;display:flex;align-items:center;justify-content:center;font:400 19px Georgia;letter-spacing:.02em;color:#d8d4c6"></b>`
  document.body.append(root)
  const [red,ring,dark]=root.children,mind=consciousness({fx,lamp:[LAMP[0],FLOOR+LAMP[1],LAMP[2]]});dark.before(mind.el)
- const ag=damarlar();red.before(ag)
  if(ekran)ekran.style.transition='filter 1s'
  const kick=new T.Vector3(),speed=new T.Vector3()
  let breaths=0,acik=0,at=0,kalp=null,soluk=null,sonraki=0,once=7,ince=0,titreme=0,bildi=false
@@ -82,9 +42,8 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
    }
   }
   acik=T.MathUtils.clamp(acik+dt*(hurt?2.9:-.71),0,1)
-  const buyu=.1*Math.exp(-ache/115),olcek=1+buyu+.46*(1-acik)**2-.004*vur
-  ag.style.transform='scale('+olcek.toFixed(4)+')'
-  set(ag,acik*(.84+.065*vur))
+  // Kan merceğe sıçrar (lens.js). Önce ıslaktır ve süzülür; bir iki dakikada ortadakiler kuruyup dökülür, kenardakiler kalır.
+  fx.kan(acik,T.MathUtils.smoothstep(ache,28,125),vur,acik*(.72+.28*Math.exp(-ache/50)))
   titreme=0
   if(canli&&torch.on&&!comfort){
    ince-=dt
@@ -111,19 +70,20 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
   // Göz kapakları (uyanis.js). captive.js uyandırır; asleep: oyuncu odayı daha görmedi.
   wake:mind.wake,rise:mind.stop,get asleep(){return mind.asleep},get uyanis(){return mind},
   // yaw: darbenin geldiği yön, bakışa göre. ends: ekran kararınca çağrılır; taken ilk, dead son yakalanış.
-  hit(yaw,ends={}){
+  // kapali: yakalanış sahnesi darbeyi kendi gösterdi, göz kapalı (yakala.js).
+  hit(yaw,ends={},kapali=false){
    if(down)return
-   speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1;pulls=.34;torch.sag(1)
+   if(!kapali){speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1}pulls=.34;torch.sag(1)
    last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;ache=at=0;ince=4.5
-   if(ekran)ekran.style.filter='saturate(.62)'
-   if(after){down=1e-6;moved=false;mind.faint(last)}
+   if(ekran)ekran.style.filter='saturate(.88)'
+   if(after){down=kapali?1.02:1e-6;moved=false;mind.faint(last,kapali)}
   },
   heal(){if(!hurt||healed)return;cekil();healed=true;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
   // İlk yakalanışta yarası sarılmış uyanır (captive.js): yaralı sayılmaz, iğne de harcanmaz.
   bind(){cekil();breath=9},
   // Şırınga görülünce halka yeniden belirir.
   remind(){if(hurt)shown=Math.max(shown,2.5)},
-  reset(){mind.stop();cekil();acik=sonraki=0;set(ag,0);down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
+  reset(){mind.stop();cekil();acik=sonraki=0;fx.kan(0);down=0;last=false;shade=0;flash=0;torch.sag(0);dark.textContent='';set(dark,0)},
   update(dt,cam,comfort,{run=false,energy=7,quiet=false,serbest=true}={}){
    if(!dt)return
    mind.update(dt,cam,comfort)
