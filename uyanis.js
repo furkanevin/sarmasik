@@ -143,7 +143,7 @@ export function consciousness({fx,lamp}){
   goz(v){disi=v;if(!s)eye.draw(v,spot,0)},
   // Yerde başlayan sürüklenme aynı kayıtla karanlığa taşar.
   carry(hum,drag){
-   haul={hum:hum({volume:.78,muffle:1800}),drag:drag||sound.at('bahce-suruk-1',null,{volume:.68})||null}
+   haul={hum:hum({volume:.78,muffle:1800}),drag:drag||sound.at('y-cek-1',null,{volume:.68})||null}
   },
   // Karanlıkta yeri değişti. Başın kalkışı ({bekle, sür}) döner.
   wake(name){quiet();play(name,name==='bag'?0:AT);ara=calm?.5*(s.ara??0):s.ara??0;return s.head&&[s.head[0]+ara,s.head[1]]},

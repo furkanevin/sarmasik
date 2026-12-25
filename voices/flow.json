@@ -5828,14 +5828,18 @@
       "review": "Gemini dinledi"
     },
     "nefes-ikinci-1": {
-      "source": "voices/korku.py",
-      "seconds": 1.307,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "nefes-ikinci-2": {
-      "source": "voices/korku.py",
-      "seconds": 1.668,
-      "review": "ölçüldü, kulakla dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "civi-1": {
       "prompt": "LOUD close-up foley: long rusty nail pulled out of old wood with pliers, slow high squealing creak rising for two seconds, then pops free, dry realistic recording, no music, no reverb",

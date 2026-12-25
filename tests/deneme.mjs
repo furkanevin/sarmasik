@@ -4,7 +4,7 @@ import {open} from './ortak.mjs'
 const re=new RegExp('^('+(process.argv[2]??'.*')+')$'),g=await open({hash:'#dene',dir:'tmp/deneme',width:960,height:540}),{js,run,p}=g
 // [en çok kaç saniyede, hangi koşul, koşuldan sonra kareye kadar]
 const ne={
- on:[9,()=>oyun.bahce.caught,1.4],arka:[9,()=>oyun.bahce.caught,1.7],yatak:[9,()=>oyun.bahce.durum.caught==='sakli',1],bayil:[9,()=>oyun.wound.down,.2],
+ on:[9,()=>oyun.bahce.caught,1.4],arka:[9,()=>oyun.bahce.caught,1.7],yatak:[9,()=>oyun.bahce.durum.caught==='sakli',1],cekip:[6,()=>oyun.bahce.durum.caught==='cekip',1.6],bayil:[9,()=>oyun.wound.down,.2],
  soluk:[14,()=>G.sound.heard.some(n=>/^bahce-(soluk|kokla|tut)/.test(n)),.3],paravan:[16,()=>oyun.hide.settled&&oyun.bahce.near<2.6,.2],'paravan-bak':[1,()=>G.act.current?.label()==='Paravanın arkasına saklan',.3],adim:[1,()=>G.pos.room==='B1',.2],
  uyuyan:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='uyuyan',4],baca:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='baca',4],dolap:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='dolap',4],duvar:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.loft.print.visible&&oyun.captive.count===3,4],
  kadin:[4,()=>oyun.events.active==='cam-yakin',2.4],camda:[4,()=>oyun.events.active==='bahce-cam',2.4],monitor:[4,()=>oyun.events.active==='monitor',2],karyola:[4,()=>oyun.events.active==='karyola',3],karartma:[4,()=>oyun.events.active==='karartma',2.2],kosan:[4,()=>oyun.events.active==='cam-kosu',.6],

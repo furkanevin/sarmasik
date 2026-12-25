@@ -25,7 +25,7 @@ const levels={
  'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
  'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':.64,'bahce-tahta-4':.62,'bahce-tahta-5':.39,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':4,'yara-nefes-2':1.891,'yara-nefes-3':4,'muzik-bahce':.34,
  // Yakından arayan adam (voices/korku.py)
- 'bahce-soluk-1':1.321,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':.378,'bahce-kokla-2':.326,'bahce-yutkun-1':.79,'bahce-tut-1':1.156,'nefes-ikinci-1':.482,'nefes-ikinci-2':.482,
+ 'bahce-soluk-1':1.321,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':.378,'bahce-kokla-2':.326,'bahce-yutkun-1':.79,'bahce-tut-1':1.156,'nefes-ikinci-1':.855,'nefes-ikinci-2':.603,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
@@ -219,7 +219,7 @@ export const inner=()=>ctx?{ctx,out:output}:null
 const live=new Set()
 const speechLevels={
  // Bahçıvan'ın yeni sesi (ElevenLabs, voices/eleven.py)
- 'bahce-ara-1':2.04,'bahce-ara-2':1.35,'bahce-ara-3':1.56,'bahce-ara-4':1.81,'bahce-cam-1':1.51,'bahce-gordu-1':1.34,'bahce-gordu-2':2.42,'bahce-gordu-3':1.9,'bahce-kayip-1':1.54,'bahce-kayip-2':1.82,'bahce-kok-1':1.24,'bahce-kulak-1':1.66,'bahce-kulak-2':1.21,'bahce-mirilti-2':0.39,'bahce-mirilti-3':0.33,'bahce-mirilti-4':0.39,'bahce-mirilti-5':0.73,'bahce-mirilti-6':0.47,'bahce-mirilti-7':0.48,'bahce-sakli-1':1.4,'bahce-vurdu-1':1.13,'bahce-yedi-1':1.6,'bahce-yedi-2':1.46,'bahce-yem-1':1.95,
+ 'bahce-ara-1':2.04,'bahce-ara-2':1.35,'bahce-ara-3':1.56,'bahce-ara-4':1.81,'bahce-cam-1':1.51,'bahce-gordu-1':1.34,'bahce-gordu-2':2.42,'bahce-gordu-3':1.9,'bahce-kayip-1':1.54,'bahce-kayip-2':1.82,'bahce-kok-1':1.24,'bahce-kulak-1':1.66,'bahce-kulak-2':1.21,'bahce-mirilti-2':.39,'bahce-mirilti-3':.33,'bahce-mirilti-4':.39,'bahce-mirilti-5':.73,'bahce-mirilti-6':.47,'bahce-mirilti-7':.48,'bahce-sakli-1':1.4,'bahce-vurdu-1':1.13,'bahce-yedi-1':1.6,'bahce-yedi-2':1.46,'bahce-yem-1':1.95,
  'olay-son-1':.95,'olay-son-2':.96,'olay-son-3':1,'olay-son-4':.9,'olay-son-5':.98,'olay-son-6':1,
  'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
  'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-neden':.95,'olay-sekiz':1.45,

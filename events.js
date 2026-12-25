@@ -594,7 +594,7 @@ export function director(g){
   if(sus||!b.home||b.near<5.5||soz.bahce||sound.bahceDuyuluyor()){
    sessiz=0;yatak?.stop?.();yatak=null
   }else if((sessiz+=dt)>=12&&yatak===null){
-   yatak=sound.at('sinir-1',null,{volume:.09})
+   yatak=sound.at('sessizlik',null,{volume:.06})
   }
  }
 

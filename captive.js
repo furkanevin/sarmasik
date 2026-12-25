@@ -306,7 +306,7 @@ export function captivity(g){
   key=true;paths.lap.visible=false;sound.at('bahce-anahtar-1',paths.lap.position.toArray(),{volume:.45,near:.5});dirty()
  }})
  act.add({targets:[paths.chest],enabled:()=>mode==='baca'&&free()&&!shift,range:1.85,label:()=>'Sandığı it',use(){
-  shift=.001;scrape=sound.at('bahce-suruk-1',[X,FLOOR+.12,Z],{near:1.6,volume:.88})||null
+  shift=.001;scrape=sound.at('y-cek-1',[X,FLOOR+.12,Z],{near:1.6,volume:.88})||null
  }})
  act.add({targets:[paths.lid],enabled:()=>mode==='baca'&&free()&&shift===1,range:1.8,label:()=>'Kapağı aç',use(){
   lit=torch.on;phase='baca';pressed=true;skip=false;bound=true;script=run(passage)

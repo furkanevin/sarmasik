@@ -7,7 +7,7 @@ KES={'fx/bahce-soluk-3':(0,4.72),'fx/bahce-soluk-4':(0,4.62),'fx/yara-nefes-1':(
  'fx/y-irkil':(1.70,2.40),'fx/y-bogul':(0,3.52),'fx/y-inle':(2.86,3.62),'fx/y-cekil':(1.10,4.30),'fx/y-sindir':(0,4.05),'fx/y-uyan':(0,3.12)}
 AD={'voices/olay-neden-1':None,'voices/olay-neden-3':None,'voices/olay-neden-2':'voices/olay-neden'}
 # Oyundaki en gür 100 ms (dBFS, gürlük payından sonra). Darbe, kavrama, nefes, uzak ayrıntı.
-HEDEF=[(r'y-(sap|duvar|dusus)$',-8.5),(r'y-(omuz|savur|tirnak|birak|bilek)$',-11.5),(r'tavan-kir$',-9),(r'y-(kavra|cek-\d|bogaz|ip|merdiven)$',-14),(r'y-(irkil|inle|bogul|cekil|uyan)$',-14.5),(r'(yara|kosu)-nefes',-21),(r'y-sindir',-25),(r'bahce-(soluk|kokla|tut)',-19.5),(r'bahce-yutkun',-22),(r'y-cinlama',-27),(r'y-cizme',-17),(r'y-kan',-26),(r'kadin-(avuc)',-15),(r'kadin-',-20),(r'(civi|tahta|takoz|tavan-citir)',-17),(r'surun',-20),(r'sandalye',-27)]
+HEDEF=[(r'y-(sap|duvar|dusus)$',-8.5),(r'y-(omuz|savur|tirnak|birak|bilek)$',-11.5),(r'tavan-kir$',-9),(r'y-(kavra|cek-\d|bogaz|ip|merdiven)$',-14),(r'y-(irkil|inle|bogul|cekil|uyan)$',-14.5),(r'nefes-ikinci',-24),(r'(yara|kosu)-nefes',-21),(r'y-sindir',-25),(r'bahce-(soluk|kokla|tut)',-19.5),(r'bahce-yutkun',-22),(r'y-cinlama',-27),(r'y-cizme',-17),(r'y-kan',-26),(r'kadin-(avuc)',-15),(r'kadin-',-20),(r'(civi|tahta|takoz|tavan-citir)',-17),(r'surun',-20),(r'sandalye',-27)]
 def oku(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).copy()
 def l100(a):
  n=SR//10
@@ -16,11 +16,14 @@ def l100(a):
 def yaz(f,a):
  p=subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-codec:a','libmp3lame','-b:a','160k',f],input=a.astype(np.float32).tobytes());assert p.returncode==0
 pay={'fx':{},'voices':{}};liste=[]
-for f in sorted(glob.glob(HAM+'**/*.mp3',recursive=True)):
+# Yaralı oyuncunun soluğunun ardından gelen, onun olmayan soluk: Bahçıvan'ın kendi nefesinden iki kesit.
+EK=[('fx/bahce-soluk-2',(1.32,2.80),'fx/nefes-ikinci-1'),('fx/bahce-soluk-2',(2.95,4.60),'fx/nefes-ikinci-2')]
+for f,ek in [(f,None) for f in sorted(glob.glob(HAM+'**/*.mp3',recursive=True))]+[(HAM+a+'.mp3',(k,h)) for a,k,h in EK]:
  ad=os.path.relpath(f,HAM).replace(os.sep,'/')[:-4];hedef=AD.get(ad,ad)
+ if ek:hedef=ek[1]
  if not hedef:continue
  a=oku(f)
- if ad in KES:b,s=KES[ad];a=a[int(b*SR):int(s*SR)]
+ if ek or ad in KES:b,s=ek[0] if ek else KES[ad];a=a[int(b*SR):int(s*SR)]
  e=np.sqrt(np.convolve(a**2,np.ones(441)/441,'same'));i=np.where(e>max(.0010,np.abs(a).max()*.010))[0]
  if not len(i):print('SESSİZ',ad);continue
  # Darbe hemen başlasın, soluk kendi yumuşaklığıyla.

@@ -1138,6 +1138,7 @@ export function gardener(g){
   // Sınama: izi ve ilk avın belleğini siler.
   // Deneme menüsü: geç kalan adım bir sonraki duruşta gelsin.
   takip(){again=0;surely=true},
+  yakala(s=null){if(!grip)seize(s)},
   unut(){passed=remembered=passing=current=null;pending.clear();closest=Infinity;crumbs.length=0;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
   go,stop,nav,me,mind,crumbs,body:()=>body,rules:RULES,get now(){return R},strike:()=>strike(near)
  }

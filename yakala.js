@@ -64,7 +64,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
  const cross=v=>s.was-s.kay<v&&s.t-s.kay>=v
  const opak=(e,v)=>{e.style.opacity=v<.004?'0':v.toFixed(3)}
  // Sapla vuruş: iki karelik parlama, çınlama, netliği kaçan görüntü.
- function darbe(){flas.style.opacity=s.soft?'0':'.62';s.isik=.10;s.sersem=1;fx.adapt?.(s.soft?.8:2.2);ses('y-sap',null,{volume:1});ses('y-inle',null,{volume:.8,delay:.03});ses('y-cinlama',null,{volume:.55,delay:.05});sound.duck(6,.05);sound.veil(620)}
+ function darbe(){flas.style.opacity=s.soft?'0':'.26';s.isik=.055;s.sersem=1;fx.adapt?.(s.soft?.8:2.2);ses('y-sap',null,{volume:1});ses('y-inle',null,{volume:.8,delay:.03});ses('y-cinlama',null,{volume:.55,delay:.05});sound.duck(6,.05);sound.veil(620)}
 
  // Kancayı kaldıran sağ kol: el yolu yerel eksende, kamera hizasından (r,u,f).
  function kanca(p,hint=[.8,-.35,.35]){at(b,...p);dir(c,...hint);body.kol('R',b,c)}
@@ -173,15 +173,24 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
     s.goz=1.3
    }},
   // ── Çekip çıkarır ─────────────────────────────────────────────────────────────
-  // Paravan, perde, dolap: önünde kıpırdamadan durur, sonra kol içeri dalar. Gerisi önden yakalanış, duvar yerine çekiş.
-  cekip:{sure:7.6,kur(){const ac=hypot(s.spot.out[0]-s.spot.at[0],s.spot.out[1]-s.spot.at[2]);s.geri=-min(1.1,ac);SAHNE.on.kur();s.kay=1.5;const u=s.kam.u,h=s.spot.at[1];s.kam.u=t=>lerp(h,u(t),step(.2,.9,t))},
-   oyna(t){const T=t-1.5
-    if(T<0){
-     if(s.was<=0)ses('bahce-soluk-1',loc(0,1.55,s.f0),{near:.9,volume:1});if(s.was<1.0&&t>=1.0)ses('bahce-tut-1',loc(0,1.55,s.f0),{near:.9,volume:1})
-     const k=step(1.36,1.5,t);adam(s.r0*(1-step(0,1,t)),lerp(s.f0,s.f0-.12,k),0)
-     body.oyna({feet:[[-92,-40,0,0],[88,50,0,0]],rot:{Spine:[.14+.30*k,0,0],Chest:[.10+.22*k,0,0],Neck:[-.05,0,0],Head:[-.12-.4*k,0,-.22*step(.35,1.1,t)*(1-k)]}});kanca([-.42,.90,s.f0])
-     if(k>0){at(b,lerp(.30,.04,k),lerp(1.15,s.spot.at[1]-.10,k),lerp(s.f0-.2,.27,k));dir(c,-.55,-.75,.25);kavra('yaka',b,c,dir(new V(),.12,1,-.10))}else{for(const n in el)el[n].visible=false;body.elsiz('L',false)}
-     body.otur(s.dt,.4);kamera([shake(t,.002),s.spot.at[1]+shake(t+3,.002),0],[lerp(s.pit0,.02,step(0,.6,t)),s.del*(1-step(0,.6,t))+shake(t,.005),0]);isik([.5,1.75,s.f0-.35],.38*step(.1,.8,t),0xdfe4e6,2.0);s.goz=1.3;return
+  // Paravan, perde, dolap: önünde durur, eğilir, aralıktan tek gözüyle içeri bakar; bir an çekilir, sonra kolu içeri dalar.
+  // Gerisi önden yakalanıştır, duvar yerine dışarı çekiş.
+  cekip:{sure:9.1,kur(){const S0=s.spot,ac=hypot(S0.out[0]-S0.at[0],S0.out[1]-S0.at[2]);s.geri=-min(1.1,ac);SAHNE.on.kur();s.kay=3.0;const u=s.kam.u,h=S0.at[1];s.kam.u=t=>lerp(h,u(t),step(.2,.9,t))
+    // Aralığın yeri: paravanda yırtık (sağda), dolapta ızgara, perdede kenar. [sağ, yükseklik farkı]
+    const [dr,du]=S0.id==='B3'||S0.id==='B5'?[.335,.03]:S0.door!==undefined?[.02,.02]:[.20,.02];s.goz0=[dr,h+du]
+    s.on2={r:yol([[0,s.r0-.35],[.9,dr],[2.35,dr],[2.75,dr-.12],[3.0,.05]]),f:yol([[0,s.f0+.10],[.9,s.f0-.10],[1.25,.74],[2.30,.72],[2.70,.98],[3.0,.92]]),cok:yol([[0,0],[.75,0],[1.3,1],[2.30,1],[2.65,.15],[3.0,0]]),yan:yol([[0,0],[1.1,0],[1.6,.16],[2.2,.10],[2.6,0]])}},
+   oyna(t){const T=t-s.kay
+    if(T<0){const o=s.on2,k=step(2.86,3.0,t),c1=o.cok(t),duy=v=>s.was<v&&t>=v,ind=max(0,1.545-s.goz0[1])*c1
+     if(duy(.05))ses('y-cizme',loc(-.2,.1,s.f0),{near:1,volume:.6});if(duy(1.0))ses('bahce-soluk-3',loc(s.goz0[0],s.goz0[1],.6),{near:.6,volume:.8});if(duy(1.75))ses('bahce-yutkun-1',loc(s.goz0[0],s.goz0[1],.6),{near:.5,volume:.8});if(duy(2.25))ses('bahce-tut-1',loc(s.goz0[0],s.goz0[1],.6),{near:.6,volume:1})
+     const D=s.duz??=[0,0,0];adam(o.r(t)+D[0]*c1,o.f(t)+D[2]*c1,0);const w=t<.9?t*7:0,wl=t<.9?1:0
+     body.oyna({hips:[0,(-ind*.74+D[1]*c1)/.00185,-40*c1],feet:[[-96,-50+70*sin(w)*wl,0,26*max(0,cos(w))*wl],[90,60-70*sin(w)*wl,0,26*max(0,-cos(w))*wl]],rot:{Spine:[.14+.26*c1+.34*k,0,0],Chest:[.10+.20*c1+.22*k,0,0],Neck:[-.05,0,0],Head:[-(.19+.46*c1)-.5*k,0,-o.yan(t)]}})
+     kanca([o.r(t)-.42,.86-ind*.5,o.f(t)])
+     if(k>0){at(b,lerp(.30,.04,k),lerp(1.05,s.spot.at[1]-.10,k),lerp(.70,.27,k));dir(c,-.55,-.75,.25);kavra('yaka',b,c,dir(new V(),.12,1,-.10))}else{for(const n in el)el[n].visible=false;body.elsiz('L',false)}
+     body.otur(s.dt,.4)
+     // Gözü aralığa tam oturur: kalan fark her karede kapanır.
+     if(c1>.3){const e=body.eye(new V()),g=.22;a.copy(e).sub(O);D[0]+=g*(s.goz0[0]*1.0-.028-(a.x*R.x+a.z*R.z));D[1]+=g*(s.goz0[1]-.034-a.y);D[2]+=g*(.56-(a.x*F.x+a.z*F.z))}
+     // Bakışımız göze kayar; o çekilince nefesimizi tutup aralığa bakarız.
+     const by=-.62*atan2(s.goz0[0],.72)*step(.9,1.6,t)*(1-step(2.8,3.0,t));kamera([shake(t,.0022),s.spot.at[1]+shake(t+3,.0022),0],[lerp(s.pit0,.02,step(0,.6,t)),s.del*(1-step(0,.6,t))+by+shake(t,.006),0]);isik([s.goz0[0]*.86,s.goz0[1]+.05,.405],.085*step(1.0,1.6,t)*(1-step(2.25,2.6,t)),0xe6dcc8,1.2);s.goz=1.3;return
     }
     SAHNE.on.oyna(T)
    }}

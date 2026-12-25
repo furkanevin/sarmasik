@@ -55,6 +55,7 @@ export default function deneme(api){
    ['on','Önden: yüzünü merceğe dayıyor','Kıpırdama, üstüne gelsin. Süre uzun mu, yüz yeterince rahatsız edici mi?',()=>{api.at(7.4,-6.4,0);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
    ['arka','Arkadan: omzunun üstünden el','Sırtın dönük başlıyorsun. Dönmeden bekle.',()=>{api.at(7.4,-6.4,PI);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
    ['yatak','Saklandığın yerden sürüklüyor','Yatağın altındasın ve girerken gördü. Bekle.',()=>{const s=yer('D');api.at(6.5,1,PI);B.koy(7.4,-3.4,0,'kovalama');B.mind.last=[6.5,1];B.mind.meter=1;sonra(.2,()=>hide.enter(s))}],
+   ['cekip','Paravanın arkasından çekiyor','Örgünün arkasındasın ve girerken gördü. Yırtığa bak.',()=>{const s=yer('B3');api.at(...s.out,0);hide.enter(s);sonra(1.5,()=>{B.koy(...s.stand,0,'arama');B.yakala(s)})}],
    ['bayil','Bayılma ve uyanma','Yakalanış biter bitmez başlıyor: kalp, sürüklenme sesi, göz açılması.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}]]],
   ['Bahçıvan yakında',[
    ['soluk','Saklanmışken yanında arıyor','Yatağın altındasın, seni bilmiyor. Soluğunu, koklamasını ve bir an susup dinlemesini duyacaksın.',saklan('D',[7.4,-3.2])],
@@ -83,7 +84,9 @@ export default function deneme(api){
   ['Sesler',[
    ['sozler','Bahçıvan’ın sözleri','Yeni ve eski hâlini yan yana dinle. Oyunda üstüne oda ve mesafe eklenir.',null,[['bahce-gordu-1','Hah. Oradasın.'],['bahce-ara-5','Nefesini duyuyorum.'],['bahce-gordu-12','Titreme. Elim kayar.'],['bahce-sakli-1','Orası küçük gelmiyor mu sana?'],['bahce-kayip-2','Acelem yok benim.'],['bahce-kayip-4','Dışarısı da benim bahçem.']]],
    ['ezgiler','Mırıltılar','Yedi ezgi. İlki bulmacanın beş notası, ezgisi değişmedi.',null,[['bahce-mirilti','1 · Beş nota'],['bahce-mirilti-2','2 · Dandini dastana'],['bahce-mirilti-3','3 · Tersten'],['bahce-mirilti-4','4 · Yarım kalan'],['bahce-mirilti-5','5 · Vals'],['bahce-mirilti-6','6 · Fış fış kayıkçı'],['bahce-mirilti-7','7 · Nefese dönen']]],
-   ['soluklar','Soluk ve koklama','Yakında ararken çıkardıkları.',null,[['fx/bahce-soluk-1','Soluk 1'],['fx/bahce-soluk-3','Soluk 3'],['fx/bahce-kokla-1','Koklama'],['fx/bahce-yutkun-1','Yutkunma'],['fx/bahce-tut-1','Soluğunu tutma'],['fx/bahce-suruk-1','Sürüklenme'],['fx/nefes-ikinci-1','Senin olmayan nefes'],['fx/sinir-1','Gerilim yatağı']]],
+   ['soluklar','Bahçıvan’ın soluğu','Yakında ararken çıkardıkları. Hepsi aynı oyuncunun kendi nefesi.',null,[['fx/bahce-soluk-1','Soluk 1'],['fx/bahce-soluk-2','Soluk 2'],['fx/bahce-soluk-3','Eğilirken'],['fx/bahce-soluk-4','Heyecanlı'],['fx/bahce-kokla-1','Koklama 1'],['fx/bahce-kokla-2','Koklama 2'],['fx/bahce-yutkun-1','Yutkunma'],['fx/bahce-tut-1','Soluğunu tutma'],['bahce-kulak-1','Kulağına fısıltı 1'],['bahce-kulak-2','Kulağına fısıltı 2']]],
+   ['bizim','Bizim nefesimiz','Yaralıyken, koşunca, yakalanınca.',null,[['fx/yara-nefes-1','Yaralı 1'],['fx/yara-nefes-2','Yaralı 2'],['fx/yara-nefes-3','Yaralı 3'],['fx/kosu-nefes-1','Tükenince'],['fx/kosu-nefes-2','Toparlanırken'],['fx/y-irkil','İrkilme'],['fx/y-bogul','Boğulma'],['fx/y-cekil','Sürüklenirken'],['fx/y-uyan','Uyanırken'],['fx/y-sindir','Saklanırken']]],
+   ['kadinses','Camdaki kadın','',null,[['fx/kadin-adim','Çıplak ayak'],['fx/kadin-nefes','Camdaki nefes'],['fx/kadin-avuc','Avuç'],['fx/kadin-kay','Camda kayan el']]],
    ['kiz','Kızın soruları','İkisi aynı çocuk gibi mi?',null,[['olay-neden','Bizim ölmemizin asıl sebebi ne?'],['olay-kim','Bizi ona kim verdi?']]]]],
   ['Genel',[['genel','İlk turda beğenmediklerin','Listede olmayan her şeyi buraya yaz: neresi, ne oldu, nasıl olmalıydı.',null]]]
  ]
