@@ -20,14 +20,6 @@ const SPECS=[
   }
  },
  {
-  id:'bust-b4',room:'B4',kind:'bust',r:.19,h:1.38,pos:[-6.90,-24.96],yaw:-1.52,
-  defaultDoor:'B3-B4',
-  doors:{
-   'B3-B4':{komsu:'B3',yaw:-.10,pos2:[-6.93,-24.66]},
-   'B4-B5':{komsu:'B5',yaw:1.19,pos2:[-6.64,-24.86]}
-  }
- },
- {
   id:'tabure-d',room:'D',kind:'revir',r:.22,h:.86,pos:[8.50,-2.40],yaw:-2.14,
   defaultDoor:'A-D',
   doors:{
@@ -114,76 +106,6 @@ function buildSalonChair(mats,shade){
 }
 
 // B4 · 1950'ler: ahşap sütun kaide üzerinde alçı büst. Yüzü yerel +Z yönüne bakar.
-function buildBust(mats,shade){
- const g=new T.Group(),{darkWood,brass,plaster,plasterDark}=mats
- g.name='Dönen büst (B4)'
- shadowDisc(g,.64,shade)
- // Kademeli ahşap kaide (0..0.94 m)
- addMesh(g,new RoundedBoxGeometry(.36,.06,.36,3,.009),darkWood,0,.03,0)
- addMesh(g,new RoundedBoxGeometry(.31,.05,.31,3,.008),darkWood,0,.085,0)
- addMesh(g,new RoundedBoxGeometry(.23,.72,.23,3,.008),darkWood,0,.47,0)
- // Sütun yüzlerindeki çökük pano çıtaları
- for(const ry of [0,PI/2,PI,-PI/2]){
-  const p=new T.Group();p.rotation.y=ry;g.add(p)
-  addMesh(p,new RoundedBoxGeometry(.155,.54,.014,2,.003),darkWood,0,.47,.114)
- }
- addMesh(g,new RoundedBoxGeometry(.26,.022,.26,2,.004),brass,0,.84,0)
- addMesh(g,new RoundedBoxGeometry(.31,.045,.31,3,.008),darkWood,0,.875,0)
- addMesh(g,new RoundedBoxGeometry(.34,.04,.34,3,.008),darkWood,0,.918,0)
- // Alçı büst (0.94..1.38 m)
- const y0=.938
- lathe(g,[[0,0],[.082,0],[.086,.014],[.064,.034],[.046,.065],[.054,.082],[0,.085]],plaster,0,y0,0,32)
- // Omuzlar ve göğüs
- const chest=new T.SphereGeometry(1,28,18).scale(.155,.105,.092)
- addMesh(g,chest,plaster,0,y0+.135,-.006)
- // Kıvrımlı yaka/drape şeridi (ön göğüs)
- tube(g,[[-.135,y0+.145,.025],[-.07,y0+.095,.082],[0,y0+.082,.092],[.07,y0+.095,.082],[.135,y0+.145,.025]],.018,plaster,20,10)
- // Boyun
- lathe(g,[[.058,0],[.046,.035],[.044,.082],[.048,.105]],plaster,0,y0+.195,0,24)
- // Baş: yüksek çözünürlüklü oyma kafatası (+Z yüz: göz çukurları, burun, dudak, çene; -Z saç ve topuz)
- const headY=y0+.332
- const skull=new T.SphereGeometry(1,40,30),sp=skull.attributes.position
- for(let i=0;i<sp.count;i++){
-  let x=sp.getX(i),y=sp.getY(i),z=sp.getZ(i)
-  let rx=.076,ry=.098,rz=.088
-  // Çeneye doğru daralma
-  if(y<0)rx*=1-.26*Math.min(1,-y*1.2)
-  let px=x*rx,py=y*ry,pz=z*rz
-  if(z>0){
-   // İki göz çukuru gerçekten içe göçer
-   for(const sx of [-1,1]){
-    const d=((x-sx*.36)/.21)**2+((y-.09)/.15)**2
-    if(d<1)pz-=.014*(1-d)*(1-d)
-   }
-   // Kaş kemeri ve elmacık kabartısı
-   const brow=Math.exp(-(((y-.25)/.10)**2)-((x/.62)**2))
-   pz+=.008*brow
-   // Burun sırtı
-   const nose=Math.exp(-((x/.13)**2)-(((y+.03)/.24)**2))*Math.max(0,1-Math.abs(y-.02)*1.6)
-   pz+=.020*nose
-   // Dudak ve çene çıkıntısı
-   pz+=.007*Math.exp(-((x/.24)**2)-(((y+.38)/.09)**2))
-   pz+=.010*Math.exp(-((x/.26)**2)-(((y+.66)/.16)**2))
-  }else{
-   // Arkada hafif kabaran taranmış saç kütlesi
-   const hair=Math.max(0,y+.35)*Math.max(0,-z)
-   px*=1+.08*hair;py+=.006*hair;pz-=.010*hair
-  }
-  sp.setXYZ(i,px,py,pz)
- }
- skull.computeVertexNormals()
- addMesh(g,skull,plaster,0,headY,0)
- // Göz çukuru dibindeki derin gölge ve kulaklar
- for(const sx of [-1,1]){
-  addMesh(g,new T.SphereGeometry(1,12,10).scale(.013,.009,.005),plasterDark,sx*.027,headY+.008,.071)
-  addMesh(g,new T.SphereGeometry(1,12,10).scale(.010,.022,.014),plaster,sx*.073,headY-.004,-.002)
- }
- // Ense topuzu (-Z)
- addMesh(g,new T.SphereGeometry(1,18,14).scale(.042,.038,.036),plaster,0,headY-.016,-.096)
- return g
-}
-
-// D · Revir: krom ayaklı, kavisli sırt destekli muayene taburesi. Ön yüz +Z.
 function buildMedicalStool(mats,shade){
  const g=new T.Group(),{chrome,rubber,vinyl}=mats
  g.name='Dönen tabure (D)'
@@ -253,7 +175,7 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus}){
   vinyl:wired(srv.enamel,{color:new T.Color(0x3a4f46),roughness:.52,metalness:.06}),
   iron:wired(srv.iron,{color:new T.Color(0x33302c),roughness:.58,metalness:.55})
  }
- const builders={salon:buildSalonChair,bust:buildBust,revir:buildMedicalStool,atolye:buildWorkshopChair}
+ const builders={salon:buildSalonChair,revir:buildMedicalStool,atolye:buildWorkshopChair}
 
  const items=SPECS.map(spec=>{
   const group=builders[spec.kind](mats,shade)
