@@ -6,7 +6,7 @@ import {toolbox,secateurs,drumShape,gaugeCase,needleShape} from './puzzle-models
 import {tumbler,digitBand,digitSheet} from './tambur.js'
 import {trunkShape,trunkSurface,stumpShape,rootDetail,thornShape,sacShape} from './greenhouse.js'
 import * as T from 'three'
-import {CLOCKS,ROOTS} from './layout.js'
+import {CLOCKS,ROOMS,ROOTS} from './layout.js'
 import {PAINTINGS} from './photo.js'
 import * as sound from './sound.js'
 import {placeCards} from './graft-cards.js'
@@ -389,7 +389,8 @@ export function puzzles(g){
    gush.volume(water.strength>.02?.25+.6*Math.min(1,water.strength*1.5):0)
    const near=Math.hypot(player.x-7.4,player.z+16.3)<11;if(near!==wasNear){wasNear=near;seep.volume(near?.5:0)}
    for(const d of drums)if(d.tick(dt))dirty()
-   if(p>0&&t>hissAt&&roots.some(R=>Math.hypot(player.x-R.x,player.z-R.z)<4)){hissAt=t+2.5+Math.random()*2;sfx('hiss')}
+   const inSera=player.room?player.room==='E':player.x>=ROOMS.E.x[0]&&player.x<=ROOMS.E.x[1]&&player.z>=ROOMS.E.z[0]&&player.z<=ROOMS.E.z[1]
+   if(p>0&&inSera&&t>hissAt){let nearRoot=null,best=4;for(const R of roots){const d=Math.hypot(player.x-R.x,player.z-R.z);if(d<best){best=d;nearRoot=R}};if(nearRoot){hissAt=t+2.5+Math.random()*2;sound.at('hiss',[nearRoot.x,1.15,nearRoot.z],{volume:.9,near:2.2})}}
    const cut=layout.curtain.userData.stage
    if(cut){
     cut.t=Math.min(1,cut.t+dt/1.5);const e=cut.t*cut.t*(3-2*cut.t)

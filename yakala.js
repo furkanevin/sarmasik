@@ -268,7 +268,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
    oyna(t){const h=s.h,kr=s.kam.r(t),cu=s.kam.u(t),kf=s.kam.f(t),[L,Bu,cok]=s.g(t),kok=s.kok(t)
     if(cross(.02))ses('bahce-soluk-3',loc(0,h+.2,1.1),{near:.8,volume:.9});if(cross(1.05))ses('bahce-kokla-1',loc(0,h,.95),{near:.7,volume:.9});if(cross(2.12))ses('y-cizme',loc(0,.1,1.4),{near:1,volume:.5})
     if(cross(2.45))ses('y-sindir',null,{volume:.55});if(cross(3.10)){ses('y-bilek',loc(.1,.15,.9),{volume:1});ses('y-irkil',null,{volume:1,delay:.04});sound.duck(6,.05)}
-    if(cross(3.58)){ses('y-cek-1',null,{volume:1});ses('y-cekil',null,{volume:.9})}if(cross(4.59))ses('y-cek-2',null,{volume:1})
+    if(cross(3.58)){ses('y-cek-2',null,{volume:1});ses('y-cekil',null,{volume:.9})}if(cross(4.59))ses('y-cek-1',null,{volume:1})
     if(cross(6.05))ses('y-birak',loc(.1,.05,2.3),{volume:1});if(cross(6.42))ses('bahce-kanca',loc(-.2,.9,s.B+2.8),{near:1,volume:.6});if(cross(7.3))ses('bahce-kulak-1',loc(0,1.4,2.0),{near:1,volume:.8});if(cross(8.08))darbe();if(t>3.2)adimlar(.8)
     const tr=t<3.0?.3:t<6?1:.5;kamera([kr+shake(t,.0040*tr),cu+shake(t+3,.0038*tr),kf],[s.bak.p(t)+shake(t+1,.010*tr),s.bak.y(t)+shake(t+2,.010*tr,.8),s.bak.r(t)])
     // Çekilince ayağımızı toplamaya çalışırız: bacak açıklığa kayar, onu gören el oraya iner.
@@ -342,7 +342,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
     const b=s.bolum.find((b,i)=>t<b.bas+b.sure+.02),T=b?t-b.bas:0,acik=!!b&&T>=0
     if((s.kalpte=(s.kalpte??.2)-s.dt)<=0){s.kalpte=1.12;ses('kalp',null,{volume:.55})}
     if(b&&b.ad!=='oda'){
-     if((s.cek-=s.dt)<=0&&!b.sus?.(T)){s.cek=b.ad==='yol'?2.1:9;ses(b.ad==='yol'?'y-cek-1':'y-merdiven',null,{volume:b.ad==='yol'?.75:.95,muffle:2400})}
+     if((s.cek-=s.dt)<=0&&!b.sus?.(T)){s.cek=b.ad==='yol'?3.2:9;ses(b.ad==='yol'?'y-cek-1':'y-merdiven',null,{volume:b.ad==='yol'?.75:.95,muffle:2400})}
      if(!s.mirilti&&t>.3){s.mirilti=true;s.ezgi=sound.voice('bahce-mirilti-'+(2+Math.floor(Math.random()*6)),{volume:.62,muffle:1500,near:2.4});if(s.ezgi)s.fx.push(s.ezgi)}
     }
     if(!b||!acik){s.goz=0;s.perde=1;sound.veil(520);if(b&&s.son!==b){s.son=b;s.cek=0;if(b.ad==='oda'){s.ezgi?.stop?.();ses('y-cizme',null,{volume:.5,muffle:1400})}};gizle();return}

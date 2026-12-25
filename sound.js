@@ -7,10 +7,10 @@ const levels={
  // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
  'bahce-soluk-5':4,
  // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
- 'civi-1':.44,'civi-2':.44,'kadin-adim':.801,'kadin-avuc':4,'kadin-kay':.429,'kadin-nefes':1.458,'kosu-nefes-1':2.566,'kosu-nefes-2':.891,'sandalye-don':.298,'surun-1':4,'surun-2':1.681,'tahta-kaldir':2.392,'takoz-sok':1.307,'tavan-citir':2.478,'tavan-kir':1.022,'y-bilek':1.417,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.27,'y-cek-1':1.546,'y-cek-2':1.546,'y-cekil':1.209,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.026,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.955,'y-kavra':1.854,'y-merdiven':1.389,'y-omuz':1.417,'y-sap':2.935,'y-savur':1.121,'y-sindir':1.841,'y-uyan':2.355,
+ 'civi-1':.44,'civi-2':.44,'kadin-adim':.801,'kadin-avuc':4,'kadin-kay':.429,'kadin-nefes':1.458,'kosu-nefes-1':2.566,'kosu-nefes-2':.891,'sandalye-don':.298,'surun-1':4,'surun-2':1.681,'tahta-kaldir':2.392,'takoz-sok':1.307,'tavan-citir':2.478,'tavan-kir':1.022,'y-bilek':1.417,'y-birak':2.264,'y-bogaz':1.391,'y-bogul':1.27,'y-cek-1':.996,'y-cek-2':1.158,'y-cekil':1.209,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.501,'y-duvar':1.305,'y-inle':1.557,'y-ip':2.037,'y-irkil':.955,'y-kavra':1.258,'y-merdiven':.911,'y-omuz':1.417,'y-sap':1.961,'y-savur':1.432,'y-sindir':1.841,'y-uyan':2.355,
  'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:1.641,portre:.29,tirnak:.32,
  whisper:.16,
- valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
+ valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.384,rustle:0.652,fall:.4,
  // Darbeler ve gerilim efektleri
  carpma:.68,'servis-vurus':1.14,'vurus-1':1,'vurus-2':1.15,'tablo-dusus':.69,'cam-el':.88,'dolap-icinden':.68,tepsi:.85,salter:.65,'kok-cigligi':.85,
  // Kapılar, adımlar, eşya

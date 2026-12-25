@@ -271,7 +271,7 @@ function gameFrame(t,dt){
  aim.classList.toggle('holding',act.holding)
  layout.salon.update(time,comfort)
  power.apply();fx.mains(power.at('B1'),power.at('B4'),echo.active?0:torch.level);puzzle.water.power(power.at('F'))
- if(!echo.active)puzzle.update(active?dt:0,t,{x,z,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
+ if(!echo.active)puzzle.update(active?dt:0,t,{x,z,room:P.room,exit:x>-3&&z>-1&&z<4.6&&Math.cos(yaw)<-.55&&Math.abs(pitch)<.7})
  prompt.classList.toggle('held',held.holding)
  if(held.holding&&prompt.dataset.text!=='held '+held.verb){prompt.dataset.text='held '+held.verb;prompt.innerHTML='<b>Fare</b>Çevir　'+(held.back?'<b>Boşluk</b>Arkası　':'')+'<b>E</b>'+held.verb}
  if(!echo.active){
