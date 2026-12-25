@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {arcLamp,floorLamp} from './period-lamps.js'
 import {dracaena,sheers,puddle} from './period-decor.js'
+import {paravan} from './paravan.js'
 import {stereo,rotaryPhone,workstation} from './period-devices.js'
 import {albumBody} from './album.js'
 import {recordCrate,cabinetShell} from './storage.js'
@@ -114,7 +115,8 @@ export function furnish(k,images){
   })
   place(0,3.6,pi,()=>frame(-2.207,1.63,1.44,.876,art(images.ferry),wood))
   place(0,3.6,pi,()=>frame(2.09,1.617,.803,.804,art(images.back),trim))
-  dracaena(k,2.91,2.825,2.02,1)
+  dracaena(k,3.18,1.72,2.02,1)
+  paravan(k,2.84,2.82,1.18)
   dracaena(k,-3.04,-1.42,1.61,2)
   place(-1.8,-1.8,0,()=>vine(-.254,2.54,.373,.16,-1.32,.026,.018))
   for(const s of [-1,1])place(s*3.596,0,-s*pi/2,()=>{
