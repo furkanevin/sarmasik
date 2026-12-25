@@ -426,6 +426,9 @@ export function kavanozlar(root,{k,old,linen,rope,FLOOR}){
  const {map:gMap,rough:gRough}=glassMaps()
  const glassMat=new T.MeshStandardMaterial({color:0xb8ccb5,map:gMap,roughnessMap:gRough,roughness:1,metalness:.06,envMap:k.patina.envMap,envMapIntensity:1.6,transparent:true,depthWrite:false,vertexColors:true})
  const glassMesh=new T.Mesh(pack(spots.map(s=>move(glassJar(turned,s.scale),s.x,SHELF_Y,s.z,s.ry))),glassMat)
+ // Cam yüzüne bakınca açılır, kıyısında koyulaşır: içindeki saç buğunun ardında kaybolmasın.
+ glassMat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+  diffuseColor.a*=mix(.2,1.,pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),1.6));`)}
  glassMesh.name='Kavanoz camları';glassMesh.renderOrder=2;glassMesh.castShadow=false
 
  const labelMat=new T.MeshStandardMaterial({color:0xcfc5b2,map:labelAtlas(),roughness:.95})

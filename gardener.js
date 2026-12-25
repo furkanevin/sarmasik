@@ -527,7 +527,7 @@ export function gardener(g){
   const from=mind.last??[me.x,me.z]
   // İlk avda gözden kaybettiği yerde durur, koklar ve izi sürer.
   if(fierce){const i=max(scent(...from,2.6),scent(me.x,me.z,3.2));if(i>=0){follow(max(0,i));return}}
-  if(revisit())return
+  if(!rows(...from)&&revisit())return
   // Atölyede kaybettiyse rastgele iki dolabı açıp bakar. Hangisinde olduğunu bilmez.
   if(rows(...from)){lookInside();return}
   // Yakındaki boş bir saklanma yerine eğilip bakabilir. Oyuncu oradaysa görmemiştir: yanında durur, geçer.
@@ -798,7 +798,7 @@ export function gardener(g){
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   if(spot){enter('vurus');prompt.style.visibility='hidden';if(!low)hide.leave({to:spot.out})}
   stop();me.v=me.gait=me.look=me.bend=0;me.door=null;body.blend()
-  walking=0;afterStep=null;close();g.keys.clear();g.act.release();hush();torch.sag(.94);sound.duck(dur,.09)
+  walking=0;afterStep=null;close();g.keys.clear();g.act.release();hush();soz.hush();torch.sag(.94);sound.duck(dur,.09)
  }
  function finishGrip(commit){
   const r=grip

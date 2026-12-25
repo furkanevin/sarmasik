@@ -44,7 +44,7 @@ const PARTS={
   await js(()=>{B.git();C.birak();G.puzzle.state.root=false;sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama')});for(let i=0;i<80&&!await js(()=>oyun.wound.down);i++)await run(.1);await run(3.4);assert.deepEqual(await js(()=>[B.durum.hurt,B.state,G.pos.ended,C.loft.sargi]),[1,'tutsak',false,true],'İkinci yakalanışta yaralı uyanmadı')
   await run(4);assert.ok(await js(()=>G.sound.heard.includes('bahce-vurdu-1')));await g.until(()=>/Bir daha yakalanırsam bağlamaz/.test(G.hint),7)
   // Nefes ilk yarım dakikadan sonra susar, sönük halka kalır.
-  const puff=()=>js(()=>G.sound.heard.filter(n=>n.startsWith('yara-nefes')).length),ring=()=>js(()=>+document.querySelector('#yara svg').style.opacity);assert.ok(await puff()>0,'Yaralı nefesi yok');await run(24);await js(()=>{G.sound.heard.length=0});await run(16);assert.equal(await puff(),0,'Nefes susmadı');assert.equal(await ring(),.38,'Yara halkası kalmadı')
+  const puff=()=>js(()=>G.sound.heard.filter(n=>n.startsWith('yara-nefes')).length),ring=()=>js(()=>+document.querySelector('#yara svg').style.opacity);assert.ok(await puff()>0,'Yaralı nefesi yok');await run(24);await js(()=>{G.sound.heard.length=0});await run(16);assert.equal(await puff(),0,'Nefes susmadı');assert.equal(await ring(),.62,'Yara halkası kalmadı')
   // İğne iyileştirirse sonraki yakalanış yine buraya getirir.
   await js(()=>oyun.wound.heal());assert.deepEqual(await js(()=>[oyun.wound.hurt,oyun.wound.healed]),[0,true]);await run(.1);assert.equal(await ring(),0);const e=await D();assert.equal(e.times,2);assert.notDeepEqual(e.code,c.code);assert.ok(e.code.every(n=>n>0&&n<10));assert.deepEqual([e.seen,e.key,e.moved,e.dials.join()],[0,false,false,'0,0,0,0'])
   // Yaralıyken yakalanınca oyun biter, ekran kara kalır.
@@ -126,15 +126,15 @@ const PARTS={
   await js(()=>{G.at(-2.7,-2.6,Math.PI,0);B.koy(-1,-1,0,'kovalama');B.mind.last=[-2.7,-2.6]});await until(()=>C.durum.phase==='yok',4);await js(()=>B.git())
  },
  async uyuyan(g){
-  const {js,run,until,D}=g
+  const {js,run,until,D}=g,coz=async()=>{await until(()=>!oyun.wound.asleep,25);await run(.4);await g.key('KeyE',1.8);for(let i=0;i<8&&await js(()=>C.bound);i++){await run(.4);await g.key('KeyE',.1)}await run(1.4);assert.ok(await js(()=>C.durum.pose==='ayak'&&!C.bound))}
   await js(()=>{B.git();C.birak();C.count=1;C.kacis='uyuyan';tutsak()})
-  await g.free()
+  await coz()
   const inhale=async()=>{await until(()=>C.durum.soluk==='ver',5);await until(()=>C.durum.soluk==='al',5)}
   await inhale();await g.key('KeyW',.18);assert.equal((await D()).soluk,'tut')
   await until(()=>C.durum.soluk==='ver',3);assert.equal((await D()).pose,'ayak')
   await inhale();await g.key('KeyW',.72);await until(()=>C.durum.pose==='bagli',3)
   assert.deepEqual(await js(()=>[C.count,G.pos.ended,C.durum.key]),[2,false,false])
-  await g.free();await until(()=>C.durum.soluk==='ver',5)
+  await coz();await until(()=>C.durum.soluk==='ver',5)
   await g.use(-1.615,-6.32,[-1.615,3.518,-6.078],'Anahtarı al')
   assert.ok((await D()).key)
   await g.use(-2.7,-6,DOOR,'Aç');await run(2)
@@ -163,7 +163,7 @@ const PARTS={
   for(let i=0;i<20;i++){await run(1);assert.ok(await js(()=>!B.inHall&&B.home&&!oyun.wound.down),'Kapanan antrenin içinde kaldı '+JSON.stringify(await S()))}
   await use(1.32,3.5,[1.32,1.45,4.9],'Anahtarı tak');assert.equal(await js(()=>G.puzzle.state.turned),true,'Anahtar dönmedi: '+await js(()=>G.hint))
   // Fotoğraf çekmeceden, resim yerden; ikisi de çerçeveye.
-  await use(2.57,-.51,[3.02,.74,-.51],'Aç');await run(.9);await use(2.57,-.51,[2.9,.65,-.51],'Fotoğrafı al');await run(1.2);await key('KeyE');await run(1.3);await key('KeyE');await run(1);await use(1.95,3.75,[2.03,1.49,4.98],'Fotoğrafı yerleştir')
+  await use(2.57,-.51,[3.02,.74,-.51],'Aç');await run(.9);await use(2.57,-.51,[2.9,.65,-.51],'Fotoğrafı al');await run(1.2);await key('KeyE');await run(1.3);await key('KeyE');await run(1);await until(()=>!oyun.bakis.etkin&&oyun.secim.dealt===4,70);await use(1.95,3.75,[2.03,1.49,4.98],'Fotoğrafı yerleştir')
   await until(()=>oyun.secim.cards.every(c=>c.state==='yerde'),60);const p=await js(()=>oyun.secim.cards.find(c=>c.who==='amca').group.position.toArray());await use(p[0],p[2]+.95,p,'Resmi al');await run(1.5);await key('KeyE');await run(1);await use(1.95,3.75,[2.03,1.49,4.98],'Resmi yerleştir');await run(.3)
   await use(.35,3.5,[.35,1.45,4.95],'Aç');assert.equal(await js(()=>G.pos.ended),true,'Dış kapı oyunu bitirmedi: '+await js(()=>G.hint));await until(()=>oyun.closing.done,90);console.log('  kapanan antreden sonra yakalandı, yeniden bağlandı, oyunu bitirdi:',await js(()=>oyun.closing.scene))
  },
