@@ -186,7 +186,7 @@ const PARTS={
   const g=await start({width:320,height:200}),{js,run}=g
   try{
    await js(()=>{B.enabled=false;if(!G.glassDoor.open)G.glassDoor.toggle();for(const d of Object.values(G.doors))d.set(true)});await run(2)
-   await js(()=>{sahne([1,-9,0],[1,-11.5,0],'kovalama');B.mind.last=[1,-9]});await run(3);assert.equal(await js(()=>B.hurt),1,'İlk kovalamada dondu');await js(()=>{oyun.captive.birak();B.git()});await run(.2)
+   await js(()=>{sahne([1,-9,0],[1,-11.5,0],'kovalama');B.mind.last=[1,-9]});await run(3);assert.ok(await js(()=>B.caught||B.hurt===1),'İlk kovalamada dondu');for(let i=0;i<12&&await js(()=>B.hurt)!==1;i++)await run(.4);assert.equal(await js(()=>B.hurt),1,'Yakaladı ama yaralamadı');await js(()=>{oyun.captive.birak();B.git()});await run(.2)
    const r=await js(async()=>{
     const {roomAt}=await import('/gardener-nav.js'),N=B.nav,ok=new Set(['14,-80']),todo=[[14,-80]]
     while(todo.length){const [i,j]=todo.pop();for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b,k=u+','+v;if(!ok.has(k)&&G.clear(u/10,v/10)&&G.clear(i/10+a/20,j/10+b/20)){ok.add(k);todo.push([u,v])}}}

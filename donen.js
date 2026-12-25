@@ -105,7 +105,6 @@ function buildSalonChair(mats,shade){
  return g
 }
 
-// B4 · 1950'ler: ahşap sütun kaide üzerinde alçı büst. Yüzü yerel +Z yönüne bakar.
 function buildMedicalStool(mats,shade){
  const g=new T.Group(),{chrome,rubber,vinyl}=mats
  g.name='Dönen tabure (D)'
