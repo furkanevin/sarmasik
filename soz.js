@@ -132,14 +132,14 @@ export function sozler(){
   if(simdi&&['tehlike','bahce'].includes(simdi.rol))return null
   const v=take(name,o);if(!v)return null
   v.play()
-  const m={name,get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,stop(){if(mirilti.delete(m))kis(v,true)}}
+  const m={name,get progress(){return v.el.currentTime/v.el.duration},get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,stop(){if(mirilti.delete(m))kis(v,true)}}
   mirilti.add(m);return m
  }
  return {
   // kayit: kayıt adı ya da parça listesi. satir: yazı ya da [[saniye, yazı]]. pos: yer ya da yeri veren işlev.
   // gecik: sözden önceki sessizlik. sure: yazının en az kalacağı süre. basla(duyuldu): söz başlarken bir kez; sırası hiç gelmediyse false ile.
   voice(kayit,{rol,ad,satir=[],pos,gecik=0,sure,basla,...ses}={}){
-   if(kayit===MIRILTI)return mirilda(kayit,{pos,...ses})
+   if(typeof kayit==='string'&&(kayit===MIRILTI||kayit.startsWith(MIRILTI+'-')))return mirilda(kayit,{pos,...ses})
    const list=(Array.isArray(kayit)?kayit:[{kayit,satir}]).map(p=>({...p,satir:typeof p.satir==='string'?[[0,p.satir]]:p.satir??[]}))
    const name=list[0].kayit;rol??=KIM.find(([re])=>re.test(name))[1]
    const z={rol,ad,parca:list,pos,ses,sure,basla,i:0,no:-1,ara:gecik,yol:0,v:null,sabir:ROL[rol].sabir,durum:'yeni',duyuldu:false,kesik:false,takildi:false}

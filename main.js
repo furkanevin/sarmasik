@@ -67,7 +67,7 @@ const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash
 const aim=document.querySelector('#aim')
 const menu=mainMenu(panel,{preview:lit,camera(c,h){comfort=c;osd.hidden=!h}})
 let inspecting=false,started=false
-window.addEventListener('mousedown',event=>{if(active&&!intro?.playing&&!puzzle.lock.active&&event.button===2)inspecting=true})
+window.addEventListener('mousedown',event=>{if(active&&!intro?.playing&&!puzzle.lock.active&&!bahce.caught&&event.button===2)inspecting=true})
 window.addEventListener('mouseup',event=>{if(event.button===2)inspecting=false})
 window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
@@ -92,7 +92,7 @@ btn.onclick=async()=>{
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)document.exitPointerLock()})
 onmousemove=e=>{if(active){
- if(intro?.playing||puzzle.lock.active||echo.cine)return
+ if(intro?.playing||puzzle.lock.active||echo.cine||bahce.caught)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
  const sensitivity=inspecting ? .00095:.00185
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
@@ -108,7 +108,7 @@ onkeydown=e=>{
   if(['KeyE','Space','Enter'].includes(e.code))intro.stop()
   return
  }
- if(dead)return
+ if(dead||bahce.caught)return
  if(ended){if(['KeyE','Space'].includes(e.code))closing.skip();return}
  if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
@@ -173,7 +173,8 @@ function gameFrame(t,dt){
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
- const free=!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine
+ if(bahce.caught)vx=vz=0
+ const free=!bahce.caught&&!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine
  if(!welcomed&&time>.7)welcome()
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
@@ -219,18 +220,18 @@ function gameFrame(t,dt){
   if(!ended)captive.update(dt)
   mesaj.update(dt);if(ended)closing.update(dt,comfort)
   soz.update(dt)
-  bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
+  bahce.update(dt,{comfort,quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
- torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,tint:SPILL[P.room],ceiling:P.h+2.75});sound.listen(cam)
+ torch.update(dt,cam,{phase,bob,comfort,busy:bahce.caught||held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,tint:SPILL[P.room],ceiling:P.h+2.75});sound.listen(cam)
  arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
  held.update(active?dt:0)
  // Nişan ışını bu karedeki bakıştan çıkmalı, bir önceki çizimden değil.
  cam.updateMatrixWorld()
- const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||wound.asleep||notes.open||!!echo.cine
+ const busy=bahce.caught||held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||wound.asleep||notes.open||!!echo.cine
  act.update(echo.active||busy,dt,held.holding||hide.active)
  aim.hidden=busy||!menu.dot
  aim.classList.toggle('ready',!!act.current&&!act.faded)
@@ -431,10 +432,10 @@ function lost(){
 const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,look:(a,b)=>{yaw=a;pitch=b},
  pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
- close(){if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
+ close(){inspecting=false;if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
 // Taşınan tabanca ve şişe (defense.js, envanter.js). Sol tık eller boştayken ateş eder ya da fırlatır; sağ tık tabancayla nişan alır.
 const arms=armoury(Object.assign(stage,{act,moving,notes}))
-function armed(){return !ended&&!held.holding&&!secim.carrying&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down}
+function armed(){return !bahce.caught&&!ended&&!held.holding&&!secim.carrying&&!puzzle.lock.active&&!notes.open&&!hide.active&&!echo.active&&!echo.cine&&!captive.up&&!captive.bound&&!wound.down}
 window.addEventListener('mousedown',event=>{if(event.button===0&&active&&armed()&&(!inspecting||arms.held==='tabanca'))arms.use(cam)})
 // Dersin oda önizlemeleri ve #isikli ışıkları açık başlatır; oyun karanlıkta başlar.
 const intro=lit?null:menuTape(scene,cam,fx,parts.surfaces.ivy)

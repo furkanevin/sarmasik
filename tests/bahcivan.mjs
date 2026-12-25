@@ -468,9 +468,9 @@ const PARTS={
   const g=await shared(),{js,run,key,S}=g
   await js(()=>{oyun.wound.reset();window.uyanis=0;const f=oyun.captive.begin;oyun.captive.begin=()=>{uyanis++;f()}})
   // Hazırlık: isabetten önce en az 0,65 sn görünür hamle. Duran oyuncu vurulur, bir kez; ekran kararınca üst kata taşınır.
-  await js(()=>sahne([7.4,-6.4,0],[7.4,-11,0],'devriye'));let begin=null,hit=null,t=0
-  for(;t<9&&hit===null;t+=1/30){await run(1/30);const d=await S();if(d.state==='vurus'&&begin===null)begin=t;if(d.hurt&&hit===null)hit=t}
-  console.log('hazırlık',(hit-begin).toFixed(2),'sn');assert.ok(hit-begin>=.65&&hit-begin<1.1);await run(.1);assert.ok(await js(()=>oyun.wound.down&&G.torch.light.intensity<200),'Işık çekilmedi')
+  await js(()=>sahne([7.4,-6.4,0],[7.4,-11,0],'devriye'));let begin=null,caught=null,hit=null,t=0
+  for(;t<9&&hit===null;t+=1/30){await run(1/30);const d=await S();if(d.state==='vurus'&&begin===null)begin=t;if(d.caught&&caught===null)caught=t;if(d.hurt&&hit===null)hit=t}
+  console.log('hazırlık',(caught-begin).toFixed(2),'sn, yakalanış',(hit-caught).toFixed(2),'sn');assert.ok(caught-begin>=.65&&caught-begin<1.1);assert.ok(hit-caught>=1.8&&hit-caught<=2.8);await run(.1);assert.ok(await js(()=>oyun.wound.down&&G.torch.light.intensity<200),'Işık çekilmedi')
   assert.equal(await js(()=>uyanis),0);await run(2.4);assert.deepEqual(await js(()=>[uyanis,G.pos.ended,oyun.wound.hurt]),[1,false,1],'İlk darbede tutsaklık başlamadı')
   await js(()=>{oyun.wound.reset()})
   // Hazırlıkta koşarak açılan oyuncuyu ıskalar.

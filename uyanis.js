@@ -121,17 +121,26 @@ function thud(delay,volume,rate){
 export function consciousness({fx,lamp}){
  const eye=lids(),spot=new T.Vector3()
  let kind='',s=null,t=0,calm=false,fresh=false,beat=0,hot=0,since=9,hz=0
+ let haul=null
+ function quiet(){
+  if(!haul)return
+  haul.hum?.stop();haul.drag?.stop();haul=null
+ }
  const dull=v=>{if(hz?abs(log(v/hz))>.04:v<17000){hz=v;sound.veil(v)}}
- function stop(){if(!s)return;s=null;kind='';if(hz){hz=0;sound.veil(0)}fx.dream(0,0);eye.draw(9,spot,0)}
+ function stop(){quiet();if(!s)return;s=null;kind='';if(hz){hz=0;sound.veil(0)}fx.dream(0,0);eye.draw(9,spot,0)}
  function play(name,from){
   s=SCRIPTS[name];kind=name;t=from;fresh=true;since=9
   beat=s.beats.findIndex(b=>b>=t);if(beat<0)beat=1e9;hot=0;while(s.glare[hot]?.[0]<t)hot++
  }
  return {el:eye.el,
   // Darbe anı. last: yaralıydı, uyanmayacak.
-  faint(last){play(last?'olum':'ilk',0)},
+  faint(last){quiet();play(last?'olum':'ilk',0)},
+  // Yerde başlayan sürüklenme aynı kayıtla karanlığa taşar.
+  carry(hum,drag){
+   haul={hum:hum({volume:.78,muffle:1800}),drag:drag||sound.at('bahce-suruk-1',null,{volume:.68})||null}
+  },
   // Karanlıkta yeri değişti. Başın kalkışı ({bekle, sür}) döner.
-  wake(name){play(name,name==='bag'?0:AT);return s.head},
+  wake(name){quiet();play(name,name==='bag'?0:AT);return s.head},
   stop,
   // Kapaklar oyuncu odayı görecek kadar açılana dek: söz, ip ve istem bekler.
   get asleep(){return !!s&&t<s.awake},get kind(){return kind},
@@ -140,6 +149,10 @@ export function consciousness({fx,lamp}){
    if(fresh){fresh=false;calm=comfort}
    t+=dt;since+=dt
    if(t>=s.end){stop();return}
+   if(haul){
+    haul.hum?.volume(.78*(1-step(.12,1.94,t)))
+    if(t>=AT)quiet()
+   }
    while(s.beats[beat]<t+.03){
     const b=s.beats[beat],next=s.beats[beat+1]??b+.9;beat++
     thud(b-t,track(s.loud,b),min(1.24,max(.96,.66/(next-b))))
