@@ -147,7 +147,7 @@ export function gardener(g){
   let prev=0
   return ()=>{prev=(prev+Math.floor(Math.random()*(prev?n-1:n)))%n+1;return base+prev}
  }
- const nextBreath=repeatFree('bahce-soluk-',4),nextSniff=repeatFree('bahce-kokla-',2)
+ const nextBreath=repeatFree('bahce-soluk-',5),nextSniff=repeatFree('bahce-kokla-',2)
  let pause=null,air=null,nextAir=0,tried=null,lastAir='',footfall=null,keysound=null
  const searching=()=>state==='arama'||state==='suphe'||!!mind.spot
  function exhale(name,closer=false){
@@ -792,25 +792,31 @@ export function gardener(g){
  function drag(s){seize(s)}
  function seize(spot){
   const facing=atan2(P.x-me.x,P.z-me.z),delta=wrap(facing-cam.rotation.y)
-  let kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
-  // Aynısı üst üste gelmesin: yüzü dönükken arkadan tutamaz, ama arkadan geldiğinde önüne geçebilir.
-  if(kind==='arka'&&previous==='arka')kind='on'
+  const kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
   const x=spot?spot.at[0]:P.x,z=spot?spot.at[2]:P.z
   let him=[me.x,me.z]
   if(spot){const dx=spot.out[0]-x,dz=spot.out[1]-z,l=hypot(dx,dz)||1,d=max(l+.16,1.0);him=[x+dx/l*d,z+dz/l*d];if(spot.door!==undefined)hide.door(spot,true)}
   close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.97)
-  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:spot?{spot}:{}})
+  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:{...spot&&{spot},tekrar:kind===previous}})
   grip={kind,spot,age:0,yaw:cam.rotation.y,pitch:cam.rotation.x}
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   if(spot)enter('vurus');prompt.style.visibility='hidden'
   stop();me.v=me.gait=me.look=me.bend=0;me.door=null;walking=0;afterStep=null
  }
+ // Bayıldıktan sonra göz arada aralanır: yakalandığı yerden merdivene, oradan üst kata sürüklenir (yakala.js, surukle).
+ // Yaralıyken oynamaz: o karanlık ölümdür. Fener karanlıkta söner, uyanmadan önceki hâli geri gelir.
+ function surukle(){
+  const r=grip;if(r.surukle||wound.hurt>0)return false
+  const [x,z]=r.spot?r.spot.out:[P.x,P.z],yol=nav.path(x,z,-2.55,2.2)?.pts;sahne.bitir();if(hide.active)hide.leave({silent:true});if(r.spot)g.pose(x,z)
+  r.surukle=true;r.fener=torch.on;torch.toggle(false)
+  sahne.basla('surukle',{x,z,h:0,yaw:cam.rotation.y,pitch:0,him:[x,z-1],soft:calm,ek:{yol,kez:captive.count,loft:captive.loft,loftYer:captive.koltuk,oda:captive.oda,kapali:id=>nav.leafOf[id]&&!nav.passed(nav.leafOf[id])}});return true
+ }
  function finishGrip(commit){
   const r=grip
   if(!r)return
   grip=null;prompt.style.visibility=''
-  if(!commit)sahne.sustur()
-  sahne.bitir();wound.uyanis.goz(commit?0:1.3)
+  if(!commit||r.surukle)sahne.sustur()
+  sahne.bitir();wound.uyanis.goz(commit?0:1.3);if(r.fener)torch.toggle(true)
   // Sürüklendiği yer açıklığın önüdür.
   if(r.spot){if(hide.active)hide.leave({silent:true});if(commit)g.pose(...r.spot.out)}
   body.reset()
@@ -821,9 +827,9 @@ export function gardener(g){
   wound.hit(0,ends,true)
  }
  function capture(){
-  grip.age+=dt;const end=sahne.adim(dt);me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y
-  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b)g.look(b[0],b[1])
-  if(end)finishGrip(true)
+  grip.age+=dt;const end=sahne.adim(dt);if(!grip.surukle){me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y}
+  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b&&!grip.surukle)g.look(b[0],b[1])
+  if(end&&!surukle())finishGrip(true)
  }
  // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
  function recede(dx,dz,most){
@@ -1089,7 +1095,7 @@ export function gardener(g){
  }
 
  const api={
-  hum,ready:gardenerBody(scene).then(b=>{body=b}),
+  hum,ready:gardenerBody(scene,g.parts.surfaces).then(b=>{body=b}),
   // Yakalanışın yakın plan parçaları açılışta yontulur: gölgelendiricileri evle birlikte derlenir, yakalanışta kare takılmaz.
   hazirla(){hazir()},
   // İlk karede bir kez çizilir: kaplama, iskelet ve fener gölgesi baştan hazır olsun.

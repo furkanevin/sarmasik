@@ -5,7 +5,9 @@ const bank=new Map()
 // Kazançlar, kaydın en gür 100 ms'sinin ölçülen gürlüğünü rolünün hedefine getirir.
 const levels={
  // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
- 'civi-1':1.028,'civi-2':.839,'kadin-adim':2.977,'kadin-avuc':3.154,'kadin-kay':.429,'kadin-nefes':.405,'kosu-nefes-1':2.566,'kosu-nefes-2':4,'sandalye-don':.298,'surun-1':.742,'surun-2':.468,'tahta-kaldir':1.526,'takoz-sok':1.307,'tavan-citir':2.985,'tavan-kir':1.169,'y-bilek':2.414,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.416,'y-cek-1':1.546,'y-cek-2':.836,'y-cekil':1.48,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.665,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.953,'y-kan':.49,'y-kavra':1.742,'y-merdiven':1.389,'y-omuz':2.839,'y-sap':2.935,'y-savur':1.811,'y-sindir':1.841,'y-tirnak':1.166,'y-uyan':2.355,
+ 'bahce-soluk-5':4,
+ // Yakalanış, uyanma, camdaki kadın ve baca (ElevenLabs, voices/eleven.py)
+ 'civi-1':.44,'civi-2':.44,'kadin-adim':.801,'kadin-avuc':4,'kadin-kay':.429,'kadin-nefes':1.458,'kosu-nefes-1':2.566,'kosu-nefes-2':.891,'sandalye-don':.298,'surun-1':4,'surun-2':1.681,'tahta-kaldir':2.392,'takoz-sok':1.307,'tavan-citir':2.478,'tavan-kir':1.022,'y-bilek':1.417,'y-birak':4,'y-bogaz':2.376,'y-bogul':1.27,'y-cek-1':1.546,'y-cek-2':1.546,'y-cekil':1.209,'y-cinlama':.932,'y-cizme':2.209,'y-dusus':1.026,'y-duvar':1.305,'y-inle':1.557,'y-ip':3.471,'y-irkil':.955,'y-kavra':1.854,'y-merdiven':1.389,'y-omuz':1.417,'y-sap':2.935,'y-savur':1.121,'y-sindir':1.841,'y-uyan':2.355,
  'kaset-tak':.4,'kaset-sar':.32,behind:.14,arkasi:.46,kol:1.641,portre:.29,tirnak:.32,
  whisper:.16,
  valve:.32,drain:.3,page:.54,locked:.5,latch:.5,shut:.34,needle:.32,phone:.31,tape:.36,line:.28,button:.33,step:.39,pick:1.477,tear:.4,hiss:.33,rustle:0.652,fall:.4,
@@ -22,10 +24,10 @@ const levels={
  'ruh-surunme':1.512,'ruh-tahta-1':.45,'ruh-tahta-2':.62,'ruh-tahta-3':.62,'ruh-nefes-1':.5,'ruh-nefes-2':.65,'ruh-nefes-3':.58,'ruh-toplan':.65,
  'sin-nefes':.55,'muzik-yanki-giris':.5,'muzik-yanki-kovalama':.42,
  // Bahçıvan ve saklanma
- 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.4,'bahce-anahtar-2':.4,
- 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.56,'bahce-tahta-2':.62,'bahce-tahta-3':.64,'bahce-tahta-4':.62,'bahce-tahta-5':.39,'bahce-makas-1':.4,'bahce-makas-2':.42,'bahce-makas-3':.28,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':4,'yara-nefes-2':1.891,'yara-nefes-3':4,'muzik-bahce':.34,
+ 'bahce-adim-1':.55,'bahce-adim-2':.45,'bahce-adim-3':.55,'bahce-adim-4':.57,'bahce-hali-1':.24,'bahce-hali-2':.28,'bahce-hali-3':.28,'bahce-anahtar-1':.303,'bahce-anahtar-2':.4,
+ 'bahce-zil':.45,'bahce-kilit':1.05,'bahce-nefes':.4,'bahce-kanca':.75,'bahce-vurus':1.1,'bahce-kes':1.2,'bahce-duvar':.95,'bahce-tahta-1':.702,'bahce-tahta-2':.784,'bahce-tahta-3':1.005,'bahce-tahta-4':1.126,'bahce-tahta-5':1.033,'bahce-makas-1':.27,'bahce-makas-2':.506,'bahce-makas-3':.176,'sakla-gir':.45,'sakla-cik':.5,'igne-vur':1,'yara-nefes-1':3.873,'yara-nefes-2':1.891,'yara-nefes-3':1.161,'muzik-bahce':.34,
  // Yakından arayan adam (voices/korku.py)
- 'bahce-soluk-1':1.321,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':.378,'bahce-kokla-2':.326,'bahce-yutkun-1':.79,'bahce-tut-1':1.156,'nefes-ikinci-1':.855,'nefes-ikinci-2':.603,
+ 'bahce-soluk-1':.588,'bahce-soluk-2':1.012,'bahce-soluk-3':.659,'bahce-soluk-4':1.263,'bahce-kokla-1':2.245,'bahce-kokla-2':.182,'bahce-yutkun-1':.458,'bahce-tut-1':.583,'nefes-ikinci-1':.855,'nefes-ikinci-2':.603,
  // Kulağın dibindekiler ve alttan gelenler
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
@@ -219,14 +221,14 @@ export const inner=()=>ctx?{ctx,out:output}:null
 const live=new Set()
 const speechLevels={
  // Bahçıvan'ın yeni sesi (ElevenLabs, voices/eleven.py)
- 'bahce-ara-1':2.04,'bahce-ara-2':1.35,'bahce-ara-3':1.56,'bahce-ara-4':1.81,'bahce-cam-1':1.51,'bahce-gordu-1':1.34,'bahce-gordu-2':2.42,'bahce-gordu-3':1.9,'bahce-kayip-1':1.54,'bahce-kayip-2':1.82,'bahce-kok-1':1.24,'bahce-kulak-1':1.66,'bahce-kulak-2':1.21,'bahce-mirilti-2':.39,'bahce-mirilti-3':.33,'bahce-mirilti-4':.39,'bahce-mirilti-5':.73,'bahce-mirilti-6':.47,'bahce-mirilti-7':.48,'bahce-sakli-1':1.4,'bahce-vurdu-1':1.13,'bahce-yedi-1':1.6,'bahce-yedi-2':1.46,'bahce-yem-1':1.95,
+ 'bahce-ara-1':2.04,'bahce-ara-2':2.11,'bahce-ara-3':1.56,'bahce-ara-4':1.64,'bahce-cam-1':1.56,'bahce-gordu-1':1.34,'bahce-gordu-2':2.73,'bahce-gordu-3':1.6,'bahce-kayip-1':1.03,'bahce-kayip-2':1.82,'bahce-kok-1':.99,'bahce-kulak-1':3,'bahce-kulak-2':1.21,'bahce-mirilti-2':.39,'bahce-mirilti-3':1.31,'bahce-mirilti-4':2.24,'bahce-mirilti-5':.73,'bahce-mirilti-6':.3,'bahce-mirilti-7':.85,'bahce-sakli-1':2.09,'bahce-vurdu-1':.85,'bahce-yedi-1':2.06,'bahce-yedi-2':1.37,'bahce-yem-1':1.95,
  'olay-son-1':.95,'olay-son-2':.96,'olay-son-3':1,'olay-son-4':.9,'olay-son-5':.98,'olay-son-6':1,
  'olay-son-7':.98,'olay-son-8':1.02,'olay-son-9':1,'olay-son-10':1.01,'olay-son-11':.84,
- 'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-neden':.95,'olay-sekiz':1.45,
+ 'olay-mesaj':.92,'olay-mesaj-son':.96,'olay-mektup-2':1.05,'olay-kim':1.34,'olay-neden':1.2,'olay-sekiz':1.45,
  'olay-amca':.93,'olay-teyze':1,
  // Bahçıvan'ın 24 Aralık'ta eklenen sözleri kısık kayıtlardır; burada eskilerin gürlüğüne gelir.
- 'bahce-gordu-4':2.12,'bahce-gordu-5':1.47,'bahce-gordu-6':1.9,'bahce-gordu-7':1.11,'bahce-gordu-8':2.24,'bahce-gordu-9':2.15,'bahce-gordu-10':1.77,'bahce-gordu-11':1.68,'bahce-gordu-12':1.6,'bahce-gordu-13':1.64,'bahce-gordu-14':1.44,'bahce-gordu-15':1.62,'bahce-ara-5':2.25,'bahce-ara-6':2.13,'bahce-ara-7':1.48,'bahce-iz-1':2.26,'bahce-iz-2':1.67,'bahce-kayip-3':1.23,'bahce-kayip-4':1.5,'bahce-sakli-2':1.96,'bahce-sakli-3':1.32,'bahce-yem-2':1.99,
- 'bahce-son-1':1.17,'bahce-sardim-1':1.98,'bahce-vuruldu-1':1.49,'bahce-vuruldu-2':.62,
+ 'bahce-gordu-4':1.59,'bahce-gordu-5':1.48,'bahce-gordu-6':1.9,'bahce-gordu-7':2.53,'bahce-gordu-8':2.04,'bahce-gordu-9':2.16,'bahce-gordu-10':1.77,'bahce-gordu-11':1.68,'bahce-gordu-12':1.48,'bahce-gordu-13':1.64,'bahce-gordu-14':1.44,'bahce-gordu-15':1.7,'bahce-ara-5':1.84,'bahce-ara-6':1.53,'bahce-ara-7':1.3,'bahce-iz-1':1.78,'bahce-iz-2':1.91,'bahce-kayip-3':1.39,'bahce-kayip-4':1.5,'bahce-sakli-2':1.79,'bahce-sakli-3':1.51,'bahce-yem-2':2.2,
+ 'bahce-son-1':1.15,'bahce-sardim-1':1.85,'bahce-vuruldu-1':1.64,'bahce-vuruldu-2':.78,
  'kaset-1':.82,'kaset-3':.75,'kaset-5':1.7,'kaset-7':.9,
  'olay-arkani':1.45,'olay-yedi':1.5,'olay-say':.75,'olay-radyo':.86
 }

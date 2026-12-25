@@ -1,52 +1,90 @@
 import * as T from 'three'
 import {bone,smin,wave,crease,JOINT,polygonise,clothRadius,weave} from './hand-torch.js'
 import {LEATHER,GRAIN,twill} from './held-torch.js'
+import {mergeGeometries} from './batches.js'
 
-// Yakalanışın yakın plan parçaları (yakala.js): Bahçıvan'ın kalın iş eldiveni, oyuncunun botlu bacağı.
-// Aynı uzaklık alanı ve deri gölgelendiricisi bağlı ellerde de kullanılır (bound-hands.js); burada
-// deri açık renk süettir, dikişi kalın, avucu ve parmak uçları toprak ve eski kanla kararmıştır.
+// Bahçıvan'ın iki elindeki koyu iş eldiveni (gardener-body.js) ve yakalanışın yakın plan parçaları (yakala.js):
+// oyuncunun botlu bacağı ve omzu. Aynı uzaklık alanı ve deri gölgelendiricisi bağlı ellerde de kullanılır (bound-hands.js).
 const {sin,cos,abs,min,max,exp,hypot,PI}=Math,V=T.Vector3
 const step=(a,b,t)=>T.MathUtils.smoothstep(t,a,b),bell=x=>exp(-x*x)
 const paint=(g,f)=>{const a=g.attributes.ao,c=[];for(let i=0;i<a.count;i++)c.push(...f(i,a.getX(i)));g.setAttribute('color',new T.Float32BufferAttribute(c,3));return g}
 
-// Bilek başlangıç, +z dirseğe, -z parmaklara, +y elin sırtı, +x başparmak yanı (sol el; sağ el x'te aynalanır).
-// Parmaklar: kök, iki boğum, uç (mm) ve yarıçap. Kavradığı şey `core` ile anlatılır: avuç ona yaslanır, içine girmez.
-const POSES={
- // Omuza inen el: avuç kumaşın üstünde, dört parmak öne sarkıp bastırır, başparmak arkada kalır.
- omuz:{core:(x,y,z)=>hypot(y+.074,(z+.075)*.62)-.062,
-  f:[[[36,4,-88],[37,9,-131],[34,-14,-158],[31,-41,-164],13.4],[[13,7,-94],[13,12,-141],[11,-12,-170],[9,-42,-176],13.8],[[-11,6,-91],[-13,10,-135],[-14,-13,-163],[-14,-41,-168],13.2],[[-33,1,-82],[-38,3,-118],[-40,-17,-141],[-39,-39,-146],11.8],[[22,-6,-18],[52,-13,-42],[66,-33,-66],[62,-54,-82],15.6]]},
- // Yakayı ve askıyı yumruğunda toplar.
- yaka:{core:(x,y,z)=>hypot(y+.022,z+.118)-.0165,
-  f:[[[34,14,-88],[36,8,-134],[32,-34,-139],[27,-37,-104],13.4],[[11,18,-93],[12,11,-142],[9,-35,-147],[6,-39,-108],13.8],[[-12,16,-90],[-14,9,-136],[-15,-34,-142],[-14,-38,-105],13.2],[[-33,9,-82],[-37,2,-122],[-37,-32,-128],[-34,-36,-98],11.8],[[20,-4,-16],[46,-16,-46],[42,-38,-84],[18,-49,-103],15.6]]},
- // Bileğe kenetlenen el: botun koncuna dolanır.
- bilek:{core:(x,y,z)=>hypot(y+.055,z+.098)-.050,
-  f:[[[36,10,-86],[37,3,-136],[33,-52,-164],[28,-92,-140],13.4],[[13,13,-91],[13,5,-145],[10,-54,-172],[6,-96,-146],13.8],[[-11,12,-88],[-13,3,-140],[-14,-53,-168],[-14,-94,-142],13.2],[[-33,6,-80],[-37,-2,-126],[-38,-50,-151],[-36,-84,-130],11.8],[[20,-6,-16],[50,-24,-32],[56,-68,-52],[40,-98,-74],15.6]]}
+// ── Bahçıvan'ın eldiveni ───────────────────────────────────────────────────────────
+// Tek örgü, parmak kemikli: iki elinde de hep budur (gardener-body.js). Duruş değişince el değişmez, parmaklar kapanır.
+// Bilek başlangıç, +z dirseğe, -z parmaklara, +y elin sırtı, +x başparmak yanı (sol el; sağ el x'te aynalanır). Ölçüler metre.
+// Parmak: [kök, boy×3, yarıçap, yana açıklık]. Örgü yarı kapalı duruşta yontulur ki iki uçta da deri az gerilsin.
+const PARMAK=[[[33,2,-90],[45,28,24],11.6,-.10],[[11,5,-96],[49,31,25],12,-.015],[[-11,4,-93],[45,29,25],11.5,.06],[[-31,-1,-85],[36,22,22],10.4,.15]].map(([k,l,r,s])=>({k:k.map(n=>n*.001),l:l.map(n=>n*.001),r:r*.001,s}))
+const BAS={k:[.019,-.007,-.022],d:[.62,-.30,-.72],n:[.60,.74,.10],l:[.043,.033,.028],r:.0138}
+// Duruşlar: dört parmak [kök, orta, uç] kapanışı (derece) ve yana açıklık; başparmak [yana, kapanış, orta, uç].
+export const DURUS={
+ dokum:{p:[[14,24,16],[14,24,16],[15,25,16],[17,26,16]],y:0,b:[0,0,10,14]},
+ rahat:{p:[[20,30,18],[25,34,20],[29,37,22],[32,38,22]],y:-.02,b:[2,6,14,18]},
+ // Uzanan el: parmaklar açık, uçları kıvrık.
+ uzan:{p:[[-8,26,20],[-6,24,18],[-4,26,19],[0,30,20]],y:.10,b:[-16,-14,8,20]},
+ yumruk:{p:[[66,92,52],[70,95,54],[73,95,54],[76,92,52]],y:-.03,b:[26,36,34,38]},
+ kanca:{p:[[54,84,44],[58,86,46],[60,86,46],[62,84,44]],y:-.03,b:[24,30,30,30]},
+ // Boğaz: parmaklar enseye dolanır, başparmak öne basar.
+ bogaz:{p:[[24,44,34],[26,46,34],[30,48,36],[34,48,36]],y:.03,b:[-12,20,14,8]},
+ omuz:{p:[[26,44,30],[27,46,31],[30,46,31],[34,44,30]],y:.05,b:[-10,8,20,24]},
+ bilek:{p:[[44,62,40],[47,64,42],[50,64,42],[54,62,40]],y:.0,b:[14,30,28,24]},
+ avuc:{p:[[-4,8,6],[-4,8,6],[-3,9,6],[-1,10,7]],y:.10,b:[-14,-6,4,8]}
 }
-function gauntlet(name){
- const {core,f}=POSES[name],pts=f.map(([a,b,c,d,r])=>({p:[a,b,c,d].map(q=>q.map(n=>n*.001)),r:r*.001}))
- const digits=pts.map(({p:[u,v,w,t],r},i)=>{const th=i===4;return [[...u,...v,th?.0215:r*1.12,th?.0172:r*1.03],[...v,...w,r*1.03,r*.95],[...w,...t,r*.95,r*.86]]})
- const palm=[...pts.slice(0,4).map(({p:[u]},i)=>[u[0]*.52,.004,-.012,...u,.021,.0165-.0006*i]),[-.020,-.004,-.022,-.029,-.004,-.074,.0200,.0165],[.018,-.006,-.026,.020,-.002,-.082,.0205,.0170],[...pts[4].p[1],...pts[0].p[0],.0105,.0125]]
- const wrist=[-1,1].map(s=>[s*.0125,.001,-.008,s*.0140,.003,.070,.0255,.0330])
+const DER=PI/180,ucgen=new T.Euler(0,0,0,'YXZ')
+// Bir duruşu 5×3 kemik açısına yazar.
+export function parmaklar(out,durus,j,i){
+ const D=durus;if(j<4){const a=D.p[j];return i?out.setFromEuler(ucgen.set(-a[i]*DER,0,0,'YXZ')):out.setFromEuler(ucgen.set(-a[0]*DER,PARMAK[j].s*(1+D.y*8)*max(.15,1-max(0,a[0])/80),0,'YXZ'))}
+ return i?out.setFromEuler(ucgen.set(-D.b[i+1]*DER,0,0,'YXZ')):out.setFromEuler(ucgen.set(-D.b[1]*DER,D.b[0]*DER,0,'YXZ'))
+}
+const basCer=(()=>{const z=new V(...BAS.d).normalize().negate(),y=new V(...BAS.n);y.addScaledVector(z,-y.dot(z)).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new V().crossVectors(y,z),y,z))})()
+// Kemiklerin döküm duruşu: {at, q (el ekseninde)} zinciri.
+function zincir(durus){
+ return [...PARMAK,BAS].map((f,j)=>{
+  const q=j<4?new T.Quaternion():basCer.clone(),p=new V(...f.k),out=[],r=new T.Quaternion()
+  for(let i=0;i<3;i++){q.multiply(parmaklar(r,durus,j,i));out.push({at:p.clone(),q:q.clone()});p.addScaledVector(new V(0,0,-1).applyQuaternion(q),f.l[i])}
+  out.push({at:p.clone(),q:q.clone()});return out
+ })
+}
+// Koncun kesiti: bileği sıkar, kemerden sonra açılır.
+const konc=z=>[.0345+.0145*step(.034,.086,z)+.0022*bell((z-.040)/.012),.0300+.0170*step(.034,.086,z)+.0020*bell((z-.040)/.012)]
+let dokum=null
+export function eldiven(){
+ if(dokum)return dokum
+ const Z=zincir(DURUS.dokum),pts=Z.map(c=>c.map(b=>b.at.toArray())),rad=[...PARMAK,BAS].map(f=>f.r)
+ const digits=pts.map(([u,v,w,t],i)=>{const r=rad[i],th=i===4;return [[...u,...v,th?.0190:r*1.10,th?.0152:r*1.02],[...v,...w,r*1.03,r*.95],[...w,...t,r*.95,r*.84]]})
+ const palm=[...pts.slice(0,4).map(([u],i)=>[u[0]*.55,.002,-.012,u[0],u[1]-.001,u[2]+.004,.0190,.0145-.0006*i]),[-.017,-.008,-.022,-.026,-.010,-.070,.0170,.0140],[.016,-.010,-.028,.018,-.009,-.080,.0180,.0135],[...pts[4][1].map((n,k)=>n*.8+pts[0][0][k]*.2),...pts[0][0],.0085,.0110],[.022,-.004,-.036,.028,-.002,-.074,.0125,.0120]]
+ const wrist=[-1,1].map(s=>[s*.0105,.000,-.014,s*.0120,.000,.020,.0225,.0235])
  const field=(x,y,z)=>{
   let p=9,d=9
-  for(const b of palm)p=smin(p,bone(x,y,z,b),.021)
-  for(let i=0;i<5;i++){
-   const [a,j,k,t]=pts[i].p,b=digits[i];let e=smin(smin(bone(x,y,z,b[0]),bone(x,y,z,b[1]),.008),bone(x,y,z,b[2]),.006)
-   if(abs(e)<.007){const q=[x,y,z];e+=1.25*crease(q,a,j,k,JOINT)+crease(q,j,k,t,JOINT)
-    // Parmak ucunun dikişi ve üstündeki kabarık pay
-    const l=hypot(t[0]-k[0],t[1]-k[1],t[2]-k[2]),s=((x-k[0])*(t[0]-k[0])+(y-k[1])*(t[1]-k[1])+(z-k[2])*(t[2]-k[2]))/l;e+=.0009*bell((s-.012)/.0011)}
-   d=smin(d,e,i===4?.014:.0028)
+  if(z<.03){
+   for(const b of palm)p=smin(p,bone(x,y,z,b),.017)
+   for(let i=0;i<5;i++){
+    const [a,j,k,t]=pts[i],b=digits[i];let e=smin(smin(bone(x,y,z,b[0]),bone(x,y,z,b[1]),.007),bone(x,y,z,b[2]),.005)
+    if(abs(e)<.007){const q=[x,y,z];e+=.9*crease(q,a,j,k,JOINT)+.8*crease(q,j,k,t,JOINT)
+     // Boğumun sırtı kabarır; parmak ucunda dikiş
+     for(const g of [j,k])e-=.0011*bell(hypot(x-g[0],y-g[1]-.006,z-g[2])/.0095)
+     const l=hypot(t[0]-k[0],t[1]-k[1],t[2]-k[2]),s=((x-k[0])*(t[0]-k[0])+(y-k[1])*(t[1]-k[1])+(z-k[2])*(t[2]-k[2]))/l;e+=.0008*bell((s-.012)/.001)}
+    d=smin(d,e,i===4?.012:.0022)
+   }
+   d=smin(d,p,.011)
   }
-  d=smin(d,p,.013)
-  if(z>-.07)d=smin(d,smin(bone(x,y,z,wrist[0]),bone(x,y,z,wrist[1]),.030),.021)
+  if(z>-.07)d=smin(d,smin(bone(x,y,z,wrist[0]),bone(x,y,z,wrist[1]),.026),.018)
+  if(z>-.004){const [rx,ry]=konc(z),l=hypot(x/rx,y/ry),c=(l-1)*min(rx,ry);d=smin(max(d,z-.018),max(c,-.004-z),.007)}
   if(abs(d)<.009){
-   d+=.00046*wave(x*.8,y*.8,z*.8)*step(-.155,-.05,z)+.0020*bell((z+.010+.003*sin(x*120+y*70))/.0024)+.0017*bell((z-.002+.003*sin(x*90-y*80))/.0021)
-   // Koncun kalın ağzı: içe dönük kenar ve iki sıra dikiş
-   d-=.0032*step(.052,.056,z);d+=.0009*(bell((z-.0585)/.0008)+bell((z-.0635)/.0008))
+   // Bilekte toplanan deri, elin sırtında üç pens, koncun kırışığı
+   d+=.00038*wave(x*.8,y*.8,z*.8)*step(-.155,-.05,z)*(1-step(.010,.016,z)*(1-step(.034,.040,z)))+.0017*bell((z+.013+.003*sin(x*120+y*70))/.0022)+.0014*bell((z+.001+.003*sin(x*90-y*80))/.0020)
+   if(y>.006&&z<-.03&&z>-.084)for(const o of [-.021,.001,.022])d+=.0012*bell((x-o-(-z-.03)*o*.35)/.0011)*bell((z+.057)/.021)
+   if(z>.036)d+=.0011*sin(z*230+2.2*sin(Math.atan2(y,x)*2+z*40))*step(.036,.05,z)*(1-step(.078,.084,z))
+   // Kemer: bileğin üstünden dolanan deri şerit
+   d-=.0021*step(.0128,.0140,z)*(1-step(.0325,.0337,z))
+   // Koncun dönük ağzı ve dikişi
+   d-=.0015*step(.0785,.0800,z);d+=.0008*bell((z-.0772)/.0008)
   }
-  return max(d,z-.0715,-core(x,y,z))
+  // İçi boştur: ön kol ağzından girer.
+  if(z>.045){const [rx,ry]=konc(z);d=max(d,-(hypot(x/(rx-.0034),y/(ry-.0034))-1)*min(rx,ry))}
+  return max(d,z-.0865)
  }
  const seam=(x,y,z)=>{
+  if(z>.03)return .02
   let best=9,cut=.02
   for(const b of digits.flat()){
    const d=bone(x,y,z,b);if(d>=best)continue;best=d
@@ -55,22 +93,37 @@ function gauntlet(name){
   }
   return best<.006?cut:.02
  }
- const lo=[-.074,-.118,-.196],hi=[.086,.046,.074],g=polygonise(field,lo,hi,.0021,seam,(x,y,z)=>core(x,y,z)+.002)
- // Toprak: parmak uçları ve avuç koyu, elin sırtında eski kan sıçraması.
- const p=g.attributes.position,n=g.attributes.normal
- return paint(g,(i,v)=>{
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),tip=step(.118,.168,-z),under=step(.15,-.55,n.getY(i)),blot=max(0,wave(x*.31+.2,y*.3,z*.27)-.25)*step(-.02,-.07,z)
-  const dirt=1-.52*tip-.34*under,k=v*max(.2,dirt);return [k*(1-.10*blot),k*(1-.62*min(1,blot)),k*(1-.70*min(1,blot))]
+ const g=polygonise(field,[-.074,-.098,-.206],[.092,.052,.090],.003,seam,()=>9)
+ const p=g.attributes.position,n=g.attributes.normal,N=p.count,si=new Uint16Array(N*4),sw=new Float32Array(N*4),c=new V(),axis=Z.map(ch=>ch.map(b=>new V(0,0,-1).applyQuaternion(b.q)))
+ // Kemikler: 0 ön kol, 1 el, 2.. parmaklar (her biri üç kemik). Bilekteki geçiş ön kolun örgüsüyle aynıdır (basibos.js). Boğumda dar geçiş: parmak boru gibi değil, eklem gibi kırılır.
+ for(let v=0;v<N;v++){
+  c.fromBufferAttribute(p,v);const w=[]
+  const kol=step(-.013,.046,c.z);if(kol>0)w.push([0,kol])
+  let el=1-kol
+  if(c.z<-.012){
+   const near=digits.map(b=>min(bone(c.x,c.y,c.z,b[0]),bone(c.x,c.y,c.z,b[1]),bone(c.x,c.y,c.z,b[2]))),low=min(...near),own=near.map(d=>exp(-(((d-low)/.0032)**2)*1.2)),sum=own.reduce((a,b)=>a+b,0)
+   for(let j=0;j<5;j++){
+    const o=own[j]/sum;if(o<.02)continue
+    const s=i=>axis[j][i].dot(c)-axis[j][i].dot(Z[j][i].at)
+    const b0=o*(j===4?step(-.004,.022,s(0)):step(-.013,.013,s(0))),b1=step(-.0085,.0085,s(1)+.25*min(0,s(1)-s(0)*0)),b2=step(-.0075,.0075,s(2))
+    if(b0<.004)continue
+    el-=b0;w.push([2+j*3,b0*(1-b1)],[3+j*3,b0*b1*(1-b2)],[4+j*3,b0*b1*b2])
+   }
+  }
+  w.push([1,max(0,el)]);w.sort((a,b)=>b[1]-a[1]);w.length=min(4,w.length);const t=w.reduce((a,b)=>a+b[1],0);w.forEach(([b,k],i)=>{si[v*4+i]=b;sw[v*4+i]=k/t})
+ }
+ g.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4))
+ // Toprak parmak uçlarında ve avuçta; sırtında eski kan.
+ paint(g,(i,v)=>{
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),tip=step(.125,.180,-z),under=step(.15,-.55,n.getY(i)),blot=max(0,wave(x*.31+.2,y*.3,z*.27)-.2)*step(-.02,-.07,z),kemer=step(.0126,.0140,z)*(1-step(.0325,.0339,z))
+  const k=v*max(.26,1-.40*tip-.26*under)*(1-.42*kemer);return [k*(1-.10*blot),k*(1-.55*min(1,blot)),k*(1-.62*min(1,blot))]
  })
+ return dokum={g,Z}
 }
-
-// Kol: koyu iş gömleğinin sıvanmış ağzı, altından çıkan ön kol. Eldivenin koncu bunun üstündedir.
-function shirt(len=.34){
- const g=weave(96,56,(i,j)=>{
-  const s=-.012+len*i/96,a=j/56*2*PI,[r,c]=clothRadius(max(0,s),a+1.1,0),k=1.05+.34*step(0,.22,s)
-  return [new V(cos(a)*r*k,sin(a)*r*k*.94,s+.060),a*.05,s,min(1,.62+.36*c)]
- })
- return paint(g,(i,v)=>[v,v,v])
+// Kemerin tokası: küçük pirinç halka ve dil.
+export function toka(){
+ const c=new T.CatmullRomCurve3([[-.0075,0,-.0125],[.0075,0,-.0125],[.0095,0,-.010],[.0095,0,.010],[.0075,0,.0125],[-.0075,0,.0125],[-.0095,0,.010],[-.0095,0,-.010]].map(a=>new V(...a)),true)
+ return mergeGeometries([new T.TubeGeometry(c,48,.0014,8,true),new T.CylinderGeometry(.0010,.0011,.019,8).rotateZ(PI/2).translate(.001,.0014,0)])
 }
 
 // ── Oyuncunun bacağı ───────────────────────────────────────────────────────────────
@@ -146,13 +199,13 @@ function thigh(len=.46){
  const g=weave(90,64,(i,j)=>{
   const s=len*i/90,a=j/64*2*PI;let r=.072+.020*step(0,len,s),c=0
   for(let k=0;k<5;k++){const q=sin(a+k*2.1)*.5+.5,h=.0062*q*bell((s-.05-.034*k-.014*sin(a*2+k*1.7))/.010);r+=h;c+=h/.0062}
-  r+=.003*sin(a*2+s*17);r*=Math.sqrt(max(0,1-max(0,(.075-s)/.075)**2))
+  r+=.003*sin(a*2+s*17);r*=Math.sqrt(max(0,1-max(0,(.075-s)/.075)**2))*Math.sqrt(max(0,1-max(0,(s-len+.05)/.05)**2))
   return [new V(cos(a)*r,sin(a)*r*.95,s),a*.08,s,min(1,.60+.34*c)]
  })
  return paint(g,(i,v)=>[v,v,v])
 }
 
-function hide(surfaces,{color,rough=.82}){
+export function hide(surfaces,{color,rough=.82}){
  const m=new T.MeshStandardMaterial({color,roughness:rough,vertexColors:true}),{leather,ceil}=surfaces
  m.onBeforeCompile=sh=>{
   Object.assign(sh.uniforms,{skin:{value:leather.map},soil:{value:ceil.map}})
@@ -168,19 +221,17 @@ function hide(surfaces,{color,rough=.82}){
 
 // Parçalar ilk gerektiğinde değil, ev kurulurken sırayla yontulur: yakalanış anında takılma olmasın.
 export function limbs(surfaces){
- const suede=hide(surfaces,{color:0xa8916a}),black=hide(surfaces,{color:0x4a3426,rough:.62}),map=twill()
+ const black=hide(surfaces,{color:0x4a3426,rough:.62}),map=twill()
  const cloth=(color)=>new T.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:.4,side:T.DoubleSide,vertexColors:true,roughness:.95})
- const dark=cloth(0x2c2f33),pants=cloth(0x3c4250),cord=new T.MeshStandardMaterial({color:0x8d8064,roughness:.9})
+ const pants=cloth(0x3c4250),cord=new T.MeshStandardMaterial({color:0x8d8064,roughness:.9})
  const mesh=(g,m,name)=>{const o=new T.Mesh(g,m);o.name=name;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;return o}
- const sleeve=shirt(),made={}
- function glove(pose,right=false){
-  const o=new T.Group();o.name='Eldiven '+pose;o.add(mesh(made[pose]??=gauntlet(pose),suede,'Eldiven'),mesh(sleeve,dark,'Gömlek kolu'));if(right)o.scale.x=-1;o.visible=false;return o
- }
+ // İki bacak aynı örgüleri paylaşır.
+ let bot=null
  function leg(){
-  const o=new T.Group();o.name='Oyuncunun bacağı';o.add(mesh(boot(),black,'Bot'),mesh(trouser(),pants,'Paça'));for(const g of laces())o.add(mesh(g,cord,'Bağcık'));o.visible=false;return o
+  const o=new T.Group();bot??=[boot(),trouser(),laces(),thigh()];o.name='Oyuncunun bacağı';o.add(mesh(bot[0],black,'Bot'),mesh(bot[1],pants,'Paça'));for(const g of bot[2])o.add(mesh(g,cord,'Bağcık'));o.visible=false;return o
  }
- const uyluk=()=>{const o=mesh(thigh(),pants,'Uyluk');o.visible=false;return o}
+ const uyluk=()=>{const o=mesh(bot?.[3]??thigh(),pants,'Uyluk');o.visible=false;return o}
  const olive=cloth(0x565b4c),web=cloth(0x24262a)
  const omuz=()=>{const o=new T.Group();o.name='Oyuncunun omzu';o.add(mesh(shoulder(),olive,'Mont'),mesh(strap(),web,'Askı'));o.visible=false;return o}
- return {glove,leg,uyluk,omuz,suede,pants,dark}
+ return {leg,uyluk,omuz,pants}
 }
