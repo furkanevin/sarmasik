@@ -848,7 +848,7 @@ export function gardener(g){
   enter('sersem');mind.meter=0;mind.sees=false;mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   let [dx,dz]=way??[me.x-P.x,me.z-P.z];const n=hypot(dx,dz);if(n>.01){dx/=n;dz/=n}else{dx=-sin(me.yaw);dz=-cos(me.yaw)}
   // Yerdeyken yeniden vurulan yalnız sarsılır.
-  const free=!me.hurt||me.hurt.kneel<.2,c=cos(me.yaw),s=sin(me.yaw),most=part==='diz'?.1:kneel?.3:.5,room=free?recede(dx,dz,most+.4):0,len=min(most,room),off=at?(at[0]-me.x)*c-(at[2]-me.z)*s:0
+  const free=!me.hurt||me.hurt.kneel<.2,c=cos(me.yaw),s=sin(me.yaw),most=part==='diz'?.1:kneel?.24:.5,room=free?recede(dx,dz,most+.4):0,len=min(most,room),off=at?(at[0]-me.x)*c-(at[2]-me.z)*s:0
   me.turn=me.yaw;me.daze={sec,slow,kneel,hunt,path:[me.x,me.z,dx,dz,len]}
   body.stagger({x:dx*c-dz*s,z:dx*s+dz*c,len,part:part??(at&&at[1]-level()>1.5?'bas':'govde'),side:abs(off)<.05?0:Math.sign(off),down:kneel?sec:0,lean:min(1,max(.35,(room-len*.5+.2)/.65)),legs:free});return true
  }

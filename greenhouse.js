@@ -52,8 +52,8 @@ export function greenhouse(kit,roots){
    vine(x,4.11,z,.543-rnd(),-1.02*rnd()-.42,rnd()*.39,.017)
   }
   // Levha, direk ile kapı kasası arasında kalır.
-  place(3.6,-17.74,-pi/2,()=>poster(0,0,1.857,.981,1.28))
-  place(0,-12.66,pi,()=>poster(3,-2.57,1.786,1.06,.89))
+  place(3.6,-17.74,-pi/2,()=>poster(5,0,1.857,.981,1.28))
+  place(0,-12.66,pi,()=>poster(7,-2.57,1.786,1.06,.89))
   for(const [x,z] of roots){
    contact(x,z,2.953,2.849)
    for(let i=0;i<9;i++){

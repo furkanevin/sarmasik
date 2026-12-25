@@ -242,7 +242,7 @@ export async function gardenerBody(scene,surfaces){
   const step=(i,a,b,sx,sz,h=46)=>from[i].steps.push({a,b,x:x*L+sx,z:z*L+sz,h})
   if(down){
    // Sağ ayak geri kaçar, sol önde kalır: diz çöküşün duruşu. Kalkarken ikisi de altına gelir.
-   step(0,.03,.25,-78,-190,40);step(1,.25,.44,74,150,24);step(0,down-.75,down-.42,-84,0);step(1,down-.4,down-.1,84,0,34)
+   step(0,.03,.27,-78,-310,44);step(1,.25,.44,74,150,24);step(0,down-.75,down-.42,-84,0);step(1,down-.4,down-.1,84,0,34)
   }else{
    // Yandan gelende gittiği yandaki ayak, önden ya da arkadan gelende geride kalan ayak önce basar.
    const wide=Math.abs(x)>.6,back=i=>from[i].x*x+from[i].z*z-(from[i].air>6?400:0),a=wide?x>0?1:0:back(0)<back(1)?0:1,b=1-a,rest=i=>i?84:-84
@@ -260,8 +260,9 @@ export async function gardenerBody(scene,surfaces){
    const o=from[i],f=actor.feet[i];let fx=o.x,fz=o.z,air=o.air*max(0,1-t/.07),pitch=T.MathUtils.lerp(o.pitch,-.2*snap,smooth(t,0,.09)),up=air>1
    for(const s of o.steps){
     if(t<=s.a)break
-    const u=min(1,(t-s.a)/(s.b-s.a)),k=u*u*(3-2*u),land=s.z<fz?.32:-.13
-    pitch=u<1?T.MathUtils.lerp(pitch,land,k)+.3*sin(Math.PI*u):land*(1-smooth(t,s.b,s.b+.15))
+    const u=min(1,(t-s.a)/(s.b-s.a)),k=u*u*(3-2*u),tip=down&&!i&&s.z<-200,land=tip?.9:s.z<fz?.32:-.13
+    // Dizin üstüne inecek ayak parmak ucunda kalır: diz yere varırken arkaya sürünmesin.
+    pitch=u<1?T.MathUtils.lerp(pitch,land,k)+.3*sin(Math.PI*u):tip?land:land*(1-smooth(t,s.b,s.b+.15))
     fx=T.MathUtils.lerp(fx,s.x,k);fz=T.MathUtils.lerp(fz,s.z,k);if(u<1){air=max(air*(1-k),s.h*sin(Math.PI*u));up=true;lean+=(i?-1:1)*sin(Math.PI*u)}
    }
    const pivot=pitch>0?66:-36.98,c=cos(pitch),n=sin(pitch);fx-=x*S;fz-=z*S
