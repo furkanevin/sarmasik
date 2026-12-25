@@ -1,5 +1,5 @@
 // Yakalanınca ne olur, üst kattaki oda ve kaçış: node tests/ust-kat.mjs [bölüm süzgeci]
-// Bölümler: kural (sarılı ilk yakalanış, yaralı ikinci, ölüm; iğne), ip, sifre, kontrol, kacis, uyuyan, son, kapali (antre kapandıktan sonra yakalanan oyunu bitirir), gorunmez. Tek açılışta bölümler sırayla.
+// Bölümler: kural (sarılı ilk yakalanış, yaralı ikinci, ölüm; iğne), ip, sifre, kontrol, kacis, uyuyan, baca (giriş, gürültü, yol, düşüş, erken kırılma, yarıda kesilme), son, kapali (antre kapandıktan sonra yakalanan oyunu bitirir), gorunmez. Tek açılışta bölümler sırayla.
 import assert from 'node:assert/strict'
 import {open} from './ortak.mjs'
 const re=new RegExp(process.argv[2]??'.')
@@ -142,6 +142,47 @@ const PARTS={
   await js(()=>{G.at(-2.84,-5.7,Math.PI,-.2);G.keys.add('KeyW')})
   await until(()=>C.durum.phase==='yok',8);await js(()=>{G.keys.clear();C.kacis='dolap'})
   assert.deepEqual(await js(()=>[C.up,C.bound,G.upper.busy,B.state]),[false,false,false,'devriye'])
+ },
+ // Servis bacası: girişin sırası, gürültüye çıkan Bahçıvan, sürünme, gerçek düşüş, kalan delik, yarıda kesilme.
+ async baca(g){
+  const {js,run,until,D,key}=g,B=async()=>(await D()).baca
+  // Bakış eğildikçe hedef kayar: nişan birkaç kez tazelenir.
+  const bak=async(x,z,to)=>{await js(([x,z])=>G.at(x,z),[x,z]);for(let i=0;i<8;i++){await js(to=>G.look(...to),to);await run(.15)}await run(.05);return js(()=>G.act.current?.label())}
+  const is=async(x,z,to,ad)=>{assert.equal(await bak(x,z,to),ad);await key('KeyE');await run(.1);await until(()=>!C.durum.baca.is,12)}
+  const basla=async hazir=>{await js(()=>{B.git();C.birak();C.count=1;C.kacis='baca';tutsak()});await run(.2);await js(h=>C.ayakta(h),hazir);await run(.2)}
+  const T=[-1.44,2.85,-5.97]
+  await js(()=>C.tavan.reset());await basla(false)
+  // Uzaktan etiket yok, sandık itilmez; takoz elle çıkmaz.
+  assert.equal(await bak(-1.7,-7,[-1.75,3.1,-5.95]),undefined,'Sandık baştan itiliyor');assert.equal(await bak(-1.6,-6.9,T),undefined,'Takoz uzaktan seçiliyor')
+  await is(-1.5,-6.5,T,'Çek');assert.equal((await B()).takoz,0,'Takoz elle çıktı')
+  assert.equal(await bak(-2.7,-6.9,[-3.33,3.69,-6.98]),'Al');await key('KeyE');await run(.1);assert.ok((await B()).kerpeten)
+  await is(-1.5,-6.5,T,'Çek');assert.equal((await B()).takoz,1);await run(6)
+  await is(-1.2,-6.5,[-1.7,3.1,-5.7],'İt');assert.equal((await B()).kay,.36);await run(8);await is(-1.5,-6.5,[-2.1,3.1,-5.7],'İt');assert.equal((await B()).kay,1.6);await run(14)
+  assert.equal(await bak(-1.75,-6.4,[-1.75,2.83,-5.68]),undefined,'Çivili tahta kalkıyor')
+  await is(-1.9,-6.4,[-1.99,2.835,-5.68],'Çek');await run(5);await is(-1.6,-6.4,[-1.51,2.835,-5.68],'Çek');await run(6);await is(-1.75,-6.4,[-1.75,2.83,-5.68],'Kaldır')
+  let b=await B();assert.deepEqual([b.civi.join(),b.tahta,(await D()).coming,await js(()=>G.clear(-1.75,-5.8))],['1,1',1,false,false],'Sabırlı oyuncunun yanına çıktı ya da deliğin üstünde yürünüyor')
+  // Aceleciye çıkar: oturan görülmez, ayaktaki yeniden bağlanır, bulduğu iş kalır.
+  await js(()=>{C.yol.gurultu(1.1)});await until(()=>C.durum.coming,2);await g.use(-1.6,-6.9,[-.85,3.5,-7],'Bağlıymış gibi otur');await until(()=>C.durum.door>.3,14);await until(()=>!C.durum.coming,30);let d=await D();assert.deepEqual([d.pose,d.phase,d.baca.tahta],['otur','oda',1]);await key('KeyE',.1);await run(1.2)
+  await js(()=>{C.yol.gurultu(1.1)});await until(()=>C.durum.coming,2);await js(()=>G.at(-1.6,-6.6,2,0));await until(()=>C.durum.pose==='bagli',25);await run(1.6);assert.equal((await B()).tahta,1);await g.free()
+  // İniş, sürünme. O altındayken duran oyuncu geçer.
+  const in_=async()=>{assert.equal(await bak(-1.7,-6.42,[-1.75,2.8,-5.75]),'İn');await key('KeyE');await run(.2);await until(()=>C.durum.baca.asagi,5)}
+  // Göz her karede bir öncekine yakın olmalı: ışınlanma yok.
+  const yuru=async(dur,bitti,sinir=60)=>{let y=null,en=0;for(let t=0;t<sinir;t+=.05){const q=await js(dur=>{const h=C.durum.baca?.hal,x=C.durum.body?.x;(dur&&(h==='durur'||h==='gecer'&&x<-.4)?G.keys.delete('KeyW'):G.keys.add('KeyW'));return {y:G.cam.position.y,x:G.cam.position.x,z:G.cam.position.z,f:C.durum.phase}},dur);if(y)en=Math.max(en,Math.hypot(q.x-y.x,q.y-y.y,q.z-y.z));y=q;if(await js(bitti))break;await run(.05,{dt:1/40})}await js(()=>G.keys.clear());return en}
+  await in_();await run(1.2);let en=await yuru(true,()=>C.durum.phase==='yok');assert.ok(en<.45,'Göz sıçradı '+en.toFixed(2));b=await js(()=>({p:G.pos,y:G.cam.position.y,k:C.tavan.broken,up:C.up,b:C.bound,s:B.state,root:C.loft.root.visible,t:C.loft.paths.tunnel.visible,busy:G.upper.busy,d:Math.hypot(B.x-G.pos.x,B.z-G.pos.z)}))
+  assert.deepEqual([b.p.room,b.k.join(),b.up,b.b,b.s,b.root,b.t,b.busy],['B1','b1-a',false,false,'devriye',false,false,false]);assert.ok(Math.abs(b.y-1.46)<.05&&b.d>4,'Yanı başına indi '+b.d)
+  await run(3.4);assert.equal(await js(()=>B.state),'devriye','Hemen geldi');await until(()=>B.state==='suphe',4);const gor=3.4+await until(()=>B.durum.sees,20);assert.ok(gor>6,'Kaçacak zaman yok '+gor);console.log('  düştü, göz en çok',en.toFixed(2),'m oynadı; Bahçıvan',b.d.toFixed(1),'m ötedeydi, yerinden kıpırdamayanı',gor.toFixed(1),'sn sonra gördü')
+  // İkinci gelişte başka panel; bu kez gözünün önünde kıpırdar.
+  await basla(true);await in_();await yuru(false,()=>C.durum.baca?.kirik);await until(()=>C.durum.phase==='yok',8);b=await js(()=>({k:C.tavan.broken,d:Math.hypot(B.x-G.pos.x,B.z-G.pos.z),c:G.clear(G.pos.x,G.pos.z),e:G.pos.ended,s:B.state}));assert.ok(b.k.length===2&&b.d>1.5&&b.d<3&&b.c&&!b.e,'Erken düşüş '+JSON.stringify(b));await js(()=>B.git())
+  await basla(true);await in_();await yuru(true,()=>C.durum.phase==='yok');assert.ok((await js(()=>C.tavan.broken)).includes('b1-b'),'Aynı panel kırıldı')
+  // Yukarı çıkarken deliğe giren kaçar.
+  await basla(true);await js(()=>C.yol.gurultu(1.1));await until(()=>C.durum.coming,2);await in_();await yuru(true,()=>C.durum.phase==='yok');assert.equal(await js(()=>B.state),'devriye');await js(()=>B.git())
+  // Yolun ortasında ya da düşerken kesilirse hiçbir şey asılı kalmaz.
+  for(const nerede of [()=>G.pos.z<-7,()=>C.durum.phase==='baca'&&G.cam.position.y<1.5&&G.pos.z<-9]){
+   await basla(true);await in_();await yuru(true,nerede);await js(()=>{C.stop()});await run(.3);b=await js(()=>({y:G.cam.position.y,z:G.cam.rotation.z,p:G.pos,t:C.loft.paths.tunnel.visible,r:C.loft.root.visible,b:C.bound,f:C.durum.phase,c:G.clear(G.pos.x,G.pos.z)}))
+   assert.deepEqual([b.t,b.r,b.b,b.f,b.c],[false,false,false,'yok',true]);assert.ok(Math.abs(b.y-4.287)<.1&&Math.abs(b.z)<.05,'Yarıda kesilince göz yerine dönmedi '+JSON.stringify(b));await js(()=>B.git())
+  }
+  // Konfor kipinde baş yatmaz.
+  await js(()=>{C.tavan.reset();G.comfort(true)});await basla(true);await in_();let yat=0;await yuru(true,()=>{window.yat=Math.max(window.yat??0,Math.abs(G.cam.rotation.z));return C.durum.phase==='yok'});yat=await js(()=>yat);assert.ok(yat<.3,'Konforda baş yattı '+yat);await js(()=>{G.comfort(false);B.git();C.birak();C.kacis='dolap'})
  },
  async son(g){
   const {js,run,S,use,until,D}=g

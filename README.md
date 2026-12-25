@@ -58,7 +58,7 @@ Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde ça
 
 **Yakından arama.** 5 m'den yakında soluğu, koklaması duyulur; saklanana yaklaşınca bazen soluğunu tutup dinler. Son saklanılan yeri hatırlar (atölyedeki dolaplar hariç), bulamadan geçtiği yere kesik bir dal bırakır. Geçtiği anın fotoğrafı sonraki uyanışta üst kattaki boş iğnede asılıdır (`loft-photo.js`).
 
-**Kaçışlar** (`captive.js`, `loft-routes.js`, `loft-sleep.js`). İlk yakalanışta dört tamburlu dolap; sonrakilerde uyuyan Bahçıvan'ın kucağındaki anahtar (yalnız soluk verirken yürünür) ya da sandığın altındaki servis bacası. Art arda aynısı gelmez. Sınamak için `oyun.captive.kacis='uyuyan'` (`dolap`, `baca`).
+**Kaçışlar** (`captive.js`, `loft-routes.js`, `loft-sleep.js`). İlk yakalanışta dört tamburlu dolap; sonrakilerde uyuyan Bahçıvan'ın kucağındaki anahtar (yalnız soluk verirken yürünür) ya da sandığın altındaki servis bacası (`baca.js`, `tavan.js`): hava akımı, çakılı takoz, kerpeten, iki hamlede itilen sandık, yeni çivili tahta. Gürültü birikirse Bahçıvan yukarı bakmaya çıkar. Yol B1'in asma tavanının içinden geçer; menfezin altından o geçerken kıpırdamamak gerekir. Sonda panel kırılır, oyuncu B1'e düşer, delik ve kırıklar oyunun sonuna dek kalır. Art arda aynısı gelmez. Sınamak için `oyun.captive.kacis='uyuyan'` (`dolap`, `baca`).
 
 **Oto kamera** (`bakis.js`). `bakis.don(hedef,{sure,tut,boy})` bakışı çevirir, `boy` verilirse yakınlaşır. Yalnız kaçırılınca yazık olan olaylarda kullanılır; koşan çocuk gibi küçük olaylarda kullanılmaz.
 

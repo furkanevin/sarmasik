@@ -188,8 +188,12 @@ export function loft({scene,layout,parts}){
  const fall=(H-ROOM.low)/(ROOM.flat-z0),tilt=Math.atan(fall),roof=z=>z>ROOM.flat?H:H-(ROOM.flat-z)*fall
 
  room(()=>{
-  // Döşeme, duvarlar, eğimli çatı tahtaları
-  box(floor,mid,-.03,(z0+z1)/2,wide,.06,z1-z0);box(trim,cx,.004,-5.18,W+.02,.012,.31)
+  // Döşeme (sandığın altındaki -2.06..-1.44 × -5.94..-5.42 bölümü üç sökülür tahtaya bırakılır)
+  box(floor,-2.93,-.03,(z0+z1)/2,1.74,.06,z1-z0)
+  box(floor,-.62,-.03,(z0+z1)/2,1.64,.06,z1-z0)
+  box(floor,-1.75,-.03,-7.57,.62,.06,3.26)
+  box(floor,-1.75,-.03,-5.375,.62,.06,.09)
+  box(trim,cx,.004,-5.18,W+.02,.012,.31)
   box(wall,x0-.05,H/2,(z0+z1)/2,.1,H,z1-z0);box(wall,x1+.05,H/2,(z0+z1)/2,.1,H,z1-z0);box(wall,mid,ROOM.low/2+.06,z0-.05,wide,ROOM.low+.12,.1)
   const g0=cx-W/2-.036,g1=cx+W/2+.036
   box(wall,(x0+g0)/2,H/2,z1+.05,g0-x0,H,.1);box(wall,(g1+x1)/2,H/2,z1+.05,x1-g1,H,.1);box(wall,cx,(H+D+.036)/2,z1+.05,g1-g0,H-D-.036,.1)
@@ -237,7 +241,7 @@ export function loft({scene,layout,parts}){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.computeVertexNormals();add(g,dry[m])}
   {const r=dice(5);for(let i=0;i<15;i++)twig(-3.5+.24*r(),by,-7.32+.6*r(),r()*6.3,.12+.12*r(),i%3)
    // Yere düşenler
-   for(let i=0;i<70;i++){const x=-3.05+r()*2.6,z=-8.2+r()*2.7;foliage(i%3,x,.004,z,r()*6.3,.03+.035*r(),.12*r())}
+   for(let i=0;i<70;i++){const x=-3.05+r()*2.6,z=-8.2+r()*2.7,o=[r()*6.3,.03+.035*r(),.12*r()];if(!(x>-2.12&&x<-1.38&&z>-6.16))foliage(i%3,x,.004,z,...o)}
    for(let i=0;i<9;i++)twig(-2.95+r()*.8,0,-7.9+r()*1.5,r()*6.3,.08+.1*r(),i%3)}
   // Duvardaki askı: testere, budama kancası, çit makası, mala
   plank(old,x0+.018,1.66,-7.62,.03,.09,1.22,{});const peg=z=>rod(old,[x0+.03,1.665,z],[x0+.1,1.685,z],.008,8)
@@ -333,7 +337,7 @@ export function loft({scene,layout,parts}){
 
  // ── Bağlı bilekler ───────────────────────────────────────────────────────────────
  const {arms,dressing,grow,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
- const paths=routes(scene,k,root,FLOOR,wood,oak,iron)
+ const paths=routes(scene,k,root,FLOOR,{wood,oak,iron,floor,dry,linen,splinter,cordM,board:layout.tavan.ceiling})
 
  // Herbaryum levhaları ve bir tanesinin üstündeki kâğıt
  const flat=-pi/2,SHEETS=[

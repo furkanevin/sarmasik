@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {atlas} from './salon-kit.js'
 import {furnish} from './period-furniture.js'
+import {tavanShell,ceilingRails,createTavan} from './tavan.js'
 
 const pi=Math.PI
 const twins={1970:['B3','B5'],1990:['B2','B6'],2010:['B1']}
@@ -97,7 +98,8 @@ function shell(k,columns){
  const {box,place,wall,wood,paint,ceiling,floor,trim,steel,brass,dark,contact,vintage,nineties}=k
  const H=2.65,base=vintage?wood:nineties?paint:wall,rail=vintage?brass:nineties?wood:steel
  box(floor,0,-.065,0,7.2,.13,7.2)
- box(ceiling,0,H+.045,0,7.2,.09,7.2)
+ if(k.era===2010)tavanShell(k,ceiling,H)
+ else box(ceiling,0,H+.045,0,7.2,.09,7.2)
  function panel(x,w){
   if(!vintage&&!nineties)box(wall,x,H/2,-.05,w,H,.1)
   else{
@@ -176,8 +178,11 @@ function ceilingLights(k,shift){
  }
  for(let j=-6;j<6;j++){
   const a=j*.60+shift
-  box(steel,a,2.64,0,.021,.026,7.2)
-  box(steel,0,2.642,a,7.2,.024,.021)
+  if(k.era===2010)ceilingRails(k,steel,j,a)
+  else{
+   box(steel,a,2.64,0,.021,.026,7.2)
+   box(steel,0,2.642,a,7.2,.024,.021)
+  }
  }
  const tube=lit(...(k.nineties?[1.21,1.07,.82]:[.76,.96,.92]))
  const old=lit(.2,.205,.164)
@@ -289,6 +294,7 @@ export function periods({scene,surfaces,salon,obstacles,rooms,local,posts}){
    const [x,z]=L.at(0,id==='B1'?-.89:0)
    const bulb=new T.PointLight(vintage?0xffb973:nineties?0xffe1b9:0xcce7db,vintage?4.45:5.6,id==='B1'?4.3:5.05,2)
    bulb.position.set(x,vintage?2.045:2.32,z);scene.add(bulb)
+   if(id==='B1')salon.tavan=createTavan({scene,k,ox,oz,ceiling:k.ceiling,steel:k.steel})
   })
  }
  return floors
