@@ -1523,7 +1523,8 @@
       ],
       "review": "dinlendi",
       "heard": "Buralarda bi yerdesin.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.08
     },
     "bahce-ara-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Halıya basmışsın. Akıllıca.",
@@ -1537,7 +1538,8 @@
       ],
       "review": "dinlendi",
       "heard": "Halıya basmışsın. Akıllıca.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.905
     },
     "bahce-ara-3": {
       "prompt": "[muttering softly, gravelly older man, calm and certain] Işığın duvara vuruyor.",
@@ -1570,7 +1572,8 @@
           ]
         }
       ],
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.045
     },
     "bahce-ara-4": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Çıkarsan canını yakmam. Çok yakmam.",
@@ -1584,7 +1587,8 @@
       ],
       "review": "dinlendi",
       "heard": "Çıkarsan canını yakmam. Çok yakmam.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 3.477
     },
     "bahce-cam-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] O kapı bana kapanmaz.",
@@ -1598,7 +1602,8 @@
       ],
       "review": "dinlendi",
       "heard": "O kapı bana kapanmaz.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.315
     },
     "bahce-gordu-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Hah. Oradasın.",
@@ -1612,7 +1617,8 @@
       ],
       "review": "dinlendi",
       "heard": "Hah. Ordasın.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.197
     },
     "bahce-gordu-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kıpırdama. Düzgün keseyim.",
@@ -1626,7 +1632,8 @@
       ],
       "review": "dinlendi",
       "heard": "Kıpırdama. Düzgün keseyim.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.502
     },
     "bahce-gordu-3": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Koşma, ter kokuyorsun.",
@@ -1640,7 +1647,8 @@
       ],
       "review": "dinlendi",
       "heard": "Koşma, ter kokuyorsun.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.234
     },
     "bahce-kayip-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Neyse. Kökler bulur seni.",
@@ -1654,7 +1662,8 @@
       ],
       "review": "dinlendi",
       "heard": "Neyse. Kökler bulur seni.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.923
     },
     "bahce-kayip-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Acelem yok benim.",
@@ -1668,7 +1677,8 @@
       ],
       "review": "dinlendi",
       "heard": "Acelem yok benim.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.737
     },
     "bahce-kok-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, quietly hurt] Köküme mi dokundun?",
@@ -1682,7 +1692,8 @@
       ],
       "review": "dinlendi",
       "heard": "Köküme mi dokundun?",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.639
     },
     "bahce-mirilti": {
       "prompt": "[slow low nasal humming a simple five note tune, mouth closed] Mmmm… mmmm… mmmm… mmmm… mmmmm…",
@@ -1696,7 +1707,8 @@
       ],
       "review": "dinlendi",
       "heard": "[Sözsüz mırıltı, La2 Mi3 Mi♭3 Sol2 Mi2]",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 9.481
     },
     "bahce-sakli-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Orası küçük gelmiyor mu sana?",
@@ -1710,7 +1722,8 @@
       ],
       "review": "dinlendi",
       "heard": "Orası küçük gelmiyor mu sana?",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.659
     },
     "bahce-vurdu-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Bu ilk budama.",
@@ -1724,7 +1737,8 @@
       ],
       "review": "dinlendi",
       "heard": "Bu ilk budama.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.096
     },
     "bahce-yem-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording] Kim açtı bunu?",
@@ -1738,7 +1752,8 @@
       ],
       "review": "dinlendi",
       "heard": "Kim açtı bunu?",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.522
     },
     "tel-abi-1": {
       "prompt": "[young sister, worried, natural, conversational] Abi? Üç gündür telefonu açmıyorsun.",
@@ -3171,7 +3186,7 @@
         "peak": 0.74614,
         "onset_ms": 0.0
       },
-      "source": "elle"
+      "source": "voices/korku.py"
     },
     "bahce-vurus": {
       "prompt": "One blunt wooden tool handle hits a padded work vest and hard plastic chest camera at mic distance indoors, thick muffled fabric thud and little plastic crackle, no flesh. no voice, no music, no synth, close dry foley recording",
@@ -4264,7 +4279,8 @@
       ],
       "review": "dinlendi",
       "heard": "Altısını buldum. Biri evde yoktu.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 3.331
     },
     "bahce-yedi-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, dry recording, soft recognition] Yine geldin. [almost tender] Büyümüşsün.",
@@ -4280,7 +4296,8 @@
       ],
       "review": "dinlendi",
       "heard": "Yine geldin. Büyümüşsün.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 3.326
     },
     "dolap-ac": {
       "source": "elle",
@@ -4906,8 +4923,8 @@
       "review": "dinlendi",
       "heard": "Ben yalnız keserim. Kim istedi, onu sor.",
       "confidence": "Yüksek",
-      "source": "elle",
-      "seconds": 3.60998,
+      "source": "voices/korku.py",
+      "seconds": 4.025,
       "metrics": {
         "rms": 0.14864,
         "peak": 0.753,
@@ -4930,8 +4947,8 @@
       "review": "dinlendi",
       "heard": "Kesilen dal sarılır. Kıpırdama.",
       "confidence": "Yüksek",
-      "source": "elle",
-      "seconds": 3.01526,
+      "source": "voices/korku.py",
+      "seconds": 3.362,
       "metrics": {
         "rms": 0.1483,
         "peak": 0.75719,
@@ -4967,8 +4984,8 @@
           "raw": "yarali"
         }
       ],
-      "source": "elle",
-      "seconds": 3.22154,
+      "source": "voices/korku.py",
+      "seconds": 3.592,
       "metrics": {
         "rms": 0.14808,
         "peak": 0.75435,
@@ -4991,8 +5008,8 @@
       "review": "dinlendi",
       "heard": "Soluk aniden kesiliyor, boğuk bir inleme ve diş arasından hava sesi geliyor.",
       "confidence": "Yüksek",
-      "source": "elle",
-      "seconds": 2.19082,
+      "source": "voices/korku.py",
+      "seconds": 2.443,
       "metrics": {
         "rms": 0.08,
         "peak": 0.50126,
@@ -5565,7 +5582,8 @@
       ],
       "review": "dinlendi",
       "heard": "Buldum seni.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.418
     },
     "bahce-gordu-5": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, dry, decisive, even low voice] Uzatma. Budarım.",
@@ -5580,7 +5598,8 @@
       ],
       "review": "dinlendi",
       "heard": "Uzatma. Budarım.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.203
     },
     "bahce-gordu-6": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, low and heavy] Gözüm sende.",
@@ -5595,7 +5614,8 @@
       ],
       "review": "dinlendi",
       "heard": "Gözüm sende.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.349
     },
     "bahce-gordu-7": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, weary and tired] Yine sen.",
@@ -5609,7 +5629,8 @@
       ],
       "review": "dinlendi",
       "heard": "Yine sen.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.502
     },
     "bahce-gordu-8": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, firm promise to himself, even volume] Bu sefer kaçırmam.",
@@ -5624,7 +5645,8 @@
       ],
       "review": "dinlendi",
       "heard": "Bu sefer kaçırmam.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.639
     },
     "bahce-gordu-9": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, slightly raised voice, unhurried, clear Turkish] Koş. Anahtarlar bende.",
@@ -5639,7 +5661,8 @@
       ],
       "review": "dinlendi",
       "heard": "Koş. Anahtarlar bende.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.483
     },
     "bahce-gordu-10": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, steady, like an old saying, fluent Turkish] Kaçan dal eğri büyür.",
@@ -5654,7 +5677,8 @@
       ],
       "review": "dinlendi",
       "heard": "Kaçan dal eğri büyür.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.221
     },
     "bahce-gordu-11": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, calm, slightly breathy] Yorulursun. Kökler yorulmaz.",
@@ -5668,7 +5692,8 @@
       ],
       "review": "dinlendi",
       "heard": "Yorulursun. Kökler yorulmaz.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 3.155
     },
     "bahce-gordu-12": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, very close, gently reassuring, even voice] Titreme. Elim kayar.",
@@ -5683,7 +5708,8 @@
       ],
       "review": "dinlendi",
       "heard": "Titreme. Elim kayar.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.25
     },
     "bahce-gordu-13": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, as to a child] Aferin. Öyle dur.",
@@ -5698,7 +5724,8 @@
       ],
       "review": "dinlendi",
       "heard": "Aferin. Öyle dur.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.741
     },
     "bahce-gordu-14": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, homeowner annoyed by a mess] Yerlere damlatmışsın.",
@@ -5712,7 +5739,8 @@
       ],
       "review": "dinlendi",
       "heard": "Yerlere damlatmışsın.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.991
     },
     "bahce-gordu-15": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, soft warning, almost whispering, clear Turkish] Işığı kapat. Uyuyorlar.",
@@ -5727,7 +5755,8 @@
       ],
       "review": "dinlendi",
       "heard": "Işığı kapat. Uyuyorlar.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.258
     },
     "bahce-ara-5": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, listening, pausing] Nefesini duyuyorum.",
@@ -5741,7 +5770,8 @@
       ],
       "review": "dinlendi",
       "heard": "Nefesini duyuyorum.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.75
     },
     "bahce-ara-6": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, unhurried, even low voice] Saklan. Gece uzun.",
@@ -5756,7 +5786,8 @@
       ],
       "review": "dinlendi",
       "heard": "Saklan. Gece uzun.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.457
     },
     "bahce-ara-7": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, murmuring, clearly articulated Turkish] Bu evin her köşesini bilirim.",
@@ -5771,7 +5802,8 @@
       ],
       "review": "dinlendi",
       "heard": "Bu evin her köşesini bilirim.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.663
     },
     "bahce-iz-1": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, to himself, clear Turkish, deliberate articulation] Buradan geçmişsin.",
@@ -5786,7 +5818,8 @@
       ],
       "review": "dinlendi",
       "heard": "Burdan geçmişsin.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.702
     },
     "bahce-iz-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, curious, nasal breath, articulate Turkish, even voice] Korkunca başka kokuyorsun.",
@@ -5801,7 +5834,8 @@
       ],
       "review": "dinlendi",
       "heard": "Korkunca başka kokuyorsun.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.718
     },
     "bahce-kayip-3": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, casual, indifferent, fluent Turkish] Nereye gideceksin ki?",
@@ -5816,7 +5850,8 @@
       ],
       "review": "dinlendi",
       "heard": "Nereye gideceksin ki?",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.671
     },
     "bahce-kayip-4": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, walking away] Dışarısı da benim bahçem.",
@@ -5830,7 +5865,8 @@
       ],
       "review": "dinlendi",
       "heard": "Dışarısı da benim bahçem.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.213
     },
     "bahce-sakli-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, leaning down close] Çık. Karanlıkta çürürsün.",
@@ -5845,7 +5881,8 @@
       ],
       "review": "dinlendi",
       "heard": "Çık. Karanlıkta çürürsün.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.578
     },
     "bahce-sakli-3": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, close, flat, clear Turkish pronunciation] Ayakkabın görünüyor.",
@@ -5860,7 +5897,8 @@
       ],
       "review": "dinlendi",
       "heard": "Ayakkabın görünüyor.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 2.129
     },
     "bahce-yem-2": {
       "prompt": "[quietly muttering, calm older man, gravelly, slow, matter of fact, dry recording, mildly annoyed, clear Turkish diction] Açık bırakma demiştim.",
@@ -5875,7 +5913,8 @@
       ],
       "review": "dinlendi",
       "heard": "Açık bırakma demiştim.",
-      "source": "elle"
+      "source": "voices/korku.py",
+      "seconds": 1.962
     },
     "bahce-tahta-1": {
       "source": "voices/bahce.py",
@@ -6008,6 +6047,103 @@
       "seconds": 0.3,
       "loop": false,
       "review": "ölçüldü, dinlenmedi"
+    },
+    "bahce-mirilti-2": {
+      "source": "voices/korku.py",
+      "seconds": 9.305,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-mirilti-3": {
+      "source": "voices/korku.py",
+      "seconds": 7.97,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-mirilti-4": {
+      "source": "voices/korku.py",
+      "seconds": 8.64,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-mirilti-5": {
+      "source": "voices/korku.py",
+      "seconds": 7.55,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-mirilti-6": {
+      "source": "voices/korku.py",
+      "seconds": 6.32,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-mirilti-7": {
+      "source": "voices/korku.py",
+      "seconds": 5.71,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "olay-neden": {
+      "source": "voices/korku.py",
+      "seconds": 3.009,
+      "review": "ölçüldü, kulakla dinlenmedi",
+      "prompt": "Bizim ölmemizin asıl sebebi ne?",
+      "tool": "edge-tts tr-TR-EmelNeural"
+    },
+    "bahce-soluk-1": {
+      "source": "voices/korku.py",
+      "seconds": 3.48,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-soluk-2": {
+      "source": "voices/korku.py",
+      "seconds": 2.52,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-soluk-3": {
+      "source": "voices/korku.py",
+      "seconds": 3.83,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-soluk-4": {
+      "source": "voices/korku.py",
+      "seconds": 2.98,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-kokla-1": {
+      "source": "voices/korku.py",
+      "seconds": 1.23,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-kokla-2": {
+      "source": "voices/korku.py",
+      "seconds": 0.91,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-yutkun-1": {
+      "source": "voices/korku.py",
+      "seconds": 1.04,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-tut-1": {
+      "source": "voices/korku.py",
+      "seconds": 1.7,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "nefes-ikinci-1": {
+      "source": "voices/korku.py",
+      "seconds": 1.307,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "nefes-ikinci-2": {
+      "source": "voices/korku.py",
+      "seconds": 1.668,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "bahce-suruk-1": {
+      "source": "voices/korku.py",
+      "seconds": 3.0,
+      "review": "ölçüldü, kulakla dinlenmedi"
+    },
+    "sinir-1": {
+      "source": "voices/korku.py",
+      "seconds": 6.0,
+      "review": "ölçüldü, kulakla dinlenmedi"
     }
   },
   "theme": {

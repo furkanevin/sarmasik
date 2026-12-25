@@ -42,3 +42,11 @@ Kaset 9 için `kaset-9-0.mp3` yanında `layers` dizisindeki üç adın da `-0.mp
 * Eskisi ve yenisi, hangisi olduğu söylenmeden iki ayrı sırayla dinletildi. Ahşap kapının kapanışı, metal kapı ve `room` eskisi daha iyi bulunduğu için kaldı.
 * Döngüler düzdür: 0,1 saniyelik pencerelerde gürlük oynaması 1 dB'nin altında. Yeni bir yatak eklerken bunu ölçün; yavaş dalga nefes gibi duyuluyor.
 * Araç var olan bir sesi örnek alamaz ve ses klonlamaz. Konuşmalar bu yolla yenilenemez.
+
+## Bahçıvan'ın koyu sesi (`voices/korku.py`)
+
+25 Aralık 2026'da Bahçıvan'ın bütün sözleri `python -X utf8 voices/korku.py` ile yeniden işlendi: perde yaklaşık 2,4 yarım ses aşağıda, tempo biraz ağır, altında aynı cümlenin 40-70 ms önden gelen fısıltısı. Betik kaynağını her zaman `5b580dc` sürümünden alır, iki kez işlenmez.
+
+* `bahce-mirilti` beş notalık ipucudur, ezgisi değişmez. `bahce-mirilti-2` … `-7` onun notalarından kurulan altı ayrı ezgidir.
+* `bahce-soluk-*`, `bahce-kokla-*`, `bahce-yutkun-1`, `bahce-tut-1` yakından arayan Bahçıvan'dır; `nefes-ikinci-*` yaralı oyuncunun soluğunun ardından gelen, onun olmayan nefestir.
+* `olay-neden` kızın yeni sorusudur, `olay-kim` ile perdesi ve gürlüğü eşlenmiştir.
