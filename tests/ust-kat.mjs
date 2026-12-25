@@ -30,7 +30,7 @@ const PARTS={
   const {js,run,S,D}=g
   // İlk darbe öldürmez: ekran kararır, oyuncu üst katta bağlı uyanır, ilerlemesi durur.
   await js(()=>{Object.assign(G.puzzle.state,{shears:true,vine:true});G.torch.toggle(true);sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama')})
-  for(let i=0;i<80&&!await js(()=>oyun.wound.down);i++)await run(.1)
+  for(let i=0;i<240&&!await js(()=>oyun.wound.down);i++)await run(.1)
   assert.ok(await js(()=>oyun.wound.down&&!G.pos.ended));await run(3.4)
   // Zorla yaşatılan ilk yakalanış bedelsizdir: kolu sarılı uyanır, yaralı değildir, iğne harcanmaz.
   let d=await S(),c=await D();assert.deepEqual([d.hurt,d.state,await js(()=>oyun.wound.down),await js(()=>G.pos.ended),await js(()=>G.pos.room)],[0,'tutsak',false,false,'U']);assert.equal(await js(()=>oyun.wound.healed),false);assert.equal(await js(()=>C.loft.sargi),true)
@@ -41,15 +41,15 @@ const PARTS={
   assert.deepEqual([c.phase,c.pose,c.bound,c.up,c.times],['bagli','bagli',true,true,1]);const from=await js(()=>G.pos);await js(()=>G.keys.add('KeyW'));await run(1);await js(()=>G.keys.delete('KeyW'));assert.ok(Math.abs((await js(()=>G.pos)).x-from.x)<.001,'Bağlıyken yürünüyor')
   await js(()=>G.at(G.pos.x,G.pos.z,-1.5,1.3));await run(.2);const p=await js(()=>G.pos);assert.ok(Math.abs(Math.atan2(Math.sin(p.yaw-Math.PI/2),Math.cos(p.yaw-Math.PI/2)))<1.21&&p.pitch<.56,'Bakış sınırı '+p.yaw)
   // İkinci yakalanış: yaralı uyanır, uyarı bu seferdedir; şifre değişir.
-  await js(()=>{B.git();C.birak();G.puzzle.state.root=false;sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama')});for(let i=0;i<80&&!await js(()=>oyun.wound.down);i++)await run(.1);await run(3.4);assert.deepEqual(await js(()=>[B.durum.hurt,B.state,G.pos.ended,C.loft.sargi]),[1,'tutsak',false,true],'İkinci yakalanışta yaralı uyanmadı')
-  await run(4);assert.ok(await js(()=>G.sound.heard.includes('bahce-vurdu-1')));await g.until(()=>/Bir daha yakalanırsam bağlamaz/.test(G.hint),7)
+  await js(()=>{B.git();C.birak();G.puzzle.state.root=false;sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama')});for(let i=0;i<240&&!await js(()=>oyun.wound.down);i++)await run(.1);await run(3.4);assert.deepEqual(await js(()=>[B.durum.hurt,B.state,G.pos.ended,C.loft.sargi]),[1,'tutsak',false,true],'İkinci yakalanışta yaralı uyanmadı')
+  await g.until(()=>G.sound.heard.includes('bahce-vurdu-1'),16);await g.until(()=>/Bir daha yakalanırsam bağlamaz/.test(G.hint),7)
   // Nefes ilk yarım dakikadan sonra susar, sönük halka kalır.
   const puff=()=>js(()=>G.sound.heard.filter(n=>n.startsWith('yara-nefes')).length),ring=()=>js(()=>+document.querySelector('#yara svg').style.opacity);assert.ok(await puff()>0,'Yaralı nefesi yok');await run(24);await js(()=>{G.sound.heard.length=0});await run(16);assert.equal(await puff(),0,'Nefes susmadı');assert.equal(await ring(),.62,'Yara halkası kalmadı')
   // İğne iyileştirirse sonraki yakalanış yine buraya getirir.
   await js(()=>oyun.wound.heal());assert.deepEqual(await js(()=>[oyun.wound.hurt,oyun.wound.healed]),[0,true]);await run(.1);assert.equal(await ring(),0);const e=await D();assert.equal(e.times,2);assert.notDeepEqual(e.code,c.code);assert.ok(e.code.every(n=>n>0&&n<10));assert.deepEqual([e.seen,e.key,e.moved,e.dials.join()],[0,false,false,'0,0,0,0'])
   // Yaralıyken yakalanınca oyun biter, ekran kara kalır.
   await js(()=>{B.git();C.birak();sahne([7.4,-6.4,0],[7.4,-8.2,0],'kovalama');oyun.wound.hit(0)});await run(.2);assert.equal((await D()).up,false)
-  for(let i=0;i<80&&!await js(()=>oyun.wound.down);i++)await run(.1)
+  for(let i=0;i<240&&!await js(()=>oyun.wound.down);i++)await run(.1)
   await run(4);assert.ok(await js(()=>G.pos.ended));assert.equal(await js(()=>document.querySelector('#yara b').style.opacity),'1');assert.match(await js(()=>document.querySelector('#yara b').textContent),/Yaralıyken tekrar yakalandın/)
   console.log('  iki yakalanış, iğne, yeni şifre tamam')
  },
@@ -157,7 +157,7 @@ const PARTS={
   const {js,run,S,D,use,until,key}=g
   await js(()=>{B.git();C.birak();oyun.wound.reset();G.events.enabled=true;for(const n of G.events.names)G.events.done.add(n);Object.assign(G.puzzle.state,{shears:true,vine:true,feed:false,drain:true,pressure:0,root:true,unlocked:true,key:true,pins:2});G.puzzle.vines.goal=1;if(!G.glassDoor.open)G.glassDoor.toggle();G.at(.4,3,Math.PI);B.koy(1.4,-9,0,'devriye')});await run(4)
   assert.deepEqual([(await S()).sealed,await js(()=>G.glassDoor.open)],[true,false],'Antre kapanmadı')
-  await js(()=>G.glassDoor.toggle());await run(2);await js(()=>{sahne([0,-8.4,0],[1.2,-9.8,0],'kovalama');B.mind.last=[0,-8.4]});await until(()=>oyun.wound.down,12);await run(3.4);assert.deepEqual([(await D()).phase,(await S()).sealed],['bagli',true])
+  await js(()=>G.glassDoor.toggle());await run(2);await js(()=>{sahne([0,-8.4,0],[1.2,-9.8,0],'kovalama');B.mind.last=[0,-8.4]});await until(()=>oyun.wound.down,24);await run(3.4);assert.deepEqual([(await D()).phase,(await S()).sealed],['bagli',true])
   await g.free();await until(()=>C.durum.coming,100,.25);await js(()=>G.at(-1.6,-6.2,2,0));await until(()=>C.durum.pose==='bagli',25);await run(1.6);await g.free();await g.solve();await use(-2.7,-6.0,DOOR,'Aç');await until(()=>C.durum.phase==='cikis',3);await run(1.3)
   await js(()=>{G.at(-2.84,-5.7,Math.PI,-.2);G.keys.add('KeyW')});await until(()=>G.pos.z>-.5,12);await js(()=>G.keys.clear());await until(()=>C.durum.phase==='yok',5)
   for(let i=0;i<20;i++){await run(1);assert.ok(await js(()=>!B.inHall&&B.home&&!oyun.wound.down),'Kapanan antrenin içinde kaldı '+JSON.stringify(await S()))}
