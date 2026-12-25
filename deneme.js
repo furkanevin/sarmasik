@@ -37,7 +37,7 @@ export default function deneme(api){
  function temizle(){
   sira=[];events.stop();C.birak();C.tavan.reset();C.kacis='';C.count=1;B.git();B.unut();B.enabled=false;events.enabled=false
   wound.reset();if(hide.active)hide.leave({silent:true});if(held.holding)held.drop();notes.toggle(false);soz.hush();if(extras.kaset.playing)extras.kaset.toggle()
-  keys.clear();api.zoom(false);api.dinlen();torch.toggle(true)
+  keys.clear();api.zoom(false);api.dinlen();torch.toggle(true);donen.sifirla?.()
  }
  const kac=(mode,foto)=>()=>{
   api.at(0,0,0);B.koy(0,-8,0);C.kacis=mode
@@ -81,7 +81,7 @@ export default function deneme(api){
    ['yara','Yaralı olmak','Az sonra darbe yersin. Dolaş, koş, dur: yaralı olduğun belli mi?',()=>{api.at(.38,3.4,0);sonra(2,()=>wound.hit(.2))}],
    ['stamina','Nefesin tükenmesi','Shift ile tükenene kadar koş, sonra dinle.',()=>{api.at(.38,3.4,0);if(!glassDoor.open)glassDoor.toggle()}]]],
   ['Sessiz ayrıntılar',[
-   ['donen','Sana dönmüş sandalye','Gerçek oyunda odaya dönünce böyle bulursun. Doğal duruyor mu?',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
+   ['donen','Sana dönmüş sandalye','Etrafında dolaş, arkanı dön, tekrar bak.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
   ['Sesler',[
    ['sozler','Bahçıvan’ın sözleri','Yeni ve eski hâlini yan yana dinle. Oyunda üstüne oda ve mesafe eklenir.',null,[['bahce-gordu-1','Hah. Oradasın.'],['bahce-ara-5','Nefesini duyuyorum.'],['bahce-gordu-12','Titreme. Elim kayar.'],['bahce-sakli-1','Orası küçük gelmiyor mu sana?'],['bahce-kayip-2','Acelem yok benim.'],['bahce-kayip-4','Dışarısı da benim bahçem.']]],
    ['ezgiler','Mırıltılar','Yedi ezgi. İlki bulmacanın beş notası, ezgisi değişmedi.',null,[['bahce-mirilti','1 · Beş nota'],['bahce-mirilti-2','2 · Dandini dastana'],['bahce-mirilti-3','3 · Tersten'],['bahce-mirilti-4','4 · Yarım kalan'],['bahce-mirilti-5','5 · Vals'],['bahce-mirilti-6','6 · Fış fış kayıkçı'],['bahce-mirilti-7','7 · Nefese dönen']]],

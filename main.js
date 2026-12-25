@@ -484,7 +484,7 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-const donen=donenler({scene,P,cam,power,layout,blockers,dirty,gorus:events.gorus})
+const donen=donenler({scene,P,cam,power,layout,blockers,dirty,gorus:events.gorus,walk,torch,cctv,events,extras,mesaj,hide,bahce,antre,glassDoor,wound})
 let deneme=null
 if(dene)import('./deneme.js').then(m=>{deneme=m.default({events,bahce,captive,hide,wound,torch,soz,held,notes,keys,puzzle,cabinet,glassDoor,donen,extras,sound,P,bakis,
  at:(a,b,c=0,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=0;cam.position.set(a,1.46,b)},look(a,b,c){const h=cam.position.y;yaw=Math.atan2(x-a,z-c);pitch=Math.atan2(b-h,Math.hypot(a-x,c-z))},
