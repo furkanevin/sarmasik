@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-web/
+.cloudflare/
 tmp/
 # Generated single-file build
 output/Sarmasik-Antre.html

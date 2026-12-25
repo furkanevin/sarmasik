@@ -28,6 +28,8 @@
     "test:sandalye": "node tests/sandalye.mjs",
     "dev": "vite --host 127.0.0.1 --port 5386",
     "build": "vite build",
+    "build:web": "vite build --config araclar/web/vite.config.mjs",
+    "deploy:web": "npm run build:web && cf deploy ./dist-web",
     "portable": "vite build && node portable.mjs"
   },
   "keywords": [],
