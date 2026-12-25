@@ -15,7 +15,7 @@ function clean(s,name){
 }
 const tools=g=>{
  const label=()=>g.js(()=>G.act.current?.label()??null)
- const aim=async(x,z,a,b,c)=>{await g.js(([x,z,a,b,c])=>{G.at(x,z);G.look(a,b,c)},[x,z,a,b,c]);await g.run(.1);await g.js(([a,b,c])=>G.look(a,b,c),[a,b,c]);await g.run(.1);return label()}
+ const aim=async(x,z,a,b,c)=>{for(let i=0;i<40&&await g.js(()=>oyun.bakis.etkin);i++)await g.run(.25);await g.js(([x,z,a,b,c])=>{G.at(x,z);G.look(a,b,c)},[x,z,a,b,c]);await g.run(.1);await g.js(([a,b,c])=>G.look(a,b,c),[a,b,c]);await g.run(.1);return label()}
  const use=async(pose,want,hold=0)=>{const got=await aim(...pose);assert.equal(got,want,'Hedef '+pose);await g.key('KeyE',hold);await g.run(.1)}
  const state=()=>g.js(()=>({...G.puzzle.state}))
  // Oyuncunun durduğu yerden yürüyerek varılabilen kareler
