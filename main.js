@@ -461,7 +461,9 @@ function lost(){
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
 const captive=captivity(Object.assign(stage,{fx,clear,scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,renderer,comfort:()=>comfort,look:(a,b)=>{yaw=a;pitch=b},
- pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
+ yazisiz:()=>left<=0&&!soz.active,
+ // Aynı karenin kalanı da (düşen eşya, sesin yeri) yeni yeri görür.
+ pose:(a,b,c=yaw,d=0)=>{x=P.x=a;z=P.z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){inspecting=false;if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
 // Taşınan tabanca ve şişe (defense.js, envanter.js). Sol tık eller boştayken ateş eder ya da fırlatır; sağ tık tabancayla nişan alır.

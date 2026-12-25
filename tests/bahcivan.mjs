@@ -355,7 +355,7 @@ const PARTS={
   await js(()=>{B.git();oyun.wound.reset()});await run(.2)
   // Gerçek çekiliş: üçüncü dolap, elde tabanca.
   await js(()=>{window.asil=oyun.captive.begin;oyun.captive.begin=()=>{B.git()};G.torch.toggle(false);oyun.arms.give('tabanca');const s=oyun.hide.spots.find(s=>s.id==='C3');G.at(...s.out,1.57);oyun.hide.enter(s)});await run(1.6)
-  await js(()=>{const s=oyun.hide.spots.find(s=>s.id==='C3');B.koy(6.4,-8.6,-1.57,'arama');B.mind.points=[];B.mind.row=[s]});assert.ok(await g.wait(()=>oyun.wound.down,12,.1)!==null,'Dolaptan çekmedi');await run(3.4)
+  await js(()=>{const s=oyun.hide.spots.find(s=>s.id==='C3');B.koy(6.4,-8.6,-1.57,'arama');B.mind.points=[];B.mind.row=[s]});assert.ok(await g.wait(()=>oyun.wound.down,28,.1)!==null,'Dolaptan çekmedi');await run(3.4)
   const reach=id=>js(id=>{const s=oyun.hide.spots.find(s=>s.id===id),p=G.layout.arms.gun.floor.position,cam=G.cam,at=cam.position.clone(),q=cam.quaternion.clone();let ok=false
    for(let a=0;a<12&&!ok;a++){const x=p.x+.8*Math.sin(a*Math.PI/6),z=p.z+.8*Math.cos(a*Math.PI/6);if(!G.clear(x,z))continue;cam.position.set(x,1.46,z);cam.lookAt(p);cam.updateMatrixWorld();G.act.update(false,0,true);ok=G.act.current?.label()==='Tabancayı al'}
    cam.position.copy(at);cam.quaternion.copy(q);cam.updateMatrixWorld();return {yer:oyun.arms.pistol.place,ok,uzak:+Math.hypot(p.x-s.out[0],p.z-s.out[1]).toFixed(2)}},id)

@@ -787,7 +787,7 @@ export function gardener(g){
  const {cam}=g,prompt=document.querySelector('#act')
  const eye=new T.Vector3(),target=new T.Vector3()
  // Parçalar gelişinden önce, ev sakinken yontulur.
- const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear})
+ const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear,fits:nav.fits})
  function land(){seize(null)}
  function drag(s){seize(s)}
  function seize(spot){

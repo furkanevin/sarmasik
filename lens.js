@@ -39,7 +39,7 @@ u.focus={value:new T.Vector2()}
 // Ayılan göz (uyanis.js): x bulanıklık, y çift görmenin yana kayması.
 u.dream={value:new T.Vector2()}
 // Mercekteki kan (wound.js): x miktar, y kuruma, z kalbin vuruşu, w yaralı olmanın kenar karartısı.
-u.kan={value:new T.Vector4()};u.kanMap={value:null}
+u.kan={value:new T.Vector4(0,0,0,0)};u.kanMap={value:null}
 u.hudFit={value:new T.Vector2(1,1)};u.fog={value:null};u.fogOn={value:0}
 const optics=`
 varying vec2 v;
