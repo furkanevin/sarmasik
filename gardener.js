@@ -588,12 +588,12 @@ export function gardener(g){
  // Açık duran oyuncu: hamle bittiğinde kancanın yetişeceği yerdeyse vurur.
  function strikes(d){
   if(!mind.sees||mind.grace>0||wound.down||me.door||heightAt(me.x,me.z)>.3!==heightAt(P.x,P.z)>.3)return false
-  const a=atan2(P.x-me.x,P.z-me.z);if(abs(wrap(a-me.yaw))>.55||nav.sight(me.x,me.z,P.x,P.z)<1)return false
+  const a=atan2(P.x-me.x,P.z-me.z);if(abs(wrap(a-me.yaw))>(d<1.25?1.15:.85)||nav.sight(me.x,me.z,P.x,P.z)<1)return false
   const v=fleeing(),go=min(REACH,max(0,d+max(0,v)*.55-.62));let free=0
   // Arada eşya varsa boşa savurmaz, dolaşır.
   while(free<go&&nav.fits(me.x+sin(a)*(free+.05),me.z+cos(a)*(free+.05)))free+=.05
   if(d-free>1.12)return false
-  return d<2.35&&d+v*.8-go<1.02||d<.8
+  return d<2.35&&d+v*.8-go<1.02||d<.95
  }
  // Yürürken arada bir omzunun üstünden arkasına bakar. Yarım saniye önce susar ve ağırlaşır:
  // peşinden gelen oyuncunun durup sinmesi için. Bakarken gerçekten arkasını görür.
@@ -752,20 +752,25 @@ export function gardener(g){
    if(entry.gone>2.2)gone(any(...R.again))
   },
   vurus(d){
-   const a=min(2,me.hit+dt),step=(distanceToStrike(me.hit)-distanceToStrike(a))*me.scale
-   if(me.hit<.42)me.yaw=wrap(me.yaw+T.MathUtils.clamp(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw),-2.4*dt,2.4*dt))
+   const a=min(1.5,me.hit+dt)
+   const aim=atan2(P.x-me.x,P.z-me.z),diff=wrap(aim-me.yaw)
+   const track=me.hit<.52?5.2:me.hit<.72?3.2:me.hit>1.05?3.8:0
+   if(track&&!hide.active)me.yaw=wrap(me.yaw+T.MathUtils.clamp(diff,-track*dt,track*dt))
+   let step=(distanceToStrike(me.hit)-distanceToStrike(a))*me.scale
+   const along=(P.x-me.x)*sin(me.yaw)+(P.z-me.z)*cos(me.yaw)
+   if(along>0&&along-step<.55)step=max(0,along-.55)
    const x=me.x+sin(me.yaw)*step,z=me.z+cos(me.yaw)*step,to=[[x,z],[x,me.z],[me.x,z]].find(p=>nav.fits(...p));if(to)[me.x,me.z]=to
    const cross=s=>me.hit<s&&a>=s;me.turn=me.yaw
    if(cross(.8)){
-    const off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw))
-    if(d<1.28&&(off<1||d<.55)&&!hide.active&&nav.sight(me.x,me.z,P.x,P.z)===1)land()
+    const cur=far(P.x,P.z),off=abs(wrap(atan2(P.x-me.x,P.z-me.z)-me.yaw))
+    if(cur<1.38&&(off<1.45||cur<.92)&&!hide.active&&nav.sight(me.x,me.z,P.x,P.z)===1)land()
     else{
      noise('bahce-kes',{y:1.3,volume:.9})
      if(!nav.fits(me.x+sin(me.yaw)*.8,me.z+cos(me.yaw)*.8))noise('bahce-duvar',{y:1.2,volume:.8})
     }
    }
    me.hit=a
-   if(a===2){me.v=0;mind.plan=0;enter('kovalama')}
+   if(a>=1.5){me.v=0;mind.plan=0;body.blend();enter('kovalama')}
   },
   // İsabetten sonra yolu açar, kancayı siler; bu sırada kimseyi kovalamaz.
   toparlanma(){
