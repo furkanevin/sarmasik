@@ -3,6 +3,7 @@ import {echoHall} from './echo.js'
 import {houseExtras} from './extras.js'
 import {prepareView} from './visibility.js'
 import {stackBooks} from './books.js'
+import {otoBakis} from './bakis.js'
 import {chestMount} from './bodycam.js'
 import {audio,foot,sfx} from './sound.js'
 import {pauseTheme} from './pause-theme.js'
@@ -90,11 +91,11 @@ btn.onclick=async()=>{
  catch {menu.error('Fare kilidi için tekrar tıkla.')}
 }
 window.onblur=()=>{keys.clear();if(active)document.exitPointerLock()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)document.exitPointerLock()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){audio(false);document.exitPointerLock()}})
 onmousemove=e=>{if(active){
  if(intro?.playing||puzzle.lock.active||echo.cine)return
  if(held.holding){held.rotate(e.movementX,e.movementY);return}
- const sensitivity=inspecting ? .00095:.00185
+ const sensitivity=inspecting?.00095:.00185*bakis.fare
  yaw-=e.movementX*sensitivity;pitch=T.MathUtils.clamp(pitch-e.movementY*sensitivity,-1.42,1.41)
 }}
 let left=0
@@ -162,26 +163,39 @@ function loop(){
   }
   if(intro.playing)fx.render(scene,t,comfort,exposure,still)
  }
- if(!intro?.playing&&!menu.asleep)gameFrame(t,dt)
+ if(!document.hidden&&!intro?.playing&&!menu.asleep)gameFrame(t,dt)
  requestAnimationFrame(loop)
 }
 const still=new T.Vector2()
+let kosuUyarisi=0
 // Seken ışığın rengi: hüzmenin çoğunlukla vurduğu duvarın boyası (dört yöne bakılarak ölçüldü, revirin beyazına göre).
 const SPILL=Object.fromEntries(Object.entries({A:[.69,.48],B1:[.74,.43],B2:[.8,.52],B3:[.7,.55],B4:[.83,.71],B5:[.71,.55],B6:[.86,.62],C:[.94,.93],D:[1,1],E:[.82,.67],F:[.88,.83],U:[.72,.5]}).map(([k,[g,b]])=>[k,new T.Color(1,g,b)]))
 function gameFrame(t,dt){
- let impact=false
+ let impact=false,run=false
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
  const free=!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine
  if(!welcomed&&time>.7)welcome()
+ if(bakis.etkin||bakis.fare<1){
+  const b={x,z,yaw,pitch}
+  bakis.update(dt,b);yaw=b.yaw;pitch=b.pitch
+ }
  const a=free?+keys.has('KeyD')-keys.has('KeyA'):0,b=free?+keys.has('KeyS')-keys.has('KeyW'):0
  if(energy<=0)exhausted=true
  if(energy>=1.5)exhausted=false
- const run=keys.has('ShiftLeft')&&!exhausted&&(a||b)
- if(run)energy=Math.max(0,energy-dt)
+ run=(keys.has('ShiftLeft')||keys.has('ShiftRight'))&&!exhausted&&!!(a||b)
+ if(run){
+  energy=Math.max(0,energy-dt)
+  if(!echo.active&&!kosuUyarisi)kosuUyarisi=1
+  // En hafif adımdan da yakın. Halı soluğu örtmez.
+  if(!energy&&!echo.active&&!captive.up)bahce.noise(x,z,3,'adim')
+ }
  else energy=Math.min(7,energy+dt*((a||b) ? .6 : 1.2))
- const speed=(run?3.95:1.86)/Math.max(1,Math.hypot(a,b)),s=Math.sin(yaw),c=Math.cos(yaw),damp=T.MathUtils.damp
+ if(kosuUyarisi===1&&free&&!echo.active&&welcomed&&left<=0&&!notes.open&&!events.ending){
+  say('Uzun koşarsan nefesim kesilir.',2800);kosuUyarisi=2
+ }
+ const speed=(run?3.95:1.86)*bakis.yuru/Math.max(1,Math.hypot(a,b)),s=Math.sin(yaw),c=Math.cos(yaw),damp=T.MathUtils.damp
  vx=damp(vx,(a*c+b*s)*speed,15,dt);vz=damp(vz,(b*c-a*s)*speed,15,dt)
  if(echo.cine){vx=-s*echo.cine.walk;vz=-c*echo.cine.walk}
  if(clear(x+vx*dt,z))x+=vx*dt;else vx=0
@@ -209,7 +223,7 @@ function gameFrame(t,dt){
  const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
  const title=!lit&&!active&&!started
  if(title)intro.idle(comfort?0:t)
- if(active&&!echo.active)wound.update(dt,cam,comfort)
+ if(active&&!echo.active)wound.update(dt,cam,comfort,{run,energy,quiet:ended||events.soru,serbest:left<=0&&!notes.open&&!held.holding&&!soz.active})
  dials.view(active?dt:1)
  if(echo.active)echo.look(active?dt:0,cam,{phase,bob,comfort})
   for(const m of moving)if(m.tick(active?dt:0)&&active)shadowsDirty=true
@@ -220,10 +234,13 @@ function gameFrame(t,dt){
   mesaj.update(dt);if(ended)closing.update(dt,comfort)
   soz.update(dt)
   bahce.update(dt,{quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
-  ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended})
+  ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended||events.soru})
   layout.apparitions.update(dt);layout.halls.update(comfort?dt*.6:dt,time)
  }
- torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,tint:SPILL[P.room],ceiling:P.h+2.75});sound.listen(cam)
+ const titreme=active&&!echo.active&&!ended&&!inspecting&&!puzzle.lock.active&&!held.holding?wound.titreme:0
+ cam.rotation.x+=titreme
+ torch.update(dt,cam,{phase,bob,comfort,busy:held.holding||inspecting||puzzle.lock.active||ended,near:held.holding,room:power.at(P.room),hall:P.room==='A',work:dials.work,tint:SPILL[P.room],ceiling:P.h+2.75})
+ cam.rotation.x-=titreme;sound.listen(cam)
  arms.update(active?dt:0,cam,{phase,bob,comfort,busy:!armed()||inspecting&&arms.held!=='tabanca',caught:wound.down||captive.bound,gap:torch.gap,sight:inspecting})
  if(active)upper.update(dt)
  if(active)parts.portrait.update(dt,cam,{seen:x< 3.8&&z>-5.1&&!echo.active&&!held.holding&&!puzzle.lock.active,comfort,power:power.at('A')>.5,sfx:name=>sound.at(name,[3.6,2.1,-1.05],{volume:.75,near:2})||sfx(name)})
@@ -232,7 +249,7 @@ function gameFrame(t,dt){
  cam.updateMatrixWorld()
  const busy=held.holding||!active||ended||puzzle.lock.active||hide.active||wound.down||wound.asleep||notes.open||!!echo.cine
  act.update(echo.active||busy,dt,held.holding||hide.active)
- aim.hidden=busy||!menu.dot
+ aim.hidden=busy||!menu.dot||bakis.etkin&&!act.current
  aim.classList.toggle('ready',!!act.current&&!act.faded)
  aim.classList.toggle('holding',act.holding)
  layout.salon.update(time,comfort)
@@ -380,7 +397,7 @@ let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: çerçevedeki seçime göre son (ending.js). Sahne bitince düğme oyunu baştan başlatır.
 let ended=false,dead=false
-function finish(open){ended=true;extras.calls.stop();soz.hush();keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
+function finish(open){ended=true;events.stop();extras.calls.stop();soz.hush();keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
@@ -412,8 +429,10 @@ const power=mains(scene,{night:layout.salon.kit.night,
 const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Cam kapının otomatı vızıldıyor.',3000)}})
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
-const stage={izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
-const wound=wounds({torch,say,fx})
+const bakis=otoBakis(cam,()=>!active||ended||echo.active||inspecting||held.holding||notes.open||puzzle.lock.active||hide.active||wound.down||wound.asleep||captive.bound||
+ bahce.state==='kovalama'||bahce.state==='vurus'||bahce.home&&bahce.mind.sees,()=>comfort)
+const stage={bakis,cam,izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
+const wound=wounds({torch,say,fx,ekran:renderer.domElement})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
 const mesaj=stage.mesaj=greeting({sound,calls:extras.calls})
 const events=director(Object.assign(stage,{extras,echo,scene,act,moving,clock:()=>time,readingLetter:()=>yedinci.reading}))
@@ -424,7 +443,7 @@ const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,en
 const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
 // Yaralıyken yakalanmak: ekran kararır, bant ilk kareye sarar (geri-sar.js) ve oyun sıfırdan başlar.
 function lost(){
- ended=dead=true;keys.clear();extras.calls.stop();soz.hush()
+ ended=dead=true;events.stop();keys.clear();extras.calls.stop();soz.hush()
  btn.onclick=()=>location.reload();geri.start(()=>location.reload())
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
@@ -452,7 +471,7 @@ function welcome(){
  say('Elektrik kesik.  F · Fener',4200)
  mesaj.start()
 }
-if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri}}
+if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
  prepareView(scene)

@@ -26,7 +26,9 @@ const levels={
  'nefes-ense':.96,'fisilti-aile':.9,'cocuk-mirilti':.5,sessizlik:.5,uhultu:.22,'su-bosalma':.31,'su-sizinti':.34,
  // 24 Aralık 2026: ChatGPT ile üretilen yeni sesler. Adımların dördü aynı gürlüktedir.
  'adim-ahsap-1':.451,'adim-ahsap-2':.532,'adim-ahsap-3':.403,'adim-ahsap-4':.524,'adim-hali-1':.185,'adim-hali-2':.261,'adim-hali-3':.177,'adim-hali-4':.264,'adim-merdiven-1':.544,'adim-merdiven-2':.605,'adim-merdiven-3':.527,'adim-merdiven-4':.541,'creak':.472,'open':1.464,'sise-kir':1.261,'sise-savur':.429,'fincan':.999,'flas':1.479,'tik-ahsap':1.384,'tik-radyator':2.184,'tik-sac':2.095,'tik-damla':.918}
-let ctx,master,ring,ambience,output,back,skull,volume=1
+let ctx,master,ring,ambience,output,back,skull,ev,volume=1
+// Finalde ev susar. Yakın sözler ve oyuncunun ses ayarı bu kazançtan bağımsızdır.
+export function evSesi(v){ev?.gain.setTargetAtTime(v,ctx.currentTime,v===0?.008:.09)}
 export function volumeLevel(value){
  volume=value
  if(output)output.gain.setTargetAtTime(volume,ctx.currentTime,.02)
@@ -66,7 +68,7 @@ export function audio(active){
   output=ctx.createGain();output.gain.value=volume
   // Bayılan kulağın süzgeci (uyanis.js). Örnekleme hızının yarısında sesi hiç değiştirmez.
   skull=ctx.createBiquadFilter();skull.type='lowpass';skull.Q.value=0;skull.frequency.value=ctx.sampleRate/2
-  master.connect(skull).connect(output).connect(ctx.destination)
+  ev=ctx.createGain();master.connect(skull).connect(ev).connect(output).connect(ctx.destination)
   ambience=ctx.createGain();ambience.connect(master)
   back=ctx.createGain();back.connect(master)
   preload()
@@ -157,6 +159,8 @@ export function beats(name,plan){
  const t=pulse.get(b);return t.length>=(plan?.length??1)?t:plan
 }
 export const heard=[]
+let sonBahce=0
+export const bahceDuyuluyor=()=>!!ctx&&ctx.currentTime<sonBahce
 export function at(name,pos,{rate=1,delay=0,...o}={}){
  if(import.meta.env.DEV){heard.push(name);if(heard.length>400)heard.shift()}
  if(!has(name))return false
@@ -166,6 +170,7 @@ export function at(name,pos,{rate=1,delay=0,...o}={}){
   if(dead)return
   s=ctx.createBufferSource();s.buffer=bank.get(name);s.playbackRate.value=rate
   s.connect(out);s.start(ctx.currentTime+delay)
+  if(/^(bahce-|cam-el|nefes-ense|snip|servis-vurus|kol$)/.test(name))sonBahce=Math.max(sonBahce,ctx.currentTime+delay+s.buffer.duration/rate)
  }
  if(bank.has(name))go();else pending.get(name)?.then(go,()=>{})
  // Kaynak yürüyorsa ses de onunla yürür.
