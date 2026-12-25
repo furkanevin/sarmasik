@@ -131,7 +131,7 @@ onkeydown=e=>{
  if(e.code==='Space'&&held.back){held.flip();sfx('page');return}
  if(e.code==='KeyE'&&active&&!ended){if(held.holding){if(held.settled)held.release()}else if(hide.active)hide.leave();else act.use()}
  if(puzzle.lock.active){keys.clear();vx=vz=0;inspecting=false;notes.toggle(false)}
- if(e.code==='KeyF'&&active&&!ended&&!echo.active){torch.toggle();click()}
+ if(e.code==='KeyF'&&active&&!ended&&!echo.active&&!captive.bound&&!hide.active){torch.toggle();click()}
  if(e.code==='KeyC'){menu.toggleComfort();say('Konfor modu '+(comfort?'açık':'kapalı'),1600)}
  if(e.code==='KeyH')menu.toggleStamp()
  // Ders görünümlerinde L oda etiketlerini açar.
@@ -181,7 +181,8 @@ function gameFrame(t,dt){
  if(active){
  time+=dt
  if(left>0&&(left-=dt)<=0)hint.textContent=''
- if(bahce.caught)vx=vz=0
+ // Yakalanışın üstünde yarım kalmış bir düşünce yazısı durmaz.
+ if(bahce.caught){vx=vz=0;if(left>0){left=0;hint.textContent=''}}
  const free=!bahce.caught&&!held.holding&&!ended&&!puzzle.lock.active&&!hide.active&&!wound.down&&!captive.bound&&!echo.cine
  if(!welcomed&&time>.7)welcome()
  if(bakis.etkin||bakis.fare<1){

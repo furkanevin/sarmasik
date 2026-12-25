@@ -364,7 +364,7 @@ export function gardener(g){
  // Saklanan oyuncunun önü: durur, koklar, söyler, ağır ağır gelir, eğilir ve çeker. Bu arada çıkıp kaçılabilir.
  function den(q){
   const o=q.den,{s,k}=o;o.t+=dt
-  if(hide.spot!==s){
+  if(hide.spot!==s||hide.leaving){
    // Çıktı: kapağı ya da hışırtıyı duyar, son bastığı yere bakar.
    me.nose=0;dens++;mind.trail=null;if(mind.open){hide.door(mind.open,false);mind.open=null}mind.last=[...s.out];enter('kovalama');me.fast=true;mind.lost=1;mind.guess=true;mind.plan=0;mind.grace=dens===1?.9:.35;since=clock;return
   }
@@ -624,7 +624,7 @@ export function gardener(g){
   mind.dwell+=dt;me.turn=-PI/2;me.look=0
   if(mind.dwell>.6&&!mind.open){mind.open=s;hide.door(s,true)}
   mind.peek=mind.dwell>.5;me.bow=mind.dwell>.95&&mind.dwell<2.1?.3:0
-  if(hide.spot===s&&mind.dwell>1.5){drag(s);return}
+  if(hide.spot===s&&!hide.leaving&&mind.dwell>1.5){drag(s);return}
   if(mind.dwell>2.3){hide.door(s,false);mind.open=null;mind.peek=false;mind.dwell=0;mind.row.shift()}
  }
  const STATES={
@@ -686,7 +686,7 @@ export function gardener(g){
    me.look=0;me.want=pace()
    // Girerken gördüyse eğilip çeker.
    if(mind.spot){
-    if(!hide.active){mind.last=[...mind.spot.out];mind.spot=null;mind.lost=1;return}
+    if(!hide.active||hide.leaving){mind.last=[...mind.spot.out];mind.spot=null;mind.lost=1;return}
     const s=mind.spot;if(!mind.dwell&&far(...s.stand)>.8&&arrived()&&!go(...s.stand,pace(),.8)){mind.spot=null;return}
     if(!arrived()&&far(...s.stand)>.3)return
     stop();me.turn=atan2(s.at[0]-me.x,s.at[2]-me.z);mind.dwell+=dt

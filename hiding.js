@@ -53,6 +53,8 @@ export function hiding({scene,act,torch,lockers,moving}){
  return {spots:HIDES,enter,leave,door,
   // Oyuncunun çıkardığı kapak sesi sayısı: Bahçıvan buradan duyar.
   get clack(){return clack},
+  // leaving: çıkıyor. O sırada çekilirse kamera saklandığı yere geri sıçrardı; ayakta yakalanır (gardener.js).
+  get leaving(){return !!spot&&dir<0},
   get active(){return !!spot},get spot(){return spot},get settled(){return !!spot&&dir>0&&t>=1},
   // p: {x,z,yaw,pitch}. Oyuncuyu yere indirir, bakışı eşyanın ağzıyla sınırlar.
   update(dt,p){
