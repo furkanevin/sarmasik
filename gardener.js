@@ -1090,6 +1090,8 @@ export function gardener(g){
 
  const api={
   hum,ready:gardenerBody(scene).then(b=>{body=b}),
+  // Yakalanışın yakın plan parçaları açılışta yontulur: gölgelendiricileri evle birlikte derlenir, yakalanışta kare takılmaz.
+  hazirla(){hazir()},
   // İlk karede bir kez çizilir: kaplama, iskelet ve fener gölgesi baştan hazır olsun.
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get passed(){return passed},get caught(){return !!grip},get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},

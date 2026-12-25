@@ -13,7 +13,11 @@ const color=(g,f)=>{
 
 // Bilek başlangıç, +z dirseğe, +x başparmağa, y=0 kolçağın üstü.
 // Sağ el kırık ucun biraz ilerisine uzanır. Solda serçe daha gevşek.
-export function glove(right){
+// Bir kez yontulur; yakalanış sahnesi (yakala.js) aynı kalıbı kullanır.
+const kalip={}
+export const glove=right=>kalip['el'+right]??=yont(right)
+export const jacket=right=>kalip['kol'+right]??=bic(right)
+function yont(right){
  const joints=right?[
   [[34,20,-90],[44,15,-129],[44,-9,-147],[41,-29,-145],11],
   [[12,23,-96],[18,19,-139],[17,-11,-157],[15,-33,-153],11.3],
@@ -108,7 +112,7 @@ function coat(s,a,off=0,turn=0){
  p.y=max(.0002,p.y)
  return [p,c]
 }
-export function jacket(right){
+function bic(right){
  const g=sleeve((s,a,off)=>coat(s,a,off,right?1.8:0),new V(0,0,1))
  return color(g,(i,v)=>{
   const z=g.attributes.position.getZ(i)

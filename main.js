@@ -114,7 +114,8 @@ onkeydown=e=>{
  }
  if(dead||bahce.caught)return
  if(ended){if(['KeyE','Space'].includes(e.code))closing.skip();return}
- if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
+ if(wound.down||wound.asleep){if(e.code!=='KeyE')return}
+ else if(e.code==='KeyJ'){notes.toggle();sfx('page');return}
  if(!puzzle.lock.active&&notes.input(e.code)){sfx('page');return}
  // Açık günlük E'yi ve Boşluk'u yutar: saklanandan çıkarmaz, eldekini bırakmaz.
  if(notes.open&&!puzzle.lock.active&&['KeyE','Space'].includes(e.code)){if(e.code==='KeyE'){notes.toggle(false);sfx('page')}return}
@@ -228,7 +229,10 @@ function gameFrame(t,dt){
  }
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0
  const body={x,z,yaw,pitch},low=active?hide.update(dt,body):0;if(hide.active)({x,z,yaw,pitch}=body)
- const shutter=pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
+ // Duraklatılınca görüntü olduğu yerde donar: saklanan, yerde yatan ya da tavanda sürünen oyuncunun kamerası menünün
+ // ardında ayağa kalkmaz. Kilidin yakın planı kapanıyorsa bir kare daha işler.
+ const donuk=!active&&time>0&&!rooms&&!dials.work.k
+ const shutter=donuk?still.set(0,0):pose({x,z,height:height+low,yaw,pitch,phase,bob,vx,vz,dt,t,comfort,impact,active})
  // Yaralı bacak: iki adımda bir gövde o yana düşer.
  if(wound.hurt&&active&&!echo.active&&!captive.up){const l=Math.max(0,Math.sin(phase))**2*Math.min(1,bob*1.4)*(comfort?.35:1);cam.position.y-=.030*l;cam.rotation.z-=.024*l;cam.rotation.x-=.014*l}
  kanIzi.update(active?dt:0,{x,z,h:P.h,hurt:wound.hurt,on:!echo.active&&!captive.up&&!hide.active&&!wound.down&&!ended})
@@ -494,7 +498,7 @@ if(dene)import('./deneme.js').then(m=>{deneme=m.default({events,bahce,captive,hi
 if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,donen}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
- prepareView(scene)
+ bahce.hazirla();prepareView(scene)
  await fx.prepare(scene)
  await fx.prepare(echo.scene)
  // İlk kare ışıklar açıkken çizilir: suyun oda yansıması ve gölge haritaları hazır olsun.
