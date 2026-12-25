@@ -8,7 +8,7 @@ const ne={
  soluk:[14,()=>G.sound.heard.some(n=>/^bahce-(soluk|kokla|tut)/.test(n)),.3],paravan:[16,()=>oyun.hide.settled&&oyun.bahce.near<2.6,.2],'paravan-bak':[1,()=>G.act.current?.label()==='Paravanın arkasına saklan',.3],adim:[1,()=>G.pos.room==='B1',.2],
  uyuyan:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='uyuyan',4],baca:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='baca',4],dolap:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.durum.kacis==='dolap',4],duvar:[14,()=>oyun.captive.up&&!oyun.wound.asleep&&oyun.captive.loft.print.visible&&oyun.captive.count===3,4],
  kadin:[4,()=>oyun.events.active==='cam-yakin',2.4],camda:[4,()=>oyun.events.active==='bahce-cam',2.4],monitor:[4,()=>oyun.events.active==='monitor',2],karyola:[4,()=>oyun.events.active==='karyola',3],karartma:[4,()=>oyun.events.active==='karartma',2.2],kosan:[4,()=>oyun.events.active==='cam-kosu',.6],
- yara:[4,()=>oyun.wound.hurt===1,3],stamina:[1,()=>G.pos.room==='A',.2],donen:[1,()=>G.pos.room==='B2',.4],son:[30,()=>oyun.soz.speaking==='olay-neden',1]}
+ yara:[4,()=>oyun.wound.hurt===1,3],stamina:[1,()=>G.pos.room==='A',.2],donen:[2,()=>G.pos.room==='B2'&&oyun.donen.durum.esyalar.some(e=>e.id==='sandalye-b2'&&e.uyanik&&e.goruldu),.3],son:[30,()=>oyun.soz.speaking==='olay-neden',1]}
 const kalan=[]
 try{
  await js(()=>{document.querySelector('#dene').hidden=true;G.start()});await run(.5)
