@@ -202,6 +202,27 @@ function materials({leather,ceil}){
  return {hide,fabric,band}
 }
 
+function shoot(band){
+ const sprout=new T.Group(),base=coat(.103,1.07,.003)[0]
+ sprout.position.copy(base);sprout.name='Filiz';band.add(sprout);sprout.visible=false
+ const stem=new T.MeshStandardMaterial({color:0x95a452,roughness:.6})
+ const line=(points,r)=>sprout.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),14,r,7),stem))
+ line([new V(),new V(.005,.008,.001),new V(.004,.021,-.003),new V(.006,.032,-.006)],.0014)
+ for(const s of [-1,1]){
+  const leaf=new T.PlaneGeometry(1,1,4,12),p=leaf.attributes.position,vein=[]
+  for(let i=0;i<p.count;i++){
+   const t=p.getY(i)+.5,u=p.getX(i)*2,width=sin(PI*t)**.86
+   const x=.005+s*t*.021,y=(s<0?.03:.02)+.012*t-.009*t*t+.004*abs(u)*width,z=-.004-t*.013+width*u*.007
+   p.setXYZ(i,x,y,z)
+   if(!u)vein.unshift(new V(x,y+.00022,z))
+  }
+  leaf.computeVertexNormals()
+  sprout.add(new T.Mesh(leaf,new T.MeshStandardMaterial({color:s<0?0x99bf51:0x719b43,roughness:.43,side:T.DoubleSide})))
+  line(vein,.00038)
+ }
+ return n=>{sprout.visible=n>1;sprout.scale.setScalar(.8+.55*(1-Math.exp(-.58*(n-2))))}
+}
+
 export function boundHands(root,chair,floor,surfaces,rope){
  const {hide,fabric,band}=materials(surfaces)
  let dressing,time=0,grip=0
@@ -215,7 +236,7 @@ export function boundHands(root,chair,floor,surfaces,rope){
   const wraps=Array.from({length:5},(_,i)=>add(binding(i,right),rope,'İp'))
   return {group,wraps,x:group.position.x,hand,arm}
  })
- return {arms,dressing,tick(dt,{rub,watched}){
+ return {arms,dressing,grow:shoot(dressing),tick(dt,{rub,watched}){
   if(!arms[0].group.visible||watched)return
   time+=dt
   grip=T.MathUtils.damp(grip,rub>0?1:0,12,dt)

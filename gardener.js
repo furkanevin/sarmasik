@@ -734,6 +734,7 @@ export function gardener(g){
    turn(yaw){me.turn=yaw},
    // look: başın dönüşü (rad), bend: eğilme, prune: elleriyle çalışma (0-1)
    pose(o){for(const k of ['look','bend','prune'])if(o[k]!==undefined)me[k]=o[k]},
+   set seated(f){puppet.seated=f},
    set visible(v){puppet.visible=v},get visible(){return puppet.visible},set lamp(v){puppet.lamp=v},set y(v){puppet.y=v},
    speak:(name,gap=0)=>{spoke=min(spoke,clock-gap-1);return speak(name,gap)},hum:murmur,noise}
  }
@@ -897,6 +898,7 @@ export function gardener(g){
   me.lunge=max(0,me.lunge-dt*2.8);me.sway=T.MathUtils.damp(me.sway,state==='sersem'?1:0,7,dt)
   if(state==='vurus')body.strike(me.hit,dt)
   else body.step(dt,{speed:me.gait,look:me.look,bend:me.bend,prune:me.prune,tuck:me.tuck,lunge:me.lunge,daze:me.hurt?.kneel||me.daze?.kneel&&state==='sersem'?0:me.sway,sniff:me.sniff,hurt:ache(),reel:state==='sersem'?t:-1})
+  puppet?.seated?.(body)
   const push=.13*me.lunge;body.group.position.set(me.x+sin(me.yaw)*push,level(),me.z+cos(me.yaw)*push);body.group.rotation.y=me.yaw
   body.lamp.value=T.MathUtils.damp(body.lamp.value,.04+.96*(puppet?puppet.lamp:power.at(roomAt(me.x,me.z)??'B1')),8,dt)
   // Duvarın arkasındayken çizilmez. Gövdenin iki yanı da yoklanır: köşeden birdenbire çıkmaz.
@@ -931,7 +933,7 @@ export function gardener(g){
  function score(on){
   const m=on&&home&&(state==='kovalama'||state==='vurus')&&!wound.down?.75:0
   if(m!==playing){playing=m;music.volume(m,m?1.1:2.6)}
-  const b=on&&home&&!(state==='sersem'&&me.daze.kneel)?+(.9*(1-smooth(near,1.5,5.5))*(puppet?puppet.visible?1:.35:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
+  const b=on&&home&&!puppet?.seated&&!(state==='sersem'&&me.daze.kneel)?+(.9*(1-smooth(near,1.5,5.5))*(puppet?puppet.visible?1:.35:!P.up&&nav.sight(P.x,P.z,me.x,me.z)?1:.35)).toFixed(1):0
   if(b!==puff){puff=b;breath.volume(b,.4)}
   if(b)breath.move([me.x,1.6+level(),me.z]);if(voice){if(voice.done)voice=null;else voice.move([me.x,1.6+level(),me.z])}
  }

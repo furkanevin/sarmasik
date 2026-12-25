@@ -1,4 +1,5 @@
 import {boundHands} from './bound-hands.js'
+import {routes} from './loft-routes.js'
 import {looseWheel} from './toy-horse.js'
 import * as T from 'three'
 import {fittings} from './fittings.js'
@@ -310,10 +311,13 @@ export function loft({scene,layout,parts}){
   // Duvar kâğıt altında daha az solmuş: boş yerde yalnız iz ve iğne kalmış.
   const z=-5.98-.235*3;k.fit.stain((c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f1e6c612');g.addColorStop(1,'#f1e6c60a');c.fillStyle=g;c.filter='blur(5px)';c.beginPath();c.ellipse(w/2,h*.17,w*.17,h*.1,0,0,7);c.fill();c.fillRect(w*.2,h*.29,w*.6,h*.66)},.2,.6,[x1-.0015,1.43,z],{ry:-pi/2})
   lathe(S.bright,[x1-.004,1.66,z],[-1,0,0],[[.0012,0],[.0012,.009],[.0052,.009],[.005,.0125],[0,.014]],12)
+  lathe(S.bright,[x1-.004,1.29,z],[-1,0,0],[[.0012,0],[.0012,.009],[.0052,.009],[.005,.0125],[0,.014]],12)
  })
  k.flush('Kesilmiş aile',root)
- // Yedincinin iğnesinde bir resim değil, tahta atın eksik tekeri asılı (toy-horse.js).
- const wheel=looseWheel();wheel.position.set(x1-.0065,FLOOR+1.66,-5.98-.235*3);wheel.rotation.y=-pi/2;root.add(wheel)
+ // Teker kendi çivisinde, boş iğnenin altında kalır.
+ const wheel=looseWheel();wheel.position.set(x1-.0065,FLOOR+1.29,-5.98-.235*3);wheel.rotation.y=-pi/2;root.add(wheel)
+ const print=new T.Mesh(curl(.202,.256,.54),paper(canvas(348,442,(c,w,h)=>aged(c,w,h,dice(213),'#e4d9bd'))))
+ print.name='Yedinci baskı';print.visible=false;print.position.set(x1-.004,FLOOR+1.546,-5.98-.235*3);print.rotation.set(0,-pi/2,-.035);root.add(print)
 
  // Kapının iç yüzü: dört ayna, kol, anahtar deliği. Kanatla birlikte döner.
  const back=-5.072
@@ -327,7 +331,8 @@ export function loft({scene,layout,parts}){
  k.flush('Üst kapının iç yüzü',door)
 
  // ── Bağlı bilekler ───────────────────────────────────────────────────────────────
- const {arms,dressing,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
+ const {arms,dressing,grow,tick}=boundHands(root,CHAIR,FLOOR,surfaces,rope)
+ const paths=routes(scene,k,root,FLOOR,wood,oak,iron)
 
  // Herbaryum levhaları ve bir tanesinin üstündeki kâğıt
  const flat=-pi/2,SHEETS=[
@@ -365,7 +370,7 @@ export function loft({scene,layout,parts}){
  root.visible=door.visible=false;scene.add(root);parts.upper.door.updateMatrixWorld();parts.upper.door.attach(door)
  // Kanat iki hücrenin kapısıdır: kapalıyken oda hiçbir yerden çizilmez.
  parts.upper.door.userData.portal={id:'A-U',closed:()=>Math.abs(parts.upper.door.rotation.y)<.004||!root.visible}
- return {root,door,arms,tick,get sargi(){return dressing.visible},set sargi(v){dressing.visible=v},sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
+ return {root,door,arms,tick,grow,paths,print,get sargi(){return dressing.visible},set sargi(v){dressing.visible=v},sheets:SHEETS,cover,k,roof,adopt(){root.traverse(adopt);door.traverse(adopt)},
   set lamp(v){U.loftLamp.value=v},man(x,z,on,h=1.94){U.loftMan.value.set(x,z,on,h)},set spill(v){spill.value=v},
   draw(i,cuts,seed){const s=SHEETS[i];herbarium(s.map.image.getContext('2d'),s.mark,cuts,seed);s.map.needsUpdate=true}}
 }
