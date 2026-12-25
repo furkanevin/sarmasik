@@ -329,7 +329,32 @@ export async function gardenerBody(scene){
  let clock=0,lurch=0
  // Yürüyüş bu kemiklerin yalnız x eksenini yazar; bizim eklediğimiz pay birikmesin.
  const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0);for(const n of ['Shin.R','Shin.L','Toe.R','Toe.L']){bones[n].rotation.y=0;bones[n].rotation.z=0}}
- return {group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
+ // ── Yakalanış (yakala.js) ────────────────────────────────────────────────────────
+ // Duruşu bütünüyle sahne verir. hips: kalçanın kayması ve dönüşü, rot: kemik → açı, feet: [x,z,pitch,air] (sağ, sol; mm).
+ function oyna({hips=[0,0,0],turn=[0,0,0],rot={},feet=null,diz=0}){
+  zero();actor.update(0,0);const h=bones.Pelvis
+  if(feet)for(const i of both){const f=actor.feet[i],[x,z,p=0,a=0]=feet[i];f.position.set(x,74+a+(p>0?66*sin(p):-37*sin(p)),z);f.pitch=p;f.air=a;f.grounded=a<1}
+  h.position.x+=hips[0];h.position.y+=hips[1];h.position.z+=hips[2];h.quaternion.multiply(q.setFromEuler(e.set(...turn)))
+  if(diz)kneel(diz);else legs(true)
+  for(const n in rot)ease(n,...rot[n],1)
+ }
+ // İki kemikli kol: bilek `at` noktasına gider, dirsek `hint` yönüne açılır. Bileğin gerçek yeri ve dirseğe bakan yön döner.
+ const wrist2=new T.Vector3(),fore2=new T.Vector3()
+ function kol(side,at,hint){
+  const arm=bones['Arm.'+side],fore=bones['Forearm.'+side];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
+  arm.getWorldPosition(to);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
+  el.copy(at).sub(to);const d=T.MathUtils.clamp(el.length(),abs(A-B)+.002,(A+B)*.996);el.normalize()
+  mid.copy(hint).addScaledVector(el,-hint.dot(el)).normalize()
+  const c=(A*A+d*d-B*B)/(2*A*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(el).multiplyScalar(d).addScaledVector(upper,-A).normalize()
+  wrist2.copy(to).addScaledVector(el,d);fore2.copy(lower).negate()
+  const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.addScaledVector(upper,-lower.dot(upper));if(lower.lengthSq()<1e-8)lower.copy(mid).addScaledVector(upper,-mid.dot(upper));lower.normalize();upper.negate()
+  m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.parent.getWorldQuaternion(pq).invert().multiply(wq)
+  arm.quaternion.copy(pq);fore.quaternion.setFromAxisAngle(X,-bend);arm.updateWorldMatrix(false,true)
+  return {wrist:wrist2,fore:fore2}
+ }
+ // Yakın planda gövdenin kendi eli yerine eldiven durur (uzuvlar.js).
+ const elsiz=(side,v)=>bones['Hand.'+side].scale.setScalar(v?.001:1)
+ return {oyna,kol,elsiz,otur(dt,m=.38){settle(dt,m);contact();steps.length=0},group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
   // Bu karede yere basan ayaklar (0 sağ, 1 sol)
   steps(){const s=steps.splice(0);return s},
   reset(){actor.reset(0);ground=[true,true];steps.length=0;mix=1;hit=null},

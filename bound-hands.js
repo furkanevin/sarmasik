@@ -13,7 +13,7 @@ const color=(g,f)=>{
 
 // Bilek başlangıç, +z dirseğe, +x başparmağa, y=0 kolçağın üstü.
 // Sağ el kırık ucun biraz ilerisine uzanır. Solda serçe daha gevşek.
-function glove(right){
+export function glove(right){
  const joints=right?[
   [[34,20,-90],[44,15,-129],[44,-9,-147],[41,-29,-145],11],
   [[12,23,-96],[18,19,-139],[17,-11,-157],[15,-33,-153],11.3],
@@ -108,7 +108,7 @@ function coat(s,a,off=0,turn=0){
  p.y=max(.0002,p.y)
  return [p,c]
 }
-function jacket(right){
+export function jacket(right){
  const g=sleeve((s,a,off)=>coat(s,a,off,right?1.8:0),new V(0,0,1))
  return color(g,(i,v)=>{
   const z=g.attributes.position.getZ(i)
@@ -162,7 +162,7 @@ function gauze(){
  }))
  return color(mergeGeometries(layers))
 }
-function materials({leather,ceil}){
+export function materials({leather,ceil}){
  const map=twill(),fabric=new T.MeshStandardMaterial({color:0x676c5f,map,bumpMap:map,bumpScale:.35,side:T.DoubleSide,vertexColors:true,roughness:.94})
  const hide=new T.MeshStandardMaterial({color:0x755439,roughness:.7,vertexColors:true})
  const band=new T.MeshStandardMaterial({color:0xc9bda1,roughness:1,side:T.DoubleSide,vertexColors:true})
