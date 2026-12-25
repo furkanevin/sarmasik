@@ -25,6 +25,7 @@
     "test:konusma": "node tests/konusma.mjs",
     "test:kaset": "node tests/kaset.mjs",
     "test:odalar": "node tests/odalar.mjs",
+    "test:sandalye": "node tests/sandalye.mjs",
     "dev": "vite --host 127.0.0.1 --port 5386",
     "build": "vite build",
     "portable": "vite build && node portable.mjs"

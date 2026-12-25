@@ -3,6 +3,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {ROOMS,DOORS} from './layout.js'
 import * as sound from './sound.js'
 
+// Peşini bırakmayan sandalye. Sınaması: tests/sandalye.mjs (kıpırdadığı her kare eski pozuyla piksel piksel kıyaslanır).
 // Oyuncu bir odadan 25 sn uzak kalınca o odadaki oturak gireceği kapıya döner ve uyanır.
 // Uyanık oturak: oyuncu onu en az 0,4 sn gördükten sonra bakışından tümüyle çıkıp (genişletilmiş
 // kadraj, örtülme, cam, ayna, monitör ve gölge dahil) 1,2 sn geçince ve yönü 25°'den fazla
@@ -42,11 +43,20 @@ const SPECS=[
  }
 ]
 
-// Oyun boyunca bir kez başka odada belirme için elle doğrulanmış, duvar/kolon/eşya/kapı dışı yerler.
+// Oyun boyunca bir kez başka odada belirme: girilen kapıya göre yer. Eşikten ayağına kadar görünen, eşyaya
+// değmeyen, yolu kapatmayan noktalar (tarandı ve her birine kapıdan bakıldı). Yeri olmayan kapıda belirmez.
 const RELOCATE_SPOTS={
- A:[1.45,.85],B1:[1.25,-7.25],B2:[-7.8,-9.2],B3:[-5.7,-18.45],
- B4:[-7.05,-24.45],B5:[2.19,-21.96],B6:[7.8,-23.32],
- C:[6.85,-9.85],D:[7.15,-3.25],E:[.55,-14.45],F:[7.35,-15.9]
+ A:{'A-B1':[0.3,-2.46],'A-D':[1.28,1.8]},
+ B1:{'A-B1':[0.3,-7.86],'B1-C':[1,-8.56],'B1-B2':[-1,-9.36],'E-B1':[0.3,-9.86]},
+ B2:{'B1-B2':[-6.4,-8.56],'B2-B3':[-7.1,-9.86]},
+ B3:{'B2-B3':[-7.1,-15.26],'B3-B4':[-7.7,-17.26]},
+ B4:{'B3-B4':[-7.1,-22.66],'B4-B5':[-6.4,-23.36]},
+ B5:{'B4-B5':[-1,-23.36],'B5-B6':[1,-23.96]},
+ B6:{'B5-B6':[6.4,-23.36],'B6-F':[7.7,-22.66]},
+ C:{'D-C':[9,-8.46],'B1-C':[6.4,-8.56]},
+ D:{'A-D':[7.28,1.2],'D-C':[7.4,-2.76]},
+ E:{'E-B1':[-0.7,-15.16]},
+ F:{'B6-F':[7.7,-17.26],'F-C':[7.7,-15.26]}
 }
 
 // Düzlemsel yansıtıcılar: pencere camları, sera/salon camları, kapalı cam kapı, TV/monitör camı ve su.
@@ -388,27 +398,26 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
   const pad=it.r+.08
   box.min.set(sx-pad,0,sz-pad)
   box.max.set(sx+pad,it.h+.06,sz+pad)
-  if(monitorObservable(box))return true
+  if(monitorObservable(box))return 'monitor'
   if(expFrustum.intersectsBox(box)){
-   if(P.room===room&&Math.hypot(P.x-sx,P.z-sz)<1.05)return true
+   if(P.room===room&&Math.hypot(P.x-sx,P.z-sz)<1.05)return 'kadraj'
    const ys=[.06,it.h*.5,it.h+.04]
    for(const [ox,oz] of [[0,0],[pad,0],[-pad,0],[0,pad],[0,-pad],[pad,pad],[-pad,pad],[pad,-pad],[-pad,-pad]]){
     for(const y of ys){
      const px=sx+ox,pz=sz+oz
      if(!expFrustum.containsPoint(pt.set(px,y,pz)))continue
-     if(!gorus||gorus.open(px,y,pz))return true
+     if(!gorus||gorus.open(px,y,pz))return 'kadraj'
     }
    }
   }
-  if(reflectionObservable(it,sx,sz,room))return true
-  if(shadowObservable(it,sx,sz,room))return true
-  return false
+  if(reflectionObservable(it,sx,sz,room))return 'yansima'
+  if(shadowObservable(it,sx,sz,room))return 'golge'
+  return ''
  }
 
  function isObservable(it,nx=it.x,nz=it.z,room=it.room){
-  if(it.group.visible&&isObservableAt(it,it.room,it.x,it.z))return true
-  if(nx!==it.x||nz!==it.z||room!==it.room)return isObservableAt(it,room,nx,nz)
-  return false
+  const neden=it.group.visible?isObservableAt(it,it.room,it.x,it.z):''
+  return neden||(nx!==it.x||nz!==it.z||room!==it.room?isObservableAt(it,room,nx,nz):'')
  }
 
  function insideWalk(x,z,room){
@@ -504,7 +513,8 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
 
  function playCreak(it){
   sfxIdx=(sfxIdx+1+Math.floor(Math.random()*(WOOD_SFX.length-1)))%WOOD_SFX.length
-  sound.at(WOOD_SFX[sfxIdx],[it.x,.08,it.z],{volume:.24,near:1.8,rate:.92+Math.random()*.14})
+  // Kendi kaydı paketteyse o, değilse ev içinden bir tahta teması.
+  sound.at(sound.clip('sandalye-don')?'sandalye-don':WOOD_SFX[sfxIdx],[it.x,.08,it.z],{volume:.24,near:1.8,rate:.92+Math.random()*.14})
  }
 
  function resetItem(it){
@@ -520,26 +530,27 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
   for(const it of items)resetItem(it)
  }
 
- function updateRelocate(){
+ function updateRelocate(dt){
   if(rel.state==='idle'||rel.state==='done')return
   const it=rel.item
   if(rel.state==='missing'){
    if(!rel.lifted){
-    if(P.room!==it.homeRoom&&!isObservable(it)){
+    if(P.room!==it.homeRoom&&!(rel.engel=isObservable(it))){
      placeItem(it,it.homeRoom,it.x,it.z,it.angle,false)
      rel.lifted=true
     }
     return
    }
-   if(rel.staged&&P.room===rel.staged)return
+   if(rel.staged&&P.room===rel.staged||(rel.ara=(rel.ara??0)-dt)>0)return
+   rel.ara=.12
    const adj=(NEIGHBORS[P.room]??[])
-    .filter(n=>n.room!==it.homeRoom&&n.room!=='U'&&RELOCATE_SPOTS[n.room]&&(n.gate!=='curtain'||walk?.open.has('curtain')))
+    .filter(n=>n.room!==it.homeRoom&&n.room!=='U'&&RELOCATE_SPOTS[n.room]?.[n.door]&&(n.gate!=='curtain'||walk?.open.has('curtain')))
     .sort((a,b)=>Math.hypot(P.x-a.x,P.z-a.z)-Math.hypot(P.x-b.x,P.z-b.z))
    for(const n of adj){
     if(n.room===rel.staged)return
     if(rel.staged&&isObservable(it))return
-    const [rx,rz]=RELOCATE_SPOTS[n.room]
-    if(!canPlace(it,rx,rz,n.room)||isObservableAt(it,n.room,rx,rz))continue
+    const [rx,rz]=RELOCATE_SPOTS[n.room][n.door]
+    if(isObservableAt(it,n.room,rx,rz)||!canPlace(it,rx,rz,n.room))continue
     const yaw=angleTo(rx,rz,n.x,n.z)
     placeItem(it,n.room,rx,rz,yaw,true)
     rel.staged=n.room;rel.door=n.door;it.door=n.door
@@ -582,7 +593,7 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
   }
 
   prepareFrustums()
-  updateRelocate()
+  updateRelocate(dt)
 
   // Uyanık oturak: oyuncu gördükten sonra bakıştan 1,2 sn çıkarsa ve yön >25° sapmışsa döner.
   for(const it of items){
@@ -596,7 +607,7 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
     continue
    }
    it.seenTime=0
-   if(isObservable(it)){it.unseenTime=0;continue}
+   if(it.engel=isObservable(it)){it.unseenTime=0;continue}
    if(!it.wasSeen||it.visitTurns>=MAX_VISIT)continue
    it.unseenTime+=dt
    if(it.unseenTime<UNSEEN_NEED)continue
@@ -666,7 +677,7 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
     toplam:total,donus:total,son:lastMoved,
     sonAciFarki:curDiff,
     sonSapma:cur?.lastTurnDelta!==null&&cur?.lastTurnDelta!==undefined?+cur.lastTurnDelta.toFixed(1):null,
-    tasinma:rel.state,tasinan:rel.item?.id??null,tasinmaOda:rel.staged,
+    tasinma:rel.state,tasinan:rel.item?.id??null,tasinmaOda:rel.staged,tasinmaEngel:rel.engel??'',
     saat:+clock.toFixed(1),
     esyalar:items.map(it=>({
      id:it.id,oda:it.room,evOda:it.homeRoom,uyanik:it.awake,
@@ -675,7 +686,7 @@ export function donenler({scene,P,cam,power,layout,blockers,dirty,gorus,walk,tor
      aciFarki:+degDiff(it.angle,angleTo(it.x,it.z,P.x,P.z)).toFixed(1),
      sonAciFarki:it.lastAfterDiff!==null?+it.lastAfterDiff.toFixed(1):null,
      sonSapma:it.lastTurnDelta!==null?+it.lastTurnDelta.toFixed(1):null,
-     goruldu:it.wasSeen,bakisSure:+it.seenTime.toFixed(2),disariSure:+it.unseenTime.toFixed(2),
+     goruldu:it.wasSeen,engel:it.engel??'',bakisSure:+it.seenTime.toFixed(2),disariSure:+it.unseenTime.toFixed(2),
      hazir:it.armed,cikis:it.leftAt>-1e8?+(clock-it.leftAt).toFixed(1):null
     }))
    }
