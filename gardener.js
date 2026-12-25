@@ -405,7 +405,7 @@ export function gardener(g){
   }
  }
  // Sesin yönü adımın kesildiği anda sabitlenir. Dönüp bakarsa kalan sesler de gelmez.
- let walking=0,afterStep=null,again=any(80,150),stepsHeard=0
+ let walking=0,afterStep=null,again=any(80,150),stepsHeard=0,surely=false
  function follower(reading){
   if(!S.power)return
   again-=dt
@@ -415,7 +415,7 @@ export function gardener(g){
    walking=0;afterStep=null;return
   }
   if(was.speed>.3&&was.speed<6){walking+=dt;afterStep=null;return}
-  if(walking>=6&&again<=0&&Math.random()<.32)afterStep={yaw:P.yaw+any(-.22,.22),at:clock+any(.3,.5),part:0}
+  if(walking>=6&&again<=0&&(surely||Math.random()<.32))afterStep={yaw:P.yaw+any(-.22,.22),at:clock+any(.3,.5),part:0}
   walking=0
   const a=afterStep
   if(!a)return
@@ -1186,6 +1186,8 @@ export function gardener(g){
   // koy: evin içinde bir yere koyar, verilen durumdan başlatır.
   koy(x,z,yaw=0,s='devriye'){finishGrip(false);if(!home)arrive(SERVICE);swing(entry,0);me.x=x;me.z=z;me.yaw=me.turn=yaw;me.v=0;me.door=null;stop();mind.meter=0;mind.queue=null;mind.dwell=0;mind.kind='';mind.spot=mind.check=null;me.slow=me.lunge=me.sway=0;mind.back=9;enter(s);if(s==='dur')stop();return true},
   // Sınama: izi ve ilk avın belleğini siler.
+  // Deneme menüsü: geç kalan adım bir sonraki duruşta gelsin.
+  takip(){again=0;surely=true},
   unut(){passed=remembered=passing=current=null;pending.clear();closest=Infinity;crumbs.length=0;dens=0;mind.past=-1;mind.nose=0;me.hurt=null;body.clean()},
   go,stop,nav,me,mind,crumbs,body:()=>body,rules:RULES,get now(){return R},strike:()=>strike(near)
  }

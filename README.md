@@ -72,6 +72,10 @@ Alet kutusu ve üst kattaki anahtar dolabı aynı yakın planla açılır (`tamb
 
 `http://127.0.0.1:5386/modeller.html` oyundaki bütün modelleri aynı ışıkta yan yana gösterir. Model büyütülüp döndürülür, `İyi` ya da `Yenile` diye işaretlenir, not düşülür; `Listeyi kopyala` yenilenecekleri metin olarak verir. Kararlar tarayıcıda saklanır. Yeni bir model eklenince yeri `modeller-liste.js` içine yazılır.
 
+## Deneme menüsü
+
+Geliştirme sunucusunda `#dene` ile açılır (ör. `http://localhost:5390/#dene`). Her satır oyunu doğrudan bir ana götürür; `Esc` menüye döndürür. Beğenilenler ve notlar tarayıcıda saklanır, “Geri bildirimi kopyala” hepsini tek metin yapar. Sahneler `deneme.js` içindeki listededir, `node tests/deneme.mjs` her birinin gerçekten kurulduğunu sınar. Yayın paketine girmez.
+
 ## Görsel testler
 
 `npm test` sabit kamera açılarından görüntü üretip `tests/antre` altındaki referanslarla karşılaştırır. Bilinçli bir görsel değişiklikten sonra `npm test -- --update` ile referanslar yenilenir.

@@ -65,7 +65,8 @@ let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposur
 const keys=new Set()
 // Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
 const rooms=['#donemler','#odalar'].includes(location.hash)
-const lit=['#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
+const dene=import.meta.env.DEV&&location.hash==='#dene'
+const lit=['#dene','#isikli','#salon-1950','#donemler','#odalar'].includes(location.hash)
 const aim=document.querySelector('#aim')
 const menu=mainMenu(panel,{preview:lit,camera(c,h){comfort=c;osd.hidden=!h}})
 let inspecting=false,started=false
@@ -75,7 +76,7 @@ window.addEventListener('contextmenu',event=>{if(active)event.preventDefault()})
 document.onpointerlockchange=()=>{
  active=document.pointerLockElement===renderer.domElement
  inspecting=false;audio(active);if(!active)puzzle&&extras.update(0,x,z,comfort)
- pauseTheme(!active&&!(ended&&closing.done))
+ pauseTheme(!active&&!dene&&!(ended&&closing.done))
  panel.hidden=active;keys.clear();vx=vz=bob=0
  if(active&&!started){
   started=true
@@ -238,7 +239,7 @@ function gameFrame(t,dt){
   events.update(dt,{soft:comfort,quiet:echo.active||ended&&!events.ending,busy:held.holding||puzzle.lock.active||notes.open||act.holding||extras.calls.active||mesaj.active||extras.kaset.playing||upper.busy||!!hint.textContent||soz.active||hide.active||bahce.busy})
   if(!ended)captive.update(dt)
   mesaj.update(dt);if(ended)closing.update(dt,comfort)
-  soz.update(dt)
+  soz.update(dt);deneme?.update(active?dt:0)
   bahce.update(dt,{comfort,quiet:echo.active,over:ended,reading:held.holding||puzzle.lock.active||notes.open})
   ;(stage.ortam??=ambience({sound,P,power,puzzle,layout,gardener:bahce})).update(dt,{quiet:echo.active||ended||events.soru})
   if(!echo.active&&!ended)donen.update(dt)
@@ -479,6 +480,10 @@ function welcome(){
  mesaj.start()
 }
 const donen=donenler({scene,P,cam,power,layout,blockers,dirty,gorus:events.gorus})
+let deneme=null
+if(dene)import('./deneme.js').then(m=>{deneme=m.default({events,bahce,captive,hide,wound,torch,soz,held,notes,keys,puzzle,cabinet,glassDoor,donen,extras,sound,P,bakis,
+ at:(a,b,c=0,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=0;cam.position.set(a,1.46,b)},look(a,b,c){const h=cam.position.y;yaw=Math.atan2(x-a,z-c);pitch=Math.atan2(b-h,Math.hypot(a-x,c-z))},
+ zoom(v){inspecting=v},dinlen(){energy=7;exhausted=tukendi=false},kilitle(){renderer.domElement.requestPointerLock()},get active(){return active}})})
 if(import.meta.env.DEV){window.puzzle=puzzle;window.oyun={bakis,events,power,torch,notes,doors,breakerBox,cctv,props,glass,P,sound,layout,extras,glassDoor,closing,izler,secim,mesaj,kayit,bahce,hide,wound,captive,toy,yedinci,arms,soz,geri,donen}}
 
 Promise.all([loaded,stackBooks(scene,layout.salon.shelves),bahce.ready]).then(async()=>{
