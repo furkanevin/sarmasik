@@ -1,6 +1,6 @@
 // Deneme menüsü: http://localhost:<port>/#dene . Yalnız geliştirme sunucusunda yüklenir (main.js), yayındaki pakete girmez.
 // Her satır oyunu doğrudan bir ana götürür; oyuncu Esc ile menüye döner, beğenip beğenmediğini ve notunu yazar.
-const DEPO='sarmasik-dene',GIT='sarmasik-dene-git'
+const DEPO='sarmasik-dene-aksam',GIT='sarmasik-dene-git'
 const css=`
 #panel{display:none!important}
 #dene{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:minmax(250px,330px) 1fr;background:#0b0d0bf2;color:#d9d3c3;font:15px/1.5 Georgia,serif}
@@ -52,11 +52,11 @@ export default function deneme(api){
  }
  const L=[
   ['Yakalanış',[
-   ['on','Önden: yüzünü merceğe dayıyor','Kıpırdama, üstüne gelsin. Süre uzun mu, yüz yeterince rahatsız edici mi?',()=>{api.at(7.4,-6.4,0);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
-   ['arka','Arkadan: omzunun üstünden el','Sırtın dönük başlıyorsun. Dönmeden bekle.',()=>{api.at(7.4,-6.4,PI);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
-   ['yatak','Saklandığın yerden sürüklüyor','Yatağın altındasın ve girerken gördü. Bekle.',()=>{const s=yer('D');api.at(6.5,1,PI);B.koy(7.4,-3.4,0,'kovalama');B.mind.last=[6.5,1];B.mind.meter=1;sonra(.2,()=>hide.enter(s))}],
-   ['cekip','Paravanın arkasından çekiyor','Örgünün arkasındasın ve girerken gördü. Yırtığa bak.',()=>{const s=yer('B3');api.at(...s.out,0);hide.enter(s);sonra(1.5,()=>{B.koy(...s.stand,0,'arama');B.yakala(s)})}],
-   ['bayil','Bayılma ve uyanma','Yakalanış biter bitmez başlıyor: kalp, sürüklenme sesi, göz açılması.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}]]],
+   ['on','Önden: yakadan tutup duvara çarpıyor','Kıpırdama, üstüne gelsin. Tutar, savurur, yüzünü dayar, kancanın sapıyla vurur; yerden botlarını görürsün.',()=>{api.at(7.4,-6.4,0);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
+   ['arka','Arkadan: el omzuna iniyor','Sırtın dönük, dönmeden bekle. Eldiveni omzunda görürsün; çevirir, boğar, ellerin bileğine yapışır.',()=>{api.at(7.4,-6.4,PI);B.koy(7.4,-11,0,'kovalama');B.mind.last=[7.4,-6.4]}],
+   ['yatak','Yatağın altından sürüklüyor','Girerken gördü, bekle. Bakar, çekilir; ayak bileğinden yakalayıp dışarı çeker.',()=>{const s=yer('D');api.at(6.5,1,PI);B.koy(7.4,-3.4,0,'kovalama');B.mind.last=[6.5,1];B.mind.meter=1;sonra(.2,()=>hide.enter(s))}],
+   ['cekip','Paravanın arkasından çekiyor','Girerken gördü. Örgünün yırtığına bak.',()=>{const s=yer('B3');api.at(...s.out,0);hide.enter(s);sonra(1.5,()=>{B.koy(...s.stand,0,'arama');B.yakala(s)})}],
+   ['bayil','Bayılma ve uyanma','Yakalanıştan sonrasını izle: göz kapanışı, karanlık, iki gözün aralanması.',()=>{api.at(7.4,-6.4,0);C.kacis='uyuyan';B.koy(7.4,-8,0,'kovalama');B.mind.last=[7.4,-6.4]}]]],
   ['Bahçıvan yakında',[
    ['soluk','Saklanmışken yanında arıyor','Yatağın altındasın, seni bilmiyor. Soluğunu, koklamasını ve bir an susup dinlemesini duyacaksın.',saklan('D',[7.4,-3.2])],
    ['paravan','Paravanın arkasında','Bahçıvan önünden geçecek, örgünün arasından bak. Bakışını oynatabilirsin.',saklan('B3',[-9.6,-15.4])],
@@ -65,9 +65,9 @@ export default function deneme(api){
   ['Kaçışlar',[
    ['uyuyan','Uyuyan Bahçıvan','E’yi basılı tutup ipi çöz. Soluk verirken yürü, alırken dur. Anahtar kucağında, kapı arkasında.',kac('uyuyan')],
    ['baca','Servis bacası: girişi bulmak','İpi çöz. Yol gösteren yazı yok: kıpırdayan bez, yapraklar ve alttan gelen mırıltı var. Mırıltı susarsa dinliyordur, gürültüye devam edersen yukarı çıkar.',kac('baca')],
-   ['baca-yol','Servis bacası: yol ve düşüş','Delik açık, başındasın. İn, W ile sürün. O altından geçerken durmayı da kıpırdamayı da dene; sonunda düştüğün yere ve tavandaki deliğe bak.',()=>{kac('baca')();sonra(.1,()=>C.ayakta(true))}],
+   ['baca-yol','Servis bacası: yol ve tavandan düşüş','Delik açık, başındasın. İn, W ile sürün. O altından geçerken dur ya da kıpırda. Sonunda ofisin tavanından düşersin; başını kaldırıp deliğe bak.',()=>{kac('baca')();sonra(.1,()=>C.ayakta(true))}],
    ['dolap','İlk kaçış (eskisi)','Karşılaştırmak için. Dört tamburlu dolap.',kac('dolap')],
-   ['duvar','Duvardaki fotoğraf ve kavanozlar','İpi çözünce duvardaki yeni fotoğrafa ve tezgâhın yanındaki yedi kavanoza bak. Sağ tık yakınlaştırır.',()=>{C.count=2;kac('baca',true)()}]]],
+   ['duvar','Kavanozlar ve duvardaki fotoğraf','İpi çöz, tezgâhın yanındaki yedi kavanoza yaklaş, sağ tıkla yakınlaş. Sonra duvardaki yeni fotoğrafa bak.',()=>{C.count=2;kac('baca',true)()}]]],
   ['Oto kamera',[
    ['kadin','Cama gelen kadın','Başka yöne bakıyorsun, kamera seni çevirecek.',olay('cam-yakin',.3,-24.6,[.3,1.4,-20])],
    ['camda','Camın ardında budayan Bahçıvan','Kamera çevirmeli.',olay('bahce-cam',-7.4,-16.6,[-11,1.4,-16.3])],
@@ -78,18 +78,18 @@ export default function deneme(api){
   ['Final',[
    ['son','Kızın sorusu ve kartlar','Dış kapının başındasın. Kamera cama, sonra kapının altına gider.',son]]],
   ['Yara ve nefes',[
-   ['yara','Yaralı olmak','Az sonra darbe yersin. Dolaş, koş, dur: yaralı olduğun belli mi?',()=>{api.at(.38,3.4,0);sonra(2,()=>wound.hit(.2))}],
+   ['yara','Yaralı olmak: mercekte kan','Az sonra darbe yersin. Kan merceğe sıçrar, süzülür, iki dakikada kurur. Yürü, aksamayı ve yerdeki damlaları gör.',()=>{api.at(.38,3.4,0);sonra(2,()=>wound.hit(.2))}],
    ['stamina','Nefesin tükenmesi','Shift ile tükenene kadar koş, sonra dinle.',()=>{api.at(.38,3.4,0);if(!glassDoor.open)glassDoor.toggle()}]]],
   ['Sessiz ayrıntılar',[
-   ['donen','Sana dönmüş sandalye','Etrafında dolaş, arkanı dön, tekrar bak.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
-  ['Sesler',[
+   ['donen','Peşini bırakmayan sandalye','Sandalyeye bak, arkanı dön, yer değiştir, tekrar bak. Birkaç kez yinele.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
+  ['Sesler (daha tamamlanıyor)',[
    ['sozler','Bahçıvan’ın sözleri','Yeni ve eski hâlini yan yana dinle. Oyunda üstüne oda ve mesafe eklenir.',null,[['bahce-gordu-1','Hah. Oradasın.'],['bahce-ara-5','Nefesini duyuyorum.'],['bahce-gordu-12','Titreme. Elim kayar.'],['bahce-sakli-1','Orası küçük gelmiyor mu sana?'],['bahce-kayip-2','Acelem yok benim.'],['bahce-kayip-4','Dışarısı da benim bahçem.']]],
    ['ezgiler','Mırıltılar','Yedi ezgi. İlki bulmacanın beş notası, ezgisi değişmedi.',null,[['bahce-mirilti','1 · Beş nota'],['bahce-mirilti-2','2 · Dandini dastana'],['bahce-mirilti-3','3 · Tersten'],['bahce-mirilti-4','4 · Yarım kalan'],['bahce-mirilti-5','5 · Vals'],['bahce-mirilti-6','6 · Fış fış kayıkçı'],['bahce-mirilti-7','7 · Nefese dönen']]],
    ['soluklar','Bahçıvan’ın soluğu','Yakında ararken çıkardıkları. Hepsi aynı oyuncunun kendi nefesi.',null,[['fx/bahce-soluk-1','Soluk 1'],['fx/bahce-soluk-2','Soluk 2'],['fx/bahce-soluk-3','Eğilirken'],['fx/bahce-soluk-4','Heyecanlı'],['fx/bahce-kokla-1','Koklama 1'],['fx/bahce-kokla-2','Koklama 2'],['fx/bahce-yutkun-1','Yutkunma'],['fx/bahce-tut-1','Soluğunu tutma'],['bahce-kulak-1','Kulağına fısıltı 1'],['bahce-kulak-2','Kulağına fısıltı 2']]],
    ['bizim','Bizim nefesimiz','Yaralıyken, koşunca, yakalanınca.',null,[['fx/yara-nefes-1','Yaralı 1'],['fx/yara-nefes-2','Yaralı 2'],['fx/yara-nefes-3','Yaralı 3'],['fx/kosu-nefes-1','Tükenince'],['fx/kosu-nefes-2','Toparlanırken'],['fx/y-irkil','İrkilme'],['fx/y-bogul','Boğulma'],['fx/y-cekil','Sürüklenirken'],['fx/y-uyan','Uyanırken'],['fx/y-sindir','Saklanırken']]],
    ['kadinses','Camdaki kadın','',null,[['fx/kadin-adim','Çıplak ayak'],['fx/kadin-nefes','Camdaki nefes'],['fx/kadin-avuc','Avuç'],['fx/kadin-kay','Camda kayan el']]],
    ['kiz','Kızın soruları','İkisi aynı çocuk gibi mi?',null,[['olay-neden','Bizim ölmemizin asıl sebebi ne?'],['olay-kim','Bizi ona kim verdi?']]]]],
-  ['Genel',[['genel','İlk turda beğenmediklerin','Listede olmayan her şeyi buraya yaz: neresi, ne oldu, nasıl olmalıydı.',null]]]
+  ['Genel',[['genel','Genel notlar','Listede olmayan her şeyi buraya yaz: neresi, ne oldu, nasıl olmalıydı.',null]]]
  ]
  const hepsi=L.flatMap(([,s])=>s),bul=id=>hepsi.find(s=>s[0]===id)
  const el=document.createElement('div');el.id='dene';el.append(Object.assign(document.createElement('style'),{textContent:css}))
