@@ -167,7 +167,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
   body.bones['Hand.'+side].getWorldPosition(elY);body.bones['Forearm.'+side].getWorldPosition(onk).sub(elY).normalize()
   ondan(disa,side,.90,-.22,.12);disa.addScaledVector(onk,-disa.dot(onk)).normalize()
   ondan(z,side,.55,-.62,.55);z.addScaledVector(onk,-.55*z.dot(onk)).normalize()
-  const p=elY.clone().addScaledVector(onk,.026-.03*dus+cek).addScaledVector(disa,.050).addScaledVector(z,.085);p.addScaledVector(ondan(new V(),side,.16,-.42,.10),1-gel);p.addScaledVector(ondan(new V(),side,.05,-.62,.05),dus*dus);koy(o,p,z.clone(),disa.clone())
+  const p=elY.clone().addScaledVector(onk,.095-.05*dus+cek).addScaledVector(disa,.050).addScaledVector(z,.085);p.addScaledVector(ondan(new V(),side,.16,-.42,.10),1-gel);p.addScaledVector(ondan(new V(),side,.05,-.62,.05),dus*dus);koy(o,p,z.clone(),disa.clone())
  }
 
  const SAHNE={
@@ -217,7 +217,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
     s.kalk=egri([[2.1,1.47],[2.5,1.48],[3.3,1.545],[4.2,1.535],[4.9,1.42],[5.7,.98],[6.7,.60]])
     s.bak={p:yol([[0,s.pit0],[.50,s.pit0-.03],[.88,-.60,'io'],[1.44,-.56],[1.86,.0],[2.3,-.15],[3.2,-.13],[4.2,-.05],[5.4,.34],[6.6,.60]]),y:yol([[0,0],[.52,.03],[.88,1.12,'io'],[1.44,1.04],[1.56,.98],[2.02,PI+.10,'io'],[2.2,PI],[4.3,PI-.03],[6.6,PI+.18]]),r:yol([[0,0],[.40,.05],[.84,.10],[1.44,.07],[1.74,-.20],[2.02,.03],[4.2,.05],[6.4,.34]])}
     s.don=egri([[1.44,0],[1.62,.28],[1.98,2.75],[2.16,PI]])
-    const kok=egri([[0,[-.04,-min(1.05,s.f0),PI]],[.42,[-.08,-.60,PI]],[1.44,[-.07,-.56,PI]],[1.72,[-.05,-.66,PI]],[2.1,[0,-.84,PI]],[2.6,[0,-.80,PI]],[3.4,[0,-.88,PI]],[3.8,[0,-.87,PI]],[4.7,[0,-.74,PI]],[5.6,[0,-.72,PI]],[6.7,[0,-.72,PI]]]);s.kok=t=>{const p=kok(t);return [M*p[0],p[1],p[2]]}
+    const kok=egri([[0,[-.04,-min(1.05,s.f0),PI]],[.42,[-.08,-.60,PI]],[1.44,[-.07,-.56,PI]],[1.72,[-.05,-.66,PI]],[2.1,[0,-.66,PI]],[2.6,[0,-.62,PI]],[3.4,[0,-.69,PI]],[3.8,[0,-.68,PI]],[4.7,[0,-.59,PI]],[5.6,[0,-.60,PI]],[6.7,[0,-.60,PI]]]);s.kok=t=>{const p=kok(t);return [M*p[0],p[1],p[2]]}
     s.plan=adimla(s.kok,this.sure,{ilk:s.ilk,one:(i,t)=>{const on=s.tekrar?!i:!!i;return t<1.5?on?[.02,0]:[-.10,0]:on?[.10,.02]:[-.18,.02]}})
     s.g=egri([[0,[.18,-.22,.03]],[.22,[.34,-.30,.05]],[.8,[.30,-.26,.04]],[1.3,[.44,-.22,.05]],[1.50,[.34,-.36,.06]],[1.78,[.18,.34,.08]],[2.14,[.30,-.02,.08]],[2.6,[.40,0,.06]],[3.4,[.24,0,.0]],[3.8,[.27,0,.0]],[4.7,[.50,0,.06]],[5.2,[.62,0,.14]],[5.8,[.82,0,.30]],[6.7,[.92,0,.42]]])
     s.guc=yol([[2.15,0],[2.6,1,'out'],[3.5,.95],[4.5,.35],[5.0,0]])},
@@ -231,7 +231,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,fits=clear}){
     // Omzumuz gövdemizle döner: el önce onu kendine çeker, sonra boğaza kayar.
     const th=s.don(t),sik=step(.98,1.16,t)+.5*step(1.44,1.54,t),dip=t<1.44?K[1]*.6:0,bg=step(1.74,2.10,t)
     at(b,kr-M*.180*cos(th),1.352+dip-.010*sik+.03*sin(PI*bg),-.022-.162*sin(th))
-    const G=(k,v)=>at(v,kr+k*(.050+ti*sin(t*41)),cu-.128+ti*sin(t*37+k),kf-.205+.004*sin(t*29)*g)
+    const G=(k,v)=>at(v,kr+k*(.055+ti*sin(t*41)),cu-.165+ti*sin(t*37+k),kf-.015+.004*sin(t*29)*g)
     if(bg>0)b.lerp(G(-M,c),bg)
     const Lb=dir(new V(),.05*M,1,.42+.12*sik*(t<1.5?1:0)).normalize();if(bg>0)Lb.lerp(ondan(x,EL,.80,.58,.0),bg)
     kol(EL,{p:b.clone(),h:lerp(-.030,-.026,bg),l:-.088,buk:-.18*bg,d:[lerp(.62,.96,bg),lerp(-.72,-.12-.12*(1-ger),bg),lerp(-.25,.0,bg)],b:Lb,n:t<.42?[.10,-.36,.30]:null,k:step(0,.42,t),yay:[.03,.14,-.02]})
