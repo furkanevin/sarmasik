@@ -143,7 +143,7 @@ export function sozler(){
   if(simdi&&['tehlike','bahce'].includes(simdi.rol))return null
   const v=take(name,o);if(!v)return null
   v.play()
-  const m={name,get progress(){return v.el.currentTime/v.el.duration},get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,stop(){if(mirilti.delete(m))kis(v,true)}}
+  const m={name,get progress(){return v.el.currentTime/v.el.duration},get done(){return v.el.ended||!!v.el.error||!mirilti.has(m)},move:v.move,volume:v.volume,birak:()=>v.drop(),stop(){if(mirilti.delete(m))kis(v,true)}}
   mirilti.add(m);return m
  }
  return {
@@ -174,7 +174,7 @@ export function sozler(){
   update(d){
    if(!d)return
    for(let i=sonen.length-1;i>=0;i--){const s=sonen[i];if((s.t-=d)<=0){sonen.splice(i,1);s.sus?s.v.el.muted=true:s.birak?s.v.drop():s.v.pause()}}
-   for(const m of mirilti)if(m.done)mirilti.delete(m)
+   for(const m of mirilti)if(m.done){mirilti.delete(m);m.birak()}
    if(simdi)ilerle(simdi,d);else bos+=d
    if(arkada.size)arka(d)
    siradaki()

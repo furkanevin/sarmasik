@@ -12,7 +12,8 @@ function yay(hata,hiz,w,d){
  return [adim,(hiz-w*k*d)*e]
 }
 
-export function otoBakis(cam,engelli,konfor){
+// engelli: kamera karışmaz. tehlike: sahnenin kendisi de bozulur.
+export function otoBakis(cam,engelli,konfor,tehlike=engelli){
  const p=new Vector3()
  let an=null,pay=0
  function kadraj(hedef){
@@ -49,6 +50,6 @@ export function otoBakis(cam,engelli,konfor){
   pay=Math.max(pay,M.smoothstep(a.t,0,.18))
   if(a.t>=a.son)birak()
  }
- return {don,birak,update,kadraj,get engelli(){return engelli()},get etkin(){return !!an},get fov(){return an?.fov??null},
+ return {don,birak,update,kadraj,get engelli(){return engelli()},get tehlike(){return tehlike()},get etkin(){return !!an},get fov(){return an?.fov??null},
   get fare(){return 1-.75*pay},get yuru(){return 1-.6*pay}}
 }

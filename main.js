@@ -61,7 +61,7 @@ function resize(){
 }
 resize();window.onresize=resize
 const panel=document.querySelector('#panel'),btn=panel.querySelector('button'),hint=document.querySelector('#hint'),osd=document.querySelector('#osd')
-let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false
+let active=false,comfort=false,time=0,yaw=.024,pitch=-.035,phase=0,bob=0,exposure=null,vx=0,vz=0,x=.38,z=3.82,energy=7,elapsed=0,exhausted=false,tukendi=false,solugu=0
 const keys=new Set()
 // Yalnız ders önizlemesinde sayılarla doğrudan odaya geçilir.
 const rooms=['#donemler','#odalar'].includes(location.hash)
@@ -146,7 +146,9 @@ function clear(a,b){
  if(echo.active)return echo.clear(a,b)
  if(captive.up)return captive.clear(a,b)
  if(!(antre(a,b)||walk.inside(a,b)||walk.passage(a,b)))return false
- return inBlocker(x,z)||!inBlocker(a,b)
+ // Kapanan kapıya ya da eşyaya fazla yakın kalan kıpırdayabilir, ama içinden geçemez.
+ if(inBlocker(x,z))return inBlocker(x,z,.05)||!inBlocker(a,b,.05)
+ return !inBlocker(a,b)
 }
 function antre(a,b){
  // Merdiven kolu sahanlığa dek açık; korkuluk şeridi iki yandan da geçit vermez.
@@ -190,10 +192,12 @@ function gameFrame(t,dt){
  if(run){
   energy=Math.max(0,energy-dt)
   if(!echo.active&&!kosuUyarisi)kosuUyarisi=1
-  // En hafif adımdan da yakın. Halı soluğu örtmez.
-  if(!energy&&!echo.active&&!captive.up)bahce.noise(x,z,3,'adim')
+  if(!energy)tukendi=true
  }
  else energy=Math.min(7,energy+dt*((a||b) ? .6 : 1.2))
+ // Tükenen oyuncunun soluğu toparlanana dek duyulur. Halı da saklanma yeri de örtmez.
+ if(energy>2.45)tukendi=false
+ if(tukendi&&!echo.active&&!captive.up&&(solugu-=dt)<=0){solugu=1.1;bahce.noise(x,z,5.5,'adim')}
  if(kosuUyarisi===1&&free&&!echo.active&&welcomed&&left<=0&&!notes.open&&!events.ending){
   say('Uzun koşarsan nefesim kesilir.',2800);kosuUyarisi=2
  }
@@ -400,7 +404,7 @@ let noteTimer
 function osdNote(){const n=document.querySelector('#logged');n.hidden=false;clearTimeout(noteTimer);noteTimer=setTimeout(()=>n.hidden=true,2200)}
 // Çıkış: çerçevedeki seçime göre son (ending.js). Sahne bitince düğme oyunu baştan başlatır.
 let ended=false,dead=false
-function finish(open){ended=true;events.stop();extras.calls.stop();soz.hush();keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
+function finish(open){ended=true;wound.reset();events.stop();extras.calls.stop();soz.hush();keys.clear();notes.toggle(false);closing.start(secim.chosen,open,time)}
 function curtain(){btn.onclick=()=>location.reload();document.exitPointerLock()}
 // Alet kutusu ile üst kattaki anahtar dolabının ortak yakın planı. puzzle.lock ikisini de sayar.
 const dials=drumLock({cam,fx,notes:()=>notes,comfort:()=>comfort})
@@ -432,8 +436,8 @@ const power=mains(scene,{night:layout.salon.kit.night,
 const breakerBox=blackout({scene,layout,power,state:puzzle.state,act,moving,notes,say,onRestore(){events.fire('siluet');say('Cam kapının otomatı vızıldıyor.',3000)}})
 // Yüzlere yandan vuran tek ışık. Hep sahnede durur, olay dışında sönüktür.
 const face=new T.PointLight(0xa9c8e6,0,4.2,2);face.userData.mains=false;scene.add(face)
-const bakis=otoBakis(cam,()=>!active||ended||echo.active||inspecting||held.holding||notes.open||puzzle.lock.active||hide.active||wound.down||wound.asleep||captive.bound||
- bahce.state==='kovalama'||bahce.state==='vurus'||bahce.home&&bahce.mind.sees,()=>comfort)
+const tehlike=()=>hide.active||wound.down||wound.asleep||captive.bound||bahce.state==='kovalama'||bahce.state==='vurus'||bahce.home&&bahce.mind.sees
+const bakis=otoBakis(cam,()=>!active||ended||echo.active||inspecting||held.holding||notes.open||puzzle.lock.active||tehlike(),()=>comfort,tehlike)
 const stage={bakis,cam,izler,secim,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,cabinet,upper,walk,say,dirty,tried,box:breakerBox,lock:dials,guest:null}
 const wound=wounds({torch,say,fx,ekran:renderer.domElement})
 const extras=houseExtras({scene,act,proxy,layout,notes,say,sfx,sound,power,cctv,echo,wound,game:stage,enter(){fx.adapt(2.4);echo.enter({x,z,yaw,pitch},{cine:true,comfort})}})
@@ -446,7 +450,7 @@ const toy=stage.toy=toyHorse({scene,act,held,moving,proxy,say,sfx,dirty,cam,P,en
 const hide=hiding({scene,act,torch,lockers:layout.lockers,moving})
 // Yaralıyken yakalanmak: ekran kararır, bant ilk kareye sarar (geri-sar.js) ve oyun sıfırdan başlar.
 function lost(){
- ended=dead=true;events.stop();keys.clear();extras.calls.stop();soz.hush()
+ ended=dead=true;events.stop();if(extras.kaset.playing)extras.kaset.toggle();keys.clear();extras.calls.stop();soz.hush()
  btn.onclick=()=>location.reload();geri.start(()=>location.reload())
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.

@@ -367,6 +367,8 @@ export function captivity(g){
   if(open&&gap)return true
   if(b>-5)return open&&b>-4.42&&a>-2.98&&g.antre(a,b)
   if(a<-3.5||a>-.1||b>-5.62||b<-8.12)return false
+  // İtilen sandık kapı ile tezgâh arasındaki dar köşeyi kapatır: içinde kalan çıkamazdı.
+  if(mode==='baca'&&a<-3.31&&b>=-5.99)return false
   const blocked=(x,z)=>paths.chest.visible&&abs(x-paths.chest.position.x)<.58&&z>Z-.48||
    !!sleep&&((x-X)/.47)**2+((z-Z)/.575)**2<1
   if(blocked(a,b)&&!blocked(P.x,P.z))return false
@@ -402,6 +404,7 @@ export function captivity(g){
   },
   update(d){
    if(phase==='yok'||!d)return
+  if(mode!=='dolap'&&!warned&&g.wound.hurt&&!g.wound.asleep&&!tw){warned=true;say('Bir daha yakalanırsam bağlamaz.',3400)}
    dt=d;clock+=d
    // Geliştirme komutu (oyun.bahce.git/koy) Bahçıvan'ı sahneden aldıysa oda da toplanır.
    if((phase!=='cikis'||sleep)&&g.gardener.state!=='tutsak'){finish();return}

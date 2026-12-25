@@ -485,11 +485,15 @@ export function kavanozlar(root,{k,old,linen,rope,FLOOR}){
  const cordMesh=new T.Mesh(cordGeos.open,cordMat);cordMesh.name='Kavanoz sicimleri'
  const bitMesh=new T.Mesh(bitGeos.empty,bitMat);bitMesh.name='Kavanoz içleri'
 
+ // İçi sonradan dolan kavanoz ilk kutunun dışında kalıp elenmesin (visibility.js).
+ const sinir=(m,...gs)=>{const b=new T.Box3();for(const g of gs)if(g){g.computeBoundingBox();if(!g.boundingBox.isEmpty())b.union(g.boundingBox)}m.userData.bounds=b}
+ sinir(hairMesh,...Object.values(hairGeos));sinir(bitMesh,...Object.values(bitGeos));sinir(clothMesh,...Object.values(clothGeos));sinir(cordMesh,...Object.values(cordGeos))
  group.add(shelfMesh,hairMesh,bitMesh,clothMesh,cordMesh,labelMesh,glassMesh)
 
  let cur=1
  function set(count){
-  cur=count>=4?4:count===3?3:count===2?2:1
+  // İğne tek olduğundan oyuncu en çok üç kez uyanır: ikincide bağlanmış saç, üçüncüde kök.
+  cur=count>=3?4:count===2?3:1
   hairMesh.geometry=cur===1?hairGeos[1]:cur===2?hairGeos[2]:hairGeos[3]
   clothMesh.geometry=cur>=4?clothGeos.sealed:clothGeos.open
   cordMesh.geometry=cur>=4?cordGeos.sealed:cur===3?cordGeos.tied:cordGeos.open

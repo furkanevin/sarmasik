@@ -245,9 +245,12 @@ export function gardener(g){
   }else d.step=0
   if(nav.passed(f)&&(!glazed||f.t===1)){me.door=null;if(me.goal)go(...me.goal,me.want)}
  }
- function move(){
-  // Eşikte dururken üstüne kapanan kanadı koluyla tutar.
+ // Eşikte dururken üstüne kapanan kanadı koluyla tutar.
+ function guard(){
   for(const f of nav.leaves)if(!f.open&&f.t>0&&me.x>f.shut[0]-.24&&me.x<f.shut[1]+.24&&me.z>f.shut[2]-.24&&me.z<f.shut[3]+.24)f.id==='A-B1'?glassDoor.toggle():doors[f.id].toggle({rate:1})
+ }
+ function move(){
+  guard()
   let want=me.want
   if(me.path&&!arrived()&&want){
    if(me.door){operate(me.door.f);want=me.door?.step??0}
@@ -388,19 +391,14 @@ export function gardener(g){
   if(o.t>k.reach){dens++;mind.trail=null;drag(s)}
  }
  const was={x:0,z:0,step:0,call:0,phone:null,tv:null,play:false,clack:0}
- // Yaralı nefesinin saati wound.js ile birlikte işler. Baygın geçen süre sayılmaz.
+ // Oyuncunun yaralı soluğunun hemen ardından, arada bir, onun olmayan bir soluk.
  const second=repeatFree('nefes-ikinci-',2),lateStep=repeatFree('bahce-adim-',4)
  const behindEar=()=>cam.localToWorld(target.set(-.11,.08,.24)).toArray()
- let acheTime=0,inhale=1.2,echoAt=0,wasDown=false
+ let echoAt=0,heardBreath=0
  const interrupted=()=>events.active||extras.kaset.playing||extras.calls.active
  function answer(){
-  if(!wound.hurt||wound.down){acheTime=echoAt=0;inhale=1.2;wasDown=wound.down;return}
-  if(wasDown){wasDown=false;return}
-  acheTime+=dt
-  if(acheTime<30&&(inhale-=dt)<=0){
-   inhale=acheTime<6?2.1:7.5
-   if(Math.random()<.38)echoAt=clock+.5
-  }
+  if(!wound.hurt||wound.down){echoAt=0;heardBreath=wound.breaths;return}
+  if(wound.breaths!==heardBreath){heardBreath=wound.breaths;if(Math.random()<.38)echoAt=clock+.5}
   if(echoAt&&clock>=echoAt){
    echoAt=0
    if(!interrupted()&&!pause&&!grip&&!wound.asleep)sound.at(second(),behindEar(),{volume:.52})
@@ -798,7 +796,7 @@ export function gardener(g){
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   if(spot){enter('vurus');prompt.style.visibility='hidden';if(!low)hide.leave({to:spot.out})}
   stop();me.v=me.gait=me.look=me.bend=0;me.door=null;body.blend()
-  walking=0;afterStep=null;close();g.keys.clear();g.act.release();hush();soz.hush();torch.sag(.94);sound.duck(dur,.09)
+  walking=0;afterStep=null;close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.94);sound.duck(dur,.09)
  }
  function finishGrip(commit){
   const r=grip
@@ -837,7 +835,8 @@ export function gardener(g){
    me.x=lerp(r.x,x+sin(d)*.95,pull);me.z=lerp(r.z,z+cos(d)*.95,pull)
    if(cross(1.62)){hide.leave({to:spot.out});play('bahce-suruk-1',[x,.12,z],.96)}
   }else if(arc){
-   const d=hypot(r.x-P.x,r.z-P.z)
+   // Dönerken yanaşır: geniş yay kamerayı kapı eşiğinde duvara sokuyordu.
+   const d0=hypot(r.x-P.x,r.z-P.z),d=lerp(d0,min(d0,.6),smooth(u,0,.58))
    me.x=P.x-d*sn;me.z=P.z-d*cs
   }
   body.group.position.set(me.x,level(),me.z);body.group.rotation.y=me.yaw
@@ -1158,7 +1157,7 @@ export function gardener(g){
    if(quiet){score(false);return}
    dt=d;clock+=d;near=apart();fierce=hunting();R=fierce?FIERCE:RULES
    answer()
-   if(grip){hinges();capture();shadow();score(false);return}
+   if(grip){guard();hinges();capture();shadow();score(false);return}
    if(puppet){hinges();drift();draw();shadow();score(true);return}
    remember();traces();shed();ears();hinges();const seyir=watching();schedule(reading||seyir);radio()
    if(home){
@@ -1215,7 +1214,7 @@ export function gardener(g){
  }
  function pass(){
   const s=hide.spot
-  if(!hide.settled||mind.spot||grip||!s||wound.down||mind.trail?.den?.sure)return
+  if(state==='sersem'||state==='toparlanma'||!hide.settled||mind.spot||grip||!s||wound.down||mind.trail?.den?.sure)return
   const d=far(...s.stand)
   if(d>2.25){closest=Infinity;return}
   if(d>=closest||!nav.sight(me.x,me.z,...s.out))return
@@ -1243,7 +1242,8 @@ export function gardener(g){
   const s=hide.spot
   if(s===current)return
   if(current){
-   remembered=current
+   // Atölyedeki dolapların kendi araması var (lookInside).
+   remembered=current.door===undefined?current:null
    if(passing===current&&!grip&&!wound.down&&!twigs.some(q=>q.spot===current))pending.add(current)
   }
   current=s;closest=Infinity;passing=null

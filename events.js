@@ -326,10 +326,12 @@ export function director(g){
    }
    cabinet.rate=.35;sound.duck(6);yield .6;sound.at('dolap-icinden',at,{volume:1})
    // Kapak her vuruşta içeriden itilir.
+   try{
    const knocks=beats('dolap-icinden',[0,.55,1.11])
    yield* anim(1.8,(e,t)=>{let k=0;for(const b of knocks)if(t>=b)k=Math.max(k,Math.exp(-(t-b)*13));layout.cabinet.rotation.y=.022*k;dirty()});layout.cabinet.rotation.y=0
    yield 1.5;if(!cabinet.open){cabinet.quiet=true;cabinet.toggle();sound.at('dolap-kapi',at,{volume:.8})}
-   yield 3.2;cabinet.rate=1
+   yield 3.2
+   }finally{cabinet.rate=1;if(!cabinet.open&&!cabinet.t)layout.cabinet.rotation.y=0}
    // Arkada bir tepsi devrilir. Dönüp bakınca hiçbir şey düşmemiştir.
    sound.at('tepsi',[5.6,.9,-4.2],{volume:.8});yield 2.6;sound.at('karyola',[6.8,.6,2.2],{volume:.6,rate:.88})
   }},
@@ -407,8 +409,8 @@ export function director(g){
 
   // Antre: çekmeceler siz bakmazken yeniden açılır.
   'cekmece':{room:'A',big:false,when:()=>visits.A>1&&P.time>1.5&&facing(3.2,-1.05)<.4&&parts.drawer.some(d=>!d.userData.motion.open)&&(g.tried.drawer),*run(){
-   for(const d of parts.drawer)if(!d.userData.motion.open){d.userData.motion.quiet=true;d.userData.motion.rate=.29;d.userData.motion.toggle();sound.at('cekmece-kendi',[3,.75,-1.05],{volume:.85});yield 1.3}
-   yield 2.6;for(const d of parts.drawer)d.userData.motion.rate=1
+   try{for(const d of parts.drawer)if(!d.userData.motion.open){d.userData.motion.quiet=true;d.userData.motion.rate=.29;d.userData.motion.toggle();sound.at('cekmece-kendi',[3,.75,-1.05],{volume:.85});yield 1.3}
+   yield 2.6}finally{for(const d of parts.drawer)d.userData.motion.rate=1}
   }},
   // Antre: merdivenden bir top iner, dibinde kalır.
   'top':{room:'A',big:false,when:()=>state.shears&&P.time>2.2&&P.z>-3.6&&P.h<.1&&far(-2.4,2.4)>1.6,*run(){
@@ -639,6 +641,8 @@ export function director(g){
    if(now){now.stop();end()}
    parallel?.stop();parallel=null;glassDoor.rate=1;bakis.birak(true);gerilim(true)
   },
+  // Yakalanışta süren olay kesilir; final kendi yerinde bekler.
+  kes(){if(now){now.stop();end()}},
   // busy: oyuncu okuyor, tutuyor ya da konuşuyor; quiet: hikâye durdu (yankı, bitiş).
   update(d,{busy=false,quiet=false,soft=false}={}){
    if(!d)return
@@ -652,8 +656,10 @@ export function director(g){
    if(P.entered){visits[P.room]=(visits[P.room]??0)+1;P.entered=false}
    if(enabled&&!parallel&&!state.exit&&state.key&&state.pins===2&&state.root)parallel=runner('son',finale)
    if(parallel&&!parallel.step())parallel=null
+   if(g.gardener?.caught||g.captive?.up||g.wound?.down){if(now){now.stop();end()}return}
    if(now){
-    if(ODAK.has(now.name)&&(P.room!==now.oda||bakis.engelli||parallel&&state.turned)){now.stop();end()}
+    // Yakınlaşan ya da günlüğü açan oyuncu sahneyi bozmaz, yalnız kamerayı geri alır.
+    if(ODAK.has(now.name)&&(P.room!==now.oda||bakis.tehlike||parallel&&state.turned)){now.stop();end()}
     else if(!now.step())end()
     return
    }

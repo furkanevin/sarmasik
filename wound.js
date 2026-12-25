@@ -59,7 +59,7 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
  const ag=damarlar();red.before(ag)
  if(ekran)ekran.style.transition='filter 1s'
  const kick=new T.Vector3(),speed=new T.Vector3()
- let acik=0,at=0,kalp=null,soluk=null,sonraki=0,once=7,ince=0,titreme=0,bildi=false
+ let breaths=0,acik=0,at=0,kalp=null,soluk=null,sonraki=0,once=7,ince=0,titreme=0,bildi=false
  let hurt=0,healed=false,shown=0,breath=0,ache=0,flash=0,shade=0,down=0,moved=false,pulls=0,puffs=0,after=null,last=false
  const put=new Map(),set=(el,v)=>{v=+v.toFixed(3);if(put.get(el)!==v){put.set(el,v);el.style.opacity=v}}
  function cekil(){
@@ -100,12 +100,12 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
   if(bitti)soluk?.stop?.()
   const e=Math.max(0,1-energy/2.45),name='yara-nefes-'+(1+puffs++%3)
   const volume=Math.max(bitti?.93:.22+.37*e,yara?.9*Math.max(.34,shown/6):0),rate=.97+.16*e+.04*Math.random()
-  soluk=sound.at(name,null,{volume,rate})
+  soluk=sound.at(name,null,{volume,rate});if(yara)breaths++
   sonraki=Math.max((sound.clip(name)?.duration??1.68)/rate+.04,az?2.25-.86*e:1.7)
   breath=shown>0?2.1:7.5
  }
  return {
-  get titreme(){return titreme},
+  get titreme(){return titreme},get breaths(){return breaths},
   get hurt(){return hurt},get healed(){return healed},get down(){return down>0},
   get ready(){return hurt>0&&!healed},
   // Göz kapakları (uyanis.js). captive.js uyandırır; asleep: oyuncu odayı daha görmedi.
