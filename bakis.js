@@ -25,11 +25,12 @@ export function otoBakis(cam,engelli,konfor){
   an=null
   if(hemen)pay=0
  }
- function don(hedef,{sure=.85,guc=1,tut=.8,indir=false}={}){
+ // boy: hedefin kadrajda kaplayacağı yükseklik (m). Uzaktaki küçük şeye kamera yakınlaşır.
+ function don(hedef,{sure=.85,guc=1,tut=.8,indir=false,boy=0}={}){
   // Kartlara iniş, camdaki bakışın devamı. Uzaktan ikisi de aynı karede.
-  if(engelli()||!nokta(hedef)||!indir&&kadraj(hedef))return false
+  if(engelli()||!nokta(hedef)||!indir&&!boy&&kadraj(hedef))return false
   sure=M.clamp(sure,.6,1)*(konfor()?1.28:1)
-  an={hedef,sure,guc:M.clamp(guc,.1,1),son:sure+M.clamp(tut,0,12),t:0,y:0,x:0}
+  an={hedef,boy,fov:null,sure,guc:M.clamp(guc,.1,1),son:sure+M.clamp(tut,0,12),t:0,y:0,x:0}
   return true
  }
  function update(dt,b){
@@ -44,9 +45,10 @@ export function otoBakis(cam,engelli,konfor){
   const d=dt*M.smoothstep(a.t+dt*.5,0,a.sure*.26),w=8.8*a.guc/a.sure
   const [y,vy]=yay(yaw,a.y,w,d),[x,vx]=yay(pitch,a.x,w,d)
   b.yaw+=y;b.pitch+=x;a.y=vy;a.x=vx;a.t+=dt
+  if(a.boy&&a.t>a.sure*.45)a.fov=M.clamp(M.radToDeg(2*Math.atan(a.boy/2/Math.hypot(dx,dy,dz))),konfor()?30:15,79)
   pay=Math.max(pay,M.smoothstep(a.t,0,.18))
   if(a.t>=a.son)birak()
  }
- return {don,birak,update,kadraj,get engelli(){return engelli()},get etkin(){return !!an},
+ return {don,birak,update,kadraj,get engelli(){return engelli()},get etkin(){return !!an},get fov(){return an?.fov??null},
   get fare(){return 1-.75*pay},get yuru(){return 1-.6*pay}}
 }

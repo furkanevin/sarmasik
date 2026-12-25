@@ -522,7 +522,7 @@ export function director(g){
   const el=glass.palm[2]
   try{
    yield until(()=>!bakis.engelli,3)
-   bakis.don([0,1.32,-4.88],{sure:1,tut:12})
+   bakis.don([0,1.32,-4.88],{sure:1,tut:12,boy:2.5})
    sound.at('fisilti-aile',[0,1.5,-5],{volume:.9,near:2})
    yield .85
    for(const [i,x,y,m] of [[0,-.33,1.42,1],[1,.3,1.36,-1],[2,.68,1.22,1]]){
@@ -545,7 +545,7 @@ export function director(g){
    if(!ask?.done)ask?.stop()
    soru=false;sound.evSesi(1)
    yield until(()=>!bakis.engelli,3)
-   bakis.don([.12,.08,-4.12],{sure:.84,tut:4.6,indir:true})
+   bakis.don([.12,.12,-4.3],{sure:.84,tut:4.6,indir:true,boy:1.5})
    yield comfort?1.08:.84
    for(let i=0;i<4;i++){
     g.secim.slide(i)

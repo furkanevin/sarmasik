@@ -214,9 +214,9 @@ function gameFrame(t,dt){
  // Açılış sahnesinde bakışı sahne yönetir.
  if(echo.cine)({yaw,pitch}=echo.cine)
  document.body.classList.toggle('sinema',!!echo.cine)
- const targetFov=dials.fov??(inspecting?44:79)
+ const targetFov=dials.fov??(inspecting?44:bakis.fov??79)
  if(Math.abs(cam.fov-targetFov)>.01){
-  cam.fov=T.MathUtils.damp(cam.fov,targetFov,14,dt)
+  cam.fov=T.MathUtils.damp(cam.fov,targetFov,bakis.fov&&!inspecting?3.4:14,dt)
   cam.updateProjectionMatrix()
  }
  const height=!echo.active&&captive.up?captive.height:!echo.active&&x< -2.15&&z>-4.6?T.MathUtils.clamp((1.65-z)*.5833,0,2.827):0

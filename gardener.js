@@ -842,6 +842,8 @@ export function gardener(g){
   }
   body.group.position.set(me.x,level(),me.z);body.group.rotation.y=me.yaw
   body.group.visible=true;body.close.value=smooth(u,0,.55)
+  // Omuzdan gelen el ışığa çıkmaz; yüz dönerken karanlıktan ağır ağır seçilir.
+  if(back){body.lamp.value=.07+.6*smooth(u,1.15,1.9);body.close.value=smooth(u,0,.12)*(1+2.6*(1-smooth(u,1.1,1.8)))}
   const fold=low?(spot.at[1]<.8?1.39-spot.at[1]:1.32-.79*spot.at[1])*(1-.68*pull):0
   body.seize(dt,{low:fold,lean,back,tilt:smooth(u,1.13,1.87),sniff:back?0:sin(PI*smooth(u,.89,1.38))})
   body.eye(eye)

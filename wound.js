@@ -21,20 +21,22 @@ function damarlar(){
    a+=.26*(yon-a)+.54*(r()-.5)
    const u=x+adim*Math.cos(a),v=y+adim*Math.sin(a),b=width*(1-i/16)**1.15
    c.beginPath();c.moveTo(x,y);c.lineTo(u,v)
-   c.strokeStyle='#66171138';c.lineWidth=2.5*b+.7;c.stroke()
-   c.strokeStyle=n===2?'#100504d9':'#230805b5';c.lineWidth=b+.32;c.stroke()
+   c.strokeStyle='#4a0f0a30';c.lineWidth=2.6*b+1.4;c.stroke()
+   c.strokeStyle=n===2?'#1a0604f2':'#260a06d9';c.lineWidth=b+.6;c.stroke()
+   // Kökün ıslak sırtı: koyu odada da seçilsin.
+   c.beginPath();c.moveTo(x-b*.18,y-b*.18);c.lineTo(u-b*.18,v-b*.18);c.strokeStyle='#8a5a4438';c.lineWidth=b*.16+.2;c.stroke()
    if(n&&i>0&&i<13&&r()<.32)kok(u,v,a+(r()<.5?-1:1)*(.48+.62*r()),len*(1-i/16)*(.38+.4*r()),b*.45,n-1)
    x=u;y=v
   }
  }
  function kenar(boy,en,yerler){
-  const g=c.createLinearGradient(0,0,en*.16,0)
-  g.addColorStop(0,'#190201ad');g.addColorStop(.5,'#45100826');g.addColorStop(1,'#3c100800')
-  c.fillStyle=g;c.fillRect(0,0,en*.16,boy)
+  const g=c.createLinearGradient(0,0,en*.2,0)
+  g.addColorStop(0,'#1e0302d0');g.addColorStop(.5,'#420d0846');g.addColorStop(1,'#3c100800')
+  c.fillStyle=g;c.fillRect(0,0,en*.2,boy)
   for(const p of yerler){
    const a=(r()-.5)*1.15
-   kok(0,p*boy,a,en*(.124+r()*.04),3.5+3*r(),2)
-   kok(0,p*boy+12,a-.58,en*.087,2.4,1)
+   kok(0,p*boy,a,en*(.155+r()*.05),7+5*r(),2)
+   kok(0,p*boy+12,a-.58,en*.11,4.4,1)
   }
  }
  kenar(h,w,[.045,.17,.33,.63,.71,.92])
@@ -113,7 +115,7 @@ export function wounds({torch,fx,ekran,say=()=>{}}){
    if(down)return
    speed.set(-1.9*Math.cos(yaw),2.6*Math.sin(yaw),3.4*(Math.sin(yaw)<0?-1:1));flash=1;pulls=.34;torch.sag(1)
    last=hurt>0;after=last?ends.dead:ends.taken;hurt=1;shown=6;breath=1.2;ache=at=0;ince=4.5
-   if(ekran)ekran.style.filter='saturate(.8)'
+   if(ekran)ekran.style.filter='saturate(.62)'
    if(after){down=1e-6;moved=false;mind.faint(last)}
   },
   heal(){if(!hurt||healed)return;cekil();healed=true;sound.at('igne-vur',null,{volume:.7});say('İğne işini gördü. Elim titremiyor artık.',3000)},
