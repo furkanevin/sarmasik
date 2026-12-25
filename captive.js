@@ -446,7 +446,9 @@ export function captivity(g){
   },
   // Denge sınamasındaki bot için: odayı oynamadan geçer, oyuncu sahanlıkta, Bahçıvan evde.
   atla(){if(phase==='yok')return;finish();g.pose(-2.8,-4.1,PI);g.gardener.free({at:[0,-8],yaw:PI,route:[[-7.4,-9]]})},
-  loft,cab,times:TIMES,
+  // Sürüklenişin son bölümü (yakala.js): oda, bağlanmadan önce görünür. Fenerini de yakar; gerisini begin kurar.
+  oda(on){if(phase!=='yok')return;show(on);hands(on);loft.sargi=true;loft.lamp=1;for(const w of loft.arms[0].wraps)w.visible=!on;if(!on)loft.man(0,0,0)},
+  loft,cab,times:TIMES,koltuk:{x:SEAT_X,y:FLOOR,z:CHAIR.z,lamba:[LAMP[0],FLOOR+LAMP[1],LAMP[2]]},
   get durum(){return {kacis:mode,soluk:sleep?.phase,shift,phase,pose,up,bound,rope,gone,coming,inside,watched,tight,visited,key,moved,code:code.slice(),dials:cab.code.slice(),seen:seen.size,door:leaf.t,low,hinted,times,body:body?{x:body.x,z:body.z,y:body.y,visible:body.visible}:null}}
  }
 }

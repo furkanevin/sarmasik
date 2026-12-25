@@ -805,12 +805,20 @@ export function gardener(g){
   if(spot)enter('vurus');prompt.style.visibility='hidden'
   stop();me.v=me.gait=me.look=me.bend=0;me.door=null;walking=0;afterStep=null
  }
+ // Bayıldıktan sonra göz arada aralanır: yakalandığı yerden merdivene, oradan üst kata sürüklenir (yakala.js, surukle).
+ // Yaralıyken oynamaz: o karanlık ölümdür. Fener karanlıkta söner, uyanmadan önceki hâli geri gelir.
+ function surukle(){
+  const r=grip;if(r.surukle||wound.hurt>0)return false
+  const [x,z]=r.spot?r.spot.out:[P.x,P.z],yol=nav.path(x,z,-2.55,2.2)?.pts;sahne.bitir();if(hide.active)hide.leave({silent:true});if(r.spot)g.pose(x,z)
+  r.surukle=true;r.fener=torch.on;torch.toggle(false)
+  sahne.basla('surukle',{x,z,h:0,yaw:cam.rotation.y,pitch:0,him:[x,z-1],soft:calm,ek:{yol,kez:captive.count,loft:captive.loft,loftYer:captive.koltuk,oda:captive.oda,kapali:id=>nav.leafOf[id]&&!nav.passed(nav.leafOf[id])}});return true
+ }
  function finishGrip(commit){
   const r=grip
   if(!r)return
   grip=null;prompt.style.visibility=''
-  if(!commit)sahne.sustur()
-  sahne.bitir();wound.uyanis.goz(commit?0:1.3)
+  if(!commit||r.surukle)sahne.sustur()
+  sahne.bitir();wound.uyanis.goz(commit?0:1.3);if(r.fener)torch.toggle(true)
   // Sürüklendiği yer açıklığın önüdür.
   if(r.spot){if(hide.active)hide.leave({silent:true});if(commit)g.pose(...r.spot.out)}
   body.reset()
@@ -821,9 +829,9 @@ export function gardener(g){
   wound.hit(0,ends,true)
  }
  function capture(){
-  grip.age+=dt;const end=sahne.adim(dt);me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y
-  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b)g.look(b[0],b[1])
-  if(end)finishGrip(true)
+  grip.age+=dt;const end=sahne.adim(dt);if(!grip.surukle){me.x=body.group.position.x;me.z=body.group.position.z;me.yaw=body.group.rotation.y}
+  wound.uyanis.goz(sahne.goz);const b=sahne.bakis;if(b&&!grip.surukle)g.look(b[0],b[1])
+  if(end&&!surukle())finishGrip(true)
  }
  // Darbenin savuracağı yer: arkası duvar, eşya, basamak ya da kapı eşiğiyse orada kalır.
  function recede(dx,dz,most){
@@ -1089,7 +1097,7 @@ export function gardener(g){
  }
 
  const api={
-  hum,ready:gardenerBody(scene).then(b=>{body=b}),
+  hum,ready:gardenerBody(scene,g.parts.surfaces).then(b=>{body=b}),
   // İlk karede bir kez çizilir: kaplama, iskelet ve fener gölgesi baştan hazır olsun.
   warm(on,x=0,z=0){body.group.position.set(x,0,z);body.group.visible=on},
   get passed(){return passed},get caught(){return !!grip},get state(){return state},get met(){return met},get near(){return home?near:Infinity},get hurt(){return wound.hurt},

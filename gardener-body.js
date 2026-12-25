@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {createBasibos} from './basibos.js'
 import {distanceToStrike} from './basibos-gait.js'
+import {eldiven,toka,hide,parmaklar,DURUS} from './uzuvlar.js'
 
 // Bahçıvan'ın gövdesi oyunun içinde. Model ve yürüyüş basibos.js'ten gelir; burada evin
 // ışığına uydurulur (kendi kendine parlayan hiçbir yeri kalmaz), üstüne eğilme, budama ve
@@ -63,7 +64,8 @@ export function cutting(){
  return mesh
 }
 
-export async function gardenerBody(scene){
+// surfaces: eldivenin derisi (room.js). Verilmezse modelin kendi deri dokusu kullanılır.
+export async function gardenerBody(scene,surfaces){
  const actor=await createBasibos(),group=new T.Group(),root=actor.root
  group.name='Bahçıvan';group.visible=false;group.add(root);scene.add(group)
  const lamp={value:1},close={value:0},bones={}
@@ -74,6 +76,7 @@ export async function gardenerBody(scene){
   if(o.isLight||!o.material)return
   for(const m of [o.material].flat())tune(m,o)
  })
+ const eller=eldivenler()
  // Parlaklık: çelik ve pirinç yalnız fener vurunca parlar, dolgu ışığı odanın elektriğine bağlıdır.
  function tune(m,o){
   if(m.userData.house)return
@@ -108,6 +111,53 @@ export async function gardenerBody(scene){
   }
   m.customProgramCacheKey=()=>key+'|bahce'+(o.isSkinnedMesh?'-govde':'')
  }
+ // ── Eller ───────────────────────────────────────────────────────────────────────
+ // İki elinde de aynı koyu deri eldiven vardır; modelin kendi elleri ve sağ koncu örgüden çıkar. Eldiven ön kol ile
+ // el kemiğine birlikte bağlıdır: bilek bükülünce de dönünce de ek yeri açılmaz. Parmaklar DURUS'tan karışır.
+ function eldivenler(){
+  const skin=root.getObjectByProperty('isSkinnedMesh',true),geo=skin.geometry,at=n=>skin.skeleton.bones.indexOf(bones[n]),si=geo.attributes.skinIndex,de=geo.attributes.detail,H=[at('Hand.R'),at('Hand.L')],F=at('Forearm.R')
+  const own=v=>H.includes(si.getX(v))&&si.getX(v)===si.getY(v)||si.getX(v)===F&&de.getX(v)>.6667&&de.getZ(v)>.99,kept=[],groups=geo.groups.map(g=>({...g}));geo.clearGroups()
+  for(const g of groups){const a=kept.length;for(let i=g.start;i<g.start+g.count;i+=3){const t=[0,1,2].map(k=>geo.index.getX(i+k));if(!t.every(own))kept.push(...t)}geo.addGroup(a,kept.length-a,g.materialIndex)}
+  geo.setIndex(kept)
+  let deri=null;for(const s of ['R','L'])for(const o of bones['Hand.'+s].children){if(o.getObjectByName('Billhook'))continue;o.visible=false;deri??=o.material}
+  const {g,Z}=eldiven(),m=hide(surfaces??{leather:{map:deri.map},ceil:{map:deri.map}},{color:0x54361f,rough:.70}),brass=new T.MeshStandardMaterial({color:0x8a6a3a,metalness:.4,roughness:.5});tune(m,{});tune(brass,{})
+  // Sağ el aynalanır: köşeler ters döner, kemikler de.
+  const ayna=g.clone();for(const n of ['position','normal']){const a=ayna.attributes[n];for(let i=0;i<a.count;i++)a.setX(i,-a.getX(i))}
+  {const a=ayna.index.array;for(let i=0;i<a.length;i+=3){const t=a[i];a[i]=a[i+1];a[i+1]=t}}
+  const V=T.Vector3,one=new V(1,1,1),halka=toka(),out={}
+  for(const side of ['L','R']){
+   const s=side==='L'?1:-1,Mg=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new V(0,0,s),new V(s,0,0),new V(0,1,0))),hand=bones['Hand.'+side],fore=bones['Forearm.'+side]
+   const h0=new V(106*s,498,0),f0=new V(106*s,642,0),el=new T.Matrix4().compose(h0,Mg,one),flip=q=>s>0?q:q.set(q.x,-q.y,-q.z,q.w)
+   const list=[fore,hand],inv=[new T.Matrix4().makeTranslation(...f0).invert(),new T.Matrix4().makeTranslation(...h0).invert()],fingers=[]
+   Z.forEach((c,j)=>{
+    let parent=hand;const chain=[]
+    for(let i=0;i<3;i++){
+     const b=new T.Bone(),p=c[i].at.clone().divideScalar(SCALE);p.x*=s;const world=new T.Matrix4().compose(p,flip(c[i].q.clone()),one).premultiply(el)
+     b.name='Parmak.'+side+j+i;parent.add(b)
+     if(i)b.position.set(0,0,-c[i].at.distanceTo(c[i-1].at)/SCALE);else b.position.copy(p).applyQuaternion(Mg)
+     list.push(b);inv.push(world.invert());chain.push(b);parent=b
+    }
+    // Kökün sabit dönüşü: başparmağın ekseni.
+    chain.taban=Mg.clone().multiply(flip(c[0].q.clone().multiply(parmaklar(new T.Quaternion(),DURUS.dokum,j,0).invert())));fingers.push(chain)
+   })
+   const o=new T.SkinnedMesh(s>0?g:ayna,m);o.name='Eldiven '+side;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;group.add(o)
+   o.bind(new T.Skeleton(list,inv),el.clone().scale(new V(1,1,1).divideScalar(SCALE)))
+   const t=new T.Mesh(halka,brass);t.castShadow=true;hand.add(t);t.scale.setScalar(1/SCALE);t.position.set(s*.0128,.0345,.0235).divideScalar(SCALE).applyQuaternion(Mg);t.quaternion.copy(Mg).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,0,-s*.36)))
+   out[side]={mesh:o,Mg,Mi:Mg.clone().invert(),fingers,s,q:new T.Quaternion(),r:new T.Quaternion()}
+  }
+  // Kancanın sapı yumruğun içinden geçer.
+  const w=root.getObjectByName('Billhook').parent;w.position.set(14,-49,0)
+  return out
+ }
+ // Parmakların duruşu: a'dan b'ye k kadar. sik: ek kapanış (derece).
+ const ara={p:[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],y:0,b:[0,0,0,0]}
+ function parmak(side,a,b=a,k=0,sik=0){
+  const h=eller[side],A=DURUS[a],B=DURUS[b],mix=(x,y)=>x+(y-x)*k
+  for(let j=0;j<4;j++)for(let i=0;i<3;i++)ara.p[j][i]=mix(A.p[j][i],B.p[j][i])+sik*(i===1?1:.6)
+  ara.y=mix(A.y,B.y);for(let i=0;i<4;i++)ara.b[i]=mix(A.b[i],B.b[i])+(i?sik*.6:0)
+  h.fingers.forEach((c,j)=>c.forEach((b,i)=>{parmaklar(b.quaternion,ara,j,i);if(h.s<0){b.quaternion.y*=-1;b.quaternion.z*=-1}if(!i)b.quaternion.premultiply(c.taban)}))
+ }
+ parmak('L','rahat');parmak('R','kanca')
  // Kendi elemesi var (gardener.js): görünmezken tek bir çizim çağrısı bile üretmez.
  // Lambaların gölgesine girmez; gölgesini fener verir, tabanındaki teması bu iki leke taşır.
  const pads=actor.feet.map(()=>{
@@ -330,31 +380,85 @@ export async function gardenerBody(scene){
  // Yürüyüş bu kemiklerin yalnız x eksenini yazar; bizim eklediğimiz pay birikmesin.
  const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0);for(const n of ['Shin.R','Shin.L','Toe.R','Toe.L']){bones[n].rotation.y=0;bones[n].rotation.z=0}}
  // ── Yakalanış (yakala.js) ────────────────────────────────────────────────────────
- // Duruşu bütünüyle sahne verir. hips: kalçanın kayması ve dönüşü, rot: kemik → açı, feet: [x,z,pitch,air] (sağ, sol; mm).
- function oyna({hips=[0,0,0],turn=[0,0,0],rot={},feet=null,diz=0}){
-  zero();actor.update(0,0);const h=bones.Pelvis
-  if(feet)for(const i of both){const f=actor.feet[i],[x,z,p=0,a=0]=feet[i];f.position.set(x,74+a+(p>0?66*sin(p):-37*sin(p)),z);f.pitch=p;f.air=a;f.grounded=a<1}
-  h.position.x+=hips[0];h.position.y+=hips[1];h.position.z+=hips[2];h.quaternion.multiply(q.setFromEuler(e.set(...turn)))
-  if(diz)kneel(diz);else legs(true)
-  for(const n in rot)ease(n,...rot[n],1)
+ // Sahne gövdeyi bütünüyle verir; ölçüler metre, eksenler onun gövdesine göre: x solu, y yukarı, z önü.
+ //  yer [x,y,z] ve yon: tabanın dünyadaki yeri ve yönü. kalca [x,y,z]: leğenin tabana göre yeri (ayakta y .955).
+ //  don/bel/gogus [öne, sola, yana]: leğen, bel ve göğüs. omuz {L:[ileri, yukarı],R}. ayak: [sağ, sol] {x,y,z,yaw,pitch,air} dünyada.
+ const LEG_MAX=455,yaw0=new T.Quaternion(),Y=new T.Vector3(0,1,0),kanca=root.getObjectByName('Billhook').parent
+ let sahnede=false
+ function poz({yer,yon,kalca,don=[0,0,0],bel=[0,0,0],gogus=[0,0,0],omuz={},ayak}){
+  sahnede=true;zero();actor.update(0,0);group.position.set(...yer);group.rotation.y=yon;group.visible=true
+  const h=bones.Pelvis;h.position.set(kalca[0]/SCALE,kalca[1]/SCALE,kalca[2]/SCALE);h.quaternion.setFromEuler(e.set(...don,'YXZ'))
+  bones.Spine.quaternion.setFromEuler(e.set(...bel,'YXZ'));bones.Chest.quaternion.setFromEuler(e.set(...gogus,'YXZ'))
+  for(const s of ['L','R']){const [on=0,ust=0]=omuz[s]??[],k=s==='L'?1:-1;bones['Clavicle.'+s].rotation.set(0,-k*on,k*ust)}
+  const c=cos(yon),n=sin(yon);e.set(0,0,0,'XYZ')
+  for(const i of both){
+   const a=ayak[i],f=actor.feet[i],dx=a.x-yer[0],dz=a.z-yer[2],pitch=a.pitch??0,pivot=pitch>0?66:-36.98,y=(a.yaw??yon)-yon,lift=74*sin(pitch)+pivot*(1-cos(pitch)),air=(a.air??0)/SCALE
+   f.position.set((dx*c-dz*n)/SCALE+lift*sin(y),74*cos(pitch)+pivot*sin(pitch)+air+((a.y??yer[1])-yer[1])/SCALE,(dx*n+dz*c)/SCALE+lift*cos(y));f.pitch=pitch;f.pivot=pivot;f.air=air;f.grounded=air<1;f.shadowZ=f.position.z;f.yaw=y
+  }
+  // Bacak yetişmiyorsa leğen alçalır; köşesi yuvarlaktır ki dizler birden kilitlenmesin.
+  for(const i of both){
+   const p=actor.feet[i].position;leg.set(i?55:-55,0,0).applyQuaternion(h.quaternion);const top=p.y-leg.y+Math.sqrt(max(0,LEG_MAX**2-(p.x-h.position.x-leg.x)**2-(p.z-h.position.z-leg.z)**2)),o=max(0,16-abs(top-h.position.y))
+   h.position.y=min(h.position.y,top)-o*o/64
+  }
+  inv.copy(h.quaternion).invert()
+  for(const [i,s] of ['R','L'].entries()){
+   const f=actor.feet[i],thigh=bones['Thigh.'+s],shin=bones['Shin.'+s],foot=bones['Foot.'+s];leg.copy(f.position).sub(h.position).applyQuaternion(inv).sub(thigh.position)
+   const d=leg.length(),knee=Math.acos(T.MathUtils.clamp((d*d-227**2-230**2)/(2*227*230),-1,1)),a=Math.atan2(230*sin(knee),227+230*cos(knee)),ileri=Math.atan2(leg.z,-leg.y)+a
+   thigh.quaternion.setFromUnitVectors(down,leg.normalize()).multiply(q.setFromAxisAngle(Y,.7*f.yaw+(i?.10:-.10))).multiply(pq.setFromAxisAngle(X,-a));shin.quaternion.setFromAxisAngle(X,knee)
+   foot.quaternion.copy(h.quaternion).multiply(thigh.quaternion).multiply(shin.quaternion).invert().multiply(q.setFromAxisAngle(Y,f.yaw)).multiply(pq.setFromAxisAngle(X,f.pitch))
+   bones['Toe.'+s].rotation.x=-max(0,f.pitch)*(1-smooth(f.air,0,50));bones['Apron'+(i?1:-1)].rotation.x=-.06-max(0,min(1.75,ileri))*.78;bones['Hem.'+i].rotation.set(.08+.22*max(0,ileri),0,0)
+  }
+  keyring.rotation.set(-.21-.5*max(0,don[0]+.2),.24,.28)
+  group.updateMatrixWorld(true)
  }
- // İki kemikli kol: bilek `at` noktasına gider, dirsek `hint` yönüne açılır. Bileğin gerçek yeri ve dirseğe bakan yön döner.
- const wrist2=new T.Vector3(),fore2=new T.Vector3()
- function kol(side,at,hint){
-  const arm=bones['Arm.'+side],fore=bones['Forearm.'+side];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
-  arm.getWorldPosition(to);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
-  el.copy(at).sub(to);const d=T.MathUtils.clamp(el.length(),abs(A-B)+.002,(A+B)*.996);el.normalize()
-  mid.copy(hint).addScaledVector(el,-hint.dot(el)).normalize()
-  const c=(A*A+d*d-B*B)/(2*A*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(el).multiplyScalar(d).addScaledVector(upper,-A).normalize()
+ // Baş bir noktaya bakar; boyun ve baş dönüşü paylaşır. yat: yana yatış, pay: ne kadar baktığı.
+ const goz2=new T.Vector3(),SON=[0,0]
+ function bak(p,{yat=0,pay=1,pitch=0,yaw=0,geri=1}={}){
+  bones.Head.getWorldPosition(goz2);goz2.subVectors(p,goz2).applyQuaternion(bones.Chest.getWorldQuaternion(wq).invert())
+  const y=T.MathUtils.clamp(Math.atan2(goz2.x,goz2.z),-1.15,1.15)*pay+yaw,x=T.MathUtils.clamp(-Math.atan2(goz2.y-.05,Math.hypot(goz2.x,goz2.z)),-geri,.85)*pay+pitch
+  bones.Neck.quaternion.setFromEuler(e.set(.40*x,.40*y,.35*yat,'YXZ'));bones.Head.quaternion.setFromEuler(e.set(.60*x,.60*y,.65*yat,'YXZ'));e.set(0,0,0,'XYZ');bones.Chest.updateMatrixWorld(true)
+ }
+ // İki kemikli kol. bilek: dünyadaki yeri, dirsek: dirseğin açıldığı yön (dünya), sirt: elin sırtının baktığı yön (dünya).
+ // El ön kolun uzantısıdır; buk avuca, yan başparmağa doğru kırılış. q verilirse elin yönü odur. Dönüşün yarısını ön kol üstlenir.
+ const KA=157*SCALE,KB=144*SCALE,wrist2=new T.Vector3(),fore2=new T.Vector3(),q2=new T.Quaternion(),q3=new T.Quaternion(),SONUC={L:{},R:{}}
+ function uzat(side,bilek,dirsek,sirt,{buk=0,yan=0,q:hedef=null}={}){
+  const arm=bones['Arm.'+side],fore=bones['Forearm.'+side],hand=bones['Hand.'+side],h=eller[side],out=SONUC[side];arm.parent.updateWorldMatrix(true,false);arm.getWorldPosition(to)
+  el.copy(bilek).sub(to);out.uzak=el.length();const d=T.MathUtils.clamp(out.uzak,.075,(KA+KB)*.992);el.normalize()
+  mid.copy(dirsek).addScaledVector(el,-dirsek.dot(el)).normalize()
+  const c=(KA*KA+d*d-KB*KB)/(2*KA*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(el).multiplyScalar(d).addScaledVector(upper,-KA).normalize()
   wrist2.copy(to).addScaledVector(el,d);fore2.copy(lower).negate()
-  const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.addScaledVector(upper,-lower.dot(upper));if(lower.lengthSq()<1e-8)lower.copy(mid).addScaledVector(upper,-mid.dot(upper));lower.normalize();upper.negate()
-  m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.parent.getWorldQuaternion(pq).invert().multiply(wq)
-  arm.quaternion.copy(pq);fore.quaternion.setFromAxisAngle(X,-bend);arm.updateWorldMatrix(false,true)
-  return {wrist:wrist2,fore:fore2}
+  const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.copy(mid).addScaledVector(upper,-mid.dot(upper)).normalize().negate();upper.negate()
+  m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.quaternion.copy(arm.parent.getWorldQuaternion(pq).invert().multiply(wq))
+  // Ön kolun yönü ve eldivenin istenen yönü
+  q2.copy(wq).multiply(q.setFromAxisAngle(X,-bend))
+  if(hedef)q3.copy(hedef);else{z2.copy(fore2);y2.copy(sirt).addScaledVector(z2,-sirt.dot(z2)).normalize();q3.setFromRotationMatrix(m4.makeBasis(x2.crossVectors(y2,z2),y2,z2));if(buk)q3.multiply(q.setFromAxisAngle(X,-buk));if(yan)q3.multiply(q.setFromAxisAngle(Y,-yan*h.s))}
+  q3.multiply(h.Mi);pq.copy(q2).invert().multiply(q3);const tw=2*Math.atan2(pq.y,pq.w),don=T.MathUtils.clamp(Math.atan2(sin(tw),cos(tw)),-1.9,1.9)
+  fore.quaternion.setFromAxisAngle(X,-bend).multiply(q.setFromAxisAngle(Y,.62*don));q2.multiply(q);hand.quaternion.copy(q2.invert().multiply(q3))
+  arm.updateMatrixWorld(true);out.don=don;out.dirsek=bend;out.bilek=2*Math.acos(min(1,Math.hypot(hand.quaternion.w,hand.quaternion.y)));return {wrist:wrist2,fore:fore2,...out}
  }
- // Yakın planda gövdenin kendi eli yerine eldiven durur (uzuvlar.js).
- const elsiz=(side,v)=>bones['Hand.'+side].scale.setScalar(v?.001:1)
- return {oyna,kol,elsiz,otur(dt,m=.38){settle(dt,m);contact();steps.length=0},group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
+ const x2=new T.Vector3(),y2=new T.Vector3(),z2=new T.Vector3()
+ // Kanca belindeki halkaya asılır (k 1) ya da eldedir (0). Arası, el oradayken geçer.
+ const KEMER=new T.Matrix4().makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,.12,.99).normalize(),new T.Vector3(0,-.99,.12).normalize()).setPosition(-121,54,-14),SAP=new T.Matrix4().compose(new T.Vector3(14,-49,0),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-.78),new T.Vector3(1,1,1)),p2=new T.Vector3(),s2=new T.Vector3(),mA=new T.Matrix4(),mB=new T.Matrix4()
+ function kancaKemerde(k){
+  const hand=bones['Hand.R'];mA.copy(SAP).decompose(kanca.position,kanca.quaternion,s2)
+  if(k<=0)return
+  mA.copy(hand.matrixWorld).invert().multiply(mB.multiplyMatrices(bones.Pelvis.matrixWorld,KEMER)).decompose(p2,q,s2);kanca.position.lerp(p2,k);kanca.quaternion.slerp(q,k);kanca.updateMatrixWorld(true)
+ }
+ // Kancanın kemerdeki sapı: elin gideceği yer.
+ const kemer=v=>bones.Pelvis.localToWorld(v.set(-121,62,-14))
+ const omuzYeri=(side,v)=>{bones['Arm.'+side].parent.updateWorldMatrix(true,false);return bones['Arm.'+side].getWorldPosition(v)}
+ // Sahne bitti: el kendi duruşuna, kanca ele döner.
+ function birak(){sahnede=false;kancaKemerde(0);parmak('L','rahat');parmak('R','kanca')}
+ // Omuz başı kolun yarısı kadar döner. Kol yukarı ya da çapraz gidince en kısa yol taraf değiştirip kumaşı sıçratıyordu:
+ // yön ve kendi ekseni ayrı ayrı yarılanır.
+ for(const s of ['L','R']){
+  const half=bones['Deltoid.'+s],arm=bones['Arm.'+s],eski=half.updateMatrixWorld,dir=new T.Vector3(),sw=new T.Quaternion(),tw=new T.Quaternion(),one=new T.Quaternion()
+  half.updateMatrixWorld=function(force){
+   if(!sahnede)return eski.call(this,force)
+   dir.copy(down).applyQuaternion(arm.quaternion);sw.setFromUnitVectors(down,dir);tw.copy(sw).invert().multiply(arm.quaternion);const a=2*Math.atan2(tw.y,tw.w);this.quaternion.copy(one).slerp(sw,.5).multiply(tw.setFromAxisAngle(Y,.5*Math.atan2(sin(a),cos(a))));T.Bone.prototype.updateMatrixWorld.call(this,force)
+  }
+ }
+ return {poz,bak,uzat,parmak,eller,kancaKemerde,kemer,omuzYeri,birak,otur(dt,m=.38){settle(dt,m);contact();steps.length=0},group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
   // Bu karede yere basan ayaklar (0 sağ, 1 sol)
   steps(){const s=steps.splice(0);return s},
   reset(){actor.reset(0);ground=[true,true];steps.length=0;mix=1;hit=null},
