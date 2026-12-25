@@ -168,14 +168,14 @@ export function director(g){
      yield until(look,5);if(!look())return
      if(d<1)bakis.birak()
      const dip=comfort?.66:.97
-     yield* anim(.5,e=>{h.dim=1-dip*e});if(d<1)her.pose('uzan',true);stand(d,...or);sound.at('role',[at[0],1.4,pane],{volume:.3,muffle:1200})
+     yield* anim(.5,e=>{h.dim=1-dip*e});if(d<1)her.pose('uzan',true);stand(d,...or);sound.at('kadin-adim',[at[0],.1,d<1?pane-.3:at[1]],{volume:d<1?.95:.7,near:2.2,muffle:d<1?2600:1500})
      if(d<1){yield .1;const p=her.palm('R');at[1]+=pane-.035-p.z;her.place(...at,her.group.rotation.y)}
-     yield .45;yield* anim(.55,e=>{h.dim=1-dip*(1-e)});yield d<1?.3:1.3
+     yield .45;if(d<1)sound.at('kadin-nefes',[at[0],1.45,pane+.05],{volume:.9,near:1.6});yield* anim(.55,e=>{h.dim=1-dip*(1-e)});yield d<1?1.1:1.3
     }
     // Avuç cama değer; iz onun tam önünde kalır.
     const {x,y}=her.palm('R')
-    props.palm(x,y,pane+.025,0,{mirror:true,opacity:.36});sound.at('cam-el',[x,y,pane+.1],{volume:.95});hit('vurus-1',.4);yield 1.25
-    yield* anim(.4,e=>{h.dim=1-(comfort?.66:.97)*e});her.hide();sound.at('cam-kayma',[x,y-.1,pane+.1],{volume:.7});yield .6
+    props.palm(x,y,pane+.025,0,{mirror:true,opacity:.36});sound.at('kadin-avuc',[x,y,pane+.1],{volume:1,near:2});hit('vurus-1',.2);yield 1.25
+    yield* anim(.4,e=>{h.dim=1-(comfort?.66:.97)*e});her.hide();sound.at('kadin-kay',[x,y-.1,pane+.1],{volume:.9,near:2});yield .6
     yield* anim(1.2,e=>{h.dim=1-(comfort?.66:.97)*(1-e)})
    }finally{h.dim=1;her.hide()}
   }},

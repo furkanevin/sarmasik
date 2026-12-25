@@ -811,7 +811,8 @@ export function gardener(g){
   grip=null;prompt.style.visibility=''
   if(!commit)sahne.sustur()
   sahne.bitir();wound.uyanis.goz(commit?0:1.3)
-  if(r.spot&&hide.active)hide.leave({silent:true})
+  // Sürüklendiği yer açıklığın önüdür.
+  if(r.spot){if(hide.active)hide.leave({silent:true});if(commit)g.pose(...r.spot.out)}
   body.reset()
   if(!commit){torch.sag(0);g.look(r.yaw,r.pitch);patrol();return}
   previous=r.kind
