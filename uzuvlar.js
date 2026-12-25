@@ -199,7 +199,7 @@ function thigh(len=.46){
  const g=weave(90,64,(i,j)=>{
   const s=len*i/90,a=j/64*2*PI;let r=.072+.020*step(0,len,s),c=0
   for(let k=0;k<5;k++){const q=sin(a+k*2.1)*.5+.5,h=.0062*q*bell((s-.05-.034*k-.014*sin(a*2+k*1.7))/.010);r+=h;c+=h/.0062}
-  r+=.003*sin(a*2+s*17);r*=Math.sqrt(max(0,1-max(0,(.075-s)/.075)**2))
+  r+=.003*sin(a*2+s*17);r*=Math.sqrt(max(0,1-max(0,(.075-s)/.075)**2))*Math.sqrt(max(0,1-max(0,(s-len+.05)/.05)**2))
   return [new V(cos(a)*r,sin(a)*r*.95,s),a*.08,s,min(1,.60+.34*c)]
  })
  return paint(g,(i,v)=>[v,v,v])

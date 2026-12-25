@@ -202,29 +202,20 @@ export async function gardenerBody(scene,surfaces){
   if(bones['Apron1'])bones['Apron1'].rotation.x=T.MathUtils.lerp(bones['Apron1'].rotation.x,-1.0,k)
  }
  // Eli hedefe götürür (omuz ve dirsek, iki kemikli çözüm).
- function reachTo(target,k,palm,brace=0){
-  const sfx=brace<0?'.R':'.L'
-  const arm=bones['Arm'+sfx],fore=bones['Forearm'+sfx],hand=bones['Hand'+sfx];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
+ function reachTo(target,k,palm){
+  const arm=bones['Arm.L'],fore=bones['Forearm.L'],hand=bones['Hand.L'];root.updateWorldMatrix(true,false);bones.Pelvis.updateWorldMatrix(true,true)
   target(to);const turn=k
   // Yüze ya da göğse giden el yayı başının üstünden değil, düz çizer.
   if(palm){to.lerpVectors(hand.getWorldPosition(mid),to,k);k=min(1,k*2.5)}
   arm.getWorldPosition(at);const s=root.getWorldScale(ax).x*rigScale,A=157*s,B=150*s
   el.copy(to).sub(at);const d=T.MathUtils.clamp(el.length(),Math.abs(A-B)+.002,(A+B)*.995);el.normalize()
-  // Yere dayanırken dirsek yukarıda ve geride kalır.
-  if(brace)mid.set(brace*.73,.6,-1)
-  else mid.set(1,-.75,-.15)
-  mid.applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
+  mid.set(1,-.75,-.15).applyQuaternion(root.getWorldQuaternion(wq));mid.addScaledVector(el,-mid.dot(el)).normalize()
   const c=(A*A+d*d-B*B)/(2*A*d),n=Math.sqrt(max(0,1-c*c)),upper=ay.copy(el).multiplyScalar(c).addScaledVector(mid,n).normalize(),lower=az.copy(at).addScaledVector(el,d).sub(at).addScaledVector(upper,-A).normalize()
   const bend=Math.acos(T.MathUtils.clamp(upper.dot(lower),-1,1));lower.addScaledVector(upper,-lower.dot(upper)).normalize();upper.negate()
   m4.makeBasis(ax.crossVectors(upper,lower),upper,lower);wq.setFromRotationMatrix(m4);arm.parent.getWorldQuaternion(pq).invert().multiply(wq)
   arm.quaternion.slerp(pq,k);fore.quaternion.slerp(q.setFromAxisAngle(X,-bend),k)
   if(!palm){hand.quaternion.slerp(q.setFromEuler(e.set(-.35,-.5,.1)),k);return}
   // Parmakların ve avucun baktığı yön, değdiği kemiğe göre.
-  if(palm.isQuaternion){
-   fore.getWorldQuaternion(pq).invert().multiply(palm)
-   hand.quaternion.slerp(pq,turn)
-   return
-  }
   const [bone,f,p]=PALM[palm];ay.set(...f).normalize().negate();ax.set(...p).addScaledVector(ay,-ay.dot(ax.set(...p))).normalize().negate();az.crossVectors(ax,ay)
   bones[bone].getWorldQuaternion(wq).multiply(pq.setFromRotationMatrix(m4.makeBasis(ax,ay,az)));arm.updateWorldMatrix(false,true);fore.getWorldQuaternion(pq).invert().multiply(wq)
   hand.quaternion.slerp(pq,turn)
@@ -244,7 +235,7 @@ export async function gardenerBody(scene,surfaces){
  // savrulur, sonra acının üstüne kapanır. x,z: darbenin gövdeye göre yönü, len: gerideki yer (m),
  // part: bas, govde (şişe), omuz, diz (kurşun), side: değdiği yan (-1 sağ, 1 sol), down: diz çöktüğü süre,
  // lean: savruluşun payı (arkası duvarsa başı duvara girmez).
- let hit=null
+ let hit=null,sahnede=false
  const LEG=/^(Pelvis|Thigh|Shin|Foot|Toe)/,both=[0,1]
  function stagger({x,z,len,part,side=0,down=0,lean=1,legs:free=true}){
   const L=len/SCALE,brace=T.MathUtils.clamp(len/.3,.4,1),from=both.map(i=>{const f=actor.feet[i];return {x:f.position.x,z:f.position.z-74*sin(f.pitch)-f.pivot*(1-cos(f.pitch)),pitch:f.pitch,air:f.air,steps:[]}})
@@ -321,7 +312,8 @@ export async function gardenerBody(scene,surfaces){
  function settle(dt,len){
   if(mix>=1)return
   mix=min(1,mix+dt/len);const k=1-mix*mix*(3-2*mix)
-  for(const [b,[p,r]] of rest){b.position.lerp(p,k);b.quaternion.slerp(r,k)}
+  // Sahnede tabanlar çakılıdır: leğen bacak çözümünden önce karışır (poz), bacaklar hiç karışmaz.
+  for(const [b,[p,r]] of rest){if(sahnede&&LEG.test(b.name))continue;b.position.lerp(p,k);b.quaternion.slerp(r,k)}
  }
  function contact(){
   for(const [i,f] of actor.feet.entries()){
@@ -331,51 +323,7 @@ export async function gardenerBody(scene,surfaces){
    pads[i].material.uniforms.strength.value=.62*Math.exp(-f.air*.025)
   }
  }
- // Kancayı tepede tutar. Elin hedefi merceğin kenarında, dirsek omzun dışında kalır.
- const wrist=new T.Quaternion(),fingers=bones['Hand.L'].children.filter(o=>o.isGroup)
  const eye=v=>bones.Head.localToWorld(v.set(0,36,44))
- function grip(cam,k,back){
-  if(!k)return
-  const side=back?-1:1
-  ay.set(back?-.44:.63,back?-.2:-.69,back?1:-.36).normalize()
-  ax.set(side,.1,back?0:-.55);ax.addScaledVector(ay,-ax.dot(ay)).normalize()
-  az.crossVectors(ax,ay)
-  wrist.setFromRotationMatrix(m4.makeBasis(ax,ay,az)).premultiply(cam.quaternion)
-  reachTo(v=>cam.localToWorld(v.set(side*(back?.116:.17),back?-.079:-.148,back?-.022:-.15)),k,wrist)
-  for(const [i,f] of fingers.entries())f.rotation.z-=(.24+.07*i)*smooth(k,.6,1)
- }
- // Alt açıklıklarda bir dizi yere iner, göğüs uyluğun yanına düşer. Beklerken saat de durur.
- function seize(dt,{low=0,lean=0,tilt=0,sniff=0,back=false}){
-  zero()
-  if(low){
-   actor.update(0,0)
-   const k=min(1,low*1.5),fold=low*1.6
-   kneel(k);bones.Pelvis.position.y-=66*smooth(low,.65,1.35)
-   ease('Pelvis',.12+.55*low,.06,0,1)
-   ease('Spine',.09+fold*.51,0,.05*low,1)
-   ease('Chest',.08+fold*.38,0,-.1*low,1)
-   ease('Neck',-.05-.83*low,0,0,1)
-   ease('Head',-.07-1.1*low,-.08*low,.36*low,1)
-   // Bir avuç döşemede, öteki elde kanca yere paralel ve dışarıda.
-   for(const side of [-1,1]){
-    const left=side>0,h=left?.049:.17
-    if(left)wrist.setFromRotationMatrix(m4.makeBasis(ax.set(0,1,0),ay.set(0,0,-1),az.set(-1,0,0)))
-    else wrist.setFromEuler(e.set(.24,Math.PI,0))
-    wrist.premultiply(group.quaternion)
-    reachTo(v=>group.localToWorld(v.set(side*.34,h+(left?.84:.75)*(1-smooth(low,.16,1.04)),left?.62:.51)),1,wrist,side)
-   }
-  }else{
-   actor.attack(.645)
-   ease('Pelvis',0,0,0,1)
-   ease('Spine',.12+.13*lean,0,0,1)
-   ease('Chest',.1+.12*lean-.035*sniff,0,0,1)
-   ease('Neck',-.05-.13*lean,0,0,1)
-   ease('Head',-.02-.095*lean-.09*sniff,.08*tilt,-.28*tilt,1)
-   ease('Arm.R',back?.13:-1.2,-.18,back?-.44:-1.38,1)
-   ease('Forearm.R',back?-.25:-1.49,0,0,1)
-  }
-  settle(dt,.38);contact();steps.length=0
- }
  let clock=0,lurch=0
  // Yürüyüş bu kemiklerin yalnız x eksenini yazar; bizim eklediğimiz pay birikmesin.
  const zero=()=>{for(const n of ['Neck','Forearm.R','Forearm.L'])bones[n].rotation.set(0,0,0);for(const n of ['Shin.R','Shin.L','Toe.R','Toe.L']){bones[n].rotation.y=0;bones[n].rotation.z=0}}
@@ -384,10 +332,10 @@ export async function gardenerBody(scene,surfaces){
  //  yer [x,y,z] ve yon: tabanın dünyadaki yeri ve yönü. kalca [x,y,z]: leğenin tabana göre yeri (ayakta y .955).
  //  don/bel/gogus [öne, sola, yana]: leğen, bel ve göğüs. omuz {L:[ileri, yukarı],R}. ayak: [sağ, sol] {x,y,z,yaw,pitch,air} dünyada.
  const LEG_MAX=455,yaw0=new T.Quaternion(),Y=new T.Vector3(0,1,0),kanca=root.getObjectByName('Billhook').parent
- let sahnede=false
  function poz({yer,yon,kalca,don=[0,0,0],bel=[0,0,0],gogus=[0,0,0],omuz={},ayak}){
   sahnede=true;zero();actor.update(0,0);group.position.set(...yer);group.rotation.y=yon;group.visible=true
   const h=bones.Pelvis;h.position.set(kalca[0]/SCALE,kalca[1]/SCALE,kalca[2]/SCALE);h.quaternion.setFromEuler(e.set(...don,'YXZ'))
+  if(mix<1&&rest.has(h)){const [p,r]=rest.get(h),k=1-mix*mix*(3-2*mix);h.position.lerp(p,k);h.quaternion.slerp(r,k)}
   bones.Spine.quaternion.setFromEuler(e.set(...bel,'YXZ'));bones.Chest.quaternion.setFromEuler(e.set(...gogus,'YXZ'))
   for(const s of ['L','R']){const [on=0,ust=0]=omuz[s]??[],k=s==='L'?1:-1;bones['Clavicle.'+s].rotation.set(0,-k*on,k*ust)}
   const c=cos(yon),n=sin(yon);e.set(0,0,0,'XYZ')
@@ -458,7 +406,7 @@ export async function gardenerBody(scene,surfaces){
    dir.copy(down).applyQuaternion(arm.quaternion);sw.setFromUnitVectors(down,dir);tw.copy(sw).invert().multiply(arm.quaternion);const a=2*Math.atan2(tw.y,tw.w);this.quaternion.copy(one).slerp(sw,.5).multiply(tw.setFromAxisAngle(Y,.5*Math.atan2(sin(a),cos(a))));T.Bone.prototype.updateMatrixWorld.call(this,force)
   }
  }
- return {poz,bak,uzat,parmak,eller,kancaKemerde,kemer,omuzYeri,birak,otur(dt,m=.38){settle(dt,m);contact();steps.length=0},group,root,bones,lamp,feet:actor.feet,eye,seize,grip,close,
+ return {poz,bak,uzat,parmak,eller,kancaKemerde,kemer,omuzYeri,birak,otur(dt,m=.38){settle(dt,m);contact();steps.length=0},group,root,bones,lamp,feet:actor.feet,eye,close,
   // Bu karede yere basan ayaklar (0 sağ, 1 sol)
   steps(){const s=steps.splice(0);return s},
   reset(){actor.reset(0);ground=[true,true];steps.length=0;mix=1;hit=null},

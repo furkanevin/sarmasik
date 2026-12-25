@@ -787,19 +787,17 @@ export function gardener(g){
  const {cam}=g,prompt=document.querySelector('#act')
  const eye=new T.Vector3(),target=new T.Vector3()
  // Parçalar gelişinden önce, ev sakinken yontulur.
- const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear})
+ const hazir=()=>sahne??=yakalama({scene,cam,surfaces:g.parts.surfaces,face:g.face,fx:g.fx,body,clear:g.clear,fits:nav.fits})
  function land(){seize(null)}
  function drag(s){seize(s)}
  function seize(spot){
   const facing=atan2(P.x-me.x,P.z-me.z),delta=wrap(facing-cam.rotation.y)
-  let kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
-  // Aynısı üst üste gelmesin: yüzü dönükken arkadan tutamaz, ama arkadan geldiğinde önüne geçebilir.
-  if(kind==='arka'&&previous==='arka')kind='on'
+  const kind=spot?spot.at[1]<.8?'sakli':'cekip':abs(delta)>1.12?'arka':'on'
   const x=spot?spot.at[0]:P.x,z=spot?spot.at[2]:P.z
   let him=[me.x,me.z]
   if(spot){const dx=spot.out[0]-x,dz=spot.out[1]-z,l=hypot(dx,dz)||1,d=max(l+.16,1.0);him=[x+dx/l*d,z+dz/l*d];if(spot.door!==undefined)hide.door(spot,true)}
   close();g.keys.clear();g.act.release();hush();soz.hush();events.kes?.();torch.sag(.97)
-  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:spot?{spot}:{}})
+  hazir().basla(kind,{x,z,h:level(),yaw:cam.rotation.y,pitch:cam.rotation.x,him,soft:calm,ek:{...spot&&{spot},tekrar:kind===previous}})
   grip={kind,spot,age:0,yaw:cam.rotation.y,pitch:cam.rotation.x}
   me.landed=true;mind.open=mind.spot=mind.check=null;mind.dwell=0;mind.said=false
   if(spot)enter('vurus');prompt.style.visibility='hidden'
