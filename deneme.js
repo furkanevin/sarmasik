@@ -83,8 +83,8 @@ export default function deneme(api){
    ['stamina','Nefesin tükenmesi','Shift ile tükenene kadar koş, sonra dinle.',()=>{api.at(.38,3.4,0);if(!glassDoor.open)glassDoor.toggle()}]]],
   ['Sessiz ayrıntılar',[
    ['donen','Peşini bırakmayan sandalye','Sandalyeye bak, arkanı dön, yer değiştir, tekrar bak. Birkaç kez yinele.',()=>{donen.zorla('sandalye-b2','B1-B2',1);api.at(-4.25,-9.45,0);api.look(-5.55,.55,-11.11)}]]],
-  ['Taslak: onayını bekliyor',[
-   ['sera-1','Sera levhası: mabet ağacı','Bu bölümdekiler oyunda yok, yalnız burada. Eskiden burada sarmaşık levhası vardı. Yaklaş, sağ tıkla yakınlaş: gerçek bir baskı gibi mi, bilgisayar çizimi gibi mi?',()=>{api.at(1.9,-17.74,0);api.look(3.6,1.75,-17.74)}],
+  ['Levhalar ve vurulma',[
+   ['sera-1','Sera levhası: mabet ağacı','Eskiden burada sarmaşık levhası vardı. Yaklaş, sağ tıkla yakınlaş: gerçek bir baskı gibi mi, bilgisayar çizimi gibi mi?',()=>{api.at(1.9,-17.74,0);api.look(3.6,1.75,-17.74)}],
    ['sera-2','Sera levhası: limonluğun kesiti','Eskiden burada, atölyedekiyle aynı limonluk levhası vardı.',()=>{api.at(2.57,-14.2,PI);api.look(2.57,1.7,-12.66)}],
    ['revir-levha','Revir levhası: okaliptüs','Eskiden burada da sarmaşık levhası vardı.',()=>{api.at(5.6,-1.83,0);api.look(4.06,1.65,-1.83)}],
    ['vurulma','Vurulunca geri basan ayağı','Elinde tabanca var, üç fişeği dolu. O bekliyor, üstüne gelmez. Sol tıkla omzuna ya da göğsüne ateş et, sonra ayaklarına bak: diz çökerken geriye bastığı ayak kayıyor mu, inandırıcı mı?',()=>{api.at(7.4,-5.9,0);B.koy(7.4,-10.3,0,'dur');B.mind.grace=60;arms.give('tabanca');arms.pistol.hits=0;api.look(7.4,1.2,-10.3)}]]],
