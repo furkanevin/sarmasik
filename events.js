@@ -1,9 +1,10 @@
 import * as T from 'three'
-import {ROOMS} from './layout.js'
+import {ROOMS,DOORS} from './layout.js'
 import {PORTRAIT} from './portrait.js'
 import {lineup} from './lineup.js'
 import * as sound from './sound.js'
 import {beats} from './sound.js'
+import {soz} from './soz.js'
 import {fincan} from './fincan.js'
 import {makineOlay} from './makine-olay.js'
 import {best,sightline} from './gorus.js'
@@ -15,6 +16,7 @@ import {best,sightline} from './gorus.js'
 const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
 const lerp=T.MathUtils.lerp
 const GAP={kucuk:11,buyuk:25}
+const ODAK=new Set(['cam-yakin','bahce-cam','monitor','karartma','agaclar','karyola','kaset-son'])
 // Radyodaki haber: [kayıttaki saniyesi, altyazı]. Kayıt voices/olay-radyo.mp3.
 const NEWS=[
  [0.9,'Burası şehir radyosu. Yirmi üç Ağustos bin dokuz yüz elli yedi. Haberleri veriyoruz.'],
@@ -29,12 +31,12 @@ const mid=id=>[(ROOMS[id].x[0]+ROOMS[id].x[1])/2,(ROOMS[id].z[0]+ROOMS[id].z[1])
 const within=(id,x,z,pad=0)=>x>ROOMS[id].x[0]-pad&&x<ROOMS[id].x[1]+pad&&z>ROOMS[id].z[0]-pad&&z<ROOMS[id].z[1]+pad
 
 export function director(g){
- const {P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,extras,cabinet,upper,walk,say,dirty}=g
+ const {bakis,P,face,power,torch,layout,props,glass,cctv,doors,glassDoor,parts,puzzle,extras,cabinet,upper,walk,say,dirty}=g
  const state=puzzle.state,done=new Set(),visits={},log=[],tries={}
  // Gözden hedefe engelsiz çizgi. Bir olay "gördü" demeden önce buraya da sorar.
  const gorus=g.gorus=sightline(g)
  const hum=sound.loop('uhultu',null)
- let now=null,parallel=null,mood=-1,dt=0,clock=0,wait=9,ended=-99,heavy=false,comfort=false,enabled=true
+ let soru=false,now=null,parallel=null,mood=-1,dt=0,clock=0,wait=9,ended=-99,heavy=false,comfort=false,enabled=true
 
  // ── Araçlar ─────────────────────────────────────────────────────────────────────
  const far=(x,z)=>Math.hypot(P.x-x,P.z-z)
@@ -42,12 +44,18 @@ export function director(g){
  const facing=(x,z)=>{const d=far(x,z)||1;return ((x-P.x)*-Math.sin(P.yaw)+(z-P.z)*-Math.cos(P.yaw))/d}
  const sees=(x,z,c=.8)=>facing(x,z)>c
  const free=(x,z)=>within('A',x,z,-.3)?Math.abs(x)<3.2:walk.inside(x,z)
- // Bakıyor ve önü açık: x,z'de duran birinin en az yarısı görünüyor.
- const spots=(x,z,c,o)=>sees(x,z,c)&&gorus.share(x,z,o)>=.5
  // Pahalı koşul saniyede birkaç kez sorulur, arada son cevap geçerlidir.
  const often=(f,every=.25)=>{let at=-9,v=false;return ()=>{if(clock-at>=every){at=clock;v=f()}return v}}
- // Görülmeden biten olay yaşanmış sayılmaz; en çok iki kez daha denenir.
- const missed=name=>{if((tries[name]=(tries[name]??0)+1)<3){done.delete(name);const i=log.findLastIndex(l=>l[0]===name);if(i>=0)log.splice(i,1)}}
+ // Odağı olan sahnede yalnız gerçekten görülen an sayılır.
+ const gordu=()=>{now.gordu=true}
+ const kadraj=(x,y,z)=>bakis.kadraj([x,y,z])
+ function missed(name){
+  tries[name]=(tries[name]??0)+1
+  if(!ODAK.has(name)&&tries[name]>=3)return
+  done.delete(name)
+  const i=log.findLastIndex(l=>l[0]===name);if(i>=0)log.splice(i,1)
+ }
+ const hazir=name=>!bakis.engelli&&(!tries[name]||tries[name]<2&&wait<=0)
  const until=(f,limit=1e9)=>{let t=0;return ()=>{t+=dt;return f()||t>limit}}
  function*anim(len,f){let t=0;while(t<len){t+=dt;f(ease(t/len),t);yield 0}}
  const ghost=who=>layout.apparitions.get(who)
@@ -91,13 +99,14 @@ export function director(g){
   }},
 
   // B1: monitör gerçek odayı arkanızdan gösterir. Ekranda biri vardır, odada yoktur.
-  'monitor':{room:'B1',big:true,when:()=>(visits.C||P.time>9)&&P.time>2&&far(3.1,-10.85)<2.3&&sees(3.1,-10.85,.86)&&!extras.signal,*run(){
-   const look=()=>far(3.1,-10.85)<3&&sees(3.1,-10.85,.7),u=cctv.uniforms
-   const watch=n=>{let t=0;return ()=>{if(look())t+=dt;return t>n||P.room!=='B1'}}
-   const jolt=function*(len=.4){sound.at('monitor',[3.1,1.15,-10.85],{volume:.5});yield* anim(len,(e,t)=>{u.glitch.value=Math.sin(Math.PI*Math.min(1,t/len))});u.glitch.value=0}
+  'monitor':{room:'B1',big:true,when:()=>(visits.C||P.time>9)&&P.time>2&&far(3.1,-10.85)<2.3&&P.x<3&&!extras.signal,*run(){
+   const ekran=[3.1,1.15,-10.85],look=()=>far(3.1,-10.85)<3&&bakis.kadraj(ekran),u=cctv.uniforms
+   const watch=n=>{let t=0;return until(()=>{if(look())t+=dt;return t>n},n+6)}
+   const jolt=function*(len=.4){sound.at('monitor',[3.1,1.15,-10.85],{volume:.5});yield* anim(len,(e,t)=>{u.glitch.value=(comfort?.35:1)*Math.sin(Math.PI*Math.min(1,t/len))});u.glitch.value=0}
    try{
-    sound.at('monitor',[3.1,1.15,-10.85],{volume:.6});cctv.on();yield* anim(.5,e=>{u.glitch.value=1-e})
-    yield watch(2.6);sound.duck(9)
+    sound.at('monitor',[3.1,1.15,-10.85],{volume:.6});cctv.on();bakis.don(ekran,{tut:3.3});yield* anim(.5,e=>{u.glitch.value=(comfort?.35:1)*(1-e)})
+    yield watch(2.6);if(!look())return
+    sound.duck(9)
     // Eşikte belirir, her parazitte bir adım yaklaşır. Hepsi oyuncuya bakar: kameraya sırtları dönük.
     const spots=[[-.15,1.6],[.2,.98],[.12,.5]]
     let turned=false
@@ -105,14 +114,14 @@ export function director(g){
      yield* jolt()
      const at=cctv.beside(P,...s)
      cctv.them.put(2,1,at[0],at[1],cctv.cam.position,.13)
-     let t=0;yield ()=>{if(look())t+=dt;else if(t>.25)turned=true;return t>1.9||turned||P.room!=='B1'}
+     let t=0;yield until(()=>{if(look())t+=dt;else if(t>.25)turned=true;if(t>.25)gordu();return t>1.9||turned},5)
      if(turned||P.room!=='B1')break
     }
     if(turned){
      // Arkasına baktı: kimse yok. Ekrana dönene kadar bekler, orada artık yüzü dönüktür.
      sound.at('nefes-ense',ear(-1),{volume:.6});yield until(()=>look()||P.room!=='B1',12)
     }
-    if(P.room==='B1'){
+    if(look()){
      const [a,b]=cctv.beside(P,.95,.34);cctv.them.put(2,0,a,b,cctv.cam.position,.5)
      hit('vurus-1',.5);yield watch(1.35);sound.voice('olay-arkani',{pos:ear(1),volume:.8,ad:'Fısıltı',satir:'Arkanı dönme.'})
      yield* anim(.5,e=>{u.lost.value=e})
@@ -125,38 +134,49 @@ export function director(g){
    yield* sprint('B3','abla',-4.6,4.6,3.9,5.1)
   }},
   // B3'ün öbür camı, sera: sırtı dönük biri dal buduyor. Evin sahibi ilk kez görülür (gardener.js).
-  'bahce-cam':{room:'B3',big:true,urgent:true,when:often(()=>P.time>2&&(done.has('cam-kosu')||P.time>16)&&!!g.gardener?.absent&&sees(-3.7,-16.6,.6)&&!state.root&&!!g.gardener.perch(P.time<45?.85:.5)),*run(){
-   if(!(yield* g.gardener.pruning({until,far,sees,soft:comfort})))missed('bahce-cam')
+  'bahce-cam':{room:'B3',big:true,urgent:true,when:often(()=>P.time>2&&(done.has('cam-kosu')||P.time>16)&&!!g.gardener?.absent&&!state.root&&!!g.gardener.perch(P.time<45?.85:.5)),*run(){
+   // İlk yoklamada iş lambası yanmış ve budadığı dalın yeri belli olmuştur.
+   let ilk=true
+   const izle=(x,z,c)=>{
+    if(ilk){ilk=false;bakis.don(()=>[g.gardener.x,1.43,g.gardener.z],{tut:2.1})}
+    return kadraj(x,1.43,z)&&sees(x,z,c)
+   }
+   if(yield* g.gardener.pruning({until,far,sees:izle,soft:comfort}))gordu()
   }},
   // B5: aynı cam. Bu kez duruyor, lamba her çöktüğünde daha yakın.
-  'cam-yakin':{room:'B5',big:true,when:()=>P.time>3&&sees(0,-27.3,.72)&&P.z>-26.6,*run(){
+  'cam-yakin':{room:'B5',big:true,when:()=>P.time>3&&P.z>-26.6,*run(){
    const h=layout.halls.B5,her=ghost('anne'),pane=-27.31,at=[0,0]
    // Dikmeler 1,2 m aralıklı. Hep iki dikmenin ortasına düşer: yeri, gözden o açıklığın ortasına uzanan çizginin üstündedir.
    let bay=null
    // Açıklık bakışa en yakın olandır; ayaklı lamba ya da saksı örtüyorsa yanındaki. Uzaktayken kolonların arkasına düşmeyen ilk derinlikte durur.
    const stand=(...deep)=>{
     const D=P.z-pane,x=(c,d)=>P.x+(c-P.x)*(D+d)/D,open=(c,d)=>gorus.share(x(c,d),pane-d)
-    const aim=P.x-Math.tan(T.MathUtils.clamp(Math.atan2(Math.sin(P.yaw),Math.cos(P.yaw)),-1,1))*D
+    const aim=P.x-(Math.cos(P.yaw)>.5?Math.tan(P.yaw)*D:0)
     if(bay===null||open(bay,.62)<.6)bay=best([-.6,.6,-1.8,1.8].sort((a,b)=>Math.abs(a-aim)-Math.abs(b-aim)),c=>open(c,.62),.8)
     const d=best(deep,d=>open(bay,d),.8)
     at[0]=x(bay,d);at[1]=pane-d;her.place(...at,Math.atan2(P.x-at[0],P.z-at[1]));her.look(eye())
    }
-   const look=often(()=>spots(...at,.68),.1)
+   const hedef=()=>[at[0],1.38,at[1]],look=often(()=>bakis.kadraj(hedef)&&gorus.share(...at)>=.5,.1)
    try{
     sound.duck(8);her.pose('dur');stand(7.4,6.6,8.2,5.6,4.4,3.2,1.8);her.show(1)
-    yield until(look,9);if(!look()){missed('cam-yakin');return}
-    yield 1.5
+    bakis.don(hedef,{sure:.96,tut:3.6})
+    yield until(look,5);if(!look())return
+    yield 1.5;if(!look())return
+    gordu()
     for(const [d,...or] of [[4.4,3.8,5,3.2,2.2,1.4],[.62]]){
      // Lambalar ancak ona bakarken çöker; yerini karanlıkta, oyuncunun o anki yerine göre seçer.
-     yield until(look,5);yield* anim(.5,e=>{h.dim=1-.97*e});if(d<1)her.pose('uzan',true);stand(d,...or);sound.at('role',[at[0],1.4,pane],{volume:.3,muffle:1200})
+     yield until(look,5);if(!look())return
+     if(d<1)bakis.birak()
+     const dip=comfort?.66:.97
+     yield* anim(.5,e=>{h.dim=1-dip*e});if(d<1)her.pose('uzan',true);stand(d,...or);sound.at('role',[at[0],1.4,pane],{volume:.3,muffle:1200})
      if(d<1){yield .1;const p=her.palm('R');at[1]+=pane-.035-p.z;her.place(...at,her.group.rotation.y)}
-     yield .45;yield* anim(.55,e=>{h.dim=.03+.97*e});yield d<1?.3:1.3
+     yield .45;yield* anim(.55,e=>{h.dim=1-dip*(1-e)});yield d<1?.3:1.3
     }
     // Avuç cama değer; iz onun tam önünde kalır.
     const {x,y}=her.palm('R')
     props.palm(x,y,pane+.025,0,{mirror:true,opacity:.36});sound.at('cam-el',[x,y,pane+.1],{volume:.95});hit('vurus-1',.4);yield 1.25
-    yield* anim(.4,e=>{h.dim=1-.97*e});her.hide();sound.at('cam-kayma',[x,y-.1,pane+.1],{volume:.7});yield .6
-    yield* anim(1.2,e=>{h.dim=.03+.97*e})
+    yield* anim(.4,e=>{h.dim=1-(comfort?.66:.97)*e});her.hide();sound.at('cam-kayma',[x,y-.1,pane+.1],{volume:.7});yield .6
+    yield* anim(1.2,e=>{h.dim=1-(comfort?.66:.97)*(1-e)})
    }finally{h.dim=1;her.hide()}
   }},
 
@@ -173,7 +193,7 @@ export function director(g){
     best.spots.forEach((s,i)=>{const a=ghost(who[i]);a.pose('dur');a.place(s.x,s.z,Math.atan2(P.x-s.x,P.z-s.z)+.12*Math.sin(i*2.7));a.look(eye())})
     center=[P.x-Math.sin(best.base)*1.5,P.z-Math.cos(best.base)*1.5];return true
    }
-   const left=()=>P.room!==id,look=()=>!!center&&facing(...center)>.62
+   const left=()=>P.room!==id,look=()=>!!center&&kadraj(center[0],1.36,center[1])
    try{
     sound.duck(12,.03)
     if(live)for(const [at,n] of [[4.6,[2]],[7.1,[2,5]],[9.5,[0,2,3,5]],[11.9,[0,1,2,3,4,5]]]){
@@ -186,9 +206,9 @@ export function director(g){
       return off()||s()>=at-.92
      });torch.sag(0)
      // Yarıda bırakılan sahne sonraki izleyişte yeniden kurulur.
-     if(off()){done.delete('kaset-son');return}
+     if(off())return
      if(s()<at)power.dip([id],{low:.05,down:.8,hold:.24,up:.83})
-     yield until(()=>off()||s()>=at-.06);if(off()){done.delete('kaset-son');return}
+     yield until(()=>off()||s()>=at-.06);if(off())return
      if(place())for(const i of n)ghost(who[i]).show(1)
     }
     else{yield .5;let wait=0;yield until(()=>left()||(wait-=dt)<=0&&(wait=.25,place()),90)}
@@ -198,11 +218,13 @@ export function director(g){
     for(const w of who)ghost(w).show(1);power.fade(id,.07,.9);torch.sag(.66)
     const out=[(center[0]-P.x)/1.5,(center[1]-P.z)/1.5];face.position.set(P.x+out[0]*.95-out[1]*1.75,1.25,P.z+out[1]*.95+out[0]*1.75);face.intensity=4.6
     // Çıt yok. Yalnız arkadaki tahta, bir kez, ağırlık değiştirir.
-    const turned=()=>facing(...center)>.62||P.room!==id
+    const turned=()=>look()||left()
     // Ekrandaki son söz ('Hepimiz buradayız.') bitmeden tahta gıcırdamaz.
     yield until(turned,live?5:1.4);if(!turned())sound.at('ruh-tahta-1',[center[0],.05,center[1]],{volume:1,near:1.8})
-    yield until(turned,30)
-    if(P.room!==id)return
+    if(!turned())bakis.don([center[0],1.36,center[1]],{sure:1,tut:.95})
+    yield until(turned,7)
+    if(left()||!look())return
+    gordu()
     hit('vurus-2',.75);sound.at('kalp',null,{volume:.5});let t=0
     yield ()=>{t+=dt;for(const w of who)ghost(w).look(eye());return t>(comfort?1.6:1.25)}
     yield* vanish([id],who,.55);yield until(()=>!extras.kaset.speech,4);sound.voice('olay-yedi',{pos:ear(1),volume:.85,ad:'Fısıltı',satir:'Yedi.'})
@@ -270,14 +292,15 @@ export function director(g){
     sound.duck(8);yield .7;her.pose('otur');her.place(6.78,2.18,Math.PI,0);her.look(null)
     // Yatağa bakmıyorken ya da kapak yatağı bütünüyle örterken oturur; ikisi de olmuyorsa ışık bir an gider.
     const unseen=often(()=>facing(6.8,2.2)<.35||clear()===0,.1);yield until(unseen,7)
-    if(!unseen()){if(comfort){missed('karyola');return}power.dip(['D'],{low:.02,down:.4,hold:.4,up:.8});torch.sag(1);yield .5}
+    if(!unseen()){if(comfort)return;power.dip(['D'],{low:.02,down:.4,hold:.4,up:.8});torch.sag(1);yield .5}
     her.show(1);torch.sag(0);sound.at('karyola',[6.8,.6,2.2],{volume:.95});power.dip(['D'],{low:.5,down:.5,hold:.8,up:.8})
+    bakis.don([6.78,1,2.18],{sure:.94,tut:2.9})
     let view=false,check=0,seen=0,hidden=0,t=0,goal=0,k=0,again=false
     yield until(()=>{
      t+=dt;if((check-=dt)<=0){check=.1;view=clear()>.6}
-     if(sees(6.8,2.2,.8)&&view)seen+=dt
+     if(kadraj(6.78,1,2.18)&&view)seen+=dt
      // Yatağa döndü ama kapak örtüyor: kapak ağır ağır çekilir, arkasında o vardır.
-     else if(sees(6.8,2.2,.75)&&!view&&!goal&&cabinet.open&&cabinet.t===1&&(hidden+=dt)>.5){
+     else if(kadraj(6.78,1,2.18)&&!view&&!goal&&cabinet.open&&cabinet.t===1&&(hidden+=dt)>.5){
       // Kapağın yolunda duruyorsa üstüne kapanamaz: öteye, dolabın yanına kadar açılır.
       const near=Math.hypot(P.x-8.785,P.z)<1.35&&P.z<.35
       if(!near&&clear(0)>.6){goal=-1;cabinet.rate=.28;cabinet.quiet=true;cabinet.toggle()}
@@ -287,7 +310,8 @@ export function director(g){
      if(goal>0&&k<1){k=Math.min(1,k+dt/2.1);push=goal*ease(k);swing()}
      if(t>8&&!again&&!seen){again=true;sound.at('karyola',[6.8,.6,2.2],{volume:.8,rate:.94})}
      return seen>.1&&(goal<=0||k>.9)||P.room!=='D'
-    },22);if(P.room!=='D'||!seen){if(!seen)missed('karyola');return}
+    },15);if(P.room!=='D'||!seen)return
+    gordu()
     hit('vurus-2',.5);yield .55;her.look(eye());sound.at('boyun',[6.8,1.2,2.2],{volume:.8});yield 1.15
     yield* vanish(['D'],['abla'],.6);sound.at('karyola',[6.8,.6,2.2],{volume:.5,rate:1.12})
     if(push){const from=push;yield* anim(1.9,e=>{push=from*(1-e);swing()})}
@@ -339,7 +363,10 @@ export function director(g){
     him.pose('egik');him.place(...spot,Math.atan2(P.x-spot[0],P.z-spot[1]));him.look(eye())
     yield until(()=>facing(...spot)<.35,8);if(facing(...spot)>.5)return
     him.show(1);sound.duck(7);sound.at('sarmasik-kipir',[spot[0],1,spot[1]],{volume:.9})
-    const look=often(()=>spots(...spot,.84),.1);yield until(()=>look()||P.room!=='E',18);if(!look()){missed('agaclar');return}
+    bakis.don([spot[0],1.35,spot[1]],{tut:1.1})
+    const look=often(()=>kadraj(spot[0],1.35,spot[1])&&gorus.share(...spot)>=.5,.1)
+    yield until(look,8);if(!look())return
+    gordu()
     hit('vurus-2',.55);let t=0;yield ()=>{t+=dt;him.look(eye());return t>1.5||far(...spot)<1.7}
     yield* vanish(['E'],['dede'],.5)
    }finally{him.hide();torch.sag(0)}
@@ -437,14 +464,15 @@ export function director(g){
    sound.duck(3);yield .9;sound.at('nefes-ense',ear(-1),{volume:.9});torch.sag(.5);yield .4;torch.sag(0)
   }},
   // B6: iki oda ötede başlayıp size doğru sönen ışıklar. Eşikte biri duruyor.
-  'karartma':{room:'B6',big:true,when:often(()=>P.time>3.5&&sees(3.7,-23.66,.7)&&far(3.7,-23.66)>1.7&&(P.time>45||gorus.share(3.2,-23.66)>.6)),*run(){
-   const him=ghost('amca'),look=often(()=>spots(3.2,-23.66,.78),.1)
+  'karartma':{room:'B6',big:true,when:often(()=>P.time>3.5&&far(3.7,-23.66)>1.7&&(P.time>45||gorus.share(3.2,-23.66)>.6)),*run(){
+   const him=ghost('amca'),look=often(()=>kadraj(3.2,1.43,-23.66)&&gorus.share(3.2,-23.66)>=.5,.1)
    try{
     sound.duck(8);sound.at('role',[-7,2.4,-23.6],{volume:.6,muffle:800});power.fade('B4',.0,.5);yield .85
+    bakis.don([3.2,1.43,-23.66],{tut:1.8})
     sound.at('role',[0,2.4,-23.6],{volume:.8});power.fade('B5',0,.5);yield .95
     him.pose('dur');him.place(3.2,-23.66,Math.PI/2);him.look(eye());him.show(1)
     sound.at('role',[7.4,2.4,-23.6],{volume:.9});power.fade('B6',.16,.6);yield until(()=>look()||P.room!=='B6',7)
-    if(P.room==='B6'&&look()){hit('vurus-2',.55);yield 1.4;sound.at('cokus',[7.4,2.5,-23.6],{volume:.5});power.fade('B6',0,.3);torch.sag(1);yield .55}
+    if(P.room==='B6'&&look()){gordu();hit('vurus-2',.55);yield 1.4;sound.at('cokus',[7.4,2.5,-23.6],{volume:.5});power.fade('B6',0,.3);torch.sag(1);yield .55}
     him.hide();torch.sag(0);yield .4
    }finally{him.hide();torch.sag(0);power.fade('B6',1,.9);power.fade('B5',1,1.1);power.fade('B4',1,1.3)}
   }}
@@ -490,14 +518,82 @@ export function director(g){
    const f=glass.fig[[2,3,0,5,1,4][i]];sound.at('adim-su2',[f.x,.1,-5.4],{volume:.35,muffle:1500})
    yield* anim(.75,e=>{f.w=.95*e;f.z=lerp(.4,.035,e)})
   }
-  sound.at('fisilti-aile',[0,1.5,-5],{volume:.9,near:2})
-  yield .6
-  for(const [i,x,y,m] of [[0,-.33,1.42,1],[1,.3,1.36,-1],[2,.68,1.22,1]]){glass.palm[i].set(x,y,m,.95);sound.at('cam-el',[x,1.4,-4.85],{volume:.9,near:2});yield .55}
-  // Kızın sorusu ve kapının altından itilen dört resim (secim.js). Gerisi oyuncunun.
-  yield .9;const ask=sound.voice('olay-kim',{pos:[.68,1.2,-4.8],volume:1,near:2.6,ad:'Kız',sure:3.6,satir:'Bizi ona kim verdi?'})
-  yield ()=>ask.done;yield .5
-  for(let i=0;i<4;i++){g.secim.slide(i);yield [1.15,.95,1.05,1][i]}
+  let ask=null,sus=null,kaydi=false
+  const el=glass.palm[2]
+  try{
+   yield until(()=>!bakis.engelli,3)
+   bakis.don([0,1.32,-4.88],{sure:1,tut:12})
+   sound.at('fisilti-aile',[0,1.5,-5],{volume:.9,near:2})
+   yield .85
+   for(const [i,x,y,m] of [[0,-.33,1.42,1],[1,.3,1.36,-1],[2,.68,1.22,1]]){
+    glass.palm[i].set(x,y,m,.95);sound.at('cam-el',[x,y,-4.85],{volume:.9,near:2});yield .55
+   }
+   yield .65;soru=true
+   // Tek söz sırası, arayı da kıza ayırır. Ahize yolu uzaklık ve bayılma süzgecinden geçmez.
+   ask=sound.voice([
+    {kayit:'olay-neden',satir:'Bizim ölmemizin asıl sebebi ne?',sure:3.25,ara:2.9,
+     bitti(){sus=clock;sound.evSesi(0)},sonra(){el.y=.81;sus=null;sound.evSesi(.25)}},
+    {kayit:'olay-kim',satir:'Bizi ona kim verdi?',sure:2.7}
+   ],{rol:'soru',line:true,volume:1.1,ad:'Kız',basla(ok){if(ok)sound.evSesi(.25)}})
+   yield until(()=>{
+    if(sus!==null&&clock-sus>=1.6){
+     if(!kaydi){kaydi=true;sound.evSesi(.25);sound.at('cam-kayma',[el.x,1,-4.85],{near:4,volume:.8})}
+     el.y=lerp(1.22,.81,ease((clock-sus-1.6)/1.3))
+    }
+    return !ask||ask.done
+   },25)
+   if(!ask?.done)ask?.stop()
+   soru=false;sound.evSesi(1)
+   yield until(()=>!bakis.engelli,3)
+   bakis.don([.12,.08,-4.12],{sure:.84,tut:4.6,indir:true})
+   yield comfort?1.08:.84
+   for(let i=0;i<4;i++){
+    g.secim.slide(i)
+    if(i===3)bakis.birak()
+    yield [1.15,.97,1.05,1][i]
+   }
+  }finally{
+   if(!ask?.done)ask?.stop()
+   soru=false;sound.evSesi(1);bakis.birak()
+  }
   yield ()=>state.exit
+ }
+
+ // Bavulun üstündeki atın ekseni ve kare etkileşim alanı yerinde kalır.
+ let oda=P.room,cikis=null,donus=0,yakalandi=0
+ const cerceve=new T.Frustum(),vp=new T.Matrix4(),oyuncak=new T.Sphere(new T.Vector3(),.24),yukari=new T.Vector3(0,1,0)
+ function hatirla(){
+  const {horse,shade,out}=g.toy
+  if(P.room!==oda){
+   if(oda==='B4')cikis=clock
+   if(P.room==='B4'&&cikis!==null&&clock-cikis>=25&&donus<4&&!out){
+    const kapi=DOORS.find(d=>d.id===oda+'-B4'||d.id==='B4-'+oda),p=horse.position
+    cerceve.setFromProjectionMatrix(vp.multiplyMatrices(g.cam.projectionMatrix,g.cam.matrixWorldInverse))
+    oyuncak.center.copy(p)
+    if(kapi&&!cerceve.intersectsSphere(oyuncak)){
+     const [x,z]=kapi.axis==='x'?[kapi.at,kapi.c]:[kapi.c,kapi.at],yaw=Math.atan2(p.z-z,x-p.x)
+     if(Math.abs(shade.rotation.z-yaw)>.2){
+      horse.rotateOnWorldAxis(yukari,yaw-shade.rotation.z);shade.rotation.z=yaw
+      horse.updateMatrixWorld(true);dirty();donus++
+     }
+    }
+   }
+   oda=P.room
+  }
+  // Üst katta gözler henüz kapalıyken portreyi yeniden kur.
+  if(g.captive.count>yakalandi&&g.captive.up&&!g.guest){
+   yakalandi=g.captive.count
+   if(!parts.portrait.gone)parts.portrait.jump(yakalandi%2)
+  }
+ }
+ let sessiz=0,yatak=null
+ function gerilim(sus){
+  const b=g.gardener
+  if(sus||!b.home||b.near<5.5||soz.bahce||sound.bahceDuyuluyor()){
+   sessiz=0;yatak?.stop?.();yatak=null
+  }else if((sessiz+=dt)>=12&&yatak===null){
+   yatak=sound.at('sinir-1',null,{volume:.09})
+  }
  }
 
  // ── Yönetim ─────────────────────────────────────────────────────────────────────
@@ -522,36 +618,52 @@ export function director(g){
  }
  function begin(name){
   const e=EVENTS[name];if(!e)return false
-  now=runner(name,()=>e.run());now.big=e.big;done.add(name);log.push([name,+clock.toFixed(1),e.big]);sound.duck(e.big?2.4:.6,.25)
+  now=runner(name,()=>e.run());now.big=e.big;now.oda=e.room??P.room;done.add(name);log.push([name,+clock.toFixed(1),e.big]);sound.duck(e.big?2.4:.6,.25)
   // Büyük darbeden önce evin havası çekilir.
   if(e.big)sound.at('sessizlik',null,{volume:.22});return true
  }
- function end(){const big=now.big;now=null;ended=clock;heavy=big;wait=(big?GAP.buyuk:GAP.kucuk)*(.85+Math.random()*.35)}
+ function end(){
+  if(ODAK.has(now.name)){
+   bakis.birak()
+   if(!now.gordu)missed(now.name)
+  }
+  const big=now.big;now=null;ended=clock;heavy=big;wait=(big?GAP.buyuk:GAP.kucuk)*(.85+Math.random()*.35)}
  return {
   names:Object.keys(EVENTS),done,visits,log,gorus,
-  get active(){return now?.name??null},get big(){return !!now?.big},get ending(){return !!parallel},get time(){return clock},
+  get active(){return now?.name??null},get big(){return !!now?.big},get ending(){return !!parallel},get soru(){return soru},get time(){return clock},
   set enabled(v){enabled=v},get enabled(){return enabled},
   // Geliştirme ve sınama: olayı adıyla hemen başlat.
-  fire(name){now?.stop();now=null;return begin(name)},
+  fire(name){if(now){now.stop();end()}return begin(name)},
   finale(){if(!parallel)parallel=runner('son',finale)},
+  stop(){
+   if(now){now.stop();end()}
+   parallel?.stop();parallel=null;glassDoor.rate=1;bakis.birak(true);gerilim(true)
+  },
   // busy: oyuncu okuyor, tutuyor ya da konuşuyor; quiet: hikâye durdu (yankı, bitiş).
   update(d,{busy=false,quiet=false,soft=false}={}){
    if(!d)return
    dt=d;clock+=d;comfort=soft
    for(const id in layout.halls)if(layout.halls[id]?.at)layout.halls[id].power=power.at(id)*(layout.halls[id].dim??1)
    // Evin alçak uğultusu: karanlıkta ve büyük olaylarda biraz öne çıkar.
-   const m=quiet?0:!power.on?.34:now?.big||parallel?.3:.13;if(m!==mood){mood=m;hum.volume(m,2.5)}
+   const m=quiet||soru?0:!power.on?.34:now?.big||parallel?.3:.13;if(m!==mood){mood=m;hum.volume(m,soru?.1:2.5)}
+   gerilim(quiet||!!parallel||!enabled)
    if(quiet){if(now){now.stop();end()}return}
+   if(enabled&&!parallel)hatirla()
    if(P.entered){visits[P.room]=(visits[P.room]??0)+1;P.entered=false}
-   if(enabled&&!parallel&&state.key&&state.pins===2&&state.root)parallel=runner('son',finale)
+   if(enabled&&!parallel&&!state.exit&&state.key&&state.pins===2&&state.root)parallel=runner('son',finale)
    if(parallel&&!parallel.step())parallel=null
-   if(now){if(!now.step())end();return}
+   if(now){
+    if(ODAK.has(now.name)&&(P.room!==now.oda||bakis.engelli||parallel&&state.turned)){now.stop();end()}
+    else if(!now.step())end()
+    return
+   }
    if(!enabled)return
    wait-=dt
    // Kaset oynarken başka olay başlamaz; kendi son sahnesininki başlar.
-   if(!parallel&&power.on&&!done.has('kaset-son')&&screened()!==null&&EVENTS['kaset-son'].when()){begin('kaset-son');return}
+   if(!parallel&&power.on&&hazir('kaset-son')&&!done.has('kaset-son')&&screened()!==null&&EVENTS['kaset-son'].when()){begin('kaset-son');return}
    if(busy||parallel)return
    for(const [name,e] of Object.entries(EVENTS)){
+    if(ODAK.has(name)&&!hazir(name))continue
     if(e.manual||done.has(name)||!!e.dark===power.on||e.room&&e.room!==P.room)continue
     // Oyuncunun kendi hareketine bağlı olaylar kısa, ötekiler tam arayı bekler.
     if(!e.must&&(e.urgent?clock-ended<(heavy?14:8):wait>0))continue
