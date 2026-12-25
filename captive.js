@@ -5,6 +5,9 @@ import {brassKey} from './lock-plate.js'
 import {heightAt} from './gardener-nav.js'
 import {loft as buildLoft,FLOOR,LAMP,CHAIR,BENCH,BED,ROOM} from './loft.js'
 import {keyCabinet,MARKS} from './key-cabinet.js'
+import {X,Z,KEY as LAP} from './loft-routes.js'
+import {sleeper} from './loft-sleep.js'
+import {printPhoto} from './loft-photo.js'
 
 // Tutsaklık: yakalanan oyuncu Bahçıvan'ın üst kattaki odasında bağlı uyanır. İlk seferinde kolu sarılıdır,
 // yaralı sayılmaz (wound.js, bind); sonrakilerde yaralıdır. count: kaç kez yakalandığı; Bahçıvan'ın ilk
@@ -32,6 +35,16 @@ export function captivity(g){
  let key=false,moved=false,opening=0,shutting=false,idle=0,hinted=0,noticed=false,lit=false,tug=0,glow=1,hum=null,pressed=false,times=0
  let code=[],seen=new Set(),tw=null
  const leaf={t:0,to:0,rate:1.1}
+ const paths=loft.paths,modes=['dolap','uyuyan','baca']
+ let mode='',forced='',bag=[],sleep=null,shift=0,scrape=null,skip=false,lastTune=0
+ function choose(){
+  if(forced){bag=[];return forced}
+  if(times===1){bag=modes.slice(1);return 'dolap'}
+  if(!bag.length)bag=mode?modes.slice():modes.slice(1)
+  const picks=bag.filter(m=>m!==mode),next=picks[Math.floor(Math.random()*picks.length)]
+  bag.splice(bag.indexOf(next),1)
+  return next
+ }
 
  // ── Ekran ───────────────────────────────────────────────────────────────────────
  const ui=document.createElement('div');ui.id='tutsak'
@@ -68,18 +81,25 @@ export function captivity(g){
  // ── Bahçıvan ────────────────────────────────────────────────────────────────────
  // Üreteç: sayı saniye bekler, işlev koşul doğru olana dek (events.js ile aynı düzen).
  const until=(f,limit=1e9)=>{let t=0;return ()=>{t+=dt;return f()||t>limit}}
- function*anim(len,f){let t=0;while(t<len){t+=dt;f(ease(t/len));yield 0}}
+ function*anim(len,f){let t=0;while(t<len){t=skip?len:t+dt;f(ease(t/len));yield 0}}
  function run(make){
   const gen=make();let wait=null,left=0
-  return ()=>{for(let n=0;n<30;n++){
+  const tick=()=>{for(let n=0;n<30;n++){
    if(wait){if(!wait())return true;wait=null}else if(left>0&&(left-=dt)>0)return true
    const {value,done}=gen.next();if(done)return false
    if(typeof value==='function')wait=value;else{left=value;if(value<=0)return true}
   }return true}
+  tick.stop=()=>gen.return()
+  return tick
  }
  // Kapaklar kapalıyken makas uzaktan, boğuk ve odanın yankısıyla gelir; kısılan tizinin yerini gürlük tutar.
  const at=(y=1)=>[body.x,FLOOR+y,body.z],click=()=>{const p=[body.x-.4,FLOOR+1.1,body.z],far=g.wound.asleep,rate=.93+.14*Math.random();sound.at('snip',p,{volume:far?4.8:.85,muffle:far?2600:0,near:1.6,rate});if(far)sound.at('snip',p,{volume:2.4,muffle:1300,near:1.6,rate:rate*.96,delay:.12})}
  const hush=()=>{hum?.stop();hum=null},toMe=()=>atan2(P.x-body.x,P.z-body.z)
+ function melody(pos,muffle=0){
+  // custody.hum gündelik devriye sözünü de tetikliyor. Burada yalnız kayıt çalar.
+  lastTune=(lastTune+Math.floor(Math.random()*6))%7+1
+  hum=sound.voice(lastTune===1?'bahce-mirilti':'bahce-mirilti-'+lastTune,{pos,muffle,volume:.93,near:2.1})
+ }
  function*walk(points,speed,limit=9){body.walk(points,speed);yield until(()=>body.arrived,limit)}
  function swing(to,rate=1.1){if(leaf.to===to)return;leaf.to=to;leaf.rate=rate;if(to)sound.at('kapi-ahsap',[DOOR,FLOOR+1,-5],{volume:.75,near:2})}
  function*kept(short){
@@ -163,6 +183,76 @@ export function captivity(g){
   if(!key)yield* visit()
  }
 
+ function*sleeping(){
+  sleep=sleeper(g,body)
+  let voice=null
+  try{
+   while(!key){
+    yield until(()=>key||sleep.phase==='bak')
+    if(key)break
+    bound=true;tight=true;torch.toggle(false)
+    yield .77
+    g.wound.wake('bag');yield .76
+    tie(1.1);sleep.change('al')
+    sound.at('sarmasik-kipir',[CHAIR.x,FLOOR+.72,CHAIR.z],{volume:.52})
+   }
+   // Elini çekmesine izin verir. Oyuncu uzaklaşınca ezgi, eşikte arkasından tek cümle.
+   sleep.change('sus')
+   yield until(()=>sleep.distance>.55||opening,1.35)
+   melody(at(1.2));sleep.change('bildi')
+   yield until(()=>opening||phase==='cikis')
+   yield .55;hush()
+   voice=sound.voice('bahce-kayip-2',{pos:at(1.22),near:2.3,volume:1,ad:'Bahçıvan',satir:'Acelem yok benim.'})
+   yield until(()=>P.z>-4.67)
+   voice=null
+  }finally{
+   voice?.stop();hush();sleep.stop();sleep=null
+  }
+  body=null;inside=false;gone=true
+  g.gardener.free({at:[0,-8],yaw:PI,route:[[-7.4,-9]]})
+ }
+
+ // Kapağın altından sızan ışık ve sürünme. Göz karardığında geçit odayla yer değiştirir.
+ const shade=document.createElement('div')
+ shade.style.cssText='position:fixed;inset:0;pointer-events:none;background:#030201;opacity:0;z-index:2'
+ document.body.append(shade)
+ function*passage(){
+  const start={x:P.x,z:P.z,yaw:P.yaw,pitch:P.pitch}
+  let slide=null
+  try{
+   slide=sound.at('dolap-sac-ac',[X,FLOOR+.64,Z],{volume:.45,near:1.6,rate:.71})
+   yield* anim(1.23,e=>{
+    paths.lid.position.y=.78*e;dirty()
+    low=-1.03*e
+    g.pose(lerp(start.x,X,e),lerp(start.z,-5.95,e),start.yaw+wrap(PI-start.yaw)*e,lerp(start.pitch,-.06,e))
+    shade.style.opacity=ease((e-.64)/.36)
+   })
+   if(!skip){
+    loft.root.visible=false;paths.tunnel.visible=true
+    let music=false
+    yield* anim(3.48,e=>{
+     const drift=g.comfort() ? .12 : 1
+     paths.pass.value=(e-.5)*3.25
+     low=-1.08+.012*drift*sin(e*PI*6)
+     g.pose(-1.9,-8.21+2.57*e,PI+.025*drift*sin(PI*e*4),-.085-.36*sin(PI*e)**4)
+     shade.style.opacity=1-ease(e/.09)*ease((1-e)/.1)
+     if(e>.1&&!music){music=true;melody([-2.9,FLOOR-.82,-6.81],900)}
+     hum?.move?.([-1.9+paths.pass.value,FLOOR-.82,-6.81])
+    })
+   }
+   loft.root.visible=true;paths.tunnel.visible=false;hush()
+   g.pose(-2.8,-4.1,PI,-.32);low=-1.02
+   yield 0
+   yield* anim(.93,e=>{low=-1.02*(1-e);g.pose(-2.8,-4.1,PI,-.32-.12*e);shade.style.opacity=1-e})
+  }finally{
+   slide?.stop?.();hush();torch.toggle(lit)
+   paths.tunnel.visible=false;loft.root.visible=true;shade.style.opacity=0
+   low=0;bound=skip=false
+  }
+  phase='cikis';body=null;inside=false
+  g.gardener.free({at:[-.3,-.9],yaw:PI,route:[[-7.4,-9]]})
+ }
+
  // ── İp ──────────────────────────────────────────────────────────────────────────
  function tie(time){
   phase='bagli';pose='bagli';tw=null;bound=true;rope=0;need=time;gone=false;low=SEAT;watched=tight=false;inside=true
@@ -177,13 +267,14 @@ export function captivity(g){
   }
   arm.wraps.forEach((w,i)=>{w.visible=rope<(i+1)/5-.001})
   if(g.wound.asleep||tw)prompt('')
-  else if(rope<1)prompt('İpi kırık kolçağa sürt',rope)
-  else if(gone){prompt('Kalk');if(edge){phase='oda';sound.at('sarmasik-cekil',[P.x,FLOOR+.7,P.z],{volume:.35});prompt('');stand();idle=0}}
+  else if(rope<1)prompt(mode==='dolap'?'İpi kırık kolçağa sürt':'İpi çöz',rope)
+  else if(gone||mode==='uyuyan'){prompt('Kalk');if(edge){phase='oda';sound.at('sarmasik-cekil',[P.x,FLOOR+.7,P.z],{volume:.35});prompt('');stand();idle=0}}
   else prompt('')
  }
 
  // ── Odadaki işler ───────────────────────────────────────────────────────────────
  const free=()=>up&&phase==='oda'&&pose==='ayak'&&!bound&&!opening
+ const original=()=>mode==='dolap'&&free()
  const progress=()=>{idle=0}
  // Duvara burnunu dayayıp levha alan oyuncu: kâğıt duvarın arkasına geçmesin diye hem yakına gelir hem aynı
  // oranda küçülür, ekrandaki boyu değişmez. Çevrilirken köşesi de duvarın önünde kalır.
@@ -203,29 +294,41 @@ export function captivity(g){
   const to=held.object!==grip.mesh||grip.held&&!held.settled?1:grip.s,now=grip.mesh.scale.x,next=held.object===grip.mesh?T.MathUtils.damp(now,to,9,dt):1
   if(next!==now)grip.mesh.scale.setScalar(next);if(held.object!==grip.mesh)grip=null
  }
- loft.sheets.forEach((s,i)=>act.add({targets:[s.mesh],range:2.4,enabled:()=>free()&&(s.mark!=='thorn'||moved),label:()=>'Levhayı incele',
+ loft.sheets.forEach((s,i)=>act.add({targets:[s.mesh],range:2.4,enabled:()=>original()&&(s.mark!=='thorn'||moved),label:()=>'Levhayı incele',
   use(){held.pick(s.mesh,{distance:near(s.mesh,.3,.42,.4),onStart(){sfx('page');if(!seen.has(i)){seen.add(i);progress()}if(seen.size===1)say('Her kesiğin yanına kırmızı bir çizgi çekmiş.',3400)},onEnd:()=>sfx('page')})}}))
  // Sayfa bir kez okununca yerine değil, presin üstüne konur: altındaki levha açılır.
  const rest={pos:loft.cover.position.clone(),quat:loft.cover.quaternion.clone()},aside={pos:new T.Vector3(-3.47,FLOOR+1.046,-8.02),quat:new T.Quaternion().setFromEuler(new T.Euler(-PI/2,0,1.5))}
- act.add({targets:[loft.cover],range:2.3,enabled:free,label:()=>moved?'İncele':'Kâğıdı kaldır',use(){if(!moved)progress();held.pick(loft.cover,{distance:near(loft.cover,.34,.44,.42),home(){if(held.settled)moved=true;return moved?aside:rest},onStart(){sfx('page')},onEnd(){sfx('page')}})}})
+ act.add({targets:[loft.cover],range:2.3,enabled:original,label:()=>moved?'İncele':'Kâğıdı kaldır',use(){if(!moved)progress();held.pick(loft.cover,{distance:near(loft.cover,.34,.44,.42),home(){if(held.settled)moved=true;return moved?aside:rest},onStart(){sfx('page')},onEnd(){sfx('page')}})}})
  const box=(...b)=>proxy(g.scene,b)
- act.add({targets:[box(.1,.2,FLOOR+1.1,FLOOR+1.75,-7.6,-5.85)],enabled:free,label:()=>'Fotoğraflara bak',use(){sfx('page');say('Kesilip iğnelenmiş altı kişi. Boş iğnede küçük bir teker asılı.'+(g.toy?.known?' Atımın tekeri.':''),4200)}})
- act.add({targets:[box(-1.02,-.55,FLOOR+.42,FLOOR+1,-7.23,-6.77)],enabled:()=>free()&&!key,label:()=>'Bağlıymış gibi otur',use:sit})
- act.add({targets:[box(BED[0]+.15,BED[1]-.1,FLOOR+.25,FLOOR+.52,BED[3]-.16,BED[3]+.015)],range:2.3,enabled:()=>free()&&!key,label:()=>'Yatağın altına saklan',use:crawl})
+ const reach=()=>free()&&!key&&sleep?.reach&&g.cam.position.distanceTo(paths.lap.position)<=.4
+ act.add({targets:[box(LAP[0]-.076,LAP[0]+.076,FLOOR+.634,FLOOR+.77,LAP[2]-.13,LAP[2]+.11)],enabled:reach,range:.47,label:()=>'Anahtarı al',use(){
+  if(!reach())return
+  key=true;paths.lap.visible=false;sound.at('bahce-anahtar-1',paths.lap.position.toArray(),{volume:.45,near:.5});dirty()
+ }})
+ act.add({targets:[paths.chest],enabled:()=>mode==='baca'&&free()&&!shift,range:1.85,label:()=>'Sandığı it',use(){
+  shift=.001;scrape=sound.at('bahce-suruk-1',[X,FLOOR+.12,Z],{near:1.6,volume:.88})||null
+ }})
+ act.add({targets:[paths.lid],enabled:()=>mode==='baca'&&free()&&shift===1,range:1.8,label:()=>'Kapağı aç',use(){
+  lit=torch.on;phase='baca';pressed=true;skip=false;bound=true;script=run(passage)
+ }})
+ act.add({targets:[box(-1.02,-.55,FLOOR+.42,FLOOR+1,-7.23,-6.77)],enabled:()=>original()&&!key,label:()=>'Bağlıymış gibi otur',use:sit})
+ act.add({targets:[box(BED[0]+.15,BED[1]-.1,FLOOR+.25,FLOOR+.52,BED[3]-.16,BED[3]+.015)],range:2.3,enabled:()=>original()&&!key,label:()=>'Yatağın altına saklan',use:crawl})
  // Dört tamburun yakın planı (tambur.js). Süre bu sırada da işler; o gelince ekran kapanır.
- act.add({targets:[cab.hits.lid,cab.hits.dials],range:1.8,enabled:()=>free()&&!cab.open,label:()=>'Kilidi incele',use(){
+ act.add({targets:[cab.hits.lid,cab.hits.dials],range:1.8,enabled:()=>original()&&!cab.open,label:()=>'Kilidi incele',use(){
   if(!noticed){noticed=true;say('Kilitli. Dört tambur, üstlerinde dört damga: çiçek, diken, yaprak, meyve.',3800)}
   g.lock.open({...cab.view,values:cab.code,spin(i,d){cab.spin(i,d);if(cab.code[i]===code[i])progress()},solved:()=>cab.code.join()===code.join(),
    done(){progress();cab.release();sound.at('dolap-sac-ac',[-1.72,FLOOR+1.45,-5.36],{volume:.55,near:1.3})}})}})
- act.add({targets:[cab.hits.key],range:1.8,enabled:()=>free()&&cab.wide&&!key,label:()=>'Anahtarı al',use(){key=true;cab.key.visible=false;sfx('pick');progress();say('Odanın yedek anahtarı.',2400)}})
+ act.add({targets:[cab.hits.key],range:1.8,enabled:()=>original()&&cab.wide&&!key,label:()=>'Anahtarı al',use(){key=true;cab.key.visible=false;sfx('pick');progress();say('Odanın yedek anahtarı.',2400)}})
  act.add({targets:[box(DOOR-.42,DOOR+.42,FLOOR+.05,FLOOR+2.04,-5.12,-5.07)],enabled:free,label:()=>'Aç',use(){
-  if(!key){sfx('locked');say('Dışarıdan kilitlemiş.',2400);return}
+  if(!key){sfx('locked');if(mode==='dolap')say('Dışarıdan kilitlemiş.',2400);return}
   if(coming){say('Hemen dışarıda. Şimdi olmaz.',2200);return}
   opening=.95;keyIn.visible=true;sfx('latch');sound.at('bahce-kilit',[DOOR+.3,FLOOR+1,-5.05],{volume:.4,near:1})
  }})
  // Kapı açıldığı an ev yeniden işler: antrededir, sırtı merdivene dönük, B1'den geçip gider.
  function escape(){
-  phase='cikis';script=null;body=null;shutting=false;loft.man(0,0,0);swing(1,1.05)
+  phase='cikis';shutting=false;swing(1,1.05)
+  if(sleep)return
+  script=null;body=null;loft.man(0,0,0)
   g.gardener.free({at:[-.3,-.9],yaw:PI,route:[[-7.4,-9]]})
  }
  // Uzun süre ilerleme yoksa tek cümle; talimat değil, bakılacak yer. Dolap açılınca bulmaca biter, ses de susar.
@@ -240,6 +343,10 @@ export function captivity(g){
  // ── Kurulum ve toplanma ─────────────────────────────────────────────────────────
  function show(on){loft.root.visible=loft.door.visible=on;parts.upper.back.visible=!on;upper.held=on;dirty()}
  function finish(){
+  try{script?.stop()}finally{
+   scrape?.stop();scrape=null;shift=opening=rub=0;skip=false;paths.set(null)
+   keyIn.visible=false;shade.style.opacity=0;loft.man(0,0,0)
+  }
   g.lock?.close();phase='yok';script=null;body=null;up=bound=shutting=false;tw=null;low=0;leaf.t=leaf.to=0;parts.upper.door.rotation.y=0;parts.upper.handle.rotation.z=0;loft.spill=0
   show(false);hands(false);prompt('');tug=0;g.wound.rise();parts.upper.glow.lit.value=glow;face.intensity=0;face.color.setHex(0xa9c8e6);hush()
  }
@@ -249,16 +356,20 @@ export function captivity(g){
   parts.upper.door.rotation.y=-1.46*ease(leaf.t);parts.upper.handle.rotation.z=leaf.to?.6*max(0,1-leaf.t*3.2)*min(1,leaf.t*24):0;loft.spill=ease(leaf.t)
  }
  function lantern(){
-  const f=1-.05*sin(clock*7.3)*sin(clock*3.1)-.035*sin(clock*17.7)
+  const f=g.comfort()?1:1-.05*sin(clock*7.3)*sin(clock*3.1)-.035*sin(clock*17.7)
   loft.lamp=f;face.color.setHex(0xffa560);face.position.set(LAMP[0],FLOOR+LAMP[1],LAMP[2]);face.intensity=up?6.4*f:0
-  if(body?.visible)loft.man(body.x,body.z,1);else loft.man(0,0,0)
+  if(body?.visible)loft.man(body.x,body.z-(sleep ? .14 : 0),1,sleep?1.43:1.94);else loft.man(0,0,0)
  }
  // Yerde yürünecek yer: oda, eşik ve sahanlık. İçinde durulan eşya oyuncuyu hapsetmez.
  function clear(a,b){
+  if(phase==='cikis'&&mode==='baca')return b>-4.42&&a>-2.98&&g.antre(a,b)
   const open=phase==='cikis'&&leaf.t>.8,gap=a>DOOR-.2&&a<DOOR+.2&&b>-5.8&&b<-4.3
   if(open&&gap)return true
   if(b>-5)return open&&b>-4.42&&a>-2.98&&g.antre(a,b)
   if(a<-3.5||a>-.1||b>-5.62||b<-8.12)return false
+  const blocked=(x,z)=>paths.chest.visible&&abs(x-paths.chest.position.x)<.58&&z>Z-.48||
+   !!sleep&&((x-X)/.47)**2+((z-Z)/.575)**2<1
+  if(blocked(a,b)&&!blocked(P.x,P.z))return false
   const hits=(x,z)=>SOLID.some(([x0,x1,z0,z1])=>x>x0-.26&&x<x1+.26&&z>z0-.26&&z<z1+.26)
   return !hits(a,b)||hits(P.x,P.z)
  }
@@ -266,32 +377,39 @@ export function captivity(g){
 
  return {
   // Sınama ilk avı atlamak için sayıyı elle verir.
-  get count(){return times},set count(v){times=v},
+  get count(){return times},set count(v){times=v;bag=[];mode=''},
+  get kacis(){return forced||mode},set kacis(v){forced=modes.includes(v)?v:''},
   get up(){return up},get bound(){return bound||pose!=='ayak'&&phase!=='yok'},clear,get height(){return FLOOR+low},
   begin(){
    if(phase!=='yok')finish()
+   printPhoto(g,loft.print)
    times++;if(times===1)g.wound.bind();glow=parts.upper.glow.lit.value;parts.upper.glow.lit.value=parts.upper.glow.feet.value=0
    if(g.extras?.calls.active)g.extras.calls.stop()
    body=g.gardener.custody();visited=coming=key=moved=noticed=false;opening=idle=hinted=0;seen=new Set();keyIn.visible=false
    // Her yakalanışta yeni sayılar: levhalar onlara göre çizilir.
    do code=MARKS.map(()=>1+Math.floor(Math.random()*9));while(new Set(code).size<3)
    loft.sheets.forEach((s,i)=>loft.draw(i,code[i],times*4+i));cab.set([0,0,0,0]);loft.cover.position.copy(rest.pos);loft.cover.quaternion.copy(rest.quat)
-   loft.sargi=times===1
-   lit=torch.on;up=true;show(true);tie(TIMES.rope)
+   loft.sargi=true;loft.grow(times);mode=choose()
+   paths.set(mode==='dolap'?null:mode);cab.box.visible=mode==='dolap'
+   lit=torch.on;pressed=false;up=true;show(true);tie(mode==='dolap'?TIMES.rope:1.55);gone=mode==='baca'
+   if(mode==='baca'){body.place(-2.7,1.6,PI,0);body.visible=false;inside=false}
    // Baş kucağına düşmüştür; kapaklarla birlikte ağır ağır kalkar (uyanis.js, head).
    const [wait,len]=g.wound.wake(times===1?'ilk':'sonra');tug=times===1?5.7:0
-   move({x:SEAT_X,z:CHAIR.z,yaw:CHAIR.yaw,pitch:-.18,low:SEAT},len);tw.t=-wait/len;tw.from.pitch=-.72;tw.from.low=SEAT;tw.from.x=SEAT_X;tw.from.z=CHAIR.z;tw.from.yaw=CHAIR.yaw
-   script=run(story)
+   const yaw=mode==='dolap'?CHAIR.yaw:CHAIR.yaw+.47
+   move({x:SEAT_X,z:CHAIR.z,yaw,pitch:times===1?-.18:-.39,low:SEAT},len)
+   tw.t=-wait/len;tw.from.pitch=-.72;tw.from.low=SEAT;tw.from.x=SEAT_X;tw.from.z=CHAIR.z;tw.from.yaw=yaw
+   script=mode==='dolap'?run(story):mode==='uyuyan'?run(sleeping):null
   },
   update(d){
    if(phase==='yok'||!d)return
    dt=d;clock+=d
    // Geliştirme komutu (oyun.bahce.git/koy) Bahçıvan'ı sahneden aldıysa oda da toplanır.
-   if(phase!=='cikis'&&g.gardener.state!=='tutsak'){finish();return}
+   if((phase!=='cikis'||sleep)&&g.gardener.state!=='tutsak'){finish();return}
    const e=keys.has('KeyE'),edge=e&&!pressed&&!tw;pressed=e
    // Gözünü ilk açtığında ellerini çeker, ip bırakmaz.
    if(tug>0&&(tug-=dt)<=0){rub=.55;sound.at('sarmasik-kipir',[P.x-.3,FLOOR+.75,P.z],{volume:.8})}
-   if(pose!=='ayak')torch.toggle(false)
+   if(phase==='baca'&&edge)skip=true
+   if(pose!=='ayak'||phase==='baca')torch.toggle(false)
    if(phase==='cikis'){
     // Basamağa inince evin kuralları geri gelir; sahanlıkta bekleyeni kimse görmez.
     up=!shutting&&(P.z<-5||P.z<-3.2&&P.x<-2.1)
@@ -300,17 +418,32 @@ export function captivity(g){
    posture();ropes(e,edge)
    if(phase==='oda'&&(pose==='otur'||pose==='yatak')&&!tw){prompt(pose==='otur'?'Kalk':'Çık');if(edge){prompt('');stand()}}
    if(opening>0&&(opening-=dt)<=0){opening=0;escape()}
+   if(shift&&shift<1){
+    shift=min(1,shift+dt/2.42);paths.chest.position.x=X-.99*ease(shift);dirty()
+   }
+   if(sleep){
+    sleep.tick(dt,free()&&!key)
+    if(pose==='ayak'&&!tw)low=T.MathUtils.damp(low,-.49*ease((.79-sleep.distance)/.5),7,dt)
+   }
    if(script&&!script())script=null
    loft.tick(dt,{rub,watched})
    if(cab.tick(dt))dirty()
-   hint();hold();hinge();lantern()
+   if(mode==='dolap'){hint();hold()}
+   hinge();lantern()
    if(shutting&&leaf.t===0){sfx('latch');finish()}
   },
   // Sınama ve geliştirme (oyun.captive)
   birak(){if(phase!=='yok')finish()},
+  stop(){
+   if(phase==='yok')return
+   const here=up
+   finish()
+   if(here)g.pose(-2.8,-4.1,PI)
+   if(g.gardener.state==='tutsak')g.gardener.free({at:[0,-8],yaw:PI,route:[[-7.4,-9]]})
+  },
   // Denge sınamasındaki bot için: odayı oynamadan geçer, oyuncu sahanlıkta, Bahçıvan evde.
   atla(){if(phase==='yok')return;finish();g.pose(-2.8,-4.1,PI);g.gardener.free({at:[0,-8],yaw:PI,route:[[-7.4,-9]]})},
   loft,cab,times:TIMES,
-  get durum(){return {phase,pose,up,bound,rope,gone,coming,inside,watched,tight,visited,key,moved,code:code.slice(),dials:cab.code.slice(),seen:seen.size,door:leaf.t,low,hinted,times,body:body?{x:body.x,z:body.z,y:body.y,visible:body.visible}:null}}
+  get durum(){return {kacis:mode,soluk:sleep?.phase,shift,phase,pose,up,bound,rope,gone,coming,inside,watched,tight,visited,key,moved,code:code.slice(),dials:cab.code.slice(),seen:seen.size,door:leaf.t,low,hinted,times,body:body?{x:body.x,z:body.z,y:body.y,visible:body.visible}:null}}
  }
 }

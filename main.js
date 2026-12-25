@@ -448,7 +448,7 @@ function lost(){
  btn.onclick=()=>location.reload();geri.start(()=>location.reload())
 }
 // İlk yakalanışta oyuncunun uyandığı üst kat odası.
-const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,look:(a,b)=>{yaw=a;pitch=b},
+const captive=captivity(Object.assign(stage,{scene,act,moving,hide,wound,keys,blockers,sfx,notes,cam,held,antre,renderer,comfort:()=>comfort,look:(a,b)=>{yaw=a;pitch=b},
  pose:(a,b,c=yaw,d=0)=>{x=a;z=b;yaw=c;pitch=d;vx=vz=bob=0;energy=7;inspecting=false}}))
 const bahce=stage.gardener=gardener(Object.assign(stage,{scene,events,antre,blockers,hide,wound,captive,lost,
  close(){inspecting=false;if(puzzle.lock.active)puzzle.lock.close();if(held.holding)held.drop();notes.toggle(false)}}))
