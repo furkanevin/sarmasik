@@ -192,7 +192,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
      // Bakışımız göze kayar; o çekilince nefesimizi tutup aralığa bakarız.
      const by=-.62*atan2(s.goz0[0],.72)*step(.9,1.6,t)*(1-step(2.8,3.0,t));kamera([shake(t,.0022),s.spot.at[1]+shake(t+3,.0022),0],[lerp(s.pit0,.02,step(0,.6,t)),s.del*(1-step(0,.6,t))+by+shake(t,.006),0]);isik([s.goz0[0]*.86,s.goz0[1]+.05,.405],.085*step(1.0,1.6,t)*(1-step(2.25,2.6,t)),0xe6dcc8,1.2);s.goz=1.3;return
     }
-    SAHNE.on.oyna(T)
+    SAHNE.on.oyna(T);s.ort=step(.30,.42,T)*(1-step(.56,.74,T))
    }}
  }
 
@@ -210,7 +210,7 @@ export function yakalama({scene,cam,surfaces,face,fx,body,clear,level}){
   s.dt=dt;s.was=s.t;s.t+=dt;s.sahne.oyna(s.t)
   if(s.isik>0&&(s.isik-=dt)<=0)opak(flas,0)
   if(s.sersem>0){const k=s.t-(s.vurdu??=s.t);fx.dream((s.soft?.4:1)*(min(1,.95*exp(-k*2.1)+.20*exp(-k*.35))),(s.soft?0:1)*.020*exp(-k*.6)*(1+.4*sin(k*2.6)))}
-  opak(bogu,min(1,(s.bogul??0)+(s.sersem?.35:0)));opak(kara,step(s.sahne.sure-.22,s.sahne.sure-.02,s.t))
+  opak(bogu,min(1,(s.bogul??0)+(s.sersem?.35:0)));opak(kara,max(.94*(s.ort??0),step(s.sahne.sure-.22,s.sahne.sure-.02,s.t)))
   return s.t>=s.sahne.sure
  }
  // Karanlık, kapaklar (uyanis.js) devralana dek kalır.
