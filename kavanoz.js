@@ -215,14 +215,14 @@ Kv kvBak(vec3 loftP){
  float yd=kvDip(q.xz,H,faz),yer=smoothstep(.0009,-.0002,q.y-yd);
  if(yer>0.){
   float w=clamp((KV_R-q.z)/(1.9*KV_R)+(q.y-yd)*20.,0.,1.),dis=step(3.5,n)*step(n,4.5),kum=kvGurultu(ic0.xz*900.+ic0.y*700.)*.55+kvGurultu(ic0.xz*2300.+faz)*.45,topak=kvGurultu(ic0.xz*260.+faz*3.);
-  float sira=floor(w*2.8+.1),v1=mix(w,fract(w*2.8+.1),dis);
+  float sira=floor(w*2.8+.1+.3*(kvGurultu(vec2(q.x*55.,faz))-.5)),v1=mix(w,fract(w*2.8+.1+.3*(kvGurultu(vec2(q.x*55.,faz))-.5)),dis);
   vec3 a=textureLod(kvFoto,kvAt(n,vec2(uv.x+.43*sira*dis,kvK.y*mix(.12+.86*v1,.36+.62*v1,dis))),mix(kvLod+2.5,kvLod,dis)).rgb;
   c=mix(c,a*mix((.45+1.1*kum)*(.55+.8*topak),1.,dis)*(.5+.5*smoothstep(-KV_R,KV_R*.6,q.z)),yer);}
  // Kabartmanın eğimi: el feneri cismin üstünde gezinir
  vec2 e=vec2(.006,0.);float hx=kvBoy(n,uv+e)-kvBoy(n,uv-e),hy=kvBoy(n,uv+e.yx)-kvBoy(n,uv-e.yx);
  vec3 kab=normalize(mix(F-K*hx/(.024*${f(HALF)})-vec3(0.,1.,0.)*hy/(.012*H),vec3(0.,1.,0.)+.5*F,yer));
- float ay=dot(c,vec3(.3,.55,.15));
- c=n>5.5&&n<6.5?c*vec3(.66,.52,.52)*mix(.34,1.25,smoothstep(.16,.5,ay)):c*vec3(.76,.96,1.7)*mix(.3,1.15,smoothstep(.015,.2,ay))*(n>.5&&n<1.5?1.45:1.);
+ float ay=dot(c,vec3(.3,.55,.15)),cisim=smoothstep(.0003,.0012,kvBoy(n,uv))*(1.-yer);
+ c=n>5.5&&n<6.5?c*vec3(.66,.52,.52)*mix(.34,1.25,smoothstep(.16,.5,ay)):c*vec3(.76,.96,1.7)*mix(mix(.3,.95,cisim),1.15,smoothstep(.015,.2,ay))*(n>.5&&n<1.5?1.+.9*cisim:1.);
  vec3 ic=p+d*t1;if(ic.y>L)ic.y=2.*L-ic.y;
  vec3 l=normalize(Lp-ic),em=n>5.5&&n<6.5?vec3(.16,.42,.42):vec3(.13,.3,.85);
  float yol=kvYol(ic,l)/KV_R,bakis=t1/KV_R;
@@ -422,7 +422,7 @@ export function kavanozlar(root,{k,old,linen,rope,FLOOR}){
    .replace('#include <opaque_fragment>',`vec3 parla=reflectedLight.directSpecular+reflectedLight.indirectSpecular;
     {vec3 l=kvLamba-loftP,wn=normal*mat3(viewMatrix),wv=normalize(vViewPosition)*mat3(viewMatrix),h=normalize(normalize(l)+wv);float d2=dot(l,l),yn=max(1e-3,length(wn.xz));
      float ser=pow(max(0.,dot(normalize(h.xz),wn.xz/yn)),1400.)*.8+pow(max(0.,dot(normalize(h.xz),wn.xz/yn)),90.)*.035;
-     parla+=vec3(7.6,4.8,2.6)*loftLamp*loftShade(loftP,kvLamba)/(.22+d2)*ser*exp(-pow(abs(h.y-wn.y)*1.7,2.))*(1.-.75*min(1.,kir*3.))*(.35+.9*kvGurultu(loftP.yz*vec2(46.,9.)))*.1;}gl_FragColor=vec4((outgoingLight-parla)*diffuseColor.a+parla,diffuseColor.a);`)
+     parla+=vec3(7.6,4.8,2.6)*loftLamp*loftShade(loftP,kvLamba)/(.22+d2)*ser*exp(-pow(abs(h.y-wn.y)*1.7,2.))*(1.-.75*min(1.,kir*3.))*(.35+.9*kvGurultu(loftP.yz*vec2(46.,9.)))*.1/(1.+700.*length(fwidth(loftP)));}gl_FragColor=vec4((outgoingLight-parla)*diffuseColor.a+parla,diffuseColor.a);`)
  }
  glassMat.customProgramCacheKey=()=>'kavanoz-cam'
  const glassMesh=new T.Mesh(pack(spots.map((s,i)=>move(glassJar(turned,s.scale,r()),s.x,SHELF_Y,s.z,s.ry))),glassMat)
