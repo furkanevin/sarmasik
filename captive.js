@@ -389,7 +389,7 @@ export function captivity(g){
    // Her yakalanışta yeni sayılar: levhalar onlara göre çizilir.
    do code=MARKS.map(()=>1+Math.floor(Math.random()*9));while(new Set(code).size<3)
    loft.sheets.forEach((s,i)=>loft.draw(i,code[i],times*4+i));cab.set([0,0,0,0]);loft.cover.position.copy(rest.pos);loft.cover.quaternion.copy(rest.quat)
-   loft.sargi=true;loft.grow(times);mode=choose()
+   loft.sargi=true;loft.grow(times);loft.jars.set(times);mode=choose()
    paths.set(mode==='dolap'?null:mode);cab.box.visible=mode==='dolap'
    lit=torch.on;pressed=false;up=true;show(true);tie(mode==='dolap'?TIMES.rope:1.55);gone=mode==='baca'
    if(mode==='baca'){body.place(-2.7,1.6,PI,0);body.visible=false;inside=false}
