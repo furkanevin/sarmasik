@@ -54,7 +54,7 @@ Geliştirme sürümünde konsoldan `oyun.bahce.cagir()` altı saniye içinde ça
 
 `npm run test:bahcivan` kuralları, yolu, kapıları, saklanmayı, dolap sırasını, şişeyi, tabancayı ve envanteri, ilk avı, sonu ve dengeyi sınar. `node tests/bahcivan.mjs ilkav 30` ilk avda kaç oyuncunun, ne kadar sürede yakalandığını ölçer. Tek bölüm için: `node tests/bahcivan.mjs yol`, birkaçı için `'hiz|saklan'` (bölümler dosyanın başında).
 
-**Yakalanış** (`gardener.js`, `grip`). Üç sahne, art arda aynısı gelmez: önden yüzünü merceğe dayar, arkadan el omzun üstünden gelir ve bakış ona döner, saklanma yerinden eğilip bakar ve sürükler. Sonra eskisi gibi `wound.hit`.
+**Yakalanış** (`yakala.js`; hangisinin oynayacağını `gardener.js`, `seize` seçer). Yüzün dönükse yakandan tutup duvara çarpar ve kancanın sapıyla vurur; sırtın dönükse eli omzuna iner, çevirip iki eliyle boğar (üst üste gelirse öbür omza iner). Yerde saklananı bileğinden çeker, ayakta saklananın yanına kolunu daldırır. Yaralı değilsen ardından sürükleniş gelir: göz bir kapı eşiğinde, merdivende ve üst kattaki sandalyede aralanır; sonraki yakalanışlarda iki parçası oynar ve `E` basılı tutunca geçer. Gövde sahne boyunca `gardener-body.js` içindeki `poz`, `bak`, `uzat` ile yürür; iki eli de aynı eklemli eldivendir (`uzuvlar.js`). `node tests/yakala.mjs` her karede kol boylarını, dirsekleri, basan tabanları ve tutan kolların kadrajda olduğunu ölçer.
 
 **Yakından arama.** 5 m'den yakında soluğu, koklaması duyulur; saklanana yaklaşınca bazen soluğunu tutup dinler. Son saklanılan yeri hatırlar (atölyedeki dolaplar hariç), bulamadan geçtiği yere kesik bir dal bırakır. Geçtiği anın fotoğrafı sonraki uyanışta üst kattaki boş iğnede asılıdır (`loft-photo.js`).
 

@@ -154,7 +154,7 @@ export function consciousness({fx,lamp}){
    if(!s)return
    if(fresh){fresh=false;calm=comfort}
    since+=dt
-   // Karanlık: nereye götürüldüğümüzü yalnız duyarız. Saat burada durur, kalp ağır ağır sürer.
+   // Sürüklenişten (yakala.js) sonraki kısa karanlık. Saat burada durur, kalp ağır ağır sürer.
    if(ara>0&&t>=AT+.35){
     const was=arada;arada+=dt;for(const [an,ad,v,m] of s.duy??[])if(v&&was<an&&arada>=an)sound.at(ad,null,{volume:v,muffle:m})
     if((atis-=dt)<=0){atis=1.16;thud(0,.62,.96);since=0}
