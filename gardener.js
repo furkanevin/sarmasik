@@ -147,7 +147,7 @@ export function gardener(g){
   let prev=0
   return ()=>{prev=(prev+Math.floor(Math.random()*(prev?n-1:n)))%n+1;return base+prev}
  }
- const nextBreath=repeatFree('bahce-soluk-',4),nextSniff=repeatFree('bahce-kokla-',2)
+ const nextBreath=repeatFree('bahce-soluk-',5),nextSniff=repeatFree('bahce-kokla-',2)
  let pause=null,air=null,nextAir=0,tried=null,lastAir='',footfall=null,keysound=null
  const searching=()=>state==='arama'||state==='suphe'||!!mind.spot
  function exhale(name,closer=false){

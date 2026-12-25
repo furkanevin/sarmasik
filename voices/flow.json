@@ -5576,19 +5576,11 @@
       "review": "ölçüldü, dinlenmedi"
     },
     "bahce-tahta-3": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "ruh-tahta-1",
-        "bahce-adim-3"
-      ],
-      "sessions": [
-        "abBN0heV3kH2HNIJFstg",
-        "d5OTBfqSpSWzexyvTYgb",
-        "fSsB476Biu6nNOVuTsTz"
-      ],
-      "seconds": 0.68,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-tahta-4": {
       "source": "voices/bahce.py",
@@ -5606,19 +5598,11 @@
       "review": "ölçüldü, dinlenmedi"
     },
     "bahce-tahta-5": {
-      "source": "voices/bahce.py",
-      "layers": [
-        "tablo-gerilme",
-        "bahce-adim-4"
-      ],
-      "sessions": [
-        "4f6dfk2pKkuwEga4ZT7V",
-        "H7dTslP8EAvAB0w9hNcm",
-        "UPvxc8N3ql9XniHtFzj8"
-      ],
-      "seconds": 0.68,
-      "loop": false,
-      "review": "ölçüldü, dinlenmedi"
+      "prompt": null,
+      "model": null,
+      "sessions": [],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
     },
     "bahce-makas-1": {
       "source": "voices/bahce.py",
@@ -6208,6 +6192,13 @@
       "sessions": [
         "ydc5GuBSRO5noYq7iZiv"
       ],
+      "source": "voices/eleven.py",
+      "review": "Gemini dinledi"
+    },
+    "bahce-soluk-5": {
+      "prompt": null,
+      "model": null,
+      "sessions": [],
       "source": "voices/eleven.py",
       "review": "Gemini dinledi"
     }
